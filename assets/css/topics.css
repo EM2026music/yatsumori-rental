@@ -19,6 +19,10 @@
 .tp-noimg{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px;background:linear-gradient(135deg,#833ab4,#c13584 55%,#c9502a);color:#fff;text-align:center}
 .tp-noimg b{font-size:13px;letter-spacing:.04em}
 .is-pc .tp-noimg b{font-size:18px}
+.tp-noimg.tp-link{background:#15314f}
+.yr-topics .tp-link b,.tp-page .tp-link b{font-size:11px;letter-spacing:0;line-height:1.5}
+.yr-topics.is-pc .tp-link b{font-size:14px}
+.tp-noimg b{overflow-wrap:anywhere}
 /* トップの欄：うすい色の枠で囲む */
 .yr-topics{padding:20px 14px 22px}
 .yr-topics-in{padding:16px 14px 18px;border:1px solid #d5e1ec;border-top:4px solid #15314f;border-radius:12px;background:#f3f8fc}
@@ -52,6 +56,11 @@
 /* 本文ページ */
 .tp-page .tp-photo{display:block;width:100%;max-width:560px;height:auto;margin:6px auto 0;border-radius:14px;background:#e9edf2}
 .tp-page .tp-embed{display:block;width:100%;max-width:480px;height:640px;margin:6px auto 0;border:0;border-radius:14px;background:#fff}
+.tp-page .tp-video{display:block;width:100%;max-width:640px;aspect-ratio:16/9;margin:14px auto 0;border:0;border-radius:14px;overflow:hidden;background:#000}
+.tp-page .tp-short{max-width:340px;aspect-ratio:9/16}
+.tp-page .tp-video img{width:100%;height:100%;object-fit:cover}
+.tp-page .tp-text a{color:#1c5fa8}
+.tp-page .tp-go{background:#15314f}
 .tp-page .tp-when{margin:18px 0 6px;font-size:13px;font-weight:700;color:#5b6b7d}
 .tp-page .tp-title{margin:0 0 12px;font-size:20px;font-weight:800;line-height:1.5;color:#15314f;overflow-wrap:anywhere}
 .tp-page .tp-text{margin:0;font-size:15px;line-height:1.95;color:#2d3b4e;white-space:pre-wrap;overflow-wrap:anywhere}

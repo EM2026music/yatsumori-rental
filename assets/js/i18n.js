@@ -386,6 +386,8 @@
     "ほかの投稿": ["More posts", "其他貼文"],
     "Instagramも見る": ["See our Instagram", "查看 Instagram"],
     "Instagramでこの投稿を見る": ["View this post on Instagram", "在 Instagram 查看這則貼文"],
+    "YouTubeで見る": ["Watch on YouTube", "在 YouTube 觀看"],
+    "リンク先を見る": ["Open the link", "開啟連結"],
     "投稿の一覧を見る": ["See all posts", "查看所有貼文"],
     "この投稿は見つかりませんでした。": ["This post could not be found.", "找不到這則貼文。"],
     "投稿はまだありません。": ["There are no posts yet.", "目前還沒有貼文。"],
