@@ -236,6 +236,7 @@ img{display:block}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500;700&family=Zen+Maru+Gothic:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Klee+One:wght@400;600&family=Yusei+Magic&family=Dela+Gothic+One&family=Yuji+Syuku&display=swap">
+<link rel="stylesheet" href="../assets/css/topics.css?v=1">
 </head>
 <body>
 <div class="page" id="page-root">
@@ -344,6 +345,15 @@ img{display:block}
     <span class="pill-btn">詳しく見る ›</span>
   </a>
 </section>
+
+<!-- ▼ 最新の投稿（オーナー用エディタで更新）。中身は topics.js が入れる。0件なら非表示 -->
+<section class="yr-topics is-pc" id="yr-topics" hidden><div class="yr-topics-in">
+  <p class="yr-topics-kicker">TOPICS</p>
+  <h2 class="yr-topics-title">最新の投稿</h2>
+  <div class="tp-grid"></div>
+  <a class="tp-all" href="pages/topics.html" hidden>投稿の一覧を見る</a>
+  <a class="tp-ig" href="https://www.instagram.com/yatsumorirental/" target="_blank" rel="noopener">Instagramも見る</a>
+</div></section>
 
 <!-- ▼ INFO ROW -->
 <div class="info-row" style="position: relative; height: 254px; width: 1536px;">
@@ -473,6 +483,7 @@ window.__yatsumoriRebind = function () {
 };
 window.__yatsumoriRebind();
 </script>
-<script src="../assets/js/i18n.js?v=7"></script>
+<script src="../assets/js/topics.js?v=1"></script>
+<script src="../assets/js/i18n.js?v=8"></script>
 </body>
 </html>
