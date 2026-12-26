@@ -21,7 +21,7 @@
   }
   function dateText(p) { return String(p.date || "").replace(/-/g, "."); }
   function grid(posts, base) {
-    var g = el("div", "tp-grid");
+    var g = el("div", "tp-grid tp-n" + Math.min(posts.length, 3));
     posts.forEach(function (p) {
       var a = el("a", "tp-tile");
       a.href = base + "?id=" + encodeURIComponent(p.id);
@@ -30,8 +30,11 @@
       if (p.img) ph.appendChild(photo(p));
       else { ph.className += " tp-noimg"; ph.appendChild(el("b", "", "Instagram")); }
       a.appendChild(ph);
-      a.appendChild(el("span", "tp-date", dateText(p)));
-      a.appendChild(own(el("span", "tp-cap", p.title)));
+      var tx = el("span", "tp-tx");
+      tx.appendChild(el("span", "tp-date", dateText(p)));
+      tx.appendChild(own(el("span", "tp-cap", p.title)));
+      if (p.text) tx.appendChild(own(el("span", "tp-ex", p.text.replace(/\s+/g, " ").slice(0, 120))));
+      a.appendChild(tx);
       g.appendChild(a);
     });
     return g;
