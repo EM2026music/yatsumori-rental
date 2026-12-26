@@ -1,0 +1,68 @@
+/* やつもりん 紹介ページ（pages/yatsumorin.html と simple版で共用） */
+:root{--ink:#172e41;--grn:#a8c846;--dg:#5d7a22;--crm:#f6f7ef}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Zen Kaku Gothic New","Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;font-weight:500;line-height:1.8;overflow-x:hidden}
+h1,h2,p,figure,dl,dd{margin:0}img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--dg);outline-offset:4px}
+.w{width:min(1140px,calc(100% - 80px));margin:0 auto}
+.yp-head{border-bottom:1px solid #e4e8dd;background:#fff}
+.yp-head .w{display:flex;align-items:center;gap:18px;min-height:78px}
+.yp-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px;letter-spacing:.04em}
+.yp-brand img{width:46px;height:46px;border-radius:50%}
+.yp-head .container{margin-left:auto;width:270px}
+.yp-head .yr-lang.block{margin:0!important}
+.yp-back{border:1.5px solid #cbd3c0;border-radius:99px;padding:8px 18px;font-size:14px;font-weight:700;white-space:nowrap}
+.yp-back:hover{background:var(--crm)}
+.yp-hero{background:var(--crm);overflow:hidden}
+.yp-hero .w{position:relative;display:grid;grid-template-columns:510px 1fr;min-height:800px;align-items:center}
+.yp-copy{position:relative;z-index:2;padding:46px 0}
+.yp-off{font-size:16px;font-weight:700;letter-spacing:.08em;display:flex;align-items:center;gap:12px}
+.yp-off:before{content:"";width:26px;height:3px;background:var(--grn)}
+.yp-copy h1{font-size:88px;line-height:1.3;letter-spacing:-.05em;font-weight:900;margin:12px 0 0 -4px;white-space:nowrap}
+.yp-latin{font:900 33px/1.2 Arial,sans-serif;letter-spacing:.12em;color:var(--dg)}
+.yp-lead{font-size:29px;font-weight:800;line-height:1.65;margin-top:24px}
+.yp-intro{font-size:16px;color:#42565a;line-height:2;margin-top:14px}
+.yp-facts{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;margin-top:22px;max-width:480px}
+.yp-facts div{display:flex;gap:14px;align-items:baseline;padding:10px 0;border-top:1.5px solid #d6ddc8}
+.yp-facts dt{font-size:13.5px;color:var(--dg);font-weight:700;white-space:nowrap}.yp-facts dd{font-size:16px;font-weight:700}
+.yp-facts .wide{grid-column:1/-1}
+.yp-quote{display:inline-block;margin-top:18px;padding:13px 22px;border-radius:16px 16px 16px 4px;background:var(--ink);color:#fff;font-size:18px;font-weight:700}
+.yp-vis{position:relative;height:800px}
+.yp-vis:before{content:"";position:absolute;width:660px;height:660px;border-radius:50%;background:#e2ebcc;left:-20px;top:76px}
+.yp-vis:after{content:"";position:absolute;width:640px;height:640px;border:1.5px solid #c5d2ae;border-radius:50%;left:-66px;top:44px}
+.yp-vis b{position:absolute;right:-6px;bottom:24px;font:900 300px/1 Arial,sans-serif;color:rgba(255,255,255,.75)}
+.yp-vis img{position:absolute;z-index:1;height:776px;width:auto;max-width:none;left:-104px;top:12px;filter:drop-shadow(6px 12px 8px rgba(35,57,25,.1))}
+.yp-strip{background:var(--ink);color:#fff;overflow:hidden}
+.yp-strip p{display:flex;justify-content:center;gap:40px;padding:15px 0;font:700 13px/1.6 Arial,sans-serif;letter-spacing:.18em;white-space:nowrap}
+.yp-strip i{color:#b4cd62;font-style:normal}
+.yp-day{padding:58px 0 64px}
+.yp-day h2,.yp-end h2{font-size:34px;font-weight:900;line-height:1.5}
+.yp-day .sub{font-size:16px;color:#53676b;margin:2px 0 24px}
+.yp-grid{display:grid;grid-template-columns:1.05fr 1fr 1fr;grid-template-rows:264px 264px;gap:16px}
+.yp-grid figure{position:relative;overflow:hidden;border-radius:14px;background:#e9edf2}
+.yp-grid .tall{grid-row:1/3}
+.yp-grid img{width:100%;height:100%;object-fit:cover}
+.yp-grid figcaption{position:absolute;left:0;right:0;bottom:0;padding:38px 16px 12px;color:#fff;font-size:16px;font-weight:700;line-height:1.5;background:linear-gradient(transparent,rgba(15,31,46,.86))}
+.yp-end{background:var(--ink);color:#fff;padding:44px 0 48px}
+.yp-end .w{display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
+.yp-btns{display:flex;gap:12px;flex-wrap:wrap}
+.yp-btns a{display:flex;align-items:center;justify-content:center;min-height:54px;padding:10px 24px;border-radius:99px;border:2px solid #7f909d;font-size:16px;font-weight:800;text-align:center}
+.yp-btns .tel{background:#b4cd57;border-color:#b4cd57;color:var(--ink)}
+@media (max-width:1100px){.yp-hero .w{grid-template-columns:430px 1fr}.yp-copy h1{font-size:72px}.yp-vis img{left:-150px}.yp-intro{font-size:15px}}
+@media (max-width:860px){
+.w{width:calc(100% - 36px)}
+.yp-head .w{flex-wrap:wrap;gap:10px;padding:12px 0}.yp-brand{font-size:17px}.yp-brand img{width:40px;height:40px}.yp-back{margin-left:auto;padding:6px 14px;font-size:13px}.yp-head .container{order:3;width:100%;margin:0}
+.yp-hero .w{display:flex;flex-direction:column;min-height:0;align-items:stretch}
+.yp-copy{display:contents}
+.yp-off{order:1;margin-top:22px;font-size:14px}.yp-copy h1{order:2;font-size:clamp(54px,17.6vw,84px);line-height:1.25;margin-top:4px}.yp-latin{order:3;font-size:21px}
+.yp-vis{order:4;height:min(122vw,640px);margin-top:4px}
+.yp-vis:before{width:92vw;height:92vw;max-width:480px;max-height:480px;left:50%;transform:translateX(-50%);top:9vw}.yp-vis:after{display:none}.yp-vis b{font-size:150px;right:0;bottom:6px}
+.yp-vis img{height:100%;left:50%;top:0;transform:translateX(-56%)}
+.yp-lead{order:5;font-size:25px;margin-top:14px}.yp-intro{order:6;font-size:15.5px;line-height:1.95;margin-top:8px}.yp-facts{order:7;max-width:none;gap:0 14px}.yp-facts dd{font-size:15px}.yp-facts dt{font-size:12.5px}.yp-facts div{gap:9px}
+.yp-quote{order:8;font-size:16px;margin:16px 0 28px;align-self:flex-start}
+.yp-strip p{gap:22px;font-size:11px}
+.yp-day{padding:40px 0 44px}.yp-day h2,.yp-end h2{font-size:27px}.yp-day .sub{font-size:15px;margin-bottom:18px}
+.yp-grid{grid-template-columns:1fr 1fr;grid-template-rows:112vw 60vw 46vw;gap:10px}.yp-grid .tall{grid-row:1;grid-column:1/3}.yp-grid .m{grid-column:1/3}
+.yp-grid figcaption{font-size:14px;padding:30px 10px 9px}
+.yp-grid{grid-template-rows:112vw 60vw 40vw 60vw}
+.yp-end{padding:34px 0 40px}.yp-btns{width:100%;flex-direction:column}}
