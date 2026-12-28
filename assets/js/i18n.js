@@ -689,7 +689,8 @@
     "冬季通行止め": ["closed in winter", "冬季封閉"],
     "のため、冬は迂回路での移動になります。": [", so in winter you'll need to take a detour.", "，冬季需繞道前往。"],
     "※ どのゲレンデに行くか迷ったら、レベルや目的に合わせてスタッフがご案内します。お気軽にご相談ください。": ["* Not sure which slopes to choose? Our staff can recommend one to suit your level and plans — just ask.", "※ 不知道要去哪個雪場時，工作人員會依您的程度與目的為您介紹，歡迎詢問。"],
-    "インスタで予約。「レンタル希望」とお送りください。（24時間受付・案内が届きます）": ["Book via Instagram DM","Instagram DM 預約"]
+    "インスタで予約。「レンタル希望」とお送りください。（24時間受付・案内が届きます）": ["Book via Instagram DM","Instagram DM 預約"],
+    "インスタで予約。「レンタル希望」とお送りください。（24時間受付）": ["Book via Instagram DM","Instagram DM 預約"]
   };
 
   /* ------------------------------------------------------------------
