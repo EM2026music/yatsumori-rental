@@ -198,6 +198,9 @@ img{display:block}
 .rec-photo{width:100%;height:96px;border-radius:8px;object-fit:cover;margin-bottom:6px;background:var(--bg)}
 .rec-title{font-size:13px;font-weight:800}
 .rec-sub{font-size:10px;color:var(--text-gray);line-height:1.4}
+/* やつもりんのカード：写真の上の「ゲームで遊べます」 */
+.yr-play{position:absolute;left:0;top:122px;height:28px;padding:0 24px 0 20px;display:flex;align-items:center;gap:7px;background:#cefb42;color:#0b2142;font-size:14px;font-weight:900;line-height:1;letter-spacing:.02em;white-space:nowrap;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.yr-play::before{content:"";border:6px solid transparent;border-left:9px solid #0b2142;border-right:0}
 
 /* お客様の声（画像どおり：アバター｜本文｜星を横一列） */
 .review-card{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:8px;padding:10px 14px;margin-bottom:7px}
@@ -369,7 +372,8 @@ img{display:block}
       </a>
       
     <a class="rec-card" href="pages/yatsumorin.html" style="position: absolute; left: 538px; top: 0px; width: 420px; height: auto; margin: 0px; right: auto">
-        <img class="rec-photo" src="../assets/img/yatsumorin-card.webp?v=2" alt="やつもりん" style="width: 100%; height: 165px; border-radius: 8px; object-fit: cover; margin-bottom: 6px; object-position: 50% 50%;" loading="eager">
+        <img class="rec-photo" src="../assets/img/yatsumorin-card.webp?v=3" alt="やつもりん" style="width: 100%; height: 165px; border-radius: 8px; object-fit: cover; margin-bottom: 6px; object-position: 50% 50%;" loading="eager">
+        <span class="yr-play">ゲームで遊べます</span>
         <p class="rec-title">やつもりん（公式キャラ）</p>
         <p class="rec-sub">8つ森レンタルの公式キャラを見る</p>
       </a></div>
@@ -458,7 +462,14 @@ window.__yatsumoriRebind = function () {
           "../assets/img/mercure/exterior.jpg?v=1", "メルキュール宮城蔵王リゾート＆スパ 外観", "17px");
     var yCard = pickHref("yatsumorin");
     place(yCard, 1, "やつもりん（公式キャラ）", "8つ森レンタルの公式キャラを見る",
-          "../assets/img/yatsumorin-card.webp?v=2", "やつもりん", null, "50% 50%");
+          "../assets/img/yatsumorin-card.webp?v=3", "やつもりん", null, "50% 50%");
+    // 写真の上の「ゲームで遊べます」（公開版の書きかえで消えていたら足す）
+    if (yCard && !yCard.querySelector(".yr-play")) {
+      var play = document.createElement("span");
+      play.className = "yr-play";
+      play.textContent = "ゲームで遊べます";
+      yCard.querySelector("img").insertAdjacentElement("afterend", play);
+    }
 
     // アクセスカードが枠(info-row 242px)を突き抜けてフッターに約26px重なっていた
     // （写真を42→100pxにした副作用で右カラムだけ縦に伸びた）。写真を88pxに戻し、

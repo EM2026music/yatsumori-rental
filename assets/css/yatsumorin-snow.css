@@ -764,6 +764,22 @@ html[lang="en"] .sd-title .big {
   background: #0b2450c7;
   text-align: center;
 }
+/* 止めているあいだは、操作の案内をかくす */
+#dash:has(.sd-pause:not([hidden])) #sdTip {
+  visibility: hidden;
+}
+/* 板をだっこして寝ている、ちびやつもりん */
+.sd-pause .nap {
+  height: min(27vh, 210px);
+  margin-bottom: -6px;
+  transform-origin: 50% 100%;
+  animation: sd-nap 3.4s ease-in-out infinite;
+}
+@keyframes sd-nap {
+  50% {
+    transform: scale(1.015, 0.975);
+  }
+}
 .sd-pause h2 {
   font: 800 clamp(54px, 13vh, 110px)/1 var(--num);
   letter-spacing: 0.02em;
@@ -1319,5 +1335,8 @@ html[lang="en"] .sd-title .big {
   }
   .sd-pause h2 {
     font-size: 48px;
+  }
+  .sd-pause .nap {
+    height: 25vh;
   }
 }

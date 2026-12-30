@@ -1052,14 +1052,83 @@ dd {
   color: #e4f3ff;
   margin-bottom: 26px;
 }
+/* クリアのごほうび（スマホの壁紙）。絵はクリアした人だけのお楽しみなので、ここには出さない */
+.prize {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 34px;
+}
+.prize p {
+  margin: 0;
+  max-width: 13em;
+  font-weight: 700;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+.ph {
+  display: flex;
+  flex: none;
+}
+.ph i {
+  position: relative;
+  width: 74px;
+  aspect-ratio: 9/16;
+  border: 3px solid #0b2142;
+  border-radius: 13px;
+  overflow: hidden;
+  background: repeating-linear-gradient(104deg, #ffffff0d 0 9px, #ffffff00 9px 18px), #14386b;
+  box-shadow: 0 8px 20px #05294f66;
+  rotate: -7deg;
+}
+.ph i + i {
+  margin-left: -16px;
+  rotate: 0deg;
+  translate: 0 -8px;
+}
+.ph i + i + i {
+  rotate: 7deg;
+  translate: 0 0;
+}
+.ph svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 26px;
+  fill: none;
+  stroke: #cfe5fb;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.ph i + i svg {
+  stroke: #cefb42;
+}
+.ph i + i + i svg {
+  stroke: #cfe5fb;
+}
+/* 下を滑っていく、ちびやつもりん（とちゅうで1回ジャンプ） */
 #run {
   position: absolute;
   z-index: 2;
-  width: clamp(90px, 11vw, 150px);
-  height: auto;
-  bottom: 10px;
+  width: clamp(108px, 13vw, 180px);
+  aspect-ratio: 320/307;
+  bottom: 4px;
   left: 0;
-  animation: run 13s linear infinite;
+  background: url("../img/yatsumorin-profile/game/run.webp") 0 0 / 200% 100% no-repeat;
+  animation:
+    run 13s linear infinite,
+    hop 13s step-end infinite;
+}
+@keyframes hop {
+  0% {
+    background-position: 0 0;
+  }
+  49% {
+    background-position: 100% 0;
+  }
+  60% {
+    background-position: 0 0;
+  }
 }
 @keyframes run {
   0% {

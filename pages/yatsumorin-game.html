@@ -7,26 +7,32 @@
 <title>やつもりんと雪山へ！｜8つ森レンタル</title>
 <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/img/icon-180.png">
-<meta name="description" content="8つ森レンタルの看板娘「やつもりん」と、雪山の一日をすごすゲーム。返事で結末が変わるストーリーと、山頂から温泉街まで滑りおりるスノーボード。">
+<meta name="description" content="8つ森レンタルの看板娘「やつもりん」と、雪山の一日をすごすゲーム。始めるたびに変わる5つのストーリー（結末は全部で15）と、山頂から温泉街まで滑りおりるスノーボード。クリアすると、スマホの壁紙がもらえます。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="8つ森レンタル">
 <meta property="og:title" content="やつもりんと雪山へ！｜8つ森レンタル">
-<meta property="og:description" content="返事で結末が変わるストーリーと、山頂から温泉街まで滑りおりるスノーボード。スマホでもPCでも遊べます。">
+<meta property="og:description" content="始めるたびに変わる5つのストーリーと、山頂から温泉街まで滑りおりるスノーボード。クリアすると、スマホの壁紙がもらえます。">
 <meta property="og:url" content="https://em2026music.github.io/yatsumori-rental/pages/yatsumorin-game.html">
 <meta property="og:image" content="https://em2026music.github.io/yatsumori-rental/assets/img/yatsumorin-profile/og-game.jpg">
 <meta property="og:locale" content="ja_JP">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../assets/css/yatsumorin-game.css?v=2">
-<link rel="stylesheet" href="../assets/css/yatsumorin-snow.css?v=1">
+<link rel="stylesheet" href="../assets/css/yatsumorin-game.css?v=3">
+<link rel="stylesheet" href="../assets/css/yatsumorin-play.css?v=1">
+<link rel="stylesheet" href="../assets/css/yatsumorin-snow.css?v=2">
 </head>
-<!-- 物語と文章の訳は assets/js/yatsumorin-game.js、スノーボードのゲームは assets/js/yatsumorin-snow.js にあります -->
+<!-- 物語の本文は assets/js/yatsumorin-stories.js、物語のしくみは yatsumorin-game.js、物語の中のゲームは yatsumorin-play.js、
+     ごほうびの壁紙は yatsumorin-gift.js、スノーボードのゲームは yatsumorin-snow.js にあります -->
 <body>
 <main id="world" data-view="home">
 <img id="scene" alt="">
 <div id="rope" aria-hidden="true" hidden></div>
 <img id="mid" alt="" hidden><i id="shoot" aria-hidden="true" hidden><b></b></i>
-<img id="front" alt="" hidden><img id="stand" alt="" hidden><div id="tumble" aria-hidden="true" hidden></div><div id="cutin" aria-hidden="true" hidden><img alt=""></div>
+<img id="front" alt="" hidden><div id="veil" aria-hidden="true"></div>
+<div id="stand" class="girl" aria-hidden="true" hidden><img alt=""><i class="f"></i><i class="m"></i><i class="b"></i></div><div id="tumble" aria-hidden="true" hidden></div>
+<div id="cutin" aria-hidden="true" hidden><div class="girl"><img alt=""><i class="f"></i><i class="m"></i><i class="b"></i></div><img alt=""></div>
 <div id="snow" aria-hidden="true"></div>
+<div id="fx" aria-hidden="true"></div><div id="curtain" aria-hidden="true" hidden></div>
+<div id="play"></div>
 <i id="caught" aria-hidden="true" hidden></i><div id="wipe" aria-hidden="true" hidden><div><b></b><span></span></div></div>
 <header><a id="back" href="yatsumorin.html#game" aria-label="やつもりんのページへもどる">← ページへもどる</a>
 <div id="brand"><svg viewBox="0 0 66 40" fill="currentColor"><path d="M1 36 21 6l6 9L37 0l28 36H54L37 14l-5 8 8 14H30l-9-15-10 15Z"/><path d="M38 22 48 36h-5l-6-10Z" fill="#cefa45"/></svg><span>EIGHT <br>FOREST</span></div>
@@ -40,7 +46,7 @@
 <div class="menu">
 <button class="big lime" data-action="story"><i data-icon="book"></i><span id="startLabel">ストーリーを始める</span><i data-icon="spark"></i></button>
 <button class="big" data-action="dash"><i data-icon="board"></i>スノーボード<i data-icon="spark"></i></button>
-<div class="sub"><button data-action="album"><i data-icon="album"></i>アルバム</button><button data-action="scores"><i data-icon="cup"></i>記録</button></div>
+<div class="sub"><button data-action="album"><i data-icon="album"></i>アルバム</button><button data-action="gifts"><i data-icon="gift"></i>ごほうび</button><button data-action="scores"><i data-icon="cup"></i>記録</button></div>
 </div></div>
 <button id="quote" data-action="talk"><span id="line">ほら、置いてくよ！</span><i data-icon="chat"></i></button>
 </section>
@@ -62,7 +68,10 @@
 <dialog id="modal" aria-labelledby="mTitle"><div id="inside"></div></dialog>
 <div role="status" id="toast"></div>
 </main>
-<script src="../assets/js/yatsumorin-game.js?v=2"></script>
-<script src="../assets/js/yatsumorin-snow.js?v=3"></script>
+<script src="../assets/js/yatsumorin-stories.js?v=1"></script>
+<script src="../assets/js/yatsumorin-game.js?v=3"></script>
+<script src="../assets/js/yatsumorin-play.js?v=1"></script>
+<script src="../assets/js/yatsumorin-gift.js?v=1"></script>
+<script src="../assets/js/yatsumorin-snow.js?v=4"></script>
 </body>
 </html>

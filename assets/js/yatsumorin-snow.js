@@ -167,7 +167,14 @@
      絵の用意
      ============================================================ */
   const IMG = {};
-  const FILE = { atlas: "game/snow-atlas", day: "game/snow-day", dusk: "game/snow-dusk", night: "game/snow-night", rider: "game/rider", chibi: "chibi" };
+  const FILE = {
+    atlas: "game/snow-atlas",
+    day: "game/snow-day",
+    dusk: "game/snow-dusk",
+    night: "game/snow-night",
+    riders: "game/riders",
+    legs: "chibi/legs-snow",
+  };
   let ready = null;
   const loadArt = () =>
     (ready ??= Promise.all(
@@ -177,7 +184,7 @@
             const i = new Image();
             i.onload = () => ok((IMG[k] = i));
             i.onerror = () => ok();
-            i.src = BASE + f + ".webp" + (k === "rider" || k === "chibi" ? "" : "?v=1");
+            i.src = BASE + f + ".webp" + (k === "riders" || k === "legs" ? "" : "?v=1");
           }),
       ),
     )
@@ -558,6 +565,10 @@
       bend: 0,
       bev: 0,
       wob: 0,
+      oops: 0,
+      yay: 0,
+      sit: 0,
+      tip: 0,
       piv: 0,
       grindT: 0,
       grindS: 0,
@@ -656,6 +667,8 @@
     if (r.comboT > 0 && (r.comboT -= dt) <= 0) r.combo = 1;
     if (st.starT > 0 && (st.starT -= dt) <= 0) st.starRow = 0;
     r.holdT += dt;
+    for (const k of ["oops", "yay", "sit"]) if (r[k] > 0 && (k !== "sit" || r.on)) r[k] = Math.max(0, r[k] - dt);
+    r.tip += ((r.on || r.spin ? 0 : clamp(r.vy / 1000, -0.34, 0.04)) - r.tip) * Math.min(1, dt * 9); // 空中で、板の先を上げる
 
     if (r.on) {
       const rail = r.on === "r";
@@ -876,6 +889,7 @@
       pop(T("おっとっと"), r.x, r.y - 100);
       r.v *= 0.75;
       r.wob = 0.7;
+      r.oops = 0.5;
       r.combo = 1;
     }
     return true;
@@ -902,6 +916,7 @@
     r.v *= 0.55;
     r.vx *= 0.6;
     r.wob = 1;
+    r.oops = 0.8;
     stop = 0.1;
     cam.shake = 15;
     flash("#ff5a6e", 0.3);
@@ -930,7 +945,11 @@
     r.base = r.ang;
     r.jumps = 2;
     puff(r.x, ground(r.x) + 10, 26, 420);
-    if (!saved) r.inv = 2.3;
+    if (!saved) {
+      r.inv = 2.3;
+      r.oops = 1.2;
+      r.sit = 0.75;
+    }
   }
   function smash(o, label = "バキッ") {
     o.gone = 1;
@@ -1105,6 +1124,7 @@
   }
   function fever() {
     r.tok = 0;
+    r.yay = 0.9;
     r.fever = CONF.fever;
     st.fevers++;
     chain(1);
@@ -1726,36 +1746,60 @@
     g.stroke();
   }
 
-  /* ── やつもりん：1枚の絵を横に細く切って、しゃがみ・しなりを付ける ── */
+  /* ── やつもりん：6つのポーズを、動きに合わせて切りかえる ──
+     game/riders.webp は 500×480 が6コマ（板の底の真ん中が、どのコマも (250,450) にある）。
+     横に細く切って描いて、しゃがみ・しなりも付ける */
+  const POSE = { land: [0, 0], grab: [1, 0], tuck: [2, 0], wow: [0, 1], sit: [1, 1], yay: [2, 1] };
+  const CW = 500;
+  const CH = 480;
+  const RU = 112 / 385; // 絵の1ドット → コースの長さ
   const RS = 2.4;
-  const RH = 108;
-  const RW = (520 / 444) * RH;
   const rc = document.createElement("canvas");
-  rc.width = Math.ceil((RW + 60) * RS);
-  rc.height = Math.ceil((RH + 40) * RS);
+  rc.width = Math.ceil((CW * RU + 40) * RS);
+  rc.height = Math.ceil((CH * RU + 40) * RS);
   const rg = rc.getContext("2d");
+  let posed = "land";
+  function choosePose() {
+    if (mode === "goal" || mode === "result") return "yay";
+    if (r.on) {
+      if (r.sit > 0) return "sit"; // 割れ目から放り出されて、しりもち
+      if (r.oops > 0) return "wow";
+      if (r.yay > 0) return "yay";
+      return r.on === "g" && (r.boost > 0 || r.fever > 0) ? "grab" : "land";
+    }
+    if (r.oops > 0) return "wow";
+    if (r.spin) return "tuck";
+    return r.air > 0.07 && r.vy < 150 ? "grab" : "land";
+  }
   function pose() {
-    const im = IMG.rider;
+    const im = IMG.riders;
     if (!im) return;
+    const k = choosePose();
+    if (k !== posed) {
+      posed = k;
+      r.crv += k === "tuck" ? 4 : 2; // 切りかわりを、体のばねでなじませる
+    }
+    const [cx, cy] = POSE[k];
     rg.setTransform(1, 0, 0, 1, 0, 0);
     rg.clearRect(0, 0, rc.width, rc.height);
-    rg.setTransform(RS, 0, 0, RS, 30 * RS, 36 * RS);
-    const c = r.cr;
+    rg.setTransform(RS, 0, 0, RS, 20 * RS, 34 * RS);
+    const soft = k === "tuck" || k === "sit" ? 0.45 : 1;
+    const c = r.cr * soft;
     const N = 12;
-    const H = 444;
-    for (let sy = 0; sy < H; sy += N) {
-      const t = sy / H;
-      const legs = t >= 0.6 && t < 0.8;
-      const y = t >= 0.8 ? t : legs ? 0.8 - (0.8 - t) * (1 - c) : t + 0.2 * c;
-      const h = (N / H) * (legs ? 1 - c : 1);
-      const up = Math.max(0, 0.8 - t);
-      const x = r.bend * up * up * 34 + Math.sin(clock * 13 - t * 5) * up * up * 2.2;
-      rg.drawImage(im, 0, sy, 520, Math.min(N + 1, H - sy), x, y * RH, RW, h * RH + 0.7);
+    const LEG = 68; // 足（ちぢむ所）の高さ。下は板とくつ、上は体
+    const KNEE = 362;
+    for (let sy = 0; sy < CH; sy += N) {
+      const legs = sy >= KNEE - LEG && sy < KNEE;
+      const y = sy >= KNEE ? sy : legs ? KNEE - (KNEE - sy) * (1 - c) : sy + LEG * c;
+      const h = N * (legs ? 1 - c : 1);
+      const up = Math.max(0, KNEE - sy) / 350;
+      const x = (r.bend * up * up * 34 + Math.sin(clock * 13 - (sy / CH) * 5) * up * up * 2.2) * soft;
+      rg.drawImage(im, cx * CW, cy * CH + sy, CW, Math.min(N + 1, CH - sy), x, y * RU, CW * RU, h * RU + 0.7);
     }
   }
   const ghosts = [];
   function person() {
-    const joy = mode === "goal" || mode === "result";
+    const joy = (mode === "goal" || mode === "result") && r.v < 90 && r.on;
     // 影
     const gr = ground(r.x);
     const far = clamp((gr - r.y) / 420, 0, 1);
@@ -1772,35 +1816,25 @@
       glow(r.x, r.y - 50, 150 + Math.sin(clock * 9) * 12, "226,255,110", 0.75 * k);
     }
     if (r.boost > 0) glow(r.x - 20, r.y - 40, 120, "255,255,255", 0.5);
-    if (joy && r.v < 90 && IMG.chibi && r.on) {
-      // ゴールしたら、こっちを向いてよろこぶ
-      const j = Math.abs(Math.sin(clock * 5)) * 16;
-      const h = 122;
-      g.save();
-      g.translate(r.x, r.y - j + 3);
-      g.rotate(Math.sin(clock * 5) * 0.05);
-      g.drawImage(IMG.chibi, (-h * 0.852) / 2, -h, h * 0.852, h);
-      g.restore();
-      return;
-    }
     pose();
-    const wob = Math.sin(clock * 26) * r.wob * 0.42;
+    const wob = joy ? Math.sin(clock * 5) * 0.05 : Math.sin(clock * 26) * r.wob * 0.42;
+    const hop = joy ? Math.abs(Math.sin(clock * 5)) * 16 : 0; // ゴールしたら、はねてよろこぶ
     const put = (x, y, ang, piv, a) => {
       g.save();
       g.globalAlpha = a;
       g.translate(x, y - 46 * piv);
       g.rotate(ang);
       g.translate(0, 46 * piv);
-      g.drawImage(rc, -RW / 2 - 30, -RH - 33, rc.width / RS, rc.height / RS);
+      g.drawImage(rc, -250 * RU - 20, -450 * RU - 34, rc.width / RS, rc.height / RS);
       g.restore();
     };
     if (r.fever > 0 || r.boost > 0) {
-      ghosts.push([r.x, r.y, r.ang, r.piv]);
+      ghosts.push([r.x, r.y, r.ang + r.tip, r.piv]);
       if (ghosts.length > 9) ghosts.shift();
       for (let i = 0; i < ghosts.length; i += 3) put(...ghosts[i], 0.12 + i * 0.022);
     } else ghosts.length = 0;
-    const blink = r.inv > 0 && Math.floor(clock * 15) % 2;
-    put(r.x, r.y + 2, r.ang + wob, r.piv, blink ? 0.4 : 1);
+    const blink = r.inv > 0 && mode === "run" && Math.floor(clock * 15) % 2;
+    put(r.x, r.y + 2 - hop, r.ang + r.tip + wob, r.piv, blink ? 0.4 : 1);
     if (r.shield) {
       g.save();
       g.translate(r.x, r.y - 48);
@@ -1821,14 +1855,17 @@
   }
   // リタイア：頭から雪にささる
   function stuck() {
-    if (!IMG.chibi) return;
-    const h = 128;
-    const gy = ground(r.x);
+    const im = IMG.legs;
+    if (!im) return;
+    const h = 118;
+    const w = (h * im.width) / im.height;
     const t = st.deadT || 0;
+    const k = Math.min(1, t / 0.14) + 0.2 * Math.sin(Math.min(1, t / 0.3) * Math.PI);
     g.save();
-    g.translate(r.x, gy + 34 + Math.max(0, 0.18 - t) * -300);
-    g.rotate(Math.PI + Math.sin(t * 14) * 0.16 * Math.max(0, 1 - t));
-    g.drawImage(IMG.chibi, (-h * 0.852) / 2, -h * 0.42, h * 0.852, h);
+    g.translate(r.x, ground(r.x) + 14);
+    g.rotate(Math.atan(slope(r.x)) * 0.6 + Math.sin(t * 15) * 0.13 * Math.max(0, 1 - t));
+    g.scale(k, k);
+    g.drawImage(im, -w / 2, -h * 0.94, w, h);
     g.restore();
   }
 
@@ -2217,6 +2254,9 @@
       `<div class="sd-info"><p class="sd-head">${T(goal ? "ゴール！" : "リタイア")}${goal ? "" : `<small>${T("あと @ m").replace("@", Math.max(1, Math.round((C.goal - r.x) / 10)))}</small>`}${score > old && old ? `<em>${T("自己ベスト！")}</em>` : ""}</p>` +
       `<p class="sd-pt"><b id="sdPt">0</b>pt</p>` +
       `<dl>${rows.map(([a, b]) => `<div><dt>${T(a)}</dt><dd${/♥/.test(b) ? ' class="h"' : ""}>${b}</dd></div>`).join("")}</dl>${medals(d, fresh)}` +
+      (fresh.length && MEDAL.every(([k]) => d["m_" + k])
+        ? `<button class="sd-new" data-action="gift" data-key="dash">${icon("gift")}${T("ごほうびの壁紙をもらう")}</button>`
+        : "") +
       (opened.length
         ? `<button class="sd-new" data-action="photo" data-key="${opened[opened.length - 1]}">${icon("album")}${T("アルバムに、新しい絵が入りました")}</button>`
         : "") +
@@ -2324,7 +2364,7 @@
     for (const i of ["sdCall", "sdSay", "sdZone", "sdCut", "sdTip"]) $(i).hidden = true;
     loadArt().then(() => {
       if (view !== "dash") return;
-      if (!IMG.atlas || !IMG.rider) {
+      if (!IMG.atlas || !IMG.riders) {
         ready = null;
         ui.innerHTML = `<div><p>${T("うまく読みこめませんでした。")}</p><button class="big lime" data-action="dash">${T("もう一度ためす")}</button></div>`;
         return;
@@ -2368,7 +2408,7 @@
     snd.hush();
     ui.hidden = false;
     ui.className = "sd-pause";
-    ui.innerHTML = `<h2>PAUSE</h2><p>${T("ちょっと、ひと休み。")}</p><button class="big lime" data-action="resume">${T("続ける")}</button><button class="sd-quit" data-action="home">${T("やめる")}</button>`;
+    ui.innerHTML = `<img class="nap" src="${art("c_nap")}" alt=""><h2>PAUSE</h2><p>${T("ちょっと、ひと休み。")}</p><button class="big lime" data-action="resume">${T("続ける")}</button><button class="sd-quit" data-action="home">${T("やめる")}</button>`;
     live(false);
   }
   function resumeRun() {

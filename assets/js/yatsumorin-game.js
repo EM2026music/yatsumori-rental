@@ -1,13 +1,15 @@
 /* ============================================================
    やつもりんと雪山へ！（pages/yatsumorin-game.html と simple版で共用）
    ------------------------------------------------------------
-   ・物語（セリフ・返事・結末）は「const story」と「const finales」。
-   ・文章の訳は、この下の TX に「"日本語": ["English", "繁體中文"]」で足す。
+   ・物語（セリフ・返事・結末）は、別のファイル yatsumorin-stories.js。5つの中からランダム。
+   ・物語の中の小さなゲーム（さがす・じゃんけん・線を引く など）は yatsumorin-play.js。
+   ・クリアのごほうびの壁紙は yatsumorin-gift.js。
+   ・スノーボードのゲームは yatsumorin-snow.js。
+   ・ボタンなどの文章の訳は、この下の TX に「"日本語": ["English", "繁體中文"]」で足す。
    ・言葉は、サイトで選んだもの（localStorage の yatsumori:lang）に合わせる。
      遊び方（？）の画面でも変えられる。
-   ・絵は assets/img/yatsumorin-profile/ と、その中の game/ にある。
+   ・絵は assets/img/yatsumorin-profile/ と、その中の game/・story/ にある。
    ・続き・アルバム・スコアは localStorage の snowDays1 に入る。
-   ・スノーボードのゲームは、別のファイル assets/js/yatsumorin-snow.js。
    ============================================================ */
 "use strict";
 const BASE = document.currentScript.src.replace(/js\/[^/]*$/, "img/yatsumorin-profile/");
@@ -18,13 +20,11 @@ const FILES = {
   sunset: "sunset",
   cover: "game/cover",
   logo: "game/logo",
-  rider: "game/rider",
   ride: "slide2",
   rental: "rental",
   gear: "gear",
   kv: "kv",
   dusk: "dusk",
-  chibi: "chibi",
   kv_f: "kv_f",
   night_f: "game/night_f",
   night_m: "game/night_m",
@@ -32,6 +32,46 @@ const FILES = {
   snowman: "snowman",
   hanami: "hanami",
   tanabata: "tanabata",
+  cover_f: "story/cover_f",
+  sunset_f: "story/sunset_f",
+  rental_n: "story/rental_n",
+  cover_n: "story/cover_n",
+  lodge_n: "story/lodge_n",
+  sunset_n: "story/sunset_n",
+  lodge_f: "story/lodge_f",
+  lodge_storm: "story/lodge_storm",
+  rental_storm: "story/rental_storm",
+  lodge_dark: "story/lodge_dark",
+  lodge_lamp: "story/lodge_lamp",
+  stove: "story/stove",
+  juhyo: "story/juhyo",
+  moko: "story/moko",
+  moko_scarf: "story/moko_scarf",
+  ebi: "story/ebi",
+  slope: "story/slope",
+  onsen: "story/onsen",
+  kokeshi: "story/kokeshi",
+  cg_found: "story/cg_found",
+  cg_storm: "story/cg_storm",
+  cg_hush: "story/cg_hush",
+  cg_half: "story/cg_half",
+  cg_promise: "story/cg_promise",
+  stand_d: "story/stand_d",
+  stand_n: "story/stand_n",
+  stand_w: "story/stand_w",
+  face: "story/face",
+  face_d: "story/face_d",
+  face_n: "story/face_n",
+  face_w: "story/face_w",
+  riders: "game/riders",
+  legs: "chibi/legs-snow",
+  c_ride: "chibi/ride",
+  c_nap: "chibi/nap",
+  c_snowman: "chibi/snowman",
+  c_ball: "chibi/ball",
+  c_cocoa: "chibi/cocoa",
+  c_hi: "chibi/hi",
+  c_stars: "chibi/stars",
   g_cabin: "gondola-cabin",
   g_lime: "gondola-lime",
   g_teal: "gondola-teal",
@@ -101,15 +141,18 @@ const TX = {
   スコア: ["Score", "分數"],
   "@位": ["@", "第@名"],
   "まだ記録がありません。<br>星を集めてゲレンデを滑ろう！": ["No records yet.<br>Hit the slopes and collect some stars!", "還沒有紀錄。<br>去雪場收集星星吧！"],
-  エンディング: ["Endings", "結局"],
   スノーボードで遊ぶ: ["Play the snowboard game", "玩單板滑雪"],
   // 遊び方
   ストーリー: ["Story", "故事"],
-  "やつもりんと過ごす雪山の一日。画面を押すと、セリフが進みます。返事を選ぶと、その場で反応が返ってきます。やつもりんの話を覚えていると、いいことがあるかも。結末は3つ。途中でやめても、その場面の最初から続けられます。":
+  "やつもりんと過ごす雪山の一日。お話は5つあって、始めるたびにランダムで変わります。画面を押すと、セリフが進みます。返事を選ぶと、その場で反応が返ってきます。やつもりんの話を覚えていると、いいことがあるかも。結末は、それぞれ3つ。途中でやめても、その場面の最初から続けられます。":
     [
-      "A day in the snow with Yatsumorin. Tap the screen to move the conversation along, and choose your replies to see how she reacts. Good things may happen if you remember what she says. There are three endings. If you stop partway, you can pick up again from the start of that scene.",
-      "和 Yatsumorin 一起度過的雪山一天。點一下畫面，對話就會前進。選擇回答後，她會馬上有反應。記住她說的話，也許會有好事發生。結局共有3種。中途離開的話，可以從那個場景的開頭繼續。",
+      "A day in the snow with Yatsumorin. There are five stories, and a random one starts each time. Tap the screen to move the conversation along, and choose your replies to see how she reacts. Good things may happen if you remember what she says. Each story has three endings. If you stop partway, you can pick up again from the start of that scene.",
+      "和 Yatsumorin 一起度過的雪山一天。故事共有5個，每次開始都會隨機出現。點一下畫面，對話就會前進。選擇回答後，她會馬上有反應。記住她說的話，也許會有好事發生。每個故事各有3種結局。中途離開的話，可以從那個場景的開頭繼續。",
     ],
+  "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。": [
+    "Finish a story to get a phone wallpaper. See all five for a special one, and collect all three snowboard medals for a home-screen wallpaper.",
+    "把故事看完，就能得到一張手機桌布。5個全部看完，會有特別的一張。集滿3個單板滑雪獎章，還能得到主畫面用的桌布。",
+  ],
   "山頂から温泉街まで、1分ちょっとで滑りおりるゲーム。画面をタップ、またはスペースキーでジャンプ。空中でもう一度押すと2段ジャンプ、長く押すとくるっと回ります。岩や丸太はよけて、モンスターは上からふんづけよう。「8」のメダルを8つ集めると、フィーバー。ハートが3つなくなると終わりです。":
     [
       "Ride from the summit to the onsen town in a little over a minute. Tap the screen or press Space to jump. Press again in mid-air for a double jump, or hold to flip. Dodge the rocks and logs, and stomp the monsters from above. Collect eight “8” medals to start FEVER. The run ends when you lose all three hearts.",
@@ -128,168 +171,15 @@ const TX = {
   // 会話の画面
   やつもりん: ["Yatsumorin", "Yatsumorin"],
   絆: ["Bond", "羈絆"],
-  レンタルショップ: ["Rental shop", "租借店"],
-  板の作業台: ["Workbench", "雪板工作檯"],
-  ロープウェイ乗り場: ["Ropeway station", "纜車站"],
-  山頂: ["The summit", "山頂"],
-  白樺コース: ["Birch course", "白樺雪道"],
-  山小屋のテラス: ["Lodge terrace", "山屋露台"],
-  帰り道の前: ["Before heading home", "回家之前"],
-  星の見える丘: ["Stargazing hill", "看得見星星的山丘"],
-  // 1 待ち合わせ
-  "……遅い。": ["…You're late.", "……好慢。"],
-  "って、まだ約束の10分前か。\nわたしが早すぎただけ。": [
-    "Oh. It's still ten minutes early.\nI'm just way too early.",
-    "咦，離約定的時間還有10分鐘。\n是我來得太早了。",
-  ],
-  "べつに、楽しみで早起きしたとかじゃないから。": ["It's not like I got up early because I was excited or anything.", "我才不是因為太期待才早起的。"],
-  "楽しみで、早く来ちゃった": ["I was excited, so I came early", "太期待，就提早來了"],
-  "……ふーん。\nじゃあ、おそろいじゃん。": ["…Huh.\nThen we match.", "……哼嗯。\n那我們一樣嘛。"],
-  "待たせて、ごめん": ["Sorry to keep you waiting", "抱歉，讓妳久等了"],
-  "謝らなくていいってば。\n……来てくれたなら、それで。": ["You don't have to apologize.\n…You came. That's enough.", "就說不用道歉了啦。\n……你有來，就夠了。"],
-  "あと10分、寝てくる": ["I'll go nap for ten more minutes", "那我再去睡10分鐘"],
-  "ちょっと！　帰ろうとしないで。\n……冗談、だよね？": ["Hey! Don't you dare leave.\n…You're joking, right?", "喂！不要回去啦。\n……你是開玩笑的吧？"],
   // 2 ブーツ
-  "はい、ブーツ。\nはいたら、かかとを床にトントンして。": [
-    "Here, your boots.\nPut them on, then tap your heels on the floor.",
-    "來，你的雪靴。\n穿上後，用腳跟在地板上敲幾下。",
-  ],
   トントン: ["Tap, tap", "叩叩"],
-  "そう、上手。\nかかとが浮かなければ、合格。": ["Yeah, like that.\nIf your heels don't lift, you pass.", "對，很好。\n腳跟不會浮起來就合格。"],
-  "きつくない？　正直に言って。": ["Too tight? Be honest.", "會不會太緊？老實說。"],
-  "右だけ、ちょっと痛い": ["Just the right one hurts a little", "只有右腳有點痛"],
-  "言ってくれてよかった。\nがまんすると、一日だいなしだから。": [
-    "Glad you said so.\nPutting up with it ruins the whole day.",
-    "還好你有說。\n硬忍的話，一整天都會毀掉。",
-  ],
-  "こっちの一足は？　……ぴったり？\nふふ、さすがわたし。": ["How about this pair? …Perfect?\nHeh. I'm good.", "這雙呢？……剛剛好？\n呵呵，不愧是我。"],
-  "緊張して、よくわからない": ["I'm too nervous to tell", "太緊張了，感覺不出來"],
-  "じゃあ、一回座ろ。深呼吸。": ["Then let's sit down. Deep breath.", "那先坐下來。深呼吸。"],
-  "……わたしも初日、左右逆にはいたし。\n内緒ね。": [
-    "…On my first day, I put them on the wrong feet.\nThat's a secret, okay?",
-    "……我第一天也把左右穿反了。\n要保密喔。",
-  ],
-  "だ、大丈夫……たぶん": ["I-I'm fine… probably", "沒、沒問題……大概"],
-  "今の「たぶん」、聞こえたから。\nほら、もう一回見せて。": [
-    "I heard that “probably.”\nCome on, show me again.",
-    "剛剛那句「大概」，我聽到了。\n來，再讓我看一次。",
-  ],
-  // 3 板
-  "見て。これ、わたしの板。\n「8」が入ってるの。": ["Look. This is my board.\nIt has an “8” on it.", "你看。這是我的板子。\n上面有「8」喔。"],
-  "昨日の夜、みがいといた。\n……きみの分も。": ["I polished it last night.\n…Yours, too.", "昨天晚上保養好了。\n……你的也是。"],
-  "ひとつだけ覚えて。\n板をつけるのは、前の足から。": ["Just remember one thing.\nStrap in your front foot first.", "只要記住一件事。\n穿板要從前腳開始。"],
-  "前の足から、だね": ["Front foot first, got it", "從前腳開始，對吧"],
-  "そう。\n……ちゃんと聞いてるじゃん。": ["Right.\n…So you do listen.", "對。\n……你有認真聽嘛。"],
-  きれいな板だね: ["That's a beautiful board", "好漂亮的板子"],
-  "でしょ。毎日、手入れしてるから。": ["Right? I take care of it every day.", "對吧。我每天都有保養。"],
-  "……前の足から、だからね？": ["…Front foot first, okay?", "……要從前腳開始喔，知道嗎？"],
-  // 4 ロープウェイ
-  "静かでしょ。\nこの時間、けっこう好き。": ["Quiet, isn't it?\nI kind of like this time of day.", "很安靜吧。\n這個時間，我還滿喜歡的。"],
-  "帰りは、ココア飲も。\nわたしのは、マシュマロ三つ。": [
-    "Let's have cocoa on the way back.\nThree marshmallows in mine.",
-    "回來的時候，喝熱可可吧。\n我的要三顆棉花糖。",
-  ],
-  "二つじゃ足りないし、四つだとあふれるの。\n……なに笑ってるの。": [
-    "Two isn't enough, and four overflows.\n…What are you laughing at?",
-    "兩顆不夠，四顆會滿出來。\n……你在笑什麼。",
-  ],
-  "ね、あの山のてっぺん。\n何の形に見える？": ["Hey, the top of that mountain.\nWhat does it look like to you?", "欸，那座山的山頂。\n你覺得像什麼？"],
-  やつもりんの帽子: ["Your hat, Yatsumorin", "Yatsumorin 的帽子"],
-  "ほんとだ、ポンポンまである。": ["You're right. It even has the pom-pom.", "真的耶，連毛球都有。"],
-  "……わたしの帽子、\nそんなに見てたの？": ["…Were you really looking\nat my hat that much?", "……我的帽子，\n你看得那麼仔細啊？"],
-  "おにぎり。お腹すいた": ["A rice ball. I'm hungry", "飯糰。我餓了"],
-  "あはは！　もう？\n……あとで、わたしの半分あげる。": ["Ahaha! Already?\n…I'll give you half of mine later.", "啊哈哈！已經餓了？\n……等一下，我的分你一半。"],
-  ただの山: ["Just a mountain", "就是一座山"],
-  "夢がないなあ。\n……もう一回、よく見て。": ["No imagination at all.\n…Look again. Properly.", "真沒想像力。\n……再仔細看一次。"],
-  // 5 山頂
-  "着いた。\n……ね、来てよかったでしょ。": ["We're here.\n…See? Glad you came, right?", "到了。\n……欸，有來真好吧？"],
-  "鼻、赤いよ。\n……わたしも？　うそ。": ["Your nose is red.\n…Mine too? No way.", "你的鼻子好紅。\n……我也是？騙人。"],
-  "じゃあ準備。\n板は、どっちの足からつけるんだっけ？": ["Okay, let's gear up.\nWhich foot do you strap in first?", "那來準備吧。\n穿板是從哪隻腳開始？"],
-  うしろの足から: ["The back foot", "從後腳"],
-  "逆。前の足から。\n……ほら、つかまっていいから。": ["Other way. Front foot first.\n…Here, you can hold on to me.", "相反。從前腳開始。\n……來，你可以扶著我。"],
-  前の足から: ["The front foot", "從前腳"],
-  "正解。\n……言ったこと、覚えてたんだ。": ["Correct.\n…You remembered what I said.", "答對了。\n……我說的話，你有記得。"],
-  "べつに、うれしくないけど。": ["Not that I'm happy about it.", "我才沒有很開心。"],
-  "両足、いっぺんに": ["Both at once", "兩腳一起"],
-  "それ、転ぶやつ。\nちょっと見てみたいけど。……前の足から、ね。": [
-    "That's how you fall over.\nI'd kind of like to see it. …Front foot first, okay?",
-    "那樣會跌倒啦。\n雖然我有點想看。……從前腳開始喔。",
-  ],
-  // 6 はじめの一本
-  "転びそうになったら、手はグー。\nあと、足もとじゃなくて、前を見て。": [
-    "If you're about to fall, make fists.\nAnd look ahead, not at your feet.",
-    "快跌倒的時候，手要握拳。\n還有，不要看腳下，要看前面。",
-  ],
-  "あの青い旗まで。\n……どうする？": ["Down to that blue flag.\n…How do you want to do it?", "滑到那支藍色旗子。\n……你想怎麼滑？"],
-  "隣で、一緒に滑ってほしい": ["Ride beside me", "想要妳在旁邊一起滑"],
-  "し、しょうがないな。\n……ちょっとだけ、手かしてあげる。": [
-    "F-fine, if I have to.\n…I'll hold your hand. Just a little.",
-    "真、真拿你沒辦法。\n……手借你一下下喔。",
-  ],
-  "……ほら。もう、離してるよ。\n気づかなかった？": ["…See? I already let go.\nDidn't you notice?", "……你看。我早就放手了。\n你沒發現嗎？"],
-  ひとりで行ってみる: ["I'll try it on my own", "我自己滑滑看"],
-  "いいね、その顔。\n……行っておいで。": ["I like that look.\n…Go on, then.", "不錯嘛，這個表情。\n……去吧。"],
-  "三回転んで、四回立った。\n見てたよ、ぜんぶ。": ["You fell three times and got up four.\nI saw it all.", "跌倒三次，站起來四次。\n我全都看到了喔。"],
   // 7 お手本
-  "だいぶ慣れてきたね。\nじゃあ、お手本見せてあげる。": [
-    "You're getting the hang of it.\nOkay, let me show you how it's done.",
-    "你滑得越來越順了。\n那我示範給你看。",
-  ],
-  "いくよ。\n……ちゃんと、見ててよ？": ["Here I go.\n…Make sure you watch, okay?", "要滑囉。\n……要好好看著喔？"],
   "ほら、こうやって――": ["See? Like this—", "看，像這樣——"],
   "ぼふっ！": ["POOF!", "噗！"],
-  "だまって、手を貸す": ["Quietly offer a hand", "默默伸出手"],
-  "……ありがと。": ["…Thanks.", "……謝謝。"],
-  "朝は、わたしが教える側だったのに。\n……変なの。": ["This morning, I was the one teaching you.\n…Weird.", "早上明明是我在教你的。\n……好奇怪。"],
-  見てなかったことにする: ["Pretend you didn't see", "當作沒看到"],
-  "……そういうの、\nやさしいって言うんだよ。": ["…You know,\nthat's what people call kind.", "……這種的，\n就叫做溫柔喔。"],
-  "たぶん。": ["Probably.", "大概吧。"],
-  笑ってしまう: ["Burst out laughing", "忍不住笑出來"],
-  "わ、笑うなー！": ["D-don't laugh!", "不、不准笑啦！"],
-  "……もう。\nでも、その顔が見られたから、いいや。": ["…Geez.\nBut I got to see you smile, so it's fine.", "……真是的。\n不過能看到你笑，就算了。"],
-  // 8 テラス
-  "あー、滑った、滑った。\n……足、ぷるぷるしてない？": ["Ahh, what a day of riding.\n…Aren't your legs shaking?", "啊，滑得好過癮。\n……你的腳有沒有在發抖？"],
-  "おかわりのココア、買ってきてくれるの？": ["You're getting me another cocoa?", "你要幫我再買一杯熱可可嗎？"],
-  "じゃあ……わたしの、覚えてる？": ["Then… do you remember how I like mine?", "那……我喜歡的口味，你記得嗎？"],
-  マシュマロ二つ: ["Two marshmallows", "兩顆棉花糖"],
-  "おしい。\n……でも、きみの一個もらうから、いい。": ["So close.\n…But I'll take one of yours, so it's fine.", "可惜。\n……不過我會拿走你的一顆，沒關係。"],
-  マシュマロ三つ: ["Three marshmallows", "三顆棉花糖"],
-  "……三つ。\nちゃんと三つ、のってる。": ["…Three.\nThere really are three.", "……三顆。\n真的有三顆。"],
-  "朝の話、覚えてたんだ。\n……ずるいよ、そういうの。": [
-    "You remembered what I said this morning.\n…That's not fair.",
-    "早上說的話，你還記得啊。\n……這樣太犯規了啦。",
-  ],
-  にがいコーヒー: ["Bitter coffee", "苦咖啡"],
-  "にっがい！\n……わざとでしょ。": ["So bitter!\n…You did that on purpose.", "好苦！\n……你是故意的吧。"],
   // 結末
-  また明日: ["See You Tomorrow", "明天見"],
-  ふたりの足あと: ["Two Sets of Footprints", "兩人的腳印"],
-  "今日は、おつかれさま。": ["Good work today.", "今天辛苦了。"],
-  "……次は、もうちょっと、\nわたしの話も覚えててよね。": ["…Next time, try to remember\na bit more of what I say, okay?", "……下次，\n也要多記得我說的話喔。"],
-  "また明日。待ってるから。\n寝坊、しないで。": ["See you tomorrow. I'll be waiting.\nDon't oversleep.", "明天見。我會等你。\n不要睡過頭。"],
-  "ね、あそこ。\n足あと、ずっと並んでる。": ["Hey, look over there.\nOur footprints, side by side the whole way.", "欸，你看那邊。\n腳印一直並排著。"],
-  "朝は、ばらばらだったのにね。": ["They were all over the place this morning.", "早上明明還各走各的。"],
-  "来年も、同じ所に並べに来よ。\n……約束。": [
-    "Let's come back next year and line them up again.\n…Promise.",
-    "明年也來同一個地方，再並排走一次吧。\n……約好了。",
-  ],
-  "しーっ。\n……空、見て。": ["Shh.\n…Look up.", "噓。\n……看天空。"],
   "次、流れるよ。\n見えたら、どこでもいいから押して。": ["Another one's coming.\nWhen you see it, tap anywhere.", "下一顆要來了。\n看到的時候，按哪裡都可以。"],
   "いま！": ["Now!", "就是現在！"],
   "まだ、まだ。\n……空、見てて。": ["Not yet.\n…Keep watching the sky.", "還沒，還沒。\n……看著天空。"],
-  "間に合った？　お願いごと。": ["Did you make it in time? Your wish.", "來得及嗎？許願。"],
-  "わたしはね……\n次の冬も、きみとここに来られますように。": [
-    "As for me…\nI wished to come here with you again next winter.",
-    "我啊……\n希望下個冬天，也能和你一起來這裡。",
-  ],
-  "……言ったら、叶わないんだっけ。\nじゃあ、忘れて。": [
-    "…It won't come true if you say it, right?\nThen forget it.",
-    "……說出來就不會實現了，對吧。\n那你忘掉吧。",
-  ],
-  "……やっぱり、覚えてて。": ["…Actually, remember it.", "……還是，記得好了。"],
-  "……今の、見えた？": ["…Did you see that one?", "……剛剛的，你看到了嗎？"],
-  "だいじょうぶ。\nきみの分も、わたしがお願いしといた。": ["Don't worry.\nI made a wish for you, too.", "沒關係。\n你的份，我也一起許了。"],
-  "次の冬も、\nきみとここに来られますように、って。": ["That I can come here\nwith you again next winter.", "希望下個冬天，\n也能和你一起來這裡。"],
   "今日、仲よくなれた返事": ["Answers that brought you closer", "今天拉近距離的回答"],
   "次は、見つかるかも。": ["Maybe next time.", "下次也許會找到。"],
   "やつもりんの話を、ちゃんと覚えていてくれました。": ["You really did remember what Yatsumorin told you.", "Yatsumorin 說的話，你都好好記住了。"],
@@ -297,11 +187,26 @@ const TX = {
     "Hint: remember what Yatsumorin says, and the ending changes.",
     "提示：記住 Yatsumorin 說的話，結局就會改變。",
   ],
-  "もう一度、朝から": ["Start again from the morning", "從早晨再來一次"],
   アルバムを見る: ["View album", "看相簿"],
   // スノーボード
   "スノーボードコース。画面タップかスペースでジャンプ": ["Snowboard course. Tap the screen or press Space to jump", "單板滑雪賽道。點畫面或按空白鍵跳躍"],
   一時停止: ["Pause", "暫停"],
+  // 5つの話
+  今日のお話: ["Today's story", "今天的故事"],
+  ちがうお話を見る: ["See another story", "看別的故事"],
+  "もう一度、最初から": ["Replay this story", "從頭再看一次"],
+  "お話　@ / 5": ["Stories  @ / 5", "故事　@ / 5"],
+  "このお話の結末　@ / 3": ["Endings in this story  @ / 3", "這個故事的結局　@ / 3"],
+  もう一度見る: ["Replay", "再看一次"],
+  まだ見ていないお話: ["A story you haven't seen", "還沒看過的故事"],
+  "ストーリーを始めると、ランダムで出てきます。": ["Start the story to see one at random.", "開始故事後，會隨機出現。"],
+  // ごほうび
+  ごほうび: ["Rewards", "獎勵"],
+  ごほうびの壁紙: ["Reward wallpapers", "獎勵桌布"],
+  ごほうびの壁紙をもらう: ["Get your wallpaper", "領取獎勵桌布"],
+  ごほうびの壁紙を見る: ["View wallpaper", "看獎勵桌布"],
+  "5つ全部見た、特別なごほうび": ["All five seen: a special reward", "5個全看完的特別獎勵"],
+  このお話の壁紙を見る: ["View this story's wallpaper", "看這個故事的桌布"],
 };
 
 const LANG = (() => {
@@ -314,10 +219,11 @@ const LANG = (() => {
   return ["en", "zh"].includes(q || saved) ? q || saved : "ja";
 })();
 document.documentElement.lang = { ja: "ja", en: "en", zh: "zh-Hant" }[LANG];
-const T = (s) => {
-  const o = LANG === "ja" ? s : (TX[s]?.[LANG === "en" ? 0 : 1] ?? s);
-  return LANG === "en" ? o.replace(/…(?=[\w])/g, "…\u2060") : o; // 「…」のあとで改行しない
-};
+const glue = (s) => (LANG === "en" ? s.replace(/…(?=[\w])/g, "…\u2060") : s); // 「…」のあとで改行しない
+const T = (s) => glue(LANG === "ja" ? s : (TX[s]?.[LANG === "en" ? 0 : 1] ?? s));
+// 日英繁を、ならべて書いた文
+const L = (ja, en, zh) => glue(LANG === "en" ? en : LANG === "zh" ? zh : ja);
+const STORIES = YATSUMORI_STORIES(L);
 // 物語やアルバムのデータを、まるごと訳す
 const TT = (x) =>
   typeof x === "string"
@@ -346,8 +252,11 @@ const load = (k) =>
   }));
 addEventListener("load", async () => {
   if (navigator.connection?.saveData) return;
-  for (const k of ["lodge", "rental", "gear", "stand", "mountain", "kv_f", "ride", "chibi", "cover", "dusk", "sunset", "night", "night_f", "night_m", "rider"])
-    await load(k);
+  // つぎに始まる話の絵から、順に読んでおく
+  const s = storyOf(memory.save?.id || upNext());
+  await load("c_" + s.chibi);
+  for (const x of [...s.scenes.slice(memory.save?.part || 0), ...s.finales]) for (const k of keysOf(x)) await load(k);
+  for (const k of ["riders", "legs"]) await load(k);
 });
 
 const $ = (id) => document.getElementById(id);
@@ -366,6 +275,8 @@ const icons = {
   pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
   heart: '<path fill="currentColor" d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/>',
   star: '<path fill="currentColor" d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5L6 21l1-7-5-5 7-1Z"/>',
+  gift: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20v4H2ZM12 9v12M12 9C8 9 6 7 7 4.500 8 2.500 12 4 12 9ZM12 9c4 0 6-2 5-4.500-1-2-5-.5-5 4.500"/>',
+  again: '<path d="M4 12a8 8 0 1 0 2.500-5.800L3 9M3 3v6h6"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
   mute: '<path d="M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m0-5-5 5"/>',
   audio: '<path d="M3 9h4l5-5v16l-5-5H3Zm13 0q3 3 0 6m3-10q6 7 0 14"/>',
@@ -377,12 +288,19 @@ const icon = (k) =>
 document.querySelectorAll("[data-icon]").forEach((n) => (n.innerHTML = icon(n.dataset.icon)));
 $("caught").innerHTML = icon("star");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-// runs＝スノーボードの記録 [点, 日付, ランク]、dash＝スノーボードのメダルと案内の表示ずみ
-let memory = { pictures: [], runs: [], dash: {}, ends: [], save: null };
+// runs＝スノーボードの記録 [点, 日付, ランク]、dash＝スノーボードのメダルと案内の表示ずみ、
+// clear＝見た結末 {話: [0,1,2]}、bag＝これから出る話の順番、last＝最後に出た話、got＝ひらいた壁紙
+let memory = { pictures: [], runs: [], dash: {}, clear: {}, bag: [], last: "", got: [], save: null };
 try {
   Object.assign(memory, JSON.parse(localStorage.getItem("snowDays1")));
 } catch {}
-if (memory.save?.v !== 2) memory.save = null; // 前の話の続きは、新しい話では使えない
+// こわれた記録があっても、止まらないように
+for (const k of ["pictures", "runs", "bag", "got"]) if (!Array.isArray(memory[k])) memory[k] = [];
+for (const k of ["dash", "clear"]) if (typeof memory[k] !== "object" || !memory[k]) memory[k] = {};
+if (memory.ends?.length) memory.clear.first = [...new Set([...(memory.clear.first || []), ...memory.ends])]; // 話が1つだったころの記録
+delete memory.ends;
+if (memory.save?.v === 2) memory.save = { ...memory.save, v: 3, id: "first", vars: {} };
+if (memory.save?.v !== 3 || !STORIES.some((s) => s.id === memory.save.id)) memory.save = null;
 function persist() {
   try {
     localStorage.setItem("snowDays1", JSON.stringify(memory));
@@ -391,7 +309,7 @@ function persist() {
   }
 }
 function unlock(k) {
-  if (memory.pictures.includes(k)) return false;
+  if (!k || memory.pictures.includes(k)) return false;
   memory.pictures.push(k);
   persist();
   return true;
@@ -414,6 +332,24 @@ function fx(freq = 710, end = 940, seconds = 0.09) {
   o.start();
   o.stop(t + seconds);
 }
+const SE = {
+  bell() {
+    fx(1760, 1740, 0.5);
+    setTimeout(() => fx(2637, 2620, 0.7), 90);
+  },
+  up() {
+    [784, 988, 1319].forEach((f, i) => setTimeout(() => fx(f, f * 1.01, 0.32), i * 80));
+  },
+  down() {
+    fx(420, 48, 0.7);
+  },
+  pop() {
+    fx(420, 980, 0.14);
+  },
+  soft() {
+    fx(190, 90, 0.14);
+  },
+};
 function updateAudio() {
   $("sound").innerHTML = icon(sound ? "audio" : "mute");
   $("sound").setAttribute("aria-pressed", sound);
@@ -446,13 +382,44 @@ for (let i = 0; i < 56; i++) {
 }
 // 人物だけを切り分けた前景。ゴンドラや流れ星が、やつもりんの後ろを通る
 const FRONT = { kv: "kv_f", night: "night_f" };
+// スマホで、絵の左右どこを見せるか（0＝左はし、100＝右はし）
+const FOCUS = {
+  night: 34,
+  lodge: 59,
+  cover: 78,
+  ride: 58,
+  sunset: 51,
+  rental: 80,
+  kv: 70,
+  dusk: 71,
+  gear: 62,
+  lodge_storm: 59,
+  lodge_dark: 59,
+  lodge_lamp: 59,
+  rental_storm: 80,
+  kokeshi: 22,
+  onsen: 40,
+  cover_f: 78,
+  cover_n: 78,
+  sunset_f: 51,
+  sunset_n: 51,
+  lodge_n: 59,
+  lodge_f: 59,
+  rental_n: 80,
+  night_f: 34,
+  kv_f: 70,
+};
+const INDOOR = ["lodge", "rental", "gear", "lodge_storm", "rental_storm", "lodge_dark", "lodge_lamp", "stove", "slope", "kokeshi"];
 let zooms = [];
-function scene(k) {
+// k＝絵、front＝手前の人物、cg＝見せ場のたて長の絵（横長の画面では右に大きく出し、左に会話を出す）
+// zoom＝[横%, たて%, 倍率]：その場所に寄る
+function scene(k, { front = FRONT[k], focus, cg = false, zoom } = {}) {
   const img = $("scene"),
     path = art(k),
     story = view === "story",
-    old = img.getAttribute("src");
-  if (old && old !== path && story && !calm) {
+    old = img.getAttribute("src"),
+    was = $("world").classList.contains("cg");
+  if (old && old !== path && story && !calm && !cg && !was) {
     const g = img.cloneNode();
     g.id = "";
     g.className = "ghost";
@@ -460,19 +427,26 @@ function scene(k) {
     g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 480 }).onfinish = () => g.remove();
   }
   if (old !== path) img.src = path;
-  const focus = ({ night: 34, lodge: 59, cover: 78, ride: 58, sunset: 51, rental: 80, kv: 70, dusk: 71, gear: 62 }[k] || 50) + "%",
-    f = story && FRONT[k];
+  $("world").classList.toggle("cg", cg);
+  $("world").dataset.cg = cg ? k : "";
+  $("world").dataset.pic = k;
+  const f = story && (cg ? k : front),
+    at = (focus ?? FOCUS[front] ?? FOCUS[k] ?? 50) + "%";
   for (const n of [img, $("front"), $("mid")]) {
-    n.style.setProperty("--focus", focus);
-    n.style.objectPosition = story ? "var(--focus) 36%" : "";
+    n.style.setProperty("--focus", n === $("front") ? (FOCUS[front] ?? FOCUS[k] ?? 50) + "%" : at);
+    n.style.objectPosition = story && !cg ? "var(--focus) 36%" : "";
   }
+  const fresh = $("front").hidden || $("front").getAttribute("src") !== (f && art(f));
   $("front").hidden = !f;
   if (f) $("front").src = art(f);
-  $("snow").hidden = ["lodge", "rental", "gear"].includes(k) || view === "dash";
+  if (f && fresh && story && !calm && !FRONT[k] && !cg) $("front").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 });
+  $("snow").hidden = INDOOR.includes(k) || cg || view === "dash";
   zooms.forEach((a) => a.cancel());
   zooms = [];
-  img.style.transformOrigin = "";
-  if (story && !calm)
+  img.style.transformOrigin = zoom ? zoom[0] + "% " + zoom[1] + "%" : "";
+  img.style.scale = zoom?.[2] || "";
+  $("front").style.transformOrigin = "";
+  if (story && !calm && !cg)
     zooms = [img, $("front"), $("mid")].map((n) =>
       n.animate([{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 9000, easing: "ease-out" }),
     );
@@ -498,6 +472,7 @@ function show(v) {
   $("homeBtn").hidden = v === "home";
   $("startLabel").textContent = memory.save ? T("つづきから") : T("ストーリーを始める");
   if (v !== "story") scene(v === "home" ? "kv" : "mountain");
+  if (v === "home") window.giftDot?.();
   if (v === "dash") setupRun();
 }
 const lines = TT([
@@ -517,6 +492,39 @@ const photos = TT({
   ride: ["はじめの一本", "一緒に滑る"],
   cover: ["……見た？", "お手本を見せてもらう"],
   dusk: ["夕方のベンチ", "夕方まで一緒に過ごす"],
+  promise: [
+    L("小指の約束", "Pinky promise", "打勾勾"),
+    L("「はじめての雪山」で、話を覚えておく", "Remember what she says in “First Day on the Snow”", "在「第一次的雪山」記住她說的話"),
+    "cg_promise",
+  ],
+  found: [L("見つけた「8」", "Found the 8!", "找到「8」了"), L("「8をさがせ」を見る", "See “Where's My 8?”", "看「尋找「8」」"), "cg_found"],
+  storm: [L("ストーブの部屋で", "By the wood stove", "在暖爐房"), L("「ふぶきの日」を見る", "See “Snowed In”", "看「暴風雪的日子」"), "cg_storm"],
+  lodge_lamp: [
+    L("停電の日", "The blackout", "停電那天"),
+    L("「ふぶきの日」でランタンをさがす", "Find the lantern in “Snowed In”", "在「暴風雪的日子」找到提燈"),
+  ],
+  moko: [
+    L("いちばん小さい樹氷", "The littlest snow monster", "最小的樹冰"),
+    L("「樹氷のひみつ」で名前をつける", "Name it in “The Snow Monsters' Secret”", "在「樹冰的祕密」取名字"),
+    "moko_scarf",
+  ],
+  hush: [
+    L("夜明けのひみつ", "A secret at dawn", "黎明的祕密"),
+    L("「樹氷のひみつ」で、話を覚えておく", "Remember what she says in “The Snow Monsters' Secret”", "在「樹冰的祕密」記住她說的話"),
+    "cg_hush",
+  ],
+  kokeshi: [L("そっくりなこけし", "A familiar kokeshi", "很像的木芥子"), L("「夜の温泉街」を見る", "See “Onsen Town at Night”", "看「夜晚的溫泉街」")],
+  town: [
+    L("雪のふる温泉街", "Snow over the onsen town", "下雪的溫泉街"),
+    L("「夜の温泉街」を見る", "See “Onsen Town at Night”", "看「夜晚的溫泉街」"),
+    "onsen",
+    "night_f",
+  ],
+  half: [
+    L("半分、あげる", "You can have half", "分你一半"),
+    L("「夜の温泉街」で、話を覚えておく", "Remember what she says in “Onsen Town at Night”", "在「夜晚的溫泉街」記住她說的話"),
+    "cg_half",
+  ],
   sunset: ["マシュマロ、三つ", "好きなココアを覚えておく"],
   night: ["流れ星の約束", "話をちゃんと覚えておく"],
   snowman: ["友だちと雪だるま", "スノーボードでゴールする"],
@@ -524,16 +532,17 @@ const photos = TT({
   tanabata: ["仙台七夕まつり", "スノーボードでSランク"],
 });
 const modal = $("modal");
-function popup(title, html, photo = false) {
+// cls＝見た目の種類、back＝×を押したときに戻る先
+function popup(title, html, cls = "", back = "close") {
   if (view === "dash") pauseRun();
-  modal.className = photo ? "photo" : "";
+  modal.className = cls;
   $("inside").innerHTML =
     '<div class="mhead"><h2 id="mTitle">' +
     title +
     '</h2><button class="circle" aria-label="' +
     T("閉じる") +
     '" data-action="' +
-    (photo ? "album" : "close") +
+    back +
     '">' +
     icon("close") +
     "</button></div>" +
@@ -541,6 +550,12 @@ function popup(title, html, photo = false) {
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
+// アルバムの絵。人物を重ねる絵もある
+const shot = (k) => {
+  const [name, , file = k, front] = photos[k],
+    im = (f, c) => '<img class="' + c + '" src="' + art(f) + '" alt="' + (c ? "" : name) + '">';
+  return '<span class="shot' + (file.startsWith("cg_") ? " tall" : "") + '">' + im(file, "") + (front ? im(front, "over") : "") + "</span>";
+};
 function album() {
   popup(
     T("アルバム") + "　" + Object.keys(photos).filter((k) => memory.pictures.includes(k)).length + " / " + Object.keys(photos).length,
@@ -548,7 +563,7 @@ function album() {
       Object.entries(photos)
         .map(([k, [name, hint]]) =>
           memory.pictures.includes(k)
-            ? '<button class="card" data-action="photo" data-key="' + k + '"><img src="' + art(k) + '" alt="">' + name + "</button>"
+            ? '<button class="card" data-action="photo" data-key="' + k + '">' + shot(k) + name + "</button>"
             : '<button class="card" disabled><span class="lock">' + icon("lock") + "</span>" + hint + "</button>",
         )
         .join("") +
@@ -586,16 +601,30 @@ function scores() {
             )
             .join("") +
           "</table>"
-        : "<p>" + T("まだ記録がありません。<br>星を集めてゲレンデを滑ろう！") + "</p>") +
-      "<h3>" +
-      T("エンディング") +
-      "　" +
-      memory.ends.length +
-      " / 3</h3><p>" +
-      endings.map((n, i) => (memory.ends.includes(i) ? n : "？？？")).join("　／　") +
-      '</p><button class="cta" data-action="dash">' +
+        : '<div class="none"><img src="' + art("c_ride") + '" alt=""><p>' + T("まだ記録がありません。<br>星を集めてゲレンデを滑ろう！") + "</p></div>") +
+      '<button class="cta" data-action="dash">' +
       T("スノーボードで遊ぶ") +
-      "</button>",
+      "</button><h3>" +
+      T("お話　@ / 5").replace("@", seen()) +
+      '</h3><ul class="tales">' +
+      STORIES.map((s) => {
+        const e = memory.clear[s.id];
+        return e?.length
+          ? "<li><b>" +
+              s.title +
+              "</b><span>" +
+              s.endings.map((n, i) => (e.includes(i) ? "<i>" + n + "</i>" : "<u>？？？</u>")).join("") +
+              '</span><button class="choice" data-action="replay" data-key="' +
+              s.id +
+              '">' +
+              icon("again") +
+              T("もう一度見る") +
+              "</button></li>"
+          : '<li class="yet"><b>' + icon("lock") + T("まだ見ていないお話") + "</b></li>";
+      }).join("") +
+      "</ul><p>" +
+      T("ストーリーを始めると、ランダムで出てきます。") +
+      "</p>",
   );
 }
 function help() {
@@ -604,8 +633,12 @@ function help() {
     T("遊び方"),
     sec(
       "ストーリー",
-      "やつもりんと過ごす雪山の一日。画面を押すと、セリフが進みます。返事を選ぶと、その場で反応が返ってきます。やつもりんの話を覚えていると、いいことがあるかも。結末は3つ。途中でやめても、その場面の最初から続けられます。",
+      "やつもりんと過ごす雪山の一日。お話は5つあって、始めるたびにランダムで変わります。画面を押すと、セリフが進みます。返事を選ぶと、その場で反応が返ってきます。やつもりんの話を覚えていると、いいことがあるかも。結末は、それぞれ3つ。途中でやめても、その場面の最初から続けられます。",
     ) +
+      sec(
+        "ごほうびの壁紙",
+        "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。",
+      ) +
       sec(
         "スノーボード",
         "山頂から温泉街まで、1分ちょっとで滑りおりるゲーム。画面をタップ、またはスペースキーでジャンプ。空中でもう一度押すと2段ジャンプ、長く押すとくるっと回ります。岩や丸太はよけて、モンスターは上からふんづけよう。「8」のメダルを8つ集めると、フィーバー。ハートが3つなくなると終わりです。",
@@ -627,9 +660,12 @@ function help() {
       "</div>",
   );
 }
-const endings = TT(["また明日", "ふたりの足あと", "流れ星の約束"]);
-const FULL = 8;
-let part = 0,
+// ── 物語 ──
+const storyOf = (id) => STORIES.find((s) => s.id === id) || STORIES[0];
+const seen = () => STORIES.filter((s) => memory.clear[s.id]?.length).length;
+let story = STORIES[0], // いまの話
+  vars = {}, // 返事や遊びで決まったこと（樹氷の名前など）
+  part = 0,
   bond = 0,
   picks = [],
   typing = 0,
@@ -639,148 +675,25 @@ let part = 0,
   tapGame = null,
   run = 0,
   stopTap = null;
-// 1場面 = 絵・時刻・場所・セリフ・返事。返事は [文, 絆, 反応のセリフ, 反応の絵]
-const story = TT([
-  {
-    pic: "lodge",
-    time: "07:50",
-    place: "レンタルショップ",
-    say: ["……遅い。", "って、まだ約束の10分前か。\nわたしが早すぎただけ。", "べつに、楽しみで早起きしたとかじゃないから。"],
-    ask: [
-      ["楽しみで、早く来ちゃった", 1, ["……ふーん。\nじゃあ、おそろいじゃん。"]],
-      ["待たせて、ごめん", 1, ["謝らなくていいってば。\n……来てくれたなら、それで。"]],
-      ["あと10分、寝てくる", 0, ["ちょっと！　帰ろうとしないで。\n……冗談、だよね？"]],
-    ],
-  },
-  {
-    pic: "rental",
-    time: "08:00",
-    place: "レンタルショップ",
-    say: ["はい、ブーツ。\nはいたら、かかとを床にトントンして。"],
-    tap: "boots",
-    more: ["そう、上手。\nかかとが浮かなければ、合格。", "きつくない？　正直に言って。"],
-    ask: [
-      ["右だけ、ちょっと痛い", 1, ["言ってくれてよかった。\nがまんすると、一日だいなしだから。", "こっちの一足は？　……ぴったり？\nふふ、さすがわたし。"]],
-      ["緊張して、よくわからない", 1, ["じゃあ、一回座ろ。深呼吸。", "……わたしも初日、左右逆にはいたし。\n内緒ね。"]],
-      ["だ、大丈夫……たぶん", 0, ["今の「たぶん」、聞こえたから。\nほら、もう一回見せて。"]],
-    ],
-  },
-  {
-    pic: "gear",
-    time: "08:20",
-    place: "板の作業台",
-    cut: 1,
-    say: ["見て。これ、わたしの板。\n「8」が入ってるの。", "昨日の夜、みがいといた。\n……きみの分も。", "ひとつだけ覚えて。\n板をつけるのは、前の足から。"],
-    ask: [
-      ["前の足から、だね", 1, ["そう。\n……ちゃんと聞いてるじゃん。"]],
-      ["きれいな板だね", 1, ["でしょ。毎日、手入れしてるから。", "……前の足から、だからね？"]],
-    ],
-  },
-  {
-    pic: "mountain",
-    time: "09:20",
-    place: "ロープウェイ乗り場",
-    rope: 1,
-    stand: 1,
-    say: [
-      "静かでしょ。\nこの時間、けっこう好き。",
-      "帰りは、ココア飲も。\nわたしのは、マシュマロ三つ。",
-      "二つじゃ足りないし、四つだとあふれるの。\n……なに笑ってるの。",
-      "ね、あの山のてっぺん。\n何の形に見える？",
-    ],
-    ask: [
-      ["やつもりんの帽子", 1, ["ほんとだ、ポンポンまである。", "……わたしの帽子、\nそんなに見てたの？"]],
-      ["おにぎり。お腹すいた", 1, ["あはは！　もう？\n……あとで、わたしの半分あげる。"]],
-      ["ただの山", 0, ["夢がないなあ。\n……もう一回、よく見て。"]],
-    ],
-  },
-  {
-    pic: "kv",
-    time: "10:00",
-    place: "山頂",
-    rope: 1,
-    say: ["着いた。\n……ね、来てよかったでしょ。", "鼻、赤いよ。\n……わたしも？　うそ。", "じゃあ準備。\n板は、どっちの足からつけるんだっけ？"],
-    ask: [
-      ["うしろの足から", 0, ["逆。前の足から。\n……ほら、つかまっていいから。"]],
-      ["前の足から", 1, ["正解。\n……言ったこと、覚えてたんだ。", "べつに、うれしくないけど。"]],
-      ["両足、いっぺんに", 0, ["それ、転ぶやつ。\nちょっと見てみたいけど。……前の足から、ね。"]],
-    ],
-  },
-  {
-    pic: "ride",
-    time: "10:20",
-    place: "はじめの一本",
-    say: ["転びそうになったら、手はグー。\nあと、足もとじゃなくて、前を見て。", "あの青い旗まで。\n……どうする？"],
-    ask: [
-      ["隣で、一緒に滑ってほしい", 1, ["し、しょうがないな。\n……ちょっとだけ、手かしてあげる。", "……ほら。もう、離してるよ。\n気づかなかった？"]],
-      ["ひとりで行ってみる", 1, ["いいね、その顔。\n……行っておいで。", "三回転んで、四回立った。\n見てたよ、ぜんぶ。"]],
-    ],
-  },
-  {
-    pic: "ride",
-    time: "14:30",
-    place: "白樺コース",
-    say: ["だいぶ慣れてきたね。\nじゃあ、お手本見せてあげる。", "いくよ。\n……ちゃんと、見ててよ？"],
-    fall: 1,
-    more: ["……見た？"],
-    ask: [
-      ["だまって、手を貸す", 1, ["……ありがと。", "朝は、わたしが教える側だったのに。\n……変なの。"], "cover"],
-      ["見てなかったことにする", 1, ["……そういうの、\nやさしいって言うんだよ。", "たぶん。"], "cover"],
-      ["笑ってしまう", 1, ["わ、笑うなー！", "……もう。\nでも、その顔が見られたから、いいや。"], "cover"],
-    ],
-  },
-  {
-    pic: "dusk",
-    time: "16:40",
-    place: "山小屋のテラス",
-    say: ["あー、滑った、滑った。\n……足、ぷるぷるしてない？", "おかわりのココア、買ってきてくれるの？", "じゃあ……わたしの、覚えてる？"],
-    ask: [
-      ["マシュマロ二つ", 0, ["おしい。\n……でも、きみの一個もらうから、いい。"]],
-      ["マシュマロ三つ", 1, ["……三つ。\nちゃんと三つ、のってる。", "朝の話、覚えてたんだ。\n……ずるいよ、そういうの。"], "sunset"],
-      ["にがいコーヒー", 0, ["にっがい！\n……わざとでしょ。"]],
-    ],
-  },
-]);
-// card は、結末のカードを出す側（やつもりんの顔をかくさない側）
-const finales = TT([
-  {
-    pic: "dusk",
-    time: "17:10",
-    place: "帰り道の前",
-    card: "l",
-    say: ["今日は、おつかれさま。", "……次は、もうちょっと、\nわたしの話も覚えててよね。", "また明日。待ってるから。\n寝坊、しないで。"],
-  },
-  {
-    pic: "sunset",
-    time: "17:10",
-    place: "山小屋のテラス",
-    card: "r",
-    say: ["ね、あそこ。\n足あと、ずっと並んでる。", "朝は、ばらばらだったのにね。", "来年も、同じ所に並べに来よ。\n……約束。"],
-  },
-  {
-    pic: "night",
-    time: "19:30",
-    place: "星の見える丘",
-    card: "r",
-    say: ["しーっ。\n……空、見て。"],
-    tap: "star",
-    more: [
-      "間に合った？　お願いごと。",
-      "わたしはね……\n次の冬も、きみとここに来られますように。",
-      "……言ったら、叶わないんだっけ。\nじゃあ、忘れて。",
-      "……やっぱり、覚えてて。",
-    ],
-    miss: [
-      "……今の、見えた？",
-      "だいじょうぶ。\nきみの分も、わたしがお願いしといた。",
-      "次の冬も、\nきみとここに来られますように、って。",
-      "……言ったら、叶わないんだっけ。\nじゃあ、忘れて。",
-      "……やっぱり、覚えてて。",
-    ],
-  },
-]);
+const PLAY = {}; // 話の中の小さなゲーム（中身は yatsumorin-play.js）
+// つぎに出る話。全部出るまで、同じ話は出ない
+function upNext() {
+  memory.bag = (memory.bag || []).filter((id) => STORIES.some((s) => s.id === id));
+  if (!memory.bag.length) {
+    const b = STORIES.map((s) => s.id);
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [b[i], b[j]] = [b[j], b[i]];
+    }
+    if (b[0] === memory.last) b.push(b.shift());
+    memory.bag = b;
+  }
+  return memory.bag[0];
+}
 const nextBtn = () => document.querySelector(".next"),
-  row = () => document.querySelector(".choices");
+  row = () => document.querySelector(".choices"),
+  val = (x) => (typeof x === "function" ? x(vars) : x || []),
+  fill = (t) => t.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 // 途中でタイトルに戻ったとき、前の場面の続きが動かないようにする
 const later = (f, ms) => {
   const id = run;
@@ -788,73 +701,265 @@ const later = (f, ms) => {
     if (id === run) f();
   }, ms);
 };
-function playStory(fresh = false) {
-  const s = !fresh && memory.save?.v === 2 ? memory.save : null;
+// id がないときは、続き。続きもないときは、ランダム
+function playStory(id) {
+  const s = id ? null : memory.save;
+  story = storyOf(s?.id || id || upNext());
+  memory.bag = (memory.bag || []).filter((x) => x !== story.id);
+  memory.last = story.id;
   part = s?.part || 0;
   bond = s?.bond || 0;
   picks = (s?.picks || []).slice();
+  vars = { ...s?.vars };
   $("story").innerHTML = "";
   show("story");
-  openScene();
+  openScene(!s?.part);
 }
 const hearts = () =>
-  "<i>" + icon("heart") + "</i><span>" + T("絆") + '</span> <progress max="' + FULL + '" value="' + bond + '"></progress><b>' + bond + " / " + FULL + "</b>";
-function openScene() {
-  const done = part >= story.length,
-    kind = bond >= 7 ? 2 : bond >= 4 ? 1 : 0,
-    s = done ? finales[kind] : story[part];
-  memory.save = done ? null : { v: 2, part, bond, picks: picks.slice() };
-  if (done && !memory.ends.includes(kind)) memory.ends.push(kind);
-  unlock(s.pic);
+  "<i>" +
+  icon("heart") +
+  "</i><span>" +
+  T("絆") +
+  '</span> <progress max="' +
+  story.scenes.length +
+  '" value="' +
+  bond +
+  '"></progress><b>' +
+  bond +
+  " / " +
+  story.scenes.length +
+  "</b>";
+function openScene(first = false) {
+  const { scenes, finales } = story,
+    done = part >= scenes.length,
+    kind = bond >= scenes.length - 1 ? 2 : bond >= scenes.length / 2 ? 1 : 0,
+    s = done ? finales[kind] : scenes[part];
+  memory.save = done ? null : { v: 3, id: story.id, part, bond, picks: picks.slice(), vars };
+  let fresh = false;
+  if (done) {
+    const c = (memory.clear[story.id] ??= []);
+    fresh = !c.length;
+    if (!c.includes(kind)) c.push(kind);
+  }
+  unlock(s.album || s.pic);
   persist();
-  wipe(s, () => {
-    $("mid").hidden = true;
-    if (s.tap === "star") {
-      $("mid").src = art("night_m");
-      $("mid").hidden = false;
+  wipe(
+    s,
+    () => {
+      $("mid").hidden = true;
+      if (s.tap === "star") {
+        $("mid").src = art("night_m");
+        $("mid").hidden = false;
+      }
+      clearPlay();
+      waiting = null;
+      $("world").classList.remove("fin");
+      $("tumble").hidden = true;
+      stage({ front: undefined, stand: 0, cut: 0, rope: 0, fx: "", ...s, pic: s.cg ? undefined : s.pic }, true);
+      $("location").innerHTML = "<b>" + s.time + "</b> <span>" + s.place + "</span>";
+      $("location").style.visibility = "";
+      $("story").className = "";
+      $("story").innerHTML =
+        '<div class="paper"><div class="speaker"><div class="tag"><i>' +
+        icon("spark") +
+        '</i><span id="who">' +
+        T("やつもりん") +
+        '</span></div><div class="bond">' +
+        hearts() +
+        '</div></div><p id="words" aria-live="polite"></p><div class="choices"></div><button class="next" data-next aria-label="' +
+        T("つぎへ") +
+        '">' +
+        T("つぎへ") +
+        "<i></i></button></div>" +
+        (done
+          ? ""
+          : '<ol class="steps" aria-label="' +
+            (part + 1) +
+            " / " +
+            scenes.length +
+            '">' +
+            scenes.map((_, i) => '<li class="' + (i < part ? "ok" : i === part ? "now" : "") + '"></li>').join("") +
+            "</ol>");
+      if (s.track) PLAY.track?.();
+      const finish = () => (done ? card(kind, s, fresh) : choose(s)),
+        rest = () => speak(val(s.more), finish);
+      speak(s.say, () =>
+        s.tap === "star" ? catchStar((ok) => speak(ok ? s.more : s.miss, finish)) : s.fall ? fall(rest) : PLAY[s.tap] ? PLAY[s.tap](rest, s) : rest(),
+      );
+      // つぎの場面の絵を、いまのうちに読んでおく
+      if (!done) keysOf(scenes[part + 1] || {}).forEach(load);
+    },
+    first && story.title,
+  );
+}
+/* ── 立ち絵の表情 ──
+   face.webp は、顔だけの部品を縦に8つ並べた絵（照れ・おどろき・ジト目・笑顔・まばたき・開いた口・笑った口・閉じた口）。
+   立ち絵の顔の上に重ねるので、体の絵は1枚ですむ。_d＝夕方、_n＝夜、_w＝ストーブの部屋 の明るさ。
+   セリフの face： tere＝照れ、wow＝おどろき、sad＝ジト目・しょんぼり、joy＝笑顔、nico＝にっこり。書かなければ、いつもの顔。
+   セリフの near： 1 にすると、その間だけ背景をぼかして、顔に寄る（人物が描きこまれた絵でも使える） */
+const TONE = { dusk: "_d", sunset: "_d", night: "_n", onsen: "_n", kokeshi: "_n", stove: "_w", lodge_lamp: "_w" };
+const MARK = {
+  wow: '<path d="M15 5h10l-2 20h-6ZM20 30a4.200 4.200 0 1 1 0 8.400 4.200 4.200 0 0 1 0-8.400Z"/>',
+  joy: '<path d="M14 9 33 5v22a6 5 0 1 1-4-4.700V13l-11 2.300V31a6 5 0 1 1-4-4.700Z"/>',
+  tere: '<path d="M8 27 15 9M18 30l7-18M28 27l7-18" class="s"/>',
+  sad: '<path d="M8 20a3.600 3.600 0 1 0 .1 0ZM20 20a3.600 3.600 0 1 0 .1 0ZM32 20a3.600 3.600 0 1 0 .1 0Z"/>',
+};
+MARK.nico = MARK.joy;
+let standing = false; // この場面に、立ち絵が出ているか
+function girl(n, face, tone, fresh) {
+  const img = n.querySelector("img"),
+    src = art("stand" + tone);
+  if (img.getAttribute("src") !== src) {
+    img.src = src;
+    n.querySelectorAll("i").forEach((i) => (i.style.backgroundImage = "url(" + art("face" + tone) + ")"));
+  }
+  if ((n.dataset.face || "") === face) return;
+  n.dataset.face = face;
+  n.querySelector("b")?.remove();
+  if (!face || calm || fresh || !n.offsetHeight) return;
+  // 気持ちのマークと、小さな動き
+  n.insertAdjacentHTML("beforeend", '<b class="mark ' + face + '"><svg viewBox="0 0 40 44">' + MARK[face] + "</svg></b>");
+  const y = { wow: [0, -2.6, 0], joy: [0, -1.7, 0, -1, 0], nico: [0, -0.9, 0], tere: [0, 0.5, 0], sad: [0, 1.2, 0.8, 0] }[face];
+  n.animate(
+    y.map((v) => ({ translate: "0 " + v + "%" })),
+    { duration: { wow: 260, joy: 520, nico: 420, tere: 700, sad: 900 }[face], easing: "ease-out" },
+  );
+}
+function mood(c = {}) {
+  const w = $("world"),
+    n = $("stand"),
+    near = !!c.near && !w.classList.contains("cg"),
+    tone = TONE[w.dataset.pic] || "",
+    face = c.face || "",
+    turn = near !== w.classList.contains("near");
+  let fresh = false;
+  if (turn) {
+    w.classList.toggle("near", near);
+    if (near && !tapGame) clearPlay("soft"); // 遊び終わった道具が、顔にかからないように
+    zooms.forEach((a) => (near ? a.pause() : a.play()));
+    n.hidden = !near && !standing;
+    if (!n.hidden && !calm)
+      n.animate(
+        [
+          { opacity: near && !standing ? 0 : 1, scale: near ? 0.94 : 1.05 },
+          { opacity: 1, scale: 1 },
+        ],
+        { duration: 260, easing: "cubic-bezier(.2,.9,.3,1)" },
+      );
+  } else if (standing && n.dataset.on !== "1") {
+    // 場面のはじめに、横から入ってくる
+    fresh = true;
+    if (!calm)
+      n.animate(
+        [
+          { opacity: 0, translate: "46vw 0" },
+          { opacity: 1, translate: "0 0" },
+        ],
+        { duration: 700, delay: 250, fill: "backwards", easing: "cubic-bezier(.2,.9,.3,1)" },
+      );
+  }
+  n.dataset.on = standing ? "1" : "";
+  if (!n.hidden) girl(n, face, tone, fresh);
+  if (!$("cutin").hidden && !$("cutin").className) girl($("cutin").firstElementChild, face, "");
+}
+// 画面をかえる。場面の初めと、セリフごとの指示（{pic, stand, fx…}）の両方で使う
+function stage(c, whole = false) {
+  const go = () => {
+    if (c.cg) {
+      if (!whole) clearPlay();
+      $("caught").hidden = true;
+      scene(c.cg, { cg: true });
+    } else if (c.pic) scene(c.pic, { front: "front" in c ? (c.front ?? FRONT[c.pic]) || undefined : FRONT[c.pic], focus: c.focus, zoom: c.zoom });
+    else if ("front" in c && !whole) front(c.front);
+    if ("stand" in c || c.cg) {
+      standing = !!c.stand;
+      if (whole) $("stand").dataset.on = "";
+      $("stand").hidden = !standing;
     }
-    scene(s.pic);
-    $("tumble").hidden = true;
-    $("rope").hidden = !s.rope;
-    $("stand").hidden = !s.stand;
-    $("cutin").hidden = !s.cut;
-    if (s.stand) $("stand").src = art("stand");
-    if (s.cut) $("cutin").firstElementChild.src = art("stand");
-    $("location").innerHTML = "<b>" + s.time + "</b> " + s.place;
-    $("location").style.visibility = "";
-    $("story").className = "";
-    $("story").innerHTML =
-      '<div class="paper"><div class="speaker"><div class="tag"><i>' +
-      icon("spark") +
-      '</i><span id="who">' +
-      T("やつもりん") +
-      '</span></div><div class="bond">' +
-      hearts() +
-      '</div></div><p id="words" aria-live="polite"></p><div class="choices"></div><button class="next" data-next aria-label="' +
-      T("つぎへ") +
-      '">' +
-      T("つぎへ") +
-      "<i></i></button></div>" +
-      (done
-        ? ""
-        : '<ol class="steps" aria-label="' +
-          (part + 1) +
-          " / " +
-          story.length +
-          '">' +
-          story.map((_, i) => '<li class="' + (i < part ? "ok" : i === part ? "now" : "") + '"></li>').join("") +
-          "</ol>");
-    const finish = () => (done ? card(kind, s) : choose(s)),
-      rest = () => speak(s.more || [], finish);
-    speak(s.say, () =>
-      s.tap === "boots" ? boots(rest) : s.tap === "star" ? catchStar((ok) => speak(ok ? s.more : s.miss, finish)) : s.fall ? fall(rest) : finish(),
+    if ("cut" in c || c.cg || c.pic) {
+      $("cutin").hidden = !c.cut;
+      if (c.cut) {
+        $("cutin").className = c.cut === "stand" ? "" : "flat";
+        if (c.cut !== "stand") $("cutin").lastElementChild.src = art(c.cut);
+      }
+    }
+    if ("rope" in c || c.cg) $("rope").hidden = !c.rope;
+    mood(c);
+  };
+  const cut = !whole && !calm && (c.cg || c.wipe || (c.pic && $("world").classList.contains("cg")));
+  // 幕のとちゅうで次のセリフに進んでも、順番どおりに切りかわるようにする
+  waiting ? waiting.push(go) : cut ? curtain(go) : go();
+  if ("fx" in c) effect(c.fx);
+  if (c.item) PLAY.item?.(c.item);
+  if (c.album) unlock(c.album);
+  if (c.se) SE[c.se]?.();
+  if (c.shake && !calm)
+    $("world").animate([{ translate: "0 0" }, { translate: "-9px 5px" }, { translate: "8px -5px" }, { translate: "-5px 3px" }, { translate: "0 0" }], {
+      duration: 340,
+    });
+}
+// 手前の人物だけを、ふわっと出す
+function front(k) {
+  const f = $("front");
+  f.hidden = !k;
+  if (!k) return;
+  f.src = art(k);
+  f.style.setProperty("--focus", (FOCUS[k] ?? 50) + "%");
+  f.style.objectPosition = "var(--focus) 36%";
+  if (!calm)
+    f.animate(
+      [
+        { opacity: 0, translate: "0 18px" },
+        { opacity: 1, translate: "0 0" },
+      ],
+      { duration: 480, easing: "ease-out" },
     );
-  });
+}
+// 見せ場の絵に入るときの幕
+let waiting = null;
+function curtain(mid) {
+  const n = $("curtain");
+  waiting = [];
+  n.hidden = false;
+  n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, fill: "both", easing: "ease-in" });
+  later(() => {
+    const more = waiting || [];
+    waiting = null;
+    mid();
+    more.forEach((f) => f());
+    n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620, fill: "both", easing: "ease-out" });
+    later(() => (n.hidden = true), 620);
+  }, 250);
+}
+// 霧・湯気・きらきら
+function effect(k) {
+  const n = $("fx");
+  n.className = k || "";
+  n.innerHTML = !k
+    ? ""
+    : k === "shine"
+      ? Array.from({ length: 34 }, () => {
+          const s = 6 + Math.random() * 20;
+          return (
+            '<i style="left:' +
+            Math.random() * 100 +
+            "%;top:" +
+            Math.random() * 74 +
+            "%;width:" +
+            s +
+            "px;height:" +
+            s +
+            "px;animation-delay:-" +
+            Math.random() * 3 +
+            's"></i>'
+          );
+        }).join("")
+      : "<b></b><b></b><b></b>";
 }
 // 場面の切れ目：斜めの帯が、時刻と場所を見せて通りすぎる
-function wipe(s, mid) {
+function wipe(s, mid, title) {
   const id = run,
-    ready = need(s);
+    ready = title ? Promise.all([need(s), load("c_" + story.chibi)]) : need(s);
   if (calm) {
     ready.then(() => {
       if (id === run) mid();
@@ -862,16 +967,18 @@ function wipe(s, mid) {
     return;
   }
   const w = $("wipe"),
-    ms = 1250;
-  w.querySelector("b").textContent = s.time;
-  w.querySelector("span").textContent = s.place;
+    ms = title ? 2300 : 1250; // 話の初めは、題名を見せる
+  w.className = title ? "title" : "";
+  w.style.setProperty("--chibi", title ? "url(" + new URL(art("c_" + story.chibi), document.baseURI) + ")" : "none");
+  w.querySelector("b").textContent = title || s.time;
+  w.querySelector("span").textContent = title ? T("今日のお話") : s.place;
   w.hidden = false;
   if (!$("story").innerHTML) $("location").style.visibility = "hidden";
   const band = w.animate(
     [
       { transform: "translateX(-118%) skewX(-14deg)", easing: "cubic-bezier(.3,0,.1,1)" },
-      { transform: "translateX(0) skewX(-14deg)", offset: 0.36, easing: "linear" },
-      { transform: "translateX(0) skewX(-14deg)", offset: 0.66, easing: "cubic-bezier(.8,0,.6,1)" },
+      { transform: "translateX(0) skewX(-14deg)", offset: title ? 0.2 : 0.36, easing: "linear" },
+      { transform: "translateX(0) skewX(-14deg)", offset: title ? 0.8 : 0.66, easing: "cubic-bezier(.8,0,.6,1)" },
       { transform: "translateX(118%) skewX(-14deg)" },
     ],
     { duration: ms, fill: "both" },
@@ -891,19 +998,25 @@ function wipe(s, mid) {
   }, ms * 0.5);
 }
 // その場面で使う絵
-const need = (s) =>
-  Promise.all(
-    [
-      s.pic,
-      FRONT[s.pic],
-      s.tap === "star" && "night_m",
-      (s.stand || s.cut) && "stand",
-      ...(s.rope ? ["g_lime", "g_cabin", "g_teal"] : []),
-      ...(s.fall ? ["mountain", "chibi"] : []),
-    ]
-      .filter(Boolean)
-      .map(load),
-  );
+const keysOf = (s) => {
+  const o = new Set([s.pic, s.cg, FRONT[s.pic], s.front, s.stand, s.cut, ...(s.also || [])]);
+  if (s.tap === "star") o.add("night_m");
+  if (s.rope) for (const k of ["g_lime", "g_cabin", "g_teal"]) o.add(k);
+  if (s.fall) o.add("mountain").add("riders").add("legs");
+  if (s.tap === "line" || s.track) o.add("riders");
+  // セリフや返事でかわる絵
+  const at = new Set([s.pic]);
+  for (const l of [...(s.say || []), ...(Array.isArray(s.more) ? s.more : [])])
+    if (Array.isArray(l)) for (const k of ["pic", "front", "stand", "cg", "cut"]) o.add(l[1][k]);
+  for (const a of s.ask || []) o.add(a[3]?.pic);
+  // 立ち絵と、顔の部品（場所の明るさに合わせた物）
+  if (o.has("stand") || /near"?:/.test(JSON.stringify([s.say, s.more, s.ask]) + s.more)) {
+    for (const k of o) if (k in TONE) at.add(k);
+    for (const k of at) for (const q of ["stand", "face"]) o.add(q + (TONE[k] || ""));
+  }
+  return [...o].filter((k) => FILES[k]);
+};
+const need = (s) => Promise.all(keysOf(s).map(load));
 function speak(lines, then) {
   queue = lines.slice();
   after = then;
@@ -918,7 +1031,9 @@ function nextLine() {
     f?.();
     return;
   }
-  typed = queue.shift();
+  const one = queue.shift();
+  Array.isArray(one) ? stage(one[1]) : waiting ? waiting.push(() => mood()) : mood();
+  typed = fill(Array.isArray(one) ? one[0] : one);
   const w = $("words"),
     n = nextBtn();
   w.textContent = "";
@@ -932,19 +1047,23 @@ function nextLine() {
     return;
   }
   let i = 0;
+  const beat = LANG === "en" ? 7 : 3;
   typing = setInterval(
     () => {
       i++;
       w.textContent = typed.slice(0, i);
+      talk(!/[\s…。、.,—―！？!?]/.test(typed[i - 1]) && Math.floor(i / beat) % 2 === 0);
       if (i % 3 === 1) fx(520, 560, 0.03);
       if (i >= typed.length) full();
     },
     LANG === "en" ? 16 : 34,
   );
 }
+const talk = (on) => $("world").classList.toggle("talk", on);
 function full() {
   clearInterval(typing);
   typing = 0;
+  talk(false);
   $("words").textContent = typed;
   nextBtn()?.classList.add("ready");
 }
@@ -956,17 +1075,17 @@ function choose(s) {
   nextBtn().hidden = true;
   const r = row();
   r.innerHTML = "";
-  s.ask.forEach(([text, up, react, pic], i) => {
+  s.ask.forEach(([text, up, react, then = {}], i) => {
     const b = document.createElement("button");
     b.className = "choice";
-    b.textContent = text;
+    b.textContent = fill(text);
     b.style.animationDelay = i * 0.07 + "s";
     b.onclick = () => {
       if (!r.children.length) return;
       r.innerHTML = "";
       picks.push([part, i]);
       if (up) {
-        bond = Math.min(FULL, bond + up);
+        bond = Math.min(story.scenes.length, bond + up);
         const h = document.querySelector(".bond");
         h.innerHTML = hearts();
         h.classList.remove("up");
@@ -975,12 +1094,16 @@ function choose(s) {
         heartsUp();
         fx(850, 1450, 0.25);
       }
-      if (pic) {
-        scene(pic);
-        unlock(pic);
+      if (then.name) vars.name = then.name;
+      clearPlay("soft");
+      if (then.pic) {
+        stage(then);
+        unlock(then.pic);
         endTumble();
       }
-      speak(react, () => {
+      // 返事のあいだは、寄ったままにする
+      const near = react.some((l) => l[1]?.near === 1);
+      speak(near ? react.map((l) => (!Array.isArray(l) ? [l, { near: 1 }] : l[1].pic || l[1].cg ? l : [l[0], { ...l[1], near: 1 }])) : react, () => {
         part++;
         openScene();
       });
@@ -1018,6 +1141,7 @@ function heartsUp() {
   burst("", r.left - o.left + r.width / 2, r.top - o.top, 7, 0, true);
 }
 // 触る場面1：かかとをトントン
+PLAY.boots = boots;
 function boots(then) {
   let n = 0;
   tapGame = "boots";
@@ -1185,12 +1309,15 @@ function fall(then) {
     $("words").setAttribute("aria-label", t);
   };
   st.innerHTML =
-    '<div class="ch"><img src="' +
-    art("chibi") +
-    '" alt=""><i class="cap"></i><i class="cap b"></i><i class="cap c"></i><svg class="sweat" viewBox="0 0 24 30"><path d="M12 2C12 2 3 14 3 20a9 9 0 0 0 18 0C21 14 12 2 12 2Z" fill="#8fdcff" stroke="#092457" stroke-width="2.4"/><path d="M8 20q0 4 4 5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></div><svg class="hill" preserveAspectRatio="none"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e9f4fd"/><stop offset="1" stop-color="#a9cdec"/></linearGradient></defs><path class="snow" fill="url(#hg)"/><path class="track" fill="none" stroke="#8dbbe3" stroke-width="5" stroke-linecap="round"/></svg><i class="mound"></i><b class="sfx">' +
+    '<div class="ch" style="background-image:url(' +
+    art("riders") +
+    ')"></div><img class="legs" src="' +
+    art("legs") +
+    '" alt=""><svg class="hill" preserveAspectRatio="none"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#e9f4fd"/><stop offset="1" stop-color="#a9cdec"/></linearGradient></defs><path class="snow" fill="url(#hg)"/><path class="track" fill="none" stroke="#8dbbe3" stroke-width="5" stroke-linecap="round"/></svg><i class="mound"></i><b class="sfx">' +
     T("ぼふっ！") +
     "</b>";
   const ch = st.querySelector(".ch"),
+    legs = st.querySelector(".legs"),
     hill = st.querySelector(".hill"),
     track = st.querySelector(".track"),
     mound = st.querySelector(".mound"),
@@ -1201,23 +1328,29 @@ function fall(then) {
     S,
     pose = "ride",
     len = 0;
-  // 足もとの真ん中を (x,y) に合わせて置く
-  const put = (x, y, deg) => {
-    ch.style.transform = "translate(" + (x - S * 0.426) + "px," + (y - S * 0.985) + "px) rotate(" + deg + "deg)";
+  // 6ポーズの絵（game/riders）の、どれを見せるか
+  const frame = (k) => (ch.style.backgroundPosition = { land: "0 0", grab: "50% 0", tuck: "100% 0", sit: "50% 100%" }[k]);
+  // 板の底の真ん中を (x,y) に合わせて置く。mid＝体の真ん中を軸に回す
+  const put = (x, y, deg, mid) => {
+    ch.style.transformOrigin = mid ? "50% 58%" : "50% 93.75%";
+    ch.style.transform = "translate(" + (x - S * 0.649) + "px," + (y - S * 1.169) + "px) rotate(" + deg + "deg)";
   };
   const slope = (u) => Math.atan2((surf(u + 0.01) - surf(u - 0.01)) * H, 0.02 * W) * 57.3;
-  // up: 0 = 雪の中、1 = 胸まで出ている
+  // 雪にささった足／すわった姿。up: 0 = 雪の中、1 = 雪の上
   const settle = (deg, up = 1) => {
     const x = U * W,
       y = surf(U) * H;
-    pose === "stuck" ? put(x, y + S * 0.5, deg) : put(x, y + S * (0.985 - 0.73 * up), deg);
+    if (pose === "stuck")
+      legs.style.transform = "translate(" + (x - S * 0.6) + "px," + (y - S * 0.82) + "px) rotate(" + deg + "deg) scale(" + (0.6 + 0.4 * up) + ")";
+    else put(x, y + S * (0.1 + 0.5 * (1 - up)), deg);
   };
   const size = () => {
     W = st.clientWidth;
     H = st.clientHeight;
     S = Math.min(H * 0.3, W * 0.46);
-    ch.style.width = S * 0.852 + "px";
-    ch.style.height = S + "px";
+    ch.style.width = S * 1.2987 + "px";
+    ch.style.height = S * 1.2468 + "px";
+    legs.style.width = S * 1.2 + "px";
     hill.setAttribute("viewBox", "0 0 " + W + " " + H);
     const pts = [];
     for (let i = 0; i <= 120; i++) pts.push(((i / 120) * W).toFixed(1) + " " + (surf(i / 120) * H).toFixed(1));
@@ -1235,9 +1368,9 @@ function fall(then) {
     );
     len = track.getTotalLength();
     track.style.strokeDasharray = len;
-    mound.style.cssText = "left:" + (U * W - S * 0.62) + "px;top:" + (surf(U) * H - S * 0.1) + "px;width:" + S * 1.24 + "px;height:" + S * 0.34 + "px";
+    mound.style.cssText = "left:" + (U * W - S * 0.68) + "px;top:" + (surf(U) * H - S * 0.02) + "px;width:" + S * 1.36 + "px;height:" + S * 0.34 + "px";
     sfx.style.left = Math.max(8, Math.min(U * W - S * 0.2, W - sfx.offsetWidth - W * 0.03 - 10)) + "px";
-    sfx.style.top = surf(U) * H - S * 0.62 - sfx.offsetHeight * 1.25 + "px";
+    sfx.style.top = surf(U) * H - S * 0.86 - sfx.offsetHeight * 1.2 + "px";
   };
   const flakes = (x, y, n, v) => {
     for (let i = 0; i < n; i++) {
@@ -1267,19 +1400,20 @@ function fall(then) {
     size();
     if (pose !== "ride") {
       track.style.strokeDashoffset = 0;
-      settle(pose === "stuck" ? 180 : 0);
+      settle(0);
     }
   };
   const stuck = () => {
     pose = "stuck";
-    st.classList.add("in", "hit");
+    st.classList.add("hit");
     track.style.strokeDashoffset = 0;
-    settle(180);
+    settle(0);
     tell("…………。");
     fx(300, 60, 0.4);
   };
   const up = () => {
     pose = "up";
+    frame("sit");
     st.classList.add("up");
   };
   const done = () => {
@@ -1297,7 +1431,8 @@ function fall(then) {
   }
   tell(T("ほら、こうやって――"));
   track.style.strokeDashoffset = len;
-  put(-S, surf(0) * H, 0);
+  frame("land");
+  put(-S * 1.2, surf(0) * H, 0);
   let t0 = 0,
     puff = 0;
   const RIDE = 1450,
@@ -1310,7 +1445,7 @@ function fall(then) {
     let t = now - t0;
     if (t < RIDE) {
       const k = t / RIDE,
-        u = -0.14 + 0.64 * k ** 1.3;
+        u = -0.18 + 0.68 * k ** 1.3;
       put(u * W, surf(Math.max(0, u)) * H, slope(Math.max(0.02, Math.min(0.49, u))) * 0.8 + Math.sin(k * 17) * 5);
       track.style.strokeDashoffset = len * (1 - Math.max(0, u) / 0.5);
       if (now - puff > 70 && u > 0) {
@@ -1320,20 +1455,24 @@ function fall(then) {
     } else if ((t -= RIDE) < AIR) {
       if (pose === "ride") {
         pose = "air";
+        frame("grab");
         fx(260, 900, 0.3);
       }
       const k = t / AIR,
         x = (0.5 + (U - 0.5) * k) * W,
         y = (surf(0.5) + (surf(U) - surf(0.5)) * k) * H - H * 0.17 * 4 * k * (1 - k);
-      put(x, y + S * 0.5 * k * k, -8 + 548 * k);
-      if (k > 0.8) st.classList.add("in");
+      if (k > 0.2) frame("tuck");
+      put(x, y + S * 0.3 * k * k, k < 0.2 ? -14 : -14 + 554 * ((k - 0.2) / 0.8), true);
     } else if ((t -= AIR) < DOWN) {
       if (pose === "air") {
         stuck();
         flakes(U * W, surf(U) * H, 34, S * 1.05);
         $("world").animate([{ translate: "0 0" }, { translate: "0 12px" }, { translate: "0 -6px" }, { translate: "0 0" }], { duration: 320 });
       }
-      settle(180 + (t > 420 ? Math.sin((t - 420) / 62) * 9 * Math.max(0, 1 - (t - 420) / 760) : 0));
+      settle(
+        t > 420 ? Math.sin((t - 420) / 62) * 7 * Math.max(0, 1 - (t - 420) / 760) : 0,
+        Math.min(1, t / 130) + 0.18 * Math.sin(Math.min(1, t / 260) * Math.PI),
+      );
     } else if ((t -= DOWN) < RISE) {
       if (pose === "stuck") {
         up();
@@ -1341,9 +1480,9 @@ function fall(then) {
         fx(240, 620, 0.18);
       }
       const k = t / RISE;
-      settle(0, 1 + 0.16 * Math.sin(k * Math.PI) - (1 - k) ** 3);
+      settle(0, 1 + 0.22 * Math.sin(k * Math.PI) - (1 - k) ** 3);
     } else if ((t -= RISE) < 520) {
-      settle(Math.sin(t / 34) * 3.2 * (1 - t / 520));
+      settle(Math.sin(t / 34) * 2.6 * (1 - t / 520));
     } else {
       settle(0);
       done();
@@ -1353,9 +1492,24 @@ function fall(then) {
   };
   requestAnimationFrame(tick);
 }
-addEventListener("resize", () => {
-  if (!$("tumble").hidden) redraw?.();
-});
+addEventListener("resize", () => redraw?.());
+// 話の中のゲームの画面を片づける。soft＝ふわっと消す
+function clearPlay(soft) {
+  const n = $("play");
+  if (soft && n.classList.contains("keep")) return; // 雪に引いた線は、場面が変わるまで残す
+  redraw = $("tumble").hidden ? null : redraw;
+  if (!n.innerHTML) return;
+  if (soft && !calm) {
+    const c = n.cloneNode(true);
+    c.id = "";
+    c.className += " play leaving";
+    n.before(c);
+    c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320 }).onfinish = () => c.remove();
+  }
+  n.innerHTML = "";
+  n.className = "";
+  n.onclick = null;
+}
 function endTumble() {
   const n = $("tumble");
   if (n.hidden) return;
@@ -1367,47 +1521,71 @@ function endTumble() {
   };
   calm ? f() : (n.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420 }).onfinish = f);
 }
-function card(kind, s) {
+function card(kind, s, fresh) {
+  const ends = memory.clear[story.id],
+    { scenes, endings } = story;
   nextBtn().hidden = true;
   $("caught").hidden = true;
-  $("location").innerHTML = "<b>END</b> <span>" + endings[kind] + "</span>";
+  mood();
+  if (!s.track) clearPlay("soft");
+  $("location").innerHTML = "<b>END</b> <span>" + story.title + "</span>";
   const best = picks
-    .filter(([p, i]) => story[p]?.ask[i][1])
+    .filter(([p, i]) => scenes[p]?.ask[i]?.[1])
     .slice(-3)
-    .map(([p, i]) => "<li><b>" + story[p].time + "</b><span>" + story[p].ask[i][0] + "</span></li>")
+    .map(([p, i]) => "<li><b>" + scenes[p].time + "</b><span>" + fill(scenes[p].ask[i][0]) + "</span></li>")
     .join("");
   $("story").className = "fin " + s.card;
+  $("world").classList.add("fin");
   document.querySelector(".paper").classList.add("end");
   $("words").removeAttribute("aria-label");
   $("words").innerHTML = '<span class="endname">' + endings[kind] + "</span>";
   row().insertAdjacentHTML(
     "beforebegin",
-    '<div class="recap"><img src="' +
-      art("chibi") +
-      '" alt=""><div><h3>' +
+    '<div class="recap">' +
+      (vars.doll ? '<span class="doll">' + (PLAY.doll?.(vars.doll) || "") + "</span>" : '<img src="' + art("c_" + story.chibi) + '" alt="">') +
+      "<div><h3>" +
       T("今日、仲よくなれた返事") +
       "</h3><ul>" +
       (best || "<li>" + T("次は、見つかるかも。") + "</li>") +
       '</ul></div></div><p class="tip">' +
       (kind === 2 ? T("やつもりんの話を、ちゃんと覚えていてくれました。") : T("ヒント：やつもりんの話を覚えていると、結末が変わります。")) +
-      "</p>",
+      '</p><p class="count"><span>' +
+      T("このお話の結末　@ / 3").replace("@", ends.length) +
+      "</span><span>" +
+      T("お話　@ / 5").replace("@", seen()) +
+      "</span></p>",
   );
+  // 5つ全部見たら、特別な1枚（「……遅い。」）を先に出す
+  const all = seen() === STORIES.length && !memory.got?.includes("all");
   row().innerHTML =
-    '<button class="cta" data-action="again">' +
-    T("もう一度、朝から") +
-    '</button><button class="choice" data-action="album">' +
-    T("アルバムを見る") +
+    '<button class="cta gift' +
+    (all ? " all" : "") +
+    '" data-action="gift" data-key="' +
+    (all ? "all" : story.id) +
+    '">' +
+    icon("gift") +
+    T(all ? "5つ全部見た、特別なごほうび" : fresh ? "ごほうびの壁紙をもらう" : "ごほうびの壁紙を見る") +
+    '</button><button class="choice more" data-action="' +
+    (all ? 'gift" data-key="' + story.id : "other") +
+    '">' +
+    T(all ? "このお話の壁紙を見る" : "ちがうお話を見る") +
+    '</button><button class="choice" data-action="again">' +
+    T("もう一度、最初から") +
     '</button><button class="choice" data-action="home">' +
     T("タイトルに戻る") +
     "</button>";
   // 真ん中にいる絵は、カードと反対側へ寄せる
-  if (s.pic === "sunset" && innerWidth / innerHeight > 1.25) {
+  if ((s.track || (s.front || s.pic || "").startsWith("sunset")) && innerWidth / innerHeight > 1.25) {
     zooms.forEach((a) => a.cancel());
-    const i = $("scene");
-    i.style.transformOrigin = "100% 30%";
-    zooms = [
-      i.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }], { duration: calm ? 1 : 1100, easing: "cubic-bezier(.3,0,.1,1)", fill: "forwards" }),
-    ];
+    $("scene").style.scale = "";
+    zooms = [$("scene"), $("front")].map((n) => {
+      n.style.transformOrigin = (s.card === "r" ? "100%" : "0%") + (s.track ? " 66%" : " 30%");
+      return n.animate([{ transform: "scale(1)" }, { transform: "scale(1.3)" }], {
+        duration: calm ? 1 : 1100,
+        easing: "cubic-bezier(.3,0,.1,1)",
+        fill: "forwards",
+      });
+    });
   }
 }
 function clearStory() {
@@ -1420,8 +1598,14 @@ function clearStory() {
   stopTap?.();
   stopTap = null;
   $("tumble").innerHTML = "";
+  clearPlay();
+  effect("");
+  waiting = null;
+  $("world").classList.remove("cg", "fin", "near", "talk");
+  standing = false;
+  $("stand").dataset.on = "";
   redraw = null;
-  for (const i of ["rope", "stand", "cutin", "front", "mid", "shoot", "caught", "tumble", "wipe"]) {
+  for (const i of ["rope", "stand", "cutin", "front", "mid", "shoot", "caught", "tumble", "wipe", "curtain"]) {
     const n = $(i);
     n.hidden = true;
     n.getAnimations().forEach((a) => a.cancel());
@@ -1450,7 +1634,7 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.action,
     k = b.dataset.key;
   fx();
-  if (["story", "again", "home", "dash", "close"].includes(a)) modal.close();
+  if (["story", "again", "other", "replay", "home", "dash", "close"].includes(a)) modal.close();
   switch (a) {
     case "home":
       show("home");
@@ -1459,7 +1643,20 @@ document.addEventListener("click", async (e) => {
       playStory();
       break;
     case "again":
-      playStory(true);
+      playStory(story.id);
+      break;
+    case "replay":
+      playStory(k);
+      break;
+    case "other":
+      memory.save = null;
+      playStory();
+      break;
+    case "gifts":
+      gifts();
+      break;
+    case "gift":
+      gift(k, b.dataset.from);
       break;
     case "dash":
       show("dash");
@@ -1487,7 +1684,7 @@ document.addEventListener("click", async (e) => {
       scores();
       break;
     case "photo":
-      if (memory.pictures.includes(k)) popup(photos[k][0], '<img src="' + art(k) + '" alt="' + photos[k][0] + '">', true);
+      if (memory.pictures.includes(k)) popup(photos[k][0], shot(k), "photo", "album");
       break;
     case "talk":
       $("line").textContent = lines[++q % lines.length];

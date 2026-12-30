@@ -131,10 +131,11 @@
     ゲームの会話の画面: ["A conversation in the game", "遊戲的對話畫面"],
     "一緒に、": ["Head for the snow,", "一起，"],
     "雪山へ行く。": ["together.", "去雪山吧。"],
-    "朝の待ち合わせから、星空まで。全8場面、結末は3つ。山頂から温泉街まで滑りおりる、スノーボードのゲームも。": [
-      "From meeting up in the morning to a sky full of stars. Eight scenes, three endings. Plus a snowboard run from the summit down to the onsen town.",
-      "從早晨碰面，到滿天星空。共8個場景、3種結局。還有從山頂一路滑到溫泉街的單板滑雪遊戲。",
+    "始めるたびに変わる、5つのストーリー。きみの返事で、結末も変わります。山頂から温泉街まで滑りおりる、スノーボードのゲームも。": [
+      "Five stories, a different one each time you start. Your replies change the ending, too. Plus a snowboard run from the summit down to the onsen town.",
+      "5個故事，每次開始都不一樣。你的回答，也會改變結局。還有從山頂一路滑到溫泉街的單板滑雪遊戲。",
     ],
+    "クリアした人だけに、スマホの壁紙をプレゼント。全部で7枚。": ["Phone wallpapers, only for those who clear the game. Seven in all.", "過關的人，才能得到手機桌布。共7張。"],
     今すぐ遊ぶ: ["Play now", "馬上玩"],
     // マンガ
     "予約のしかたは、": ["How to book,", "預約方法，"],
@@ -211,7 +212,7 @@
       for (const [e, a, s] of attrs) e.setAttribute(a, t(s));
       // 文字の入った絵は、言葉ごとに差し替える
       for (const p of pics) {
-        const src = B + p.dataset.l + (lang === "ja" ? "" : "-" + lang) + ".webp?v=2";
+        const src = B + p.dataset.l + (lang === "ja" ? "" : "-" + lang) + ".webp?v=3";
         if (p.src !== src) p.src = src;
       }
     });
