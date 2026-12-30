@@ -454,6 +454,9 @@ dialog {
     0 7px 0 #133677,
     0 20px 60px #071c5599;
   overscroll-behavior: contain;
+  /* Windowsの太いスクロールバーで、角がくずれないように */
+  scrollbar-width: thin;
+  scrollbar-color: #a9c6e2 transparent;
 }
 dialog[open] {
   animation: rise 0.25s;

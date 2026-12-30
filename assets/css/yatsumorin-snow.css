@@ -807,6 +807,8 @@ html[lang="en"] .sd-title .big {
   padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: #0b24508c;
   overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ffffff8c transparent;
   touch-action: pan-y;
   grid-template: 1fr / minmax(0, 1fr);
 }
