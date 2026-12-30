@@ -551,7 +551,7 @@
       const w = main.clientWidth;
       const h = main.offsetHeight;
       const top = (e) => e.getBoundingClientRect().top + scrollY - main.offsetTop;
-      const st = $("who").offsetTop + 10;
+      const st = $("game").offsetTop + 10;
       const en = top($("town")) + 60;
       const x0 = Math.max(9, (w - 1200) / 4 - 10);
       const X = [x0, w - x0];
@@ -562,7 +562,7 @@
       let y = st + 120;
       let k = 0;
       // 場面の切れ目だけで左右に渡り、文字の上は通らない
-      for (const id of ["day", "gear", "seasons", "game", "manga", "goods", "ready", "town"]) {
+      for (const id of ["who", "day", "gear", "seasons", "manga", "goods", "ready", "town"]) {
         const last = id === "town";
         const b = last ? en - 40 : top($(id));
         const a = b - g;
