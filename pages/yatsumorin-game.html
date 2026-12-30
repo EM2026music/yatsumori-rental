@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#087ed9">
+<title>やつもりんと雪山へ！｜8つ森レンタル</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/img/icon-180.png">
+<meta name="description" content="8つ森レンタルの看板娘「やつもりん」と、雪山の一日をすごすゲーム。返事で結末が変わるストーリーと、30秒のスノーボード。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="8つ森レンタル">
+<meta property="og:title" content="やつもりんと雪山へ！｜8つ森レンタル">
+<meta property="og:description" content="返事で結末が変わるストーリーと、30秒のスノーボード。スマホでもPCでも遊べます。">
+<meta property="og:url" content="https://em2026music.github.io/yatsumori-rental/pages/yatsumorin-game.html">
+<meta property="og:image" content="https://em2026music.github.io/yatsumori-rental/assets/img/yatsumorin-profile/og-game.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/css/yatsumorin-game.css?v=1">
+</head>
+<!-- 物語と文章の訳は assets/js/yatsumorin-game.js にあります -->
+<body>
+<main id="world" data-view="home">
+<img id="scene" alt="">
+<div id="rope" aria-hidden="true" hidden></div>
+<img id="mid" alt="" hidden><i id="shoot" aria-hidden="true" hidden><b></b></i>
+<img id="front" alt="" hidden><img id="stand" alt="" hidden><div id="tumble" aria-hidden="true" hidden></div><div id="cutin" aria-hidden="true" hidden><img alt=""></div>
+<div id="snow" aria-hidden="true"></div>
+<i id="caught" aria-hidden="true" hidden></i><div id="wipe" aria-hidden="true" hidden><div><b></b><span></span></div></div>
+<header><a id="back" href="yatsumorin.html#game" aria-label="やつもりんのページへもどる">← ページへもどる</a>
+<div id="brand"><svg viewBox="0 0 66 40" fill="currentColor"><path d="M1 36 21 6l6 9L37 0l28 36H54L37 14l-5 8 8 14H30l-9-15-10 15Z"/><path d="M38 22 48 36h-5l-6-10Z" fill="#cefa45"/></svg><span>EIGHT <br>FOREST</span></div>
+<div id="location" hidden></div>
+<nav><button class="circle" data-action="sound" id="sound"></button><button class="circle" data-action="help" aria-label="遊び方" title="遊び方" data-icon="help"></button><button class="circle" id="full" data-action="full" aria-label="全画面" title="全画面" data-icon="expand"></button><button class="circle" id="homeBtn" data-action="home" aria-label="タイトルに戻る" title="タイトルに戻る" data-icon="home" hidden></button></nav>
+</header>
+<section id="home">
+<div class="titlebox">
+<h1><img alt="やつもりんと雪山へ！" id="logo"></h1>
+<p id="sub" hidden></p>
+<div class="menu">
+<button class="big lime" data-action="story"><i data-icon="book"></i><span id="startLabel">ストーリーを始める</span><i data-icon="spark"></i></button>
+<button class="big" data-action="dash"><i data-icon="board"></i>スノーボード<i data-icon="spark"></i></button>
+<div class="sub"><button data-action="album"><i data-icon="album"></i>アルバム</button><button data-action="scores"><i data-icon="cup"></i>記録</button></div>
+</div></div>
+<button id="quote" data-action="talk"><span id="line">ほら、置いてくよ！</span><i data-icon="chat"></i></button>
+</section>
+<section id="story" hidden></section>
+<section id="dash" hidden>
+<div id="gameframe">
+<canvas id="course" width="1600" height="800" aria-label="スノーボードコース。画面タップかスペースでジャンプ"></canvas>
+<div class="hud"><span><i data-icon="star"></i><b id="points">0</b></span><span id="clock"></span><button class="circle" data-action="pause" id="pause" aria-label="一時停止" data-icon="pause"></button></div>
+<div id="runOverlay"></div>
+</div>
+<div id="pad"><span id="lives"></span><button class="big lime" data-action="jump">ジャンプ</button><span id="jumpCount"></span></div>
+</section>
+<dialog id="modal" aria-labelledby="mTitle"><div id="inside"></div></dialog>
+<div role="status" id="toast"></div>
+</main>
+<script src="../assets/js/yatsumorin-game.js?v=1"></script>
+</body>
+</html>
