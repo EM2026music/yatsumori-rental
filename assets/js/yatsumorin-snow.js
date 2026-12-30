@@ -2052,6 +2052,7 @@
 
   let callT;
   function call(main, sub, cls = "", kind) {
+    if (!$("sdCut").hidden && cls !== "goal" && cls !== "warn") return; // 差しこみの間は出さない
     const e = $("sdCall");
     e.className = "sd-call " + cls;
     e.innerHTML = (kind ? icon2(kind, kind === "goggles" ? 30 : 48) : "") + "<div><b>" + main + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
@@ -2090,6 +2091,7 @@
   }
   function cutin() {
     if (calm) return;
+    $("sdCall").hidden = $("sdZone").hidden = true; // ほかの文字と重ねない
     const e = $("sdCut");
     e.hidden = false;
     e.classList.remove("go");
