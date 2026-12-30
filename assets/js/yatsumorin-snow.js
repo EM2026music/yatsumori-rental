@@ -15,6 +15,7 @@
   Object.assign(TX, {
     "山頂から、温泉街まで。": ["Summit to onsen town.", "從山頂，一路滑到溫泉街。"],
     タップでジャンプ: ["Tap to jump", "點一下跳躍"],
+    クリックでジャンプ: ["Click to jump", "點一下跳躍"],
     "クリックか、スペースキーでジャンプ": ["Click or press Space to jump", "點一下或按空白鍵跳躍"],
     "空中で長おし、くるっと回る": ["Hold in the air to flip", "在空中長按，翻轉一圈"],
     "「8」を8つで、フィーバー": ["Collect eight 8s for FEVER", "集滿8個「8」，進入 FEVER"],
@@ -2097,7 +2098,11 @@
     setTimeout(() => (e.hidden = true), 1050);
   }
   /* 最初だけ出る、操作の案内 */
-  const HOW = matchMedia("(hover: hover) and (pointer: fine)").matches ? "クリックか、スペースキーでジャンプ" : "タップでジャンプ";
+  const HOW = !matchMedia("(hover: hover) and (pointer: fine)").matches
+    ? "タップでジャンプ"
+    : innerWidth < 900
+      ? "クリックでジャンプ"
+      : "クリックか、スペースキーでジャンプ";
   let tipNow = 0;
   function tip(n) {
     const d = memory.dash;
