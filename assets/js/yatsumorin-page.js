@@ -14,6 +14,50 @@
   const all = (q) => [...document.querySelectorAll(q)];
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
 
+  /* ── 絵が読めなかったとき ──
+     電波が悪いと、絵の読み込みはよく失敗する。画像マーク（こわれた絵のしるし）は出さずに、少し待って読み直す。
+     iPhone では、同じ名前のまま読み直すと失敗したままになることがあるので、うしろに番号（?r=1）を付けて読む */
+  const WAIT = [700, 1500, 3000, 5000, 8000, 12000, 20000];
+  const redo = {}; // 読み直した絵の、いまの名前
+  const retry = (url) => {
+    const [, base, n] = url.match(/^(.*?)(?:[?&]r=(\d+))?$/);
+    if (!redo[base] || redo[base] === url) redo[base] = `${base}${base.includes("?") ? "&" : "?"}r=${+(n || 0) + 1}`;
+    return redo[base];
+  };
+  // 絵を1枚、先に読む
+  const pic = (src, n = 0) =>
+    new Promise((ok, ng) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => (n < WAIT.length ? setTimeout(() => pic(retry(im.src), n + 1).then(ok, ng), WAIT[n]) : ng());
+      im.src = src;
+    });
+  // ページに置いてある絵
+  const again = (im) => {
+    const n = +(im.dataset.miss || 0);
+    const src = im.src;
+    im.style.visibility = "hidden";
+    if (n >= WAIT.length || im.dataset.wait === src) return;
+    im.dataset.miss = n + 1;
+    im.dataset.wait = src;
+    setTimeout(() => {
+      if (im.dataset.wait === src) delete im.dataset.wait;
+      if (im.src === src) im.src = retry(src);
+    }, WAIT[n]);
+  };
+  document.addEventListener("error", (e) => e.target instanceof HTMLImageElement && again(e.target), true);
+  // load は window まで届かないので、document で受ける
+  document.addEventListener(
+    "load",
+    (e) => {
+      if (!e.target.dataset?.miss) return;
+      e.target.style.visibility = "";
+      delete e.target.dataset.miss;
+    },
+    true,
+  );
+  for (const im of document.images) if (im.complete && im.getAttribute("src") && !im.naturalWidth) again(im);
+
   /* ── 訳：日本語 → [英語, 繁体字] ── */
   const TX = {
     "やつもりん（公式キャラクター） | 8つ森レンタル": [
@@ -265,10 +309,15 @@
     first = false;
   });
 
-  // ロープウェイ：3色のゴンドラが、やつもりんの後ろを通る
-  {
+  // ロープウェイ：3色のゴンドラが、やつもりんの後ろを通る（後ろに見えるしくみは、CSSの #lift）
+  // ゴンドラ3つと、切りぬく形と、うしろの絵が、全部読めてから出す。1つでも読めなければ出さない
+  const kv = document.querySelector("#top > img");
+  Promise.all([
+    ...["gondola-cabin.webp", "gondola-lime.webp", "gondola-teal.webp", "kv-behind.svg?v=1"].map((f) => pic(B + f)),
+    new Promise((ok) => (kv.complete && kv.naturalWidth ? ok() : kv.addEventListener("load", ok, { once: true }))),
+  ]).then((pics) => {
     const cabin = (f, k) =>
-      `<g><image href="${B}gondola-${f}.webp" x="-40" y="-6.6" width="80" height="115.7"/>${
+      `<g><image href="${pics[k].src}" x="-40" y="-6.6" width="80" height="115.7"/>${
         still
           ? ""
           : `<animateTransform attributeName="transform" type="rotate" values="-1.6;1.6;-1.6" keyTimes="0;.5;1" calcMode="spline" keySplines=".4 0 .6 1;.4 0 .6 1" dur="${4 + k * 0.6}s" repeatCount="indefinite"/>`
@@ -285,7 +334,12 @@
         return `<g>${cabin(f, i)}<animateMotion dur="${T}s" begin="${-T * (i / 3 + 0.12)}s" repeatCount="indefinite" rotate="0"><mpath href="#cb"/></animateMotion></g>`;
       })
       .join("");
-  }
+    for (const im of $("chairs").querySelectorAll("image")) im.addEventListener("error", () => im.remove());
+    $("lift").style.webkitMaskImage = $("lift").style.maskImage = `url("${pics[3].src}")`;
+    $("lift").classList.add("on");
+    // 見えていない間は、止めておく
+    new IntersectionObserver(([e]) => $("lift").firstElementChild[e.isIntersecting ? "unpauseAnimations" : "pauseAnimations"]?.()).observe($("top"));
+  }, () => {});
 
   // 粉雪
   {
@@ -563,7 +617,12 @@
     ];
     const po = $("po");
     const line = po.querySelector("s");
-    let at = -1;
+    // 今の季節の絵から始める（1〜12月。誕生日はケーキ）
+    let at = birthday ? 3 : [4, 4, 0, 0, 1, 1, 2, 2, 8, 8, 8, 4][now.getMonth()];
+    let on = -1; // いま出ている絵
+    let wait = -1; // 読んでいるとちゅうの絵
+    let hop = 1; // 読めない絵は、とばす
+    let near = false; // 近くまで来たら読みはじめ、離れたら止める
     let auto;
     $("th").innerHTML = A.map(
       (a) => `<button aria-pressed="false"><img loading="lazy" src="${B}${a[0]}.webp" alt="" style="object-position:${a[3] ?? 50}% ${a[4] ?? 25}%"></button>`,
@@ -574,12 +633,17 @@
       const im = [...po.querySelectorAll("img")].pop();
       if (im) im.alt = t(A[at][2]);
     };
-    const show = (i, byHand) => {
+    const show = async (i, byHand) => {
       if (byHand) clearInterval(auto);
-      if (i === at) return;
-      at = i;
-      const im = new Image();
-      im.src = `${B}${A[i][0]}.webp`;
+      if (i === on || i === wait) return;
+      // 絵が読めてから、入れかえる（読めるまでは、前の絵のまま）
+      wait = i;
+      const im = await pic(`${B}${A[i][0]}.webp`).catch(() => {});
+      if (wait !== i) return;
+      wait = -1;
+      hop = im ? 1 : hop + 1;
+      if (!im) return;
+      at = on = i;
       im.className = "new";
       im.style.objectPosition = `${A[i][3] ?? 50}% ${A[i][4] ?? 30}%`;
       po.insertBefore(im, po.querySelector("b"));
@@ -595,14 +659,19 @@
       if (th.scrollWidth > th.clientWidth)
         th.scrollTo({ left: b.offsetLeft - th.offsetLeft - (th.clientWidth - b.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
     };
-    // 今の季節の絵から始める（1〜12月。誕生日はケーキ）
-    show(birthday ? 3 : [4, 4, 0, 0, 1, 1, 2, 2, 8, 8, 8, 4][now.getMonth()]);
+    new IntersectionObserver(
+      ([e]) => {
+        near = e.isIntersecting;
+        if (near && on < 0) show(at);
+      },
+      { rootMargin: "500px" },
+    ).observe(po);
     live(() => {
       [...$("th").children].forEach((b, i) => b.setAttribute("aria-label", t(A[i][2])));
       words();
     });
     [...$("th").children].forEach((b, i) => (b.onclick = () => show(i, true)));
-    if (!still) auto = setInterval(() => show((at + 1) % A.length), 5200);
+    if (!still) auto = setInterval(() => near && show((at + hop) % A.length), 5200);
   }
 
   /* ── かくれた8をさがせ ── */

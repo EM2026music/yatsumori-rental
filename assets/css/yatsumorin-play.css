@@ -1333,6 +1333,7 @@ dialog.gift {
   /* 結末では、カードの上に顔が見えるように、絵を小さくする */
   #world.fin[data-view="story"] #scene,
   #world.fin[data-view="story"] #front,
+  #world.fin[data-view="story"] #rope,
   #world.fin[data-view="story"] #mid {
     height: 54% !important;
     transition: height 0.55s cubic-bezier(0.3, 0, 0.1, 1);

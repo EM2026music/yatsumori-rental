@@ -18,8 +18,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="../assets/css/yatsumorin-page.css?v=3">
-<script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("js")</script>
+<link rel="stylesheet" href="../assets/css/yatsumorin-page.css?v=4">
+<script>
+if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("js");
+// 読めなかった絵の「画像マーク」を、出る前に隠す（読み直しは yatsumorin-page.js）
+addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.style.visibility="hidden"},true);
+</script>
 </head>
 <!-- 文章の訳は assets/js/yatsumorin-page.js の TX にあります（i18n.js の辞書は使いません） -->
 <body data-no-i18n>
@@ -35,8 +39,7 @@
 
 <section id="top">
   <img src="../assets/img/yatsumorin-profile/kv.webp" alt="雪山でポケットに手を入れて立つ、やつもりん。となりに8の板">
-  <svg id="lift" viewBox="0 0 1600 900" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><defs><path id="cb" d="M-140 626Q560 658 1760 392"/></defs><use href="#cb" stroke="#22384c" stroke-width="3.4" fill="none"/><g id="chairs"></g></svg>
-  <img class="fg" src="../assets/img/yatsumorin-profile/kv_f.webp" alt="">
+  <div id="lift" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMinYMin slice"><path id="cb" d="M-140 626Q560 658 1760 392" stroke="#22384c" stroke-width="3.4" fill="none"/><g id="chairs"></g></svg></div>
   <canvas id="blk" aria-hidden="true"></canvas>
   <img id="mk" src="../assets/img/yatsumorin-profile/mark.webp" alt="">
   <canvas id="snow" aria-hidden="true"></canvas>
@@ -160,6 +163,6 @@
 <div id="bar"><a class="pill" href="tel:07024723633">電話で予約</a><a class="pill w" href="https://ig.me/m/yatsumorirental" target="_blank" rel="noopener">インスタで予約</a></div>
 
 <script src="../assets/js/i18n.js?v=15"></script>
-<script src="../assets/js/yatsumorin-page.js?v=5" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../assets/js/yatsumorin-page.js?v=6" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

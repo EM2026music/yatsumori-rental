@@ -880,26 +880,33 @@ td strong {
 #front {
   z-index: -1;
 }
+/* ロープウェイ。後ろの絵（#scene）と同じ場所に置く。山頂の絵（kv）では、やつもりん・板・雪の木の形で切りぬいて、
+   必ず後ろを通す。--y＝線の高さ */
 #rope {
   position: absolute;
   left: 0;
-  right: 0;
-  top: 27%;
-  height: 200px;
+  top: 0;
+  width: 100%;
+  height: 100%;
   z-index: -2;
+  overflow: hidden;
   pointer-events: none;
+}
+#world[data-pic="kv"] #rope {
+  -webkit-mask: url("../img/yatsumorin-profile/kv-behind.svg?v=1") var(--focus, 50%) 36% / cover no-repeat;
+  mask: url("../img/yatsumorin-profile/kv-behind.svg?v=1") var(--focus, 50%) 36% / cover no-repeat;
 }
 #rope svg {
   position: absolute;
   left: 0;
-  top: -5px;
+  top: calc(var(--y, 27%) - 5px);
   width: 100%;
   height: 10px;
 }
 #rope img {
   position: absolute;
   left: 0;
-  top: -7px;
+  top: calc(var(--y, 27%) - 7px);
   height: clamp(96px, 17vh, 170px);
   transform-origin: 50% 5%;
   animation:
@@ -1352,8 +1359,12 @@ td strong {
 @media (max-aspect-ratio: 4/5), (max-width: 620px) and (orientation: portrait) {
   #front,
   #mid,
+  #rope,
   .ghost {
     height: 82%;
+  }
+  #rope {
+    --y: 33%;
   }
   #world[data-view="story"] .paper p {
     white-space: pre-line;
@@ -1407,8 +1418,12 @@ td strong {
 @media (max-height: 690px) and (orientation: portrait) {
   #front,
   #mid,
+  #rope,
   .ghost {
     height: 70%;
+  }
+  #rope {
+    --y: 38.5%;
   }
   #stand {
     height: 96vh;

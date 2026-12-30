@@ -76,7 +76,8 @@ const FILES = {
   g_lime: "gondola-lime",
   g_teal: "gondola-teal",
 };
-const art = (k) => BASE + FILES[k] + ".webp";
+const redo = {}; // 読み直した絵の、いまの名前（下の retry）
+const art = (k) => redo[BASE + FILES[k] + ".webp"] || BASE + FILES[k] + ".webp";
 /* ── 訳：日本語 → [英語, 繁体字]。セリフを直したら、左側も同じ文に直すこと ── */
 const TX = {
   "やつもりんと雪山へ！｜8つ森レンタル": ["To the snow with Yatsumorin! | Yatsumori Rental", "和 Yatsumorin 去雪山！｜8つ森租借"],
@@ -241,13 +242,53 @@ const TT = (x) =>
   for (const e of document.querySelectorAll("[alt],[aria-label],[title]"))
     for (const a of ["alt", "aria-label", "title"]) if (TX[e.getAttribute(a)]) e.setAttribute(a, T(e.getAttribute(a)));
 }
+// 電波が悪いと、絵の読み込みはよく失敗する。画像マーク（こわれた絵のしるし）は出さずに、少し待って読み直す。
+// iPhone では、同じ名前のまま読み直すと失敗したままになることがあるので、うしろに番号（?r=1）を付けて読む
+const WAIT = [700, 1500, 3000, 5000, 8000, 12000, 20000];
+const retry = (url) => {
+  const [, base, n] = url.match(/^(.*?)(?:[?&]r=(\d+))?$/);
+  if (!redo[base] || redo[base] === url) redo[base] = base + (base.includes("?") ? "&" : "?") + "r=" + (+(n || 0) + 1);
+  return redo[base];
+};
+const again = (im) => {
+  const n = +(im.dataset.miss || 0),
+    src = im.src;
+  im.style.visibility = "hidden";
+  if (n >= WAIT.length || im.dataset.wait === src) return;
+  im.dataset.miss = n + 1;
+  im.dataset.wait = src;
+  setTimeout(() => {
+    if (im.dataset.wait === src) delete im.dataset.wait;
+    if (im.src === src) im.src = retry(src);
+  }, WAIT[n]);
+};
+document.addEventListener("error", (e) => e.target instanceof HTMLImageElement && again(e.target), true);
+// load は window まで届かないので、document で受ける
+document.addEventListener(
+  "load",
+  (e) => {
+    if (!e.target.dataset?.miss) return;
+    e.target.style.visibility = "";
+    delete e.target.dataset.miss;
+  },
+  true,
+);
+for (const im of document.images) if (im.complete && im.getAttribute("src") && !im.naturalWidth) again(im);
 // 絵を先に読んでおく。8秒たっても読めないときは、待たずに進む
 const loading = {};
 const load = (k) =>
   (loading[k] ??= new Promise((ok) => {
-    const i = new Image();
-    i.onload = i.onerror = ok;
-    i.src = art(k);
+    const go = (n) => {
+      const i = new Image();
+      i.onload = ok;
+      i.onerror = () => {
+        if (n < WAIT.length) return setTimeout(() => (retry(i.src), go(n + 1)), WAIT[n]);
+        delete loading[k]; // つぎに使うときに、また読む
+        ok();
+      };
+      i.src = art(k);
+    };
+    go(0);
     setTimeout(ok, 8000);
   }));
 addEventListener("load", async () => {
@@ -432,7 +473,7 @@ function scene(k, { front = FRONT[k], focus, cg = false, zoom } = {}) {
   $("world").dataset.pic = k;
   const f = story && (cg ? k : front),
     at = (focus ?? FOCUS[front] ?? FOCUS[k] ?? 50) + "%";
-  for (const n of [img, $("front"), $("mid")]) {
+  for (const n of [img, $("front"), $("mid"), $("rope")]) {
     n.style.setProperty("--focus", n === $("front") ? (FOCUS[front] ?? FOCUS[k] ?? 50) + "%" : at);
     n.style.objectPosition = story && !cg ? "var(--focus) 36%" : "";
   }
@@ -447,12 +488,35 @@ function scene(k, { front = FRONT[k], focus, cg = false, zoom } = {}) {
   img.style.scale = zoom?.[2] || "";
   $("front").style.transformOrigin = "";
   if (story && !calm && !cg)
-    zooms = [img, $("front"), $("mid")].map((n) =>
+    zooms = [img, $("front"), $("mid"), $("rope")].map((n) =>
       n.animate([{ transform: "scale(1.08)" }, { transform: "scale(1)" }], { duration: 9000, easing: "ease-out" }),
     );
+  if (!$("rope").hidden) rope(true);
+}
+// ロープウェイ：前に重ねる人物と、ゴンドラの絵が、全部読めてから出す
+// （人物の前を通ったり、画像マークのまま動いたりしないように）
+let roping = 0;
+function rope(on) {
+  const r = $("rope"),
+    id = ++roping;
+  r.hidden = true;
+  if (!on) return;
+  const check = (late) => {
+    if (id !== roping) return;
+    const need = [...r.querySelectorAll("img"), $("scene")];
+    if (!$("front").hidden) need.push($("front"));
+    if (!$("stand").hidden) need.push($("stand").querySelector("img"));
+    if (need.some((i) => !i.complete || !i.naturalWidth)) return setTimeout(check, 200, true);
+    r.hidden = false;
+    if (late) r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600 });
+  };
+  check();
 }
 let view = "home",
   q = 0;
+// ロゴは、読めてから見せる（data-miss が付いた絵は、読めたときに出てくる）
+$("logo").dataset.miss = 0;
+$("logo").style.visibility = "hidden";
 $("logo").src = art("logo");
 if (LANG !== "ja") {
   $("sub").textContent = T("やつもりんと雪山へ！");
@@ -886,7 +950,7 @@ function stage(c, whole = false) {
         if (c.cut !== "stand") $("cutin").lastElementChild.src = art(c.cut);
       }
     }
-    if ("rope" in c || c.cg) $("rope").hidden = !c.rope;
+    if ("rope" in c || c.cg) rope(!!c.rope);
     mood(c);
   };
   const cut = !whole && !calm && (c.cg || c.wipe || (c.pic && $("world").classList.contains("cg")));
@@ -1004,7 +1068,6 @@ function wipe(s, mid, title) {
 const keysOf = (s) => {
   const o = new Set([s.pic, s.cg, FRONT[s.pic], s.front, s.stand, s.cut, ...(s.also || [])]);
   if (s.tap === "star") o.add("night_m");
-  if (s.rope) for (const k of ["g_lime", "g_cabin", "g_teal"]) o.add(k);
   if (s.fall) o.add("mountain").add("riders").add("legs");
   if (s.tap === "line" || s.track) o.add("riders");
   // セリフや返事でかわる絵
@@ -1608,6 +1671,7 @@ function clearStory() {
   standing = false;
   $("stand").dataset.on = "";
   redraw = null;
+  rope(false);
   for (const i of ["rope", "stand", "cutin", "front", "mid", "shoot", "caught", "tumble", "wipe", "curtain"]) {
     const n = $(i);
     n.hidden = true;
