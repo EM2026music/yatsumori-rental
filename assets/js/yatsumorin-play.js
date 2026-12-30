@@ -619,8 +619,10 @@ ${face ? `<g fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"
       trail.draw(g, trail.me, k, 1e9);
       trail.draw(g, trail.you, k, 1e9, true);
       // 線の先で、やつもりんがよろこんでいる
-      const [x, y] = trail.at(trail.you[trail.you.length - 1]);
-      rider(g, [2, 1], x, y + 4, Math.max(76, 112 * k));
+      const [x, y] = trail.at(trail.you[trail.you.length - 1]),
+        q = !$("story").classList.contains("hush") && document.querySelector(".paper")?.getBoundingClientRect();
+      // セリフや結末のカードにかくれて、帽子だけ出てしまうときは描かない
+      if (!q || y + 4 < q.top || x < q.left || x > q.right) rider(g, [2, 1], x, y + 4, Math.max(76, 112 * k));
     };
     paint();
     redraw = paint;

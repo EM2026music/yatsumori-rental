@@ -495,6 +495,7 @@ h2 {
 .card {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   font-size: 15px;
 }
 .card img,
@@ -1289,6 +1290,12 @@ td strong {
 .recap b {
   color: #4c7310;
   flex: none;
+  font-variant-numeric: tabular-nums;
+}
+/* 「楽しか／った」のように、言葉の途中で折れないようにする */
+.recap li span {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .paper p.tip {
   font-size: 14px;
@@ -1372,6 +1379,12 @@ td strong {
   #cutin {
     --h: 27vh;
     top: 11vh;
+  }
+}
+/* 英語は見出しが長いので、低い画面では1行におさめる */
+@media (max-height: 720px) and (orientation: landscape) {
+  html[lang="en"] .recap h3 {
+    font-size: 13px;
   }
 }
 @media (max-height: 690px) and (orientation: portrait) {

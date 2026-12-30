@@ -497,8 +497,8 @@ const photos = TT({
     L("「はじめての雪山」で、話を覚えておく", "Remember what she says in “First Day on the Snow”", "在「第一次的雪山」記住她說的話"),
     "cg_promise",
   ],
-  found: [L("見つけた「8」", "Found the 8!", "找到「8」了"), L("「8をさがせ」を見る", "See “Where's My 8?”", "看「尋找「8」」"), "cg_found"],
-  storm: [L("ストーブの部屋で", "By the wood stove", "在暖爐房"), L("「ふぶきの日」を見る", "See “Snowed In”", "看「暴風雪的日子」"), "cg_storm"],
+  found: [L("見つけた「8」", "Found the 8!", "找到「8」了"), L("「8をさがせ」を最後まで見る", "Finish “Where's My 8?”", "看完「尋找「8」」"), "cg_found"],
+  storm: [L("ストーブの部屋で", "By the wood stove", "在暖爐房"), L("「ふぶきの日」を最後まで見る", "Finish “Snowed In”", "看完「暴風雪的日子」"), "cg_storm"],
   lodge_lamp: [
     L("停電の日", "The blackout", "停電那天"),
     L("「ふぶきの日」でランタンをさがす", "Find the lantern in “Snowed In”", "在「暴風雪的日子」找到提燈"),
@@ -550,6 +550,9 @@ function popup(title, html, cls = "", back = "close") {
   if (!modal.open) modal.showModal();
   modal.scrollTop = 0;
 }
+// ごほうびの壁紙と同じ絵は、その話を最後まで見た人だけが、アルバムで見られる（途中でやめた人には、まだ見せない）
+const AFTER = { promise: "first", found: "eight", storm: "storm", hush: "juhyo", half: "onsen" };
+const inAlbum = (k) => memory.pictures.includes(k) && (!AFTER[k] || !!memory.clear[AFTER[k]]?.length);
 // アルバムの絵。人物を重ねる絵もある
 const shot = (k) => {
   const [name, , file = k, front] = photos[k],
@@ -558,11 +561,11 @@ const shot = (k) => {
 };
 function album() {
   popup(
-    T("アルバム") + "　" + Object.keys(photos).filter((k) => memory.pictures.includes(k)).length + " / " + Object.keys(photos).length,
+    T("アルバム") + "　" + Object.keys(photos).filter(inAlbum).length + " / " + Object.keys(photos).length,
     '<div class="cards">' +
       Object.entries(photos)
         .map(([k, [name, hint]]) =>
-          memory.pictures.includes(k)
+          inAlbum(k)
             ? '<button class="card" data-action="photo" data-key="' + k + '">' + shot(k) + name + "</button>"
             : '<button class="card" disabled><span class="lock">' + icon("lock") + "</span>" + hint + "</button>",
         )
@@ -1684,7 +1687,7 @@ document.addEventListener("click", async (e) => {
       scores();
       break;
     case "photo":
-      if (memory.pictures.includes(k)) popup(photos[k][0], shot(k), "photo", "album");
+      if (inAlbum(k)) popup(photos[k][0], shot(k), "photo", "album");
       break;
     case "talk":
       $("line").textContent = lines[++q % lines.length];
