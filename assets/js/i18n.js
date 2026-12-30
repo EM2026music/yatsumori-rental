@@ -122,6 +122,7 @@
     "ゲレンデ・積雪・天気をチェック": ["Slopes, snow depth & weather", "查看雪道・積雪・天氣"],
     "やつもりん": ["Yatsumorin", "Yatsumorin"],
     "やつもりん（公式キャラ）": ["Yatsumorin (our mascot)", "Yatsumorin（官方吉祥物）"],
+    "ゲームで遊べます": ["Play the game", "可以玩遊戲喔"],
     "8つ森レンタルの公式キャラを見る": ["Meet our official mascot", "認識我們的官方吉祥物"],
     "八つ森レンタルの公式キャラを見る": ["Meet our official mascot", "認識我們的官方吉祥物"],
     "お客様の声": ["Reviews", "顧客評價"],
