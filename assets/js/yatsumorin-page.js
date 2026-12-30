@@ -127,13 +127,13 @@
     "次の冬も、ここで。": ["Next winter, too. Right here.", "下個冬天，也在這裡。"],
     "流れ星の夜。": ["A night of shooting stars.", "流星之夜。"],
     // ゲーム
-    ゲームのタイトル画面: ["The game's title screen", "遊戲標題畫面"],
+    スノーボードのゲームの画面: ["The snowboard game", "單板滑雪的遊戲畫面"],
     ゲームの会話の画面: ["A conversation in the game", "遊戲的對話畫面"],
     "一緒に、": ["Head for the snow,", "一起，"],
     "雪山へ行く。": ["together.", "去雪山吧。"],
-    "朝の待ち合わせから、星空まで。全8場面、結末は3つ。スノボのゲームは1回30秒。": [
-      "From meeting up in the morning to a sky full of stars. Eight scenes, three endings. Plus a 30-second snowboard game.",
-      "從早晨碰面，到滿天星空。共8個場景、3種結局。單板小遊戲一次30秒。",
+    "朝の待ち合わせから、星空まで。全8場面、結末は3つ。山頂から温泉街まで滑りおりる、スノーボードのゲームも。": [
+      "From meeting up in the morning to a sky full of stars. Eight scenes, three endings. Plus a snowboard run from the summit down to the onsen town.",
+      "從早晨碰面，到滿天星空。共8個場景、3種結局。還有從山頂一路滑到溫泉街的單板滑雪遊戲。",
     ],
     今すぐ遊ぶ: ["Play now", "馬上玩"],
     // マンガ
@@ -211,7 +211,7 @@
       for (const [e, a, s] of attrs) e.setAttribute(a, t(s));
       // 文字の入った絵は、言葉ごとに差し替える
       for (const p of pics) {
-        const src = B + p.dataset.l + (lang === "ja" ? "" : "-" + lang) + ".webp";
+        const src = B + p.dataset.l + (lang === "ja" ? "" : "-" + lang) + ".webp?v=2";
         if (p.src !== src) p.src = src;
       }
     });

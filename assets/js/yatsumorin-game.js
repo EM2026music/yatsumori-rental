@@ -7,6 +7,7 @@
      遊び方（？）の画面でも変えられる。
    ・絵は assets/img/yatsumorin-profile/ と、その中の game/ にある。
    ・続き・アルバム・スコアは localStorage の snowDays1 に入る。
+   ・スノーボードのゲームは、別のファイル assets/js/yatsumorin-snow.js。
    ============================================================ */
 "use strict";
 const BASE = document.currentScript.src.replace(/js\/[^/]*$/, "img/yatsumorin-profile/");
@@ -28,6 +29,9 @@ const FILES = {
   night_f: "game/night_f",
   night_m: "game/night_m",
   stand: "stand",
+  snowman: "snowman",
+  hanami: "hanami",
+  tanabata: "tanabata",
   g_cabin: "gondola-cabin",
   g_lime: "gondola-lime",
   g_teal: "gondola-teal",
@@ -82,11 +86,18 @@ const TX = {
   好きなココアを覚えておく: ["Remember how she likes her cocoa", "記住她喜歡的熱可可"],
   流れ星の約束: ["A Promise on a Shooting Star", "流星之約"],
   話をちゃんと覚えておく: ["Remember what she tells you", "好好記住她說的話"],
+  友だちと雪だるま: ["Building a snowman with a friend", "和朋友堆雪人"],
+  スノーボードでゴールする: ["Reach the snowboard goal", "在單板滑雪抵達終點"],
+  一目千本桜でお花見: ["Blossoms at Hitome Senbonzakura", "一目千本櫻賞花"],
+  スノーボードでAランク: ["Get grade A in snowboard", "在單板滑雪拿到A"],
+  仙台七夕まつり: ["Sendai Tanabata Festival", "仙台七夕祭"],
+  スノーボードでSランク: ["Get grade S in snowboard", "在單板滑雪拿到S"],
   // 記録
   雪山の記録: ["Mountain records", "雪山紀錄"],
   "スノーボード　ベスト 5": ["Snowboard: top 5", "單板滑雪　前5名"],
   順位: ["Rank", "名次"],
   プレイ日: ["Date", "日期"],
+  ランク: ["Grade", "評價"],
   スコア: ["Score", "分數"],
   "@位": ["@", "第@名"],
   "まだ記録がありません。<br>星を集めてゲレンデを滑ろう！": ["No records yet.<br>Hit the slopes and collect some stars!", "還沒有紀錄。<br>去雪場收集星星吧！"],
@@ -99,10 +110,15 @@ const TX = {
       "A day in the snow with Yatsumorin. Tap the screen to move the conversation along, and choose your replies to see how she reacts. Good things may happen if you remember what she says. There are three endings. If you stop partway, you can pick up again from the start of that scene.",
       "和 Yatsumorin 一起度過的雪山一天。點一下畫面，對話就會前進。選擇回答後，她會馬上有反應。記住她說的話，也許會有好事發生。結局共有3種。中途離開的話，可以從那個場景的開頭繼續。",
     ],
-  "画面をタップ、またはスペースキーでジャンプ。空中でもう一度跳べます。赤いコーンを避けて、30秒間で星を集めよう。星は1個50点、3回ぶつかると終了です。800点をこえると、やつもりんがほめてくれます。":
+  "山頂から温泉街まで、1分ちょっとで滑りおりるゲーム。画面をタップ、またはスペースキーでジャンプ。空中でもう一度押すと2段ジャンプ、長く押すとくるっと回ります。岩や丸太はよけて、モンスターは上からふんづけよう。「8」のメダルを8つ集めると、フィーバー。ハートが3つなくなると終わりです。":
     [
-      "Tap the screen or press Space to jump. You can jump once more in mid-air. Dodge the red cones and collect stars for 30 seconds. Each star is worth 50 points, and three crashes end the run. Score 800 or more and Yatsumorin will praise you.",
-      "點一下畫面或按空白鍵跳躍，在空中還能再跳一次。避開紅色三角錐，在30秒內收集星星。每顆星50分，撞到3次就結束。拿到800分以上，Yatsumorin 會稱讚你。",
+      "Ride from the summit to the onsen town in a little over a minute. Tap the screen or press Space to jump. Press again in mid-air for a double jump, or hold to flip. Dodge the rocks and logs, and stomp the monsters from above. Collect eight “8” medals to start FEVER. The run ends when you lose all three hearts.",
+      "從山頂滑到溫泉街，1分多鐘的遊戲。點一下畫面或按空白鍵跳躍。在空中再按一次可以二段跳，長按就會翻轉。避開岩石和圓木，從上方踩扁怪物吧。集滿8個「8」獎章，就會進入 FEVER。3顆愛心都沒了就結束。",
+    ],
+  "アイテム：ヘルメット（1回守ってくれる）、ゴーグル（点が2倍）、ワックス（スピードアップ。ぶつかっても平気）、じしゃく（星が集まる）、ココア（ハートが1つ回復）。":
+    [
+      "Items: helmet (protects you once), goggles (double points), wax (speed up and smash through), magnet (stars come to you) and cocoa (restores one heart).",
+      "道具：安全帽（保護你一次）、護目鏡（分數變2倍）、滑雪蠟（加速，撞到也沒關係）、磁鐵（星星會飛過來）、熱可可（恢復1顆愛心）。",
     ],
   アルバムと記録: ["Album and records", "相簿與紀錄"],
   "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。": [
@@ -286,24 +302,6 @@ const TX = {
   // スノーボード
   "スノーボードコース。画面タップかスペースでジャンプ": ["Snowboard course. Tap the screen or press Space to jump", "單板滑雪賽道。點畫面或按空白鍵跳躍"],
   一時停止: ["Pause", "暫停"],
-  ジャンプ: ["Jump", "跳躍"],
-  "あと @ 回": ["@ left", "還剩 @ 次"],
-  着地までに跳べる回数: ["Jumps left before landing", "著地前還能跳的次數"],
-  "星を集めて、赤いコーンを跳び越えよう！<br>タップでジャンプ、空中でもう一度。": [
-    "Collect stars and jump over the red cones!<br>Tap to jump, and once more in mid-air.",
-    "收集星星，跳過紅色三角錐！<br>點一下跳躍，空中還能再跳一次。",
-  ],
-  スタート: ["Start", "開始"],
-  "ちょっと、ひと休み。": ["Taking a little break.", "稍微休息一下。"],
-  再開する: ["Resume", "繼續"],
-  "ゴール！": ["You made it!", "抵達終點！"],
-  "ドンマイ！": ["Nice try!", "別在意！"],
-  "自己ベスト更新！": ["New personal best!", "刷新個人最佳！"],
-  "ベスト @ pt": ["Best: @ pt", "最佳 @ pt"],
-  "「……やるじゃん。わたしより、うまいかも」": ["“…Not bad. You might be better than me.”", "「……不錯嘛。搞不好比我還厲害」"],
-  "「いい感じ。次は、800点ね」": ["“Looking good. Aim for 800 next time.”", "「感覺不錯。下次目標800分喔」"],
-  "「大丈夫。わたしも最初は転んだから」": ["“Don't worry. I fell at first, too.”", "「沒關係。我一開始也會跌倒」"],
-  もう一度: ["Try again", "再玩一次"],
 };
 
 const LANG = (() => {
@@ -379,7 +377,8 @@ const icon = (k) =>
 document.querySelectorAll("[data-icon]").forEach((n) => (n.innerHTML = icon(n.dataset.icon)));
 $("caught").innerHTML = icon("star");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let memory = { pictures: [], scores: [], ends: [], save: null };
+// runs＝スノーボードの記録 [点, 日付, ランク]、dash＝スノーボードのメダルと案内の表示ずみ
+let memory = { pictures: [], runs: [], dash: {}, ends: [], save: null };
 try {
   Object.assign(memory, JSON.parse(localStorage.getItem("snowDays1")));
 } catch {}
@@ -520,6 +519,9 @@ const photos = TT({
   dusk: ["夕方のベンチ", "夕方まで一緒に過ごす"],
   sunset: ["マシュマロ、三つ", "好きなココアを覚えておく"],
   night: ["流れ星の約束", "話をちゃんと覚えておく"],
+  snowman: ["友だちと雪だるま", "スノーボードでゴールする"],
+  hanami: ["一目千本桜でお花見", "スノーボードでAランク"],
+  tanabata: ["仙台七夕まつり", "スノーボードでSランク"],
 });
 const modal = $("modal");
 function popup(title, html, photo = false) {
@@ -559,16 +561,29 @@ function scores() {
     "<h3>" +
       T("スノーボード　ベスト 5") +
       "</h3>" +
-      (memory.scores.length
+      (memory.runs.length
         ? "<table><tr><th>" +
           T("順位") +
           "</th><th>" +
           T("プレイ日") +
           "</th><th>" +
+          T("ランク") +
+          "</th><th>" +
           T("スコア") +
           "</th></tr>" +
-          memory.scores
-            .map(([score, date], i) => "<tr><td>" + T("@位").replace("@", i + 1) + "</td><td>" + date + "</td><td><strong>" + score + "</strong> pt</td></tr>")
+          memory.runs
+            .map(
+              ([score, date, rank], i) =>
+                "<tr><td>" +
+                T("@位").replace("@", i + 1) +
+                "</td><td>" +
+                date +
+                "</td><td><b>" +
+                rank +
+                "</b></td><td><strong>" +
+                score.toLocaleString("en-US") +
+                "</strong> pt</td></tr>",
+            )
             .join("") +
           "</table>"
         : "<p>" + T("まだ記録がありません。<br>星を集めてゲレンデを滑ろう！") + "</p>") +
@@ -593,8 +608,13 @@ function help() {
     ) +
       sec(
         "スノーボード",
-        "画面をタップ、またはスペースキーでジャンプ。空中でもう一度跳べます。赤いコーンを避けて、30秒間で星を集めよう。星は1個50点、3回ぶつかると終了です。800点をこえると、やつもりんがほめてくれます。",
+        "山頂から温泉街まで、1分ちょっとで滑りおりるゲーム。画面をタップ、またはスペースキーでジャンプ。空中でもう一度押すと2段ジャンプ、長く押すとくるっと回ります。岩や丸太はよけて、モンスターは上からふんづけよう。「8」のメダルを8つ集めると、フィーバー。ハートが3つなくなると終わりです。",
       ) +
+      "<p>" +
+      T(
+        "アイテム：ヘルメット（1回守ってくれる）、ゴーグル（点が2倍）、ワックス（スピードアップ。ぶつかっても平気）、じしゃく（星が集まる）、ココア（ハートが1つ回復）。",
+      ) +
+      "</p>" +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +
       [
@@ -1429,7 +1449,7 @@ document.addEventListener("click", async (e) => {
   if (!b || b.disabled) return;
   const a = b.dataset.action,
     k = b.dataset.key;
-  if (a !== "jump") fx();
+  fx();
   if (["story", "again", "home", "dash", "close"].includes(a)) modal.close();
   switch (a) {
     case "home":
@@ -1489,9 +1509,6 @@ document.addEventListener("click", async (e) => {
     case "resume":
       resumeRun();
       break;
-    case "jump":
-      jump();
-      break;
   }
 });
 if (!document.fullscreenEnabled) $("full").hidden = true;
@@ -1501,343 +1518,3 @@ document.addEventListener("fullscreenchange", () => {
 });
 updateAudio();
 show("home");
-
-const canvas = $("course"),
-  ctx = canvas.getContext("2d"),
-  overlay = $("runOverlay");
-const rider = new Image();
-const hill = new Image();
-let mode = "off",
-  frame = 0,
-  last = 0,
-  seconds = 0,
-  dist = 0,
-  life,
-  score,
-  height,
-  velocity,
-  jumps,
-  blink,
-  items,
-  dust,
-  sw = 1000,
-  ground = 400;
-const px = 128;
-function setupRun() {
-  rider.src ||= art("rider");
-  hill.src ||= art("mountain");
-  stopRun();
-  mode = "ready";
-  resetRun();
-  fit();
-  panel("SNOW DASH", T("星を集めて、赤いコーンを跳び越えよう！<br>タップでジャンプ、空中でもう一度。"), "run", T("スタート"));
-}
-function fit() {
-  if (view !== "dash") return;
-  const narrow = matchMedia("(max-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait)").matches;
-  sw = narrow ? Math.max(520, Math.min(860, Math.round((790 * innerWidth) / innerHeight))) : 1000;
-  canvas.width = sw * 2;
-  canvas.height = 1000;
-  ctx.setTransform(2, 0, 0, 2, 0, 0);
-  paint();
-}
-function resetRun() {
-  life = 3;
-  score = height = velocity = jumps = blink = seconds = dist = 0;
-  dust = [];
-  items = [];
-  for (let n = 0; n < 53; n++) {
-    const x = 490 + 220 * n,
-      t = n % 10;
-    if (n > 0 && [2, 6, 9].includes(t)) items.push({ x, cone: true, h: 0 }, { x, h: 165 });
-    else items.push({ x, h: [40, 55, 165, 60, 50, 95, 165, 235, 55, 165][t] });
-  }
-  hud();
-}
-function hud() {
-  $("points").textContent = score + " pt";
-  $("clock").textContent = Math.max(0, Math.ceil(30 - seconds)) + " s";
-  $("lives").textContent = "♥".repeat(life) + "♡".repeat(3 - life);
-  $("jumpCount").textContent = T("あと @ 回").replace("@", 2 - jumps);
-  $("jumpCount").title = T("着地までに跳べる回数");
-}
-function panel(title, copy, action, label) {
-  overlay.hidden = false;
-  overlay.innerHTML = "<h2>" + title + "</h2><p>" + copy + '</p><button class="big lime" data-action="' + action + '">' + label + "</button>";
-  $("pause").hidden = true;
-  $("pad").style.visibility = "hidden";
-}
-function stopRun() {
-  cancelAnimationFrame(frame);
-  mode = "off";
-}
-function startRun() {
-  resetRun();
-  resumeRun();
-}
-function resumeRun() {
-  if (mode === "running") return;
-  mode = "running";
-  overlay.hidden = true;
-  $("pause").hidden = false;
-  $("pad").style.visibility = "visible";
-  last = performance.now();
-  frame = requestAnimationFrame(loop);
-}
-function pauseRun() {
-  if (mode !== "running") return;
-  stopRun();
-  mode = "paused";
-  panel("PAUSE", T("ちょっと、ひと休み。"), "resume", T("再開する"));
-}
-function finish() {
-  mode = "ended";
-  let best = score > (memory.scores[0]?.[0] ?? 0);
-  memory.scores.push([score, new Date().toLocaleDateString("ja-JP")]);
-  memory.scores.sort((a, b) => b[0] - a[0]);
-  memory.scores.length = Math.min(5, memory.scores.length);
-  let reward = score >= 800;
-  persist();
-  fx(life ? 550 : 400, life ? 1480 : 140, 0.4);
-  panel(
-    score + " pt",
-    T(life ? "ゴール！" : "ドンマイ！") +
-      "　" +
-      (best ? T("自己ベスト更新！") : T("ベスト @ pt").replace("@", memory.scores[0][0])) +
-      "<br>" +
-      (reward ? T("「……やるじゃん。わたしより、うまいかも」") : score >= 400 ? T("「いい感じ。次は、800点ね」") : T("「大丈夫。わたしも最初は転んだから」")),
-    "run",
-    T("もう一度"),
-  );
-  overlay.insertAdjacentHTML("beforeend", '<button data-action="album">' + T("アルバムを見る") + "</button>");
-}
-function jump() {
-  if (mode !== "running" || jumps >= 2) return;
-  jumps++;
-  velocity = jumps === 1 ? 680 : 565;
-  fx(260, 830, 0.22);
-  spray(12, px, ground - height, "#fff");
-  hud();
-}
-function spray(n, x, y, color) {
-  for (let i = 0; i < n; i++)
-    dust.push({ x, y, vx: -Math.random() * 210 - 40, vy: -Math.random() * 180 - 30, ttl: 0.3 + Math.random() * 0.3, color, r: Math.random() * 4 + 2 });
-}
-function step(dt) {
-  seconds += dt;
-  const speed = 290 + seconds * 6;
-  dist += speed * dt;
-  blink = Math.max(0, blink - dt);
-  velocity -= 1750 * dt;
-  height += velocity * dt;
-  if (height <= 0) {
-    if (jumps) spray(18, px, ground, "white");
-    height = velocity = jumps = 0;
-  }
-  if (!height && Math.random() < 0.45) spray(1, px - 40, ground - 3, "#fff");
-  for (let o of items) {
-    const x = o.x - dist;
-    if (o.dead || Math.abs(x - px) > (o.cone ? 36 : 48)) continue;
-    if (o.cone) {
-      if (height < 45 && blink <= 0) {
-        o.dead = true;
-        life--;
-        blink = 1;
-        fx(190, 55, 0.3);
-        spray(20, x, ground - 35, "#ff554a");
-      }
-    } else if (Math.abs(o.h - height - 43) < 59) {
-      score += 50;
-      o.dead = true;
-      spray(18, x, ground - o.h, "#ffdb23");
-      fx(1020, 1580, 0.16);
-      dust.push({ x, y: ground - o.h - 20, ttl: 0.55, vx: 0, vy: -140, txt: true });
-    }
-  }
-  for (let f of dust) {
-    f.ttl -= dt;
-    f.x += f.vx * dt;
-    f.y += f.vy * dt;
-    if (!f.txt) f.vy += 480 * dt;
-  }
-  dust = dust.filter((f) => f.ttl > 0);
-}
-function loop(now) {
-  if (mode !== "running") return;
-  let dt = Math.min(0.09, (now - last) / 1000);
-  last = now;
-  while (dt > 0 && life && seconds < 30) {
-    let chunk = Math.min(1 / 120, dt);
-    step(chunk);
-    dt -= chunk;
-  }
-  paint();
-  hud();
-  if (!life || seconds >= 30) {
-    finish();
-    return;
-  }
-  frame = requestAnimationFrame(loop);
-}
-function path(coords, fill, stroke, width = 2) {
-  ctx.beginPath();
-  coords.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-  ctx.fillStyle = fill;
-  ctx.fill();
-  if (stroke) {
-    ctx.lineWidth = width;
-    ctx.strokeStyle = stroke;
-    ctx.stroke();
-  }
-}
-function oval(x, y, w, h, c) {
-  ctx.fillStyle = c;
-  ctx.beginPath();
-  ctx.ellipse(x, y, w, h, 0, 0, Math.PI * 2);
-  ctx.fill();
-}
-function star(x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(0.14 * Math.sin(seconds * 6 + x * 0.01));
-  ctx.lineJoin = "round";
-  let p = Array.from({ length: 10 }, (_, i) => {
-    let a = (i * Math.PI) / 5,
-      r = i % 2 ? 11 : 21;
-    return [Math.sin(a) * r, -Math.cos(a) * r];
-  });
-  path(p, "#ffc30e", "#fff", 7);
-  path(p, "#ffdb23", "#e88b02", 2.3);
-  path(
-    [
-      [0, -15],
-      [3, -5],
-      [12, -4],
-      [-4, 3],
-      [-10, -3],
-      [-4, -5],
-    ],
-    "#fff89d",
-  );
-  ctx.restore();
-}
-function cone(x) {
-  ctx.save();
-  ctx.translate(x, ground);
-  ctx.lineJoin = "round";
-  oval(4, 2, 31, 5, "#27559550");
-  path(
-    [
-      [-21, -5],
-      [-5, -55],
-      [5, -55],
-      [21, -5],
-    ],
-    "#ff523c",
-    "#9f2441",
-    3,
-  );
-  path(
-    [
-      [-13, -30],
-      [13, -30],
-      [16, -20],
-      [-16, -20],
-    ],
-    "#fff7ec",
-  );
-  path(
-    [
-      [-25, -7],
-      [25, -7],
-      [27, 0],
-      [-27, 0],
-    ],
-    "#d72d3e",
-    "#91243c",
-  );
-  ctx.restore();
-}
-function paint() {
-  ctx.clearRect(0, 0, sw, 500);
-  if (hill.naturalWidth) {
-    let w = Math.max(1090, sw + 85);
-    ctx.drawImage(hill, -(w - sw) / 2 - Math.sin(dist / 2200) * 35, 0, w, 500);
-  }
-  for (let i = 0; i < sw / 180 + 2; i++) {
-    let x = i * 180 - ((dist * 0.63) % 180);
-    ctx.fillStyle = "#e3444b";
-    ctx.fillRect(x, 328, 4, 36);
-    path(
-      [
-        [x, 329],
-        [x + 26, 336],
-        [x, 344],
-      ],
-      i % 2 ? "#1e85d1" : "#fc4851",
-      "#fff",
-      1,
-    );
-  }
-  let g = ctx.createLinearGradient(0, ground, 0, 500);
-  g.addColorStop(0, "#fff");
-  g.addColorStop(1, "#b4daf9");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, ground - 3, sw, 103);
-  for (let i = 0; i < 24; i++) {
-    let x = ((i * 337 - dist + 12000) % 1200) - 100;
-    oval(x, 412 + ((i * 17) % 88), 15 + ((i * 7) % 44), 1.6, i % 2 ? "#ffffffbf" : "#619dd044");
-  }
-  for (let o of items) {
-    let x = o.x - dist;
-    if (x < -40 || x > sw + 40 || o.dead) continue;
-    if (o.cone) cone(x);
-    else star(x, ground - o.h + Math.sin(seconds * 5 + x / 60) * 3);
-  }
-  oval(px, ground + 2, 52 - height * 0.08, 7, "#16438150");
-  ctx.save();
-  ctx.translate(px, ground - height - 41);
-  ctx.rotate(-velocity * 0.00033 + Math.sin(seconds * 10) * 0.02);
-  if (blink && Math.floor(blink * 12) % 2) ctx.globalAlpha = 0.4;
-  if (rider.naturalWidth) ctx.drawImage(rider, -57, -52, 114, 96);
-  ctx.restore();
-  for (let f of dust) {
-    ctx.globalAlpha = Math.min(1, f.ttl * 4);
-    if (f.txt) {
-      ctx.font = "900 24px Arial";
-      ctx.fillStyle = "#143478";
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = "white";
-      ctx.strokeText("+50", f.x, f.y);
-      ctx.fillText("+50", f.x, f.y);
-    } else oval(f.x, f.y, f.r, f.r, f.color);
-  }
-  ctx.globalAlpha = 1;
-}
-rider.onload = hill.onload = () => {
-  if (view === "dash") paint();
-};
-canvas.addEventListener("pointerdown", (e) => {
-  e.preventDefault();
-  jump();
-});
-addEventListener("keydown", (e) => {
-  if (modal.open || view !== "dash") return;
-  if (e.key === "Escape") {
-    if (mode === "paused") resumeRun();
-    else pauseRun();
-    return;
-  }
-  if (e.code === "Space" || e.code === "ArrowUp") {
-    e.preventDefault();
-    if (e.repeat) return;
-    if (mode === "running") jump();
-    else if (mode === "paused") resumeRun();
-    else startRun();
-  }
-});
-addEventListener("resize", fit);
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) pauseRun();
-});

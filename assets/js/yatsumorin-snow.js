@@ -1,0 +1,2723 @@
+/* ============================================================
+   SNOW DASH ― やつもりんのスノーボード
+   （yatsumorin-game.html の「スノーボード」。yatsumorin-game.js のあとに読みこむ）
+   ------------------------------------------------------------
+   ・山頂 → 夕焼けの森 → 夜の温泉街 を、約1分で滑りおりる
+   ・コースは build() の中の「部品」を並べて作る。並べ方は毎回少し変わる
+   ・点の付け方は POINT、ランクの線は RANK、速さや重さは CONF
+   ・絵は assets/img/yatsumorin-profile/game/snow-*.webp。位置の表が ATLAS
+   ・記録は localStorage の snowDays1（memory.runs と memory.dash）
+   ============================================================ */
+(() => {
+  "use strict";
+
+  /* ── 訳：日本語 → [英語, 繁体字] ── */
+  Object.assign(TX, {
+    "山頂から、温泉街まで。": ["Summit to onsen town.", "從山頂，一路滑到溫泉街。"],
+    タップでジャンプ: ["Tap to jump", "點一下跳躍"],
+    "クリックか、スペースキーでジャンプ": ["Click or press Space to jump", "點一下或按空白鍵跳躍"],
+    "空中で長おし、くるっと回る": ["Hold in the air to flip", "在空中長按，翻轉一圈"],
+    "「8」を8つで、フィーバー": ["Collect eight 8s for FEVER", "集滿8個「8」，進入 FEVER"],
+    "コースを読みこんでいます…": ["Loading the course…", "賽道載入中…"],
+    "うまく読みこめませんでした。": ["Something didn't load.", "載入失敗。"],
+    もう一度ためす: ["Try again", "再試一次"],
+    滑る: ["Ride", "開始滑"],
+    ベスト: ["Best", "最佳"],
+    音を出して遊ぶ: ["Play with sound", "開啟聲音"],
+    "音：オン": ["Sound: on", "聲音：開"],
+    ゴール: ["Goal", "抵達終點"],
+    フィーバー2回: ["2 FEVERs", "FEVER 2次"],
+    ノーミス: ["No damage", "零失誤"],
+    樹氷の尾根: ["Frost Monster Ridge", "樹冰稜線"],
+    夕焼けの森: ["Sunset Forest", "夕陽森林"],
+    夜の温泉街: ["Onsen Town at Night", "夜晚的溫泉街"],
+    ヘルメット: ["Helmet", "安全帽"],
+    "1回だけ、守ってくれる": ["Protects you once", "可以保護你一次"],
+    ゴーグル: ["Goggles", "護目鏡"],
+    点が2倍: ["Double points", "分數變2倍"],
+    ワックス: ["Wax", "滑雪蠟"],
+    "スピードアップ。ぶつかっても平気": ["Speed up! Smash right through", "加速！撞到也沒關係"],
+    じしゃく: ["Magnet", "磁鐵"],
+    星が集まってくる: ["Stars come to you", "星星會自動飛過來"],
+    ココア: ["Cocoa", "熱可可"],
+    ハートが1つ回復: ["Restores one heart", "恢復1顆愛心"],
+    "ハートは満タン。+500": ["Hearts are full. +500", "愛心已滿。+500"],
+    "1回転": ["Flip", "翻1圈"],
+    "2回転！": ["Double flip!", "翻2圈！"],
+    "3回転！！": ["Triple flip!!", "翻3圈！！"],
+    "とんでもない回転！！": ["Unreal spin!!", "超誇張翻轉！！"],
+    ナイスジャンプ: ["Nice jump", "漂亮起跳"],
+    おっとっと: ["Whoa!", "哇，好險"],
+    ふみっ: ["Stomp", "踩！"],
+    ギリギリ: ["Close call", "千鈞一髮"],
+    レール: ["Rail", "滑桿"],
+    丸太: ["Log", "圓木"],
+    バキッ: ["Smash", "撞碎！"],
+    "にげきった！": ["You outran it!", "成功逃脫！"],
+    "守った！": ["Protected!", "擋住了！"],
+    "うしろ！　大雪玉！": ["Behind you! Giant snowball!", "後面！大雪球！"],
+    "あと @ m": ["@ m to go", "還有 @ m"],
+    "ついてきて。": ["Follow me.", "跟我來。"],
+    "……今の、見た？": ["…Did you see that?", "……剛剛的，你看到了嗎？"],
+    "調子いいじゃん。": ["You're on a roll.", "狀態不錯嘛。"],
+    "いたっ。": ["Ow.", "好痛。"],
+    "へ、平気だし。": ["I-I'm fine.", "我、我沒事。"],
+    "……ここから、慎重に。": ["…Careful from here.", "……接下來要小心。"],
+    "……むぐぐ。": ["…Mmmph.", "……唔唔。"],
+    "いくよ！": ["Here we go!", "要上囉！"],
+    "……街の灯り。もうすぐ。": ["…Town lights. Almost there.", "……看到城鎮的燈光了。快到了。"],
+    "……着いた。ココア、飲も。": ["…We made it. Let's get cocoa.", "……到了。去喝熱可可吧。"],
+    距離: ["Distance", "距離"],
+    タイム: ["Time", "時間"],
+    星: ["Stars", "星星"],
+    回転: ["Flips", "翻轉"],
+    モンスター: ["Stomps", "踩扁怪物"],
+    最大コンボ: ["Best combo", "最大連擊"],
+    ハート: ["Hearts", "愛心"],
+    "自己ベスト！": ["New best!", "個人最佳！"],
+    "ゴール！": ["GOAL!", "抵達終點！"],
+    リタイア: ["So close", "可惜"],
+    "「……すご。ちょっと、くやしい。」": ["“…Wow. I'm a little jealous.”", "「……好厲害。有點不甘心。」"],
+    "「やるじゃん。……となり、座っていいよ。」": ["“Not bad. …You can sit next to me.”", "「不錯嘛。……可以坐我旁邊喔。」"],
+    "「いい感じ。次は、もっと回ってみて。」": ["“Looking good. Try more flips next time.”", "「感覺不錯。下次多翻幾圈看看。」"],
+    "「ゴールできたら、まずは合格。」": ["“You reached the goal. That's a pass.”", "「能滑到終點，就先算你合格。」"],
+    "「大丈夫。わたしも最初は、転んでばっかりだった。」": ["“It's okay. I fell all the time at first, too.”", "「沒關係。我一開始也一直跌倒。」"],
+    "アルバムに、新しい絵が入りました": ["A new picture was added to the album", "相簿裡多了一張新圖片"],
+    もう一度滑る: ["Ride again", "再滑一次"],
+    "ちょっと、ひと休み。": ["Taking a little break.", "稍微休息一下。"],
+    続ける: ["Resume", "繼續"],
+    やめる: ["Quit", "結束"],
+  });
+
+  /* ── 数字の決まり ── */
+  const CONF = { gravity: 1500, jump: 575, jump2: 500, speed: [405, 535], fever: 7, item: 9, boost: 5, hearts: 3 };
+  const POINT = {
+    star: 50,
+    token: 100,
+    item: 100,
+    flip: [0, 300, 800, 1600, 2600],
+    lip: 200,
+    stomp: 200,
+    near: 100,
+    grind: 18,
+    smash: 200,
+    ball: 1000,
+    heart: 1000,
+    clean: 2000,
+  };
+  const RANK = [
+    ["S", 130000],
+    ["A", 85000],
+    ["B", 45000],
+    ["C", 0],
+  ];
+  const ATLAS = {
+    pineA: [0, 0, 344, 584, 215, 365],
+    gate: [348, 0, 595, 499, 340, 285],
+    start: [0, 588, 595, 499, 340, 285],
+    house3: [599, 588, 420, 439, 290, 303],
+    ball: [1023, 588, 425, 425, 250, 250],
+    pineD: [0, 1091, 277, 403, 170, 247],
+    house1: [281, 1091, 478, 396, 330, 273],
+    monster: [763, 1091, 230, 300, 96, 125],
+    house2: [997, 1091, 362, 299, 250, 206],
+    pineE: [0, 1498, 151, 281, 103, 191],
+    snowman: [155, 1498, 189, 264, 82, 115],
+    ice: [348, 1498, 323, 262, 170, 138],
+    lamp: [675, 1498, 92, 240, 46, 120],
+    rock2: [771, 1498, 192, 230, 80, 96],
+    bubble: [967, 1498, 202, 202, 92, 92],
+    flagR: [1173, 1498, 92, 178, 46, 89],
+    flagB: [1269, 1498, 92, 178, 46, 89],
+    warn: [1365, 1498, 116, 174, 58, 87],
+    arrow: [0, 1783, 156, 166, 78, 83],
+    rock1: [160, 1783, 230, 163, 96, 68],
+    token: [394, 1783, 140, 140, 52, 52],
+    cocoa: [538, 1783, 139, 139, 58, 58],
+    helmet: [681, 1783, 149, 132, 62, 55],
+    log: [834, 1783, 363, 131, 158, 57],
+    wax: [1201, 1783, 120, 130, 50, 54],
+    magnet: [1325, 1783, 125, 130, 52, 54],
+    star: [0, 1953, 115, 115, 46, 46],
+    heart: [119, 1953, 96, 90, 30, 28],
+    goggles: [219, 1953, 178, 74, 74, 31],
+  };
+  const DX = 10;
+  const START = 900; // 滑り始める場所
+
+  /* ── 小さな道具 ── */
+  const cv = $("course");
+  const g = cv.getContext("2d");
+  const ui = $("runOverlay");
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (t) => t * t * (3 - 2 * t);
+  const wrap = (a) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => {
+    const p = hex(a);
+    const q = hex(b);
+    return "rgb(" + p.map((v, i) => Math.round(lerp(v, q[i], t))).join() + ")";
+  };
+  const num = (n) => Math.round(n).toLocaleString("en-US");
+
+  /* ============================================================
+     絵の用意
+     ============================================================ */
+  const IMG = {};
+  const FILE = { atlas: "game/snow-atlas", day: "game/snow-day", dusk: "game/snow-dusk", night: "game/snow-night", rider: "game/rider", chibi: "chibi" };
+  let ready = null;
+  const loadArt = () =>
+    (ready ??= Promise.all(
+      Object.entries(FILE).map(
+        ([k, f]) =>
+          new Promise((ok) => {
+            const i = new Image();
+            i.onload = () => ok((IMG[k] = i));
+            i.onerror = () => ok();
+            i.src = BASE + f + ".webp" + (k === "rider" || k === "chibi" ? "" : "?v=1");
+          }),
+      ),
+    )
+      .then(() => document.fonts?.load("800 20px SD").catch(() => {}))
+      .then(makeTints));
+
+  // 遠くの木や家は、時間と遠さに合わせて色をかぶせておく（朝・夕・夜 × 遠い・中・近い）
+  const TINT = {};
+  function makeTints() {
+    if (!IMG.atlas) return;
+    const veil = [
+      [
+        ["#a9cdf0", 0.55],
+        ["#c5def5", 0.22],
+        ["#ffffff", 0],
+      ],
+      [
+        ["#7d5b9e", 0.62],
+        ["#6c4f93", 0.42],
+        ["#8a5f97", 0.2],
+      ],
+      [
+        ["#16305f", 0.78],
+        ["#132a57", 0.6],
+        ["#17336a", 0.42],
+      ],
+    ];
+    const scale = [0.55, 0.8, 1];
+    for (const k of ["pineA", "pineD", "pineE", "ice", "house1", "house2", "house3"]) {
+      const [x, y, w, h] = ATLAS[k];
+      TINT[k] = veil.map((row, t) =>
+        row.map(([color, a], d) => {
+          const c = document.createElement("canvas");
+          c.width = Math.ceil(w * scale[d]);
+          c.height = Math.ceil(h * scale[d]);
+          const q = c.getContext("2d");
+          q.drawImage(IMG.atlas, x, y, w, h, 0, 0, c.width, c.height);
+          if (a) {
+            q.globalCompositeOperation = "source-atop";
+            q.globalAlpha = k[0] === "h" ? a * 0.45 : a;
+            q.fillStyle = color;
+            q.fillRect(0, 0, c.width, c.height);
+            // 夕方は、光の当たる側をオレンジに
+            if (t === 1) {
+              const l = q.createLinearGradient(0, 0, c.width, 0);
+              l.addColorStop(0, "#ff9d6b");
+              l.addColorStop(0.6, "#ff9d6b00");
+              q.globalAlpha = 0.3;
+              q.fillStyle = l;
+              q.fillRect(0, 0, c.width, c.height);
+            }
+          }
+          return c;
+        }),
+      );
+    }
+  }
+  const spr = (k, x, y, s = 1, rot = 0, ay = 1) => {
+    const a = ATLAS[k];
+    const w = a[4] * s;
+    const h = a[5] * s;
+    if (rot) {
+      g.save();
+      g.translate(x, y);
+      g.rotate(rot);
+      g.drawImage(IMG.atlas, a[0], a[1], a[2], a[3], -w / 2, -h * ay, w, h);
+      g.restore();
+    } else g.drawImage(IMG.atlas, a[0], a[1], a[2], a[3], x - w / 2, y - h * ay, w, h);
+  };
+
+  /* ============================================================
+     コース作り
+     ============================================================ */
+  let C = null;
+  const speedAt = (p) => lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
+  const LENGTH = 27600; // だいたいの長さ。速さの上がり方に使う
+
+  function build(seed) {
+    let s = seed >>> 0;
+    const R = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
+    const pick = (a) => a[Math.floor(R() * a.length)];
+    const gy = [];
+    const hole = [];
+    const ob = [];
+    const deco = [];
+    const zones = [];
+    let y = 0;
+    let k = 0.12;
+    const X = () => (gy.length - 1) * DX;
+    const V = () => speedAt(X() / LENGTH);
+    const put = () => (gy.push(y), hole.push(0));
+    const at = (x) => {
+      const i = clamp(x / DX, 0, gy.length - 1.001);
+      const j = Math.floor(i);
+      return lerp(gy[j], gy[Math.min(j + 1, gy.length - 1)], i - j);
+    };
+    // 長さ, 終わりの傾き, うねりの大きさ, うねりの数
+    const run = (len, to = 0.2, amp = 0, n = 1) => {
+      const c = Math.max(2, Math.round(len / DX));
+      const from = k;
+      for (let i = 1; i <= c; i++) {
+        const u = i / c;
+        k = lerp(from, to, smooth(u)) + amp * Math.sin(u * Math.PI * 2 * n);
+        y += k * DX;
+        put();
+      }
+      k = to;
+    };
+    put();
+    const add = (t, x, h = 0, o = {}) => (ob.push({ t, x, y: at(x) - h, ...o }), ob[ob.length - 1]);
+    const star = (x, h) => add("star", x, h);
+    // ジャンプの通り道に、星を並べる
+    const arc = (x0, vy, n, token, h0 = 44) => {
+      const v = V();
+      const y0 = at(x0) - h0;
+      const T = (2 * vy) / CONF.gravity + 0.1;
+      for (let i = 0; i <= n; i++) {
+        const t = (T * i) / n;
+        const py = y0 - vy * t + 0.5 * CONF.gravity * t * t;
+        const px = x0 + v * t;
+        const mid = i === Math.round(n / 2);
+        ob.push({ t: token && mid ? "token" : "star", x: px, y: Math.min(py, at(px) - 34) });
+      }
+    };
+    const tree = (x, kind, sc) => deco.push({ t: kind || pick(["pineD", "pineE", "pineD", "pineE", "pineA"]), x, s: sc || 0.55 + R() * 0.5 });
+
+    /* 部品 */
+    const P = {
+      rest: (t = 0.7) => run(V() * t, 0.2),
+      flow(n = 10, token) {
+        const a = X();
+        run(V() * (0.5 + n * 0.17), 0.2, 0.17, Math.max(1, Math.round(n / 5)));
+        for (let i = 0; i < n; i++) token && i === n - 1 ? add("token", a + V() * (0.4 + i * 0.16), 48) : star(a + V() * (0.4 + i * 0.16), 44);
+      },
+      rock(kind = "rock1", token) {
+        const a = X();
+        run(V() * 1.95, 0.2, 0.05);
+        const x = a + V() * 1.08;
+        add(kind, x);
+        arc(x - V() * 0.42, kind === "rock2" ? 700 : 590, 6, token);
+      },
+      rocks() {
+        const a = X();
+        run(V() * 3.2, 0.2, 0.05, 2);
+        add("rock1", a + V() * 1.05);
+        add(pick(["rock1", "snowman"]), a + V() * 2.3);
+        arc(a + V() * 0.63, 590, 6);
+        arc(a + V() * 1.88, 590, 6, true);
+      },
+      tall() {
+        const a = X();
+        run(V() * 2.1, 0.2);
+        const x = a + V() * 1.1;
+        add("rock2", x);
+        add("rock1", x + 74);
+        add("token", x + 30, 235);
+        for (const d of [-60, -15, 75, 120]) star(x + d, 215 - Math.abs(d - 30) * 0.35);
+      },
+      snowman() {
+        const a = X();
+        run(V() * 1.95, 0.2, 0.05);
+        const x = a + V() * 1.08;
+        add("snowman", x);
+        arc(x - V() * 0.42, 600, 6, true);
+      },
+      monsters(n) {
+        const a = X();
+        run(V() * (1.75 + n * 0.78), 0.2, 0.04, n);
+        for (let i = 0; i < n; i++) {
+          const x = a + V() * (1.1 + i * 0.78);
+          add("monster", x, 0, { ph: R() * 6 });
+          if (i) add(i === n - 1 ? "token" : "star", x - V() * 0.39, 225);
+          else arc(x - V() * 0.42, 610, 5);
+        }
+      },
+      kick(big = 0, token = true) {
+        deco.push({ t: "arrow", x: X() + V() * 0.35, s: 0.9 });
+        run(V() * 0.85, 0.34);
+        const w = 180 + big * 50;
+        const x0 = X();
+        run(w, -0.46 - big * 0.08);
+        const lip = X();
+        const y0 = y;
+        ob.push({ t: "lip", x: lip, x0, y: y0, big });
+        for (let i = 0; i < 4; i++) ((y += 24 + big * 9), put());
+        k = 0.5;
+        run(V() * (0.95 + big * 0.3), 0.3);
+        run(V() * 0.75, 0.2);
+        // 台から飛んだときの通り道
+        const v = V();
+        const vx = v * 0.9;
+        const vy = v * 0.42 + 190 + big * 90;
+        const n = 8 + big * 3;
+        for (let i = 1; i <= n; i++) {
+          const t = i * 0.115;
+          const px = lip + vx * t;
+          const py = y0 - 46 - vy * t + 0.5 * CONF.gravity * t * t;
+          if (py < at(px) - 30) ob.push({ t: token && (i === Math.round(n * 0.45) || (big && i === n)) ? "token" : "star", x: px, y: py });
+        }
+      },
+      rail(len, rocks) {
+        const a = X();
+        run(V() * 1.15 + len + V() * 0.65, 0.2, 0.03, 2);
+        const x1 = a + V() * 1.12;
+        const x2 = x1 + len;
+        ob.push({ t: "rail", x: x1, x2, y: at(x1) - 60, y2: at(x2) - 66, k: (at(x2) - at(x1) - 6) / len });
+        const n = Math.floor(len / 62);
+        for (let i = 1; i < n; i++) star(x1 + i * 62, 60 + 44);
+        add("token", x2 + 60, 150);
+        if (rocks) for (let x = x1 + 150; x < x2 - 60; x += 190) add("rock1", x, -6, { low: 1 });
+      },
+      log(n = 1) {
+        const a = X();
+        run(V() * (1.75 + (n - 1) * 1.05), 0.2, 0.03);
+        for (let i = 0; i < n; i++) {
+          const x = a + V() * (1.08 + i * 1.05);
+          add("log", x);
+          star(x - 34, 100);
+          star(x + 10, 100);
+          i === n - 1 ? add("token", x + 66, 108) : star(x + 54, 100);
+        }
+      },
+      gap(w, token) {
+        const a = X();
+        deco.push({ t: "warn", x: a + V() * 0.35, s: 0.9 });
+        run(V() * 1.0, 0.2);
+        const x1 = X();
+        run(w, 0.2);
+        for (let i = Math.round(x1 / DX) + 1; i < gy.length - 1; i++) hole[i] = 1;
+        ob.push({ t: "gap", x: x1, x2: X(), y });
+        run(V() * 0.85, 0.2);
+        arc(x1 - V() * 0.12, 590, 7, token);
+      },
+      item(kind) {
+        const a = X();
+        run(V() * 1.6, 0.2, 0.09);
+        const x = a + V() * 0.95;
+        add("item", x, 118, { kind });
+        star(x - V() * 0.26, 62);
+        star(x - V() * 0.14, 96);
+      },
+      ball() {
+        add("ballstart", X() + 60);
+        P.rest(0.7);
+        P.rock();
+        P.log();
+        pick([() => P.snowman(), () => P.rocks()])();
+        P.rest(0.3);
+        const a = X();
+        P.gap(230, true);
+        add("ballend", a + V() * 1.0 + 60);
+      },
+    };
+    const zone = (n) => zones.push({ x: X(), n });
+
+    const shuffle = (a) => {
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(R() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      a.forEach((f) => f());
+    };
+
+    /* 並べる：1 樹氷の尾根（やさしい） */
+    run(START + 270, 0.16);
+    run(V() * 1.1, 0.2);
+    zone(0);
+    P.flow(6, true);
+    P.rock();
+    P.item("helmet");
+    P.kick();
+    pick([P.snowman, P.rock])();
+    P.flow(8, true);
+    pick([P.rocks, () => (P.snowman(), P.rock("rock1", true))])();
+    P.rail(430);
+    P.item("?");
+    /* 2 夕焼けの森（モンスターと、大雪玉） */
+    P.rest(0.4);
+    zone(1);
+    P.rest(0.9);
+    shuffle([() => P.log(1), () => P.monsters(2), () => P.gap(210, true)]);
+    P.kick(0);
+    P.item("?");
+    P.ball();
+    P.rail(520, true);
+    P.kick(1);
+    /* 3 夜の温泉街（むずかしい） */
+    P.rest(0.4);
+    zone(2);
+    P.rest(0.9);
+    P.monsters(3);
+    P.item("?");
+    shuffle([P.tall, () => P.gap(250, true), () => P.log(2)]);
+    P.kick(0);
+    P.rail(640, true);
+    P.item("?");
+    P.monsters(2);
+    P.flow(8, true);
+    P.kick(1.5);
+    const goal = X() + 60;
+    run(260, 0.1);
+    run(700, 0.02);
+    run(2600, 0);
+
+    /* 飾り */
+    deco.push({ t: "start", x: START + 78, s: 0.92 });
+    deco.push({ t: "gate", x: goal, s: 1 });
+    for (let x = 60; x < goal - 200;) {
+      if (Math.abs(x - START - 60) < 330) {
+        x += 120;
+        continue;
+      }
+      const z = x < zones[1].x ? 0 : x < zones[2].x ? 1 : 2;
+      if (R() < 0.72) tree(x, z === 0 && R() < 0.4 ? "ice" : null, 0.6 + R() * 0.5);
+      if (z === 2 && R() < 0.5) deco.push({ t: "lamp", x: x + 90, s: 0.95 });
+      if (z === 0 && R() < 0.35) deco.push({ t: pick(["flagR", "flagB"]), x: x + 120, s: 0.8 });
+      x += 190 + R() * 330;
+    }
+    for (let i = 0; i < 9; i++) deco.push({ t: "lamp", x: goal + 170 + i * 210, s: 0.95 });
+    deco.push({ t: "house1", x: goal + 620, s: 1 }, { t: "house3", x: goal + 1010, s: 0.95 }, { t: "house2", x: goal + 1400, s: 1.05 });
+    ob.sort((a, b) => a.x - b.x);
+    deco.sort((a, b) => a.x - b.x);
+    return { gy, hole, ob, deco, zones, goal, end: X(), at };
+  }
+  const ground = (x) => C.at(x);
+  const slope = (x) => (C.at(x + 9) - C.at(x - 9)) / 18;
+  const isHole = (x) => C.hole[clamp(Math.round(x / DX), 0, C.hole.length - 1)] === 1;
+
+  /* ============================================================
+     すべる人
+     ============================================================ */
+  let mode = "off"; // off / title / count / run / paused / goal / dead / result
+  let r = null;
+  let st = null;
+  let cam = null;
+  let ts = 1; // 時間の速さ（決めの場面で、ゆっくりにする）
+  let stop = 0; // ぶつかった瞬間の止め
+  let hold = false;
+  let fxs = [];
+  let trail = [];
+  let ball = null;
+  let tod = 0; // 0 朝 1 夕 2 夜
+  let todTo = 0;
+  let gust = 0;
+  let clock = 0;
+
+  function reset(seed) {
+    C = build(seed ?? (Math.random() * 1e9) | 0);
+    r = {
+      x: START,
+      y: 0,
+      v: 60,
+      vx: 0,
+      vy: 0,
+      on: "g",
+      rail: null,
+      ang: 0,
+      w: 0,
+      base: 0,
+      spin: 0,
+      jumps: 0,
+      air: 0,
+      holdT: 9,
+      buf: 0,
+      coy: 0,
+      inv: 0,
+      hp: CONF.hearts,
+      shield: 0,
+      boost: 0,
+      gog: 0,
+      mag: 0,
+      fever: 0,
+      tok: 0,
+      combo: 1,
+      comboT: 0,
+      cr: 0.1,
+      crv: 0,
+      bend: 0,
+      bev: 0,
+      wob: 0,
+      piv: 0,
+      grindT: 0,
+      grindS: 0,
+      lipT: 0,
+      trick: 0,
+      same: 0,
+    };
+    r.y = ground(r.x);
+    st = { score: 0, stars: 0, flips: 0, maxCombo: 1, hits: 0, fevers: 0, time: 0, zone: -1, stomps: 0, starRow: 0, starT: 0, items: 0 };
+    cam = { y: r.y, z: 1, ax: 0, shake: 0, lead: 0 };
+    fxs = [];
+    trail = [];
+    ball = null;
+    tod = todTo = gust = 0;
+    ts = 1;
+    stop = 0;
+    hold = false;
+  }
+  const mult = () => r.combo * (r.gog > 0 ? 2 : 1) * (r.fever > 0 ? 2 : 1);
+  function gain(n, label, x, y, big) {
+    const p = n * mult();
+    st.score += p;
+    if (label !== null) pop((label ? label + " " : "") + "+" + num(p), x ?? r.x, y ?? r.y - 90, big);
+    return p;
+  }
+  function chain(n = 1) {
+    r.combo = Math.min(8, r.combo + n);
+    r.comboT = 5;
+    if (r.combo > st.maxCombo) {
+      st.maxCombo = r.combo;
+      if (r.combo === 5) say("調子いいじゃん。");
+    }
+  }
+  const safe = () => r.fever > 0 || r.boost > 0;
+
+  /* ── 操作 ── */
+  function press() {
+    if (mode !== "run") return;
+    hold = true;
+    r.holdT = 0;
+    if (r.on || r.coy > 0) jump();
+    else if (r.lipT > 0) bigAir();
+    else if (r.jumps < 2) jump2();
+    else r.buf = 0.14;
+    tipDone(1);
+  }
+  const release = () => (hold = false);
+  function jump() {
+    const th = Math.atan(r.on === "r" ? r.rail.k : slope(r.x));
+    if (r.on === "r") endGrind();
+    r.vx = r.v * Math.cos(th);
+    r.vy = r.v * Math.sin(th) * 0.5 - CONF.jump;
+    takeoff();
+    r.jumps = 1;
+    r.crv = -5.2;
+    puff(r.x - 14, r.y, 9, 150);
+    snd.play("jump");
+  }
+  function bigAir() {
+    r.lipT = 0;
+    r.vy -= 250;
+    r.crv = -6;
+    fxs.push({ k: "ring", x: r.x, y: r.y - 6, t: 0, life: 0.4, big: 1 });
+    gain(POINT.lip, T("ナイスジャンプ"), r.x, r.y - 110, 1);
+    snd.play("jump2");
+  }
+  function jump2() {
+    r.jumps = 2;
+    r.vy = Math.min(r.vy, 0) * 0.3 - CONF.jump2;
+    r.crv = -4.2;
+    fxs.push({ k: "ring", x: r.x, y: r.y - 6, t: 0, life: 0.34 });
+    puff(r.x, r.y - 4, 7, 130);
+    snd.play("jump2");
+  }
+  function takeoff() {
+    r.on = null;
+    r.rail = null;
+    r.coy = 0;
+    r.air = 0;
+    r.base = r.ang;
+    r.w = 0;
+    r.spin = 0;
+    st.maxH = 0;
+  }
+
+  /* ── 1こま進める ── */
+  function step(dt) {
+    clock += dt;
+    const p = clamp(r.x / C.goal, 0, 1);
+    let cruise = speedAt(p) * (r.boost > 0 ? 1.4 : r.fever > 0 ? 1.18 : 1);
+    if (mode === "run") st.time += dt;
+    if (mode === "goal") cruise = 0;
+    const strong = safe();
+    for (const k of ["inv", "boost", "gog", "mag", "fever", "buf", "coy", "lipT"]) if (r[k] > 0) r[k] = Math.max(0, r[k] - dt);
+    if (strong && !safe()) r.inv = Math.max(r.inv, 1.1); // 無敵が切れた直後は、少しだけ守る
+    if (r.comboT > 0 && (r.comboT -= dt) <= 0) r.combo = 1;
+    if (st.starT > 0 && (st.starT -= dt) <= 0) st.starRow = 0;
+    r.holdT += dt;
+
+    if (r.on) {
+      const rail = r.on === "r";
+      const th = Math.atan(rail ? r.rail.k : slope(r.x));
+      const c = Math.cos(th);
+      const n = Math.sin(th);
+      if (mode === "goal") r.v = Math.max(0, r.v - 250 * dt);
+      else r.v = clamp(r.v + ((cruise - r.v) * (r.v < 300 ? 2.4 : 1.25) + (rail ? 0 : (n - 0.19) * 460)) * dt, 40, 980);
+      const nx = r.x + r.v * c * dt;
+      if (rail) {
+        r.x = nx;
+        r.y = r.rail.y + (nx - r.rail.x) * r.rail.k;
+        r.grindT += dt;
+        if (r.grindT > 0.09) {
+          r.grindT = 0;
+          r.grindS += gain(POINT.grind, null);
+          for (let i = 0; i < 3; i++)
+            fxs.push({ k: "spark", x: r.x - 20 + rnd(-8, 8), y: r.y, vx: -rnd(60, 260), vy: -rnd(20, 200), t: 0, life: rnd(0.18, 0.4), c: "#ffe27a" });
+        }
+        if (nx > r.rail.x2) {
+          endGrind();
+          r.vx = r.v * c;
+          r.vy = -170;
+          takeoff();
+        }
+      } else {
+        const vy = r.v * n;
+        const look = 0.12;
+        const lip = C.lip && nx >= C.lip.x && r.x < C.lip.x + 40;
+        const over = ground(nx + r.v * c * look) - (r.y + vy * look + 0.5 * CONF.gravity * look * look);
+        if (lip) {
+          r.x = nx;
+          r.y = Math.min(ground(nx), C.lip.y);
+          r.vx = r.v * c;
+          r.vy = Math.min(vy, -r.v * 0.38) - 190 - C.lip.big * 90;
+          C.lip.done = 1;
+          takeoff();
+          r.lipT = 0.16;
+          r.crv = -5;
+          puff(r.x, r.y, 16, 240);
+          snd.play("jump");
+          tip(2);
+        } else if (isHole(nx) || (over > 11 && !C.lip)) {
+          r.x = nx;
+          r.y += vy * dt;
+          r.vx = r.v * c;
+          r.vy = vy;
+          takeoff();
+          r.coy = 0.11;
+        } else {
+          r.x = nx;
+          r.y = ground(nx);
+        }
+      }
+      r.ang += wrap(th - r.ang) * Math.min(1, dt * 16);
+      if (r.on && r.buf > 0 && mode === "run") {
+        r.buf = 0;
+        jump();
+      }
+    } else {
+      // 空中
+      r.air += dt;
+      const up = hold && r.vy < 0 && r.holdT < 0.22;
+      r.vy += CONF.gravity * (up ? 0.48 : 1) * dt;
+      if (mode === "goal") r.vx *= 1 - 0.5 * dt;
+      r.x += r.vx * dt;
+      r.y += r.vy * dt;
+      // あと何秒で着くか
+      let land = 1.2;
+      for (let t = 0.05; t < 1.2; t += 0.05) {
+        const fx = r.x + r.vx * t;
+        if (r.y + r.vy * t + 0.5 * CONF.gravity * t * t > ground(fx)) {
+          land = t;
+          break;
+        }
+      }
+      const to = Math.atan(slope(r.x + r.vx * land));
+      // 長おしで回る。回り始めたら、着地までに必ず1周する（間に合わないときは、回り始めない）
+      if (hold && r.holdT > 0.19 && !r.spin && land > 0.5 && mode === "run") {
+        r.spin = 1;
+        snd.play("spin");
+        tipDone(2);
+      }
+      if (r.spin) {
+        const end = to - Math.PI * 2 * r.spin;
+        const left = r.ang - end;
+        const want = clamp(left / Math.max(0.05, land - 0.08), 10.4, 17);
+        if (left > 0.3) r.w += (-want - r.w) * Math.min(1, dt * 15);
+        else if (hold && land > 0.52) {
+          r.spin++;
+          snd.play("spin");
+        } else r.w = clamp((end - r.ang) * 12, -13.5, 13.5);
+      } else r.w = clamp((to - r.ang) * 10, -13.5, 13.5);
+      r.ang += r.w * dt;
+      st.maxH = Math.max(st.maxH || 0, ground(r.x) - r.y);
+      // レールに乗る
+      if (r.vy > 0 && mode === "run")
+        for (const o of near) {
+          if ((o.t !== "rail" && o.t !== "log") || r.x < (o.x1 ?? o.x) - 6 || r.x > o.x2) continue;
+          const ry = o.y + (r.x - (o.x1 ?? o.x)) * o.k;
+          if (r.y >= ry - 2 && r.y - r.vy * dt <= ry + 14 && Math.abs(wrap(r.ang - Math.atan(o.k))) < 1.25) {
+            landing(Math.atan(o.k));
+            r.on = "r";
+            r.rail = o.t === "rail" ? o : { x: o.x1, x2: o.x2, y: o.y, k: o.k, log: 1 };
+            r.y = ry;
+            r.grindS = 0;
+            snd.play("rail");
+            break;
+          }
+        }
+      if (!r.on && r.y >= ground(r.x)) {
+        if (isHole(r.x)) {
+          if (r.y > ground(r.x) + 46) fall();
+        } else if (r.y > ground(r.x) + 60 && r.vx > 0 && isHole(r.x - 40)) fall();
+        else {
+          r.y = ground(r.x);
+          const th = Math.atan(slope(r.x));
+          if (landing(th)) {
+            r.v = Math.max(200, r.vx * Math.cos(th) + r.vy * Math.sin(th) * 0.55);
+            r.on = "g";
+          }
+        }
+      }
+    }
+    if (mode === "dead") return;
+    r.piv += ((r.on ? 0 : 1) - r.piv) * Math.min(1, dt * 14);
+
+    objects(dt);
+    if (ball) rollBall(dt);
+
+    // 体のばね（しゃがみ・しなり・よろけ）
+    const sit = r.on === "r" ? 0.34 : r.on ? 0.1 + clamp((r.v - 380) / 900, 0, 0.2) + Math.sin(clock * 11) * 0.02 : r.vy < 0 ? -0.04 : 0.24;
+    r.crv += ((sit - r.cr) * 190 - r.crv * 17) * dt;
+    r.cr = clamp(r.cr + r.crv * dt, -0.32, 0.8);
+    const lean = r.on ? clamp((r.v - 430) / 520, -0.3, 0.5) : clamp(-r.vy / 900, -0.6, 0.6);
+    r.bev += ((lean - r.bend) * 120 - r.bev * 13) * dt;
+    r.bend += r.bev * dt;
+    r.wob = Math.max(0, r.wob - dt * 1.7);
+
+    // 場所ごとの出来事
+    const z = C.zones.findLastIndex((q) => r.x >= q.x);
+    if (z > st.zone && mode === "run") enter(z);
+    if (tod !== todTo) tod = Math.min(todTo, tod + dt / 1.1);
+    if (r.x >= C.goal && mode === "run") goalIn();
+    const mark = trail[trail.length - 1];
+    if (r.on === "g" && (!mark || r.x - mark[0] > 39)) trail.push([r.x - 26, ground(r.x - 26)]);
+    else if (!r.on && mark) trail.push(null);
+    if (trail.length > 150) trail.splice(0, 30);
+    if (r.on === "g" && r.v > 200 && Math.random() < dt * (40 + r.v * 0.09))
+      fxs.push({ k: "snow", x: r.x - 44, y: r.y - 2, vx: -rnd(40, 220), vy: -rnd(30, 190), r: rnd(2, 5.5), t: 0, life: rnd(0.3, 0.6) });
+    if ((r.boost > 0 || r.fever > 0) && Math.random() < dt * 60)
+      fxs.push({
+        k: "spark",
+        x: r.x - 50,
+        y: r.y - rnd(0, 80),
+        vx: -rnd(200, 520),
+        vy: rnd(-40, 40),
+        t: 0,
+        life: rnd(0.2, 0.45),
+        c: Math.random() < 0.5 ? "#d8f55e" : "#fff",
+      });
+
+    // カメラ
+    const gr = ground(r.x);
+    const fy = r.on ? r.y : lerp(Math.min(gr, r.y + 420), r.y, 0.52);
+    cam.y += (fy - cam.y) * Math.min(1, dt * 8);
+    const zt = 1 - clamp((gr - r.y - 140) / 950, 0, 0.2) - clamp((r.v - 520) / 1700, 0, 0.09);
+    cam.z += (zt - cam.z) * Math.min(1, dt * 3.2);
+    cam.lead += (clamp((r.v - 460) * 0.09, -20, 46) - cam.lead) * Math.min(1, dt * 2);
+    cam.ax += ((ball ? 0.36 : tall ? 0.21 : 0.25) * VW - cam.ax) * Math.min(1, dt * 1.8);
+    cam.shake = Math.max(0, cam.shake - dt * 34);
+    gust = Math.max(0, gust - dt * 0.9);
+  }
+
+  function endGrind() {
+    if (r.grindS > 0) {
+      pop(T(r.rail.log ? "丸太" : "レール") + " +" + num(r.grindS), r.x, r.y - 96, 1);
+      r.trick = 0;
+      chain();
+    }
+    r.grindS = 0;
+  }
+
+  // 着地。向きが合っていれば true
+  function landing(th) {
+    const off = Math.abs(wrap(r.ang - th));
+    const flips = Math.round((r.base - r.ang + wrap(r.ang - th)) / (Math.PI * 2));
+    r.ang = th + wrap(r.ang - th);
+    r.w = 0;
+    r.jumps = 0;
+    const hard = clamp(r.vy / 900, 0, 1);
+    r.crv += 3 + hard * 7;
+    puff(r.x, r.y, 5 + hard * 16, 120 + hard * 170);
+    snd.play("land", hard);
+    if (mode !== "run") return true;
+    if (off > 1.5) {
+      hurt(null);
+      r.v = 230;
+      r.on = "g";
+      return mode === "run";
+    }
+    if (flips > 0) {
+      const f = Math.min(flips, 4);
+      st.flips += flips;
+      chain(f);
+      r.same = r.trick === f ? Math.min(3, r.same + 1) : 0;
+      r.trick = f;
+      call(
+        T(["", "1回転", "2回転！", "3回転！！", "とんでもない回転！！"][f]),
+        "+" + num(gain(POINT.flip[f] * [1, 0.7, 0.5, 0.3][r.same], null)),
+        f > 1 ? "gold" : "",
+      );
+      r.v += 30;
+      if (st.flips === flips) say("……今の、見た？");
+      snd.play("trick", f);
+    }
+    if (off > 0.75) {
+      pop(T("おっとっと"), r.x, r.y - 100);
+      r.v *= 0.75;
+      r.wob = 0.7;
+      r.combo = 1;
+    }
+    return true;
+  }
+
+  /* ── ぶつかった ── */
+  function hurt(o) {
+    if (r.inv > 0 || mode !== "run") return;
+    if (r.shield) {
+      r.shield = 0;
+      r.inv = 1.1;
+      call(T("守った！"), "", "");
+      burst(r.x, r.y - 46, "#d8f55e", 18);
+      snd.play("guard");
+      stop = 0.06;
+      cam.shake = 7;
+      return;
+    }
+    r.hp--;
+    st.hits++;
+    r.inv = 1.9;
+    r.combo = 1;
+    r.comboT = 0;
+    r.v *= 0.55;
+    r.vx *= 0.6;
+    r.wob = 1;
+    stop = 0.1;
+    cam.shake = 15;
+    flash("#ff5a6e", 0.3);
+    puff(r.x + 16, r.y - 24, 20, 260);
+    for (let i = 0; i < 6; i++) fxs.push({ k: "star", x: r.x, y: r.y - 50, vx: rnd(-260, 200), vy: -rnd(160, 420), t: 0, life: 0.8, s: 0.6, spin: rnd(-9, 9) });
+    snd.play("hit");
+    buzz(60);
+    hearts();
+    if (r.hp <= 0) {
+      dead();
+      return;
+    }
+    say(r.hp === 1 ? "……ここから、慎重に。" : st.hits === 1 ? "いたっ。" : "へ、平気だし。");
+  }
+  function fall() {
+    // 割れ目に落ちた：雪ごとはね上げられて、向こう側へ
+    const saved = r.shield || safe();
+    r.inv = 0;
+    if (safe()) snd.play("jump2");
+    else hurt(null);
+    if (mode !== "run") return;
+    const g2 = near.find((o) => o.t === "gap" && r.x > o.x - 40 && r.x < o.x2 + 80);
+    const x2 = (g2 ? g2.x2 : r.x) + 120;
+    r.vy = -900;
+    r.vx = Math.max(260, (x2 - r.x) / 1.05);
+    r.base = r.ang;
+    r.jumps = 2;
+    puff(r.x, ground(r.x) + 10, 26, 420);
+    if (!saved) r.inv = 2.3;
+  }
+  function smash(o, label = "バキッ") {
+    o.gone = 1;
+    const top = o.y - (ATLAS[o.t]?.[5] || 60) * 0.5;
+    puff(o.x, top, 20, 330);
+    for (let i = 0; i < 9; i++)
+      fxs.push({
+        k: "chunk",
+        x: o.x + rnd(-24, 24),
+        y: top + rnd(-24, 24),
+        vx: rnd(-160, 420),
+        vy: -rnd(120, 520),
+        r: rnd(5, 13),
+        t: 0,
+        life: rnd(0.6, 1),
+        c: /rock/.test(o.t) ? "#7488a4" : o.t === "log" ? "#9a653b" : "#e3f1ff",
+        spin: rnd(-8, 8),
+      });
+    if (label) gain(POINT.smash, T(label), o.x, top - 40);
+    snd.play("smash");
+    cam.shake = Math.max(cam.shake, 6);
+  }
+
+  /* ── 物とのあたり ── */
+  let near = [];
+  const BOX = { rock1: [33, 46], rock2: [22, 74], snowman: [23, 92], monster: [27, 98], log: [70, 46] };
+  function objects(dt) {
+    near = [];
+    for (const o of C.ob) {
+      if ((o.x2 ?? o.x) < r.x - VW * 0.5 - 160) continue;
+      if (o.x > r.x + VW * 1.15 + 200) break;
+      if (!o.gone) near.push(o);
+    }
+    const mid = r.y - 44;
+    for (const o of near) {
+      const dx = o.x - r.x;
+      if (o.t === "star" || o.t === "token") {
+        const reach = r.fever > 0 || r.mag > 0 ? 270 : 0;
+        const d = Math.hypot(dx, o.y - mid);
+        if (reach && d < reach && dx > -120) {
+          const k = Math.min(1, dt * (10 + (reach - d) * 0.05));
+          o.x += (r.x + 12 - o.x) * k;
+          o.y += (mid - o.y) * k;
+        }
+        if (Math.abs(dx) < 46 && Math.abs(o.y - mid) < 62) {
+          o.gone = 1;
+          if (o.t === "star") {
+            st.stars++;
+            st.starRow++;
+            st.starT = 1.1;
+            if (r.combo > 1) r.comboT = Math.min(5, r.comboT + 0.3);
+            gain(POINT.star, null);
+            burst(o.x, o.y, "#ffe27a", 6);
+            snd.play("star", st.starRow);
+          } else {
+            gain(POINT.token, null);
+            burst(o.x, o.y, "#d8f55e", 12);
+            if (r.fever <= 0) {
+              r.tok++;
+              if (r.tok >= 8) fever();
+              else snd.play("token", r.tok);
+            } else {
+              r.fever = Math.min(CONF.fever, r.fever + 0.8);
+              snd.play("token", 8);
+            }
+            gauge();
+          }
+        }
+      } else if (o.t === "item") {
+        if (o.kind === "?" && dx < 700) o.kind = choose();
+        if (Math.abs(dx) < 58 && Math.abs(o.y - mid) < 84) take(o);
+      } else if (BOX[o.t]) {
+        const lo = o.low ? 0.72 : 1;
+        const w = BOX[o.t][0] * lo;
+        const h = BOX[o.t][1] * lo;
+        if (o.t === "log") {
+          if (o.x1 === undefined) {
+            o.x1 = o.x - 66;
+            o.x2 = o.x + 66;
+            const a = ground(o.x1);
+            o.k = (ground(o.x2) - a) / 132;
+            o.gy = o.y;
+            o.y = a - 46;
+          }
+          if (r.on === "r" && r.rail.log) continue;
+          if (Math.abs(dx) < w + 12 && r.y > o.y + (r.x - o.x1) * o.k + 13) hitOn(o);
+          continue;
+        }
+        const top = o.y - h;
+        if (Math.abs(dx) < w + 15) {
+          const stompable = o.t === "monster" || o.t === "snowman";
+          if (r.y > top + 7) {
+            // 上から落ちてきたら、ふめる
+            if (stompable && !r.on && r.vy > 60 && r.y < top + 46) {
+              o.gone = 1;
+              r.vy = -CONF.jump2 - (hold ? 110 : 30);
+              r.jumps = 1;
+              r.crv = 6;
+              st.stomps++;
+              r.trick = 0;
+              chain();
+              smash(o, "");
+              gain(POINT.stomp, T("ふみっ"), o.x, top - 34, 1);
+              snd.play("stomp");
+              stop = 0.045;
+            } else if (r.y > top + 14) hitOn(o);
+          } else if (!o.passed && r.y > top - 26 && dx < 8) {
+            o.passed = 1;
+            r.trick = 0;
+            chain();
+            gain(POINT.near, T("ギリギリ"), o.x, top - 50);
+          }
+        }
+      } else if (o.t === "ballstart" && dx < 0) {
+        o.gone = 1;
+        ball = { x: r.x - 620, d: 620, rot: 0, t: 0 };
+        call(T("うしろ！　大雪玉！"), "", "warn");
+        snd.play("warn");
+        buzz(120);
+      } else if (o.t === "lip" && dx < 120 && dx > -60) {
+        if (!o.done) C.lip = o;
+      }
+    }
+    if (C.lip && (C.lip.done || r.x > C.lip.x + 40)) C.lip = null;
+  }
+  function hitOn(o) {
+    if (r.inv > 0 && !safe()) return;
+    if (safe()) smash(o);
+    else {
+      if (o.t !== "rock1" && o.t !== "rock2") smash(o, "");
+      else o.gone = 0;
+      hurt(o);
+    }
+  }
+  function choose() {
+    if (r.hp < CONF.hearts && Math.random() < 0.65) return "cocoa";
+    const a = ["goggles", "wax", "magnet"];
+    if (!r.shield) a.push("helmet");
+    return a[Math.floor(Math.random() * a.length)];
+  }
+  const ITEM = {
+    helmet: ["ヘルメット", "1回だけ、守ってくれる"],
+    goggles: ["ゴーグル", "点が2倍"],
+    wax: ["ワックス", "スピードアップ。ぶつかっても平気"],
+    magnet: ["じしゃく", "星が集まってくる"],
+    cocoa: ["ココア", "ハートが1つ回復"],
+  };
+  function take(o) {
+    o.gone = 1;
+    st.items++;
+    let note = ITEM[o.kind][1];
+    if (o.kind === "helmet") r.shield = 1;
+    if (o.kind === "goggles") r.gog = CONF.item;
+    if (o.kind === "wax") {
+      r.boost = CONF.boost;
+      r.v = Math.max(r.v, 640);
+    }
+    if (o.kind === "magnet") r.mag = CONF.item;
+    if (o.kind === "cocoa") {
+      if (r.hp < CONF.hearts) r.hp++;
+      else {
+        gain(500, null);
+        note = "ハートは満タン。+500";
+      }
+      hearts();
+    }
+    gain(POINT.item, null);
+    call(T(ITEM[o.kind][0]), T(note), "item", o.kind);
+    burst(o.x, o.y, "#d8f55e", 22);
+    fxs.push({ k: "ring", x: o.x, y: o.y, t: 0, life: 0.45, big: 1 });
+    snd.play("item");
+  }
+  function fever() {
+    r.tok = 0;
+    r.fever = CONF.fever;
+    st.fevers++;
+    chain(1);
+    cutin();
+    ts = 0.22;
+    snd.play("fever");
+    flash("#e9ff8b", 0.5);
+    buzz(90);
+    $("sdSay").hidden = true;
+    setTimeout(() => mode === "run" && say("いくよ！"), 1000);
+  }
+  function rollBall(dt) {
+    ball.t += dt;
+    const near2 = tall ? 178 : 236;
+    const want = ball.end ? 60 : r.inv > 0.6 ? near2 * 0.72 : near2 + Math.sin(ball.t * 1.3) * 26;
+    ball.d += (want - ball.d) * Math.min(1, dt * (ball.d > near2 + 80 ? 1.9 : 2.4));
+    const px = ball.x;
+    ball.x = r.x - ball.d;
+    ball.rot += (ball.x - px) / 118;
+    ball.y = ground(ball.x) - 112;
+    if (Math.random() < dt * 40)
+      fxs.push({
+        k: "snow",
+        x: ball.x - 60 + rnd(-20, 20),
+        y: ground(ball.x - 60),
+        vx: rnd(-60, 160),
+        vy: -rnd(60, 300),
+        r: rnd(4, 11),
+        t: 0,
+        life: rnd(0.4, 0.8),
+      });
+    cam.shake = Math.max(cam.shake, 2.6);
+    if (!ball.end && C.ob.some((o) => o.t === "ballend" && r.x > o.x + 190)) ball.end = ball.t;
+    if (ball.end && isHole(ball.x)) {
+      for (let i = 0; i < 46; i++)
+        fxs.push({
+          k: i % 3 ? "snow" : "chunk",
+          x: ball.x + rnd(-90, 90),
+          y: ball.y + rnd(-60, 90),
+          vx: rnd(-320, 520),
+          vy: -rnd(120, 780),
+          r: rnd(6, 20),
+          t: 0,
+          life: rnd(0.7, 1.3),
+          c: "#eaf3fd",
+          spin: rnd(-6, 6),
+        });
+      ball = null;
+      cam.shake = 20;
+      snd.play("boom");
+      chain(2);
+      call(T("にげきった！"), "+" + num(gain(POINT.ball, null)), "gold");
+    } else if (ball.end && ball.t - ball.end > 3) ball = null;
+  }
+  function enter(z) {
+    st.zone = z;
+    todTo = z;
+    if (z) gust = 1;
+    zoneName(z);
+    if (z === 0) say("ついてきて。");
+    if (z === 2) setTimeout(() => mode === "run" && say("……街の灯り。もうすぐ。"), 1500);
+    snd.zone(z);
+  }
+  function goalIn() {
+    mode = "goal";
+    st.goalT = 0;
+    r.fever = r.boost = r.gog = r.mag = 0;
+    hud.classList.remove("fever");
+    ts = 0.35;
+    const left = r.hp * POINT.heart;
+    st.bonus = left + (st.hits ? 0 : POINT.clean);
+    st.score += st.bonus;
+    call(T("ゴール！"), "+" + num(st.bonus), "goal");
+    $("sdSay").hidden = true;
+    setTimeout(() => mode === "goal" && say("……着いた。ココア、飲も。"), 1250); // 「ゴール！」が消えてから
+    snd.play("goal");
+    flash("#ffffff", 0.6);
+    hudOff();
+  }
+  function dead() {
+    mode = "dead";
+    st.deadT = 0;
+    ts = 0.5;
+    r.y = ground(r.x);
+    if (isHole(r.x)) r.x = (near.find((o) => o.t === "gap")?.x2 ?? r.x) + 60;
+    for (const o of near) if (BOX[o.t] && Math.abs(o.x - r.x) < 130) r.x = Math.min(r.x, o.x - 95);
+    r.y = ground(r.x);
+    puff(r.x, r.y, 40, 380);
+    snd.play("lose");
+    hudOff();
+    $("sdZone").hidden = true;
+    say("……むぐぐ。");
+  }
+
+  /* ============================================================
+     効果（雪けむり・きらきら・文字）
+     ============================================================ */
+  function puff(x, y, n, v) {
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI * rnd(0.05, 0.95);
+      const q = v * rnd(0.3, 1);
+      fxs.push({ k: "snow", x: x + rnd(-14, 14), y: y - rnd(0, 6), vx: Math.cos(a) * q, vy: Math.sin(a) * q * 0.8, r: rnd(3, 9), t: 0, life: rnd(0.35, 0.8) });
+    }
+  }
+  function burst(x, y, c, n) {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * 6.283 + rnd(-0.2, 0.2);
+      const q = rnd(90, 260);
+      fxs.push({ k: "spark", x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, t: 0, life: rnd(0.25, 0.5), c });
+    }
+  }
+  let popT = -1;
+  let popN = 0;
+  function pop(text, x, y, big) {
+    popN = clock - popT < 0.4 ? (popN + 1) % 4 : 0;
+    popT = clock;
+    fxs.push({ k: "text", text, x: r.x + 6, y: Math.min(y, r.y - 116) - popN * 31, t: 0, life: 1, big });
+  }
+  let flashC = "";
+  let flashA = 0;
+  const flash = (c, a) => ((flashC = c), (flashA = calm ? a * 0.3 : a));
+  const buzz = (ms) => {
+    try {
+      navigator.vibrate?.(ms);
+    } catch {}
+  };
+  function moveFx(dt) {
+    let n = 0;
+    for (const f of fxs) {
+      f.t += dt;
+      if (f.t >= f.life) continue;
+      if (f.k === "text") f.x += (r.on ? r.v : r.vx) * 0.8 * dt;
+      if (f.vx !== undefined) {
+        f.x += f.vx * dt;
+        f.y += f.vy * dt;
+        f.vy += (f.k === "spark" ? 240 : f.k === "fire" ? 150 : 760) * dt;
+        if (f.k === "fire") {
+          f.vx *= 1 - 1.5 * dt;
+          f.vy *= 1 - 1.5 * dt;
+        }
+      }
+      fxs[n++] = f;
+    }
+    fxs.length = n;
+    if (n > 420) fxs.splice(0, n - 420);
+    flashA = Math.max(0, flashA - dt * 1.9);
+  }
+
+  /* ============================================================
+     画面
+     ============================================================ */
+  let VW = 1000; // 画面の幅・高さ（ゲームの中の単位）
+  let VH = 600;
+  let S = 1; // 1単位が何pxか
+  let tall = false;
+  let HY = 300;
+  function fit() {
+    if (view !== "dash") return;
+    const w = cv.clientWidth || innerWidth;
+    const h = cv.clientHeight || innerHeight;
+    tall = w / h < 0.95;
+    VW = tall ? 670 : (w / h) * (h < 480 ? 500 : 530);
+    const css = w / VW;
+    VH = h / css;
+    const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2600000 / (w * h))) * quality;
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round(h * dpr);
+    S = css * dpr;
+    HY = VH * (tall ? 0.44 : 0.47);
+    if (cam) cam.ax ||= VW * 0.25;
+    $("dash").style.setProperty("--u", css + "px");
+  }
+  const AY = () => VH * (tall ? (mode === "title" ? 0.57 : 0.63) : 0.62);
+
+  const PAL = {
+    haze: ["#d9edfd", "#f0a58f", "#2b5a92"],
+    hill1: ["#d3e7fa", "#9a78b4", "#1b3a70"],
+    hill1b: ["#b4d3f1", "#7c5fa0", "#142c5a"],
+    hill2: ["#eaf4fe", "#c79cc0", "#2a5191"],
+    hill2b: ["#bcd9f4", "#9674ac", "#1a3a70"],
+    snow: ["#ffffff", "#fff1ec", "#e2edff"],
+    snow2: ["#cfe6fb", "#e6bcd2", "#94b6e8"],
+    snow3: ["#8fc0ec", "#a988c4", "#3c66ac"],
+    line: ["#a9cff2", "#cf9fc6", "#6d93d2"],
+    shade: ["#6fa6dc", "#8a69ad", "#1d3f7c"],
+    ice: ["#2c66a8", "#4a3a7c", "#0d2550"],
+  };
+  let pal = {};
+  let palAt = -1;
+  function colors() {
+    const t = Math.round(tod * 40) / 40;
+    if (t === palAt) return;
+    palAt = t;
+    const i = Math.min(1, Math.floor(t));
+    for (const k in PAL) pal[k] = mix(PAL[k][i], PAL[k][i + 1], t - i);
+  }
+  // 時間の境目では、2枚を重ねて少しずつ変える
+  const layers = (f) => {
+    const i = Math.min(2, Math.floor(tod));
+    const t = tod - i;
+    f(i, 1);
+    if (t > 0.01) f(i + 1, t);
+  };
+
+  // 遠くの絵：hz＝山すその位置（px）、sky＝その上に見せたい空の高さ（px）
+  const PAINT = [
+    { k: "day", hz: 405, sky: [400, 405], top: "#0a63d2", flip: 0 },
+    { k: "dusk", hz: 800, sky: [500, 780], top: "#33468f", flip: 1 },
+    { k: "night", hz: 1190, sky: [650, 1100], top: "#050d24", flip: 1 },
+  ];
+  function paintFar() {
+    layers((i, a) => {
+      const P = PAINT[i];
+      const im = IMG[P.k];
+      if (!im) {
+        g.globalAlpha = a;
+        g.fillStyle = P.top;
+        g.fillRect(0, 0, VW, VH);
+        g.globalAlpha = 1;
+        return;
+      }
+      const k = Math.max(HY / lerp(P.sky[0], P.sky[1], tall ? 1 : 0), (VW * 1.1) / (im.width * (P.flip ? 2 : 1)));
+      const w = im.width * k;
+      const h = im.height * k;
+      const y = HY - P.hz * k;
+      const z0 = C.zones[i]?.x ?? 0;
+      const z1 = C.zones[i + 1]?.x ?? C.goal + 1500;
+      const pan = clamp((r.x - z0) / (z1 - z0), 0, 1);
+      const x = -(w * (P.flip ? 2 : 1) - VW) * (P.flip ? pan * 0.45 : 0.1 + pan * 0.6);
+      g.globalAlpha = a;
+      if (y > 0) {
+        g.fillStyle = P.top;
+        g.fillRect(0, 0, VW, y + 2);
+      }
+      g.drawImage(im, x, y, w + 0.6, h);
+      if (P.flip && x + w < VW) {
+        g.save();
+        g.translate(x + w * 2, 0);
+        g.scale(-1, 1);
+        g.drawImage(im, 0, y, w + 0.6, h);
+        g.restore();
+      }
+      g.globalAlpha = 1;
+    });
+    const l = g.createLinearGradient(0, HY - 60, 0, HY + 90);
+    l.addColorStop(0, pal.haze.replace("rgb", "rgba").replace(")", ",0)"));
+    l.addColorStop(1, pal.haze);
+    g.globalAlpha = 0.75;
+    g.fillStyle = l;
+    g.fillRect(0, HY - 60, VW, VH);
+    g.globalAlpha = 1;
+  }
+
+  // 中くらいの丘と木。d＝0 遠い 1 近い
+  const HILL = [
+    { p: 0.07, y: () => HY + 26, k: 0.05, a: [14, 0.004, 9, 0.011], gap: 27, s: [0.24, 0.4], c: ["hill1", "hill1b"] },
+    { p: 0.24, y: () => lerp(HY, AY(), 0.55) + 6, k: 0.13, a: [16, 0.003, 8, 0.009], gap: 74, s: [0.42, 0.78], c: ["hill2", "hill2b"] },
+  ];
+  const hash = (n) => {
+    const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  function hills() {
+    const lift = clamp((ground(r.x) - cam.y) * 0.05, -6, 26); // 高く飛ぶと、遠くの丘が下がる
+    HILL.forEach((L, d) => {
+      const off = r.x * L.p;
+      const top = (sx) => L.y() + (sx - VW * 0.3) * L.k + Math.sin((sx + off) * L.a[1]) * L.a[0] + Math.sin((sx + off) * L.a[3] + 2) * L.a[2] + lift * (d + 1);
+      const n0 = Math.floor((off - 90) / L.gap);
+      const n1 = Math.ceil((off + VW + 90) / L.gap);
+      for (let n = n0; n <= n1; n++) {
+        const h = hash(n + d * 977);
+        const sx = n * L.gap - off + (hash(n * 3 + d) - 0.5) * L.gap * 0.8;
+        if (h < 0.12) continue;
+        const h2 = hash(n * 7 + d * 31);
+        layers((t, a) => {
+          let kind = h2 < 0.4 ? "pineD" : h2 < 0.75 ? "pineE" : "pineA";
+          let s = lerp(L.s[0], L.s[1], hash(n * 13));
+          if (t === 0 && h2 > 0.62) kind = "ice";
+          if (d === 1 && t === 2 && h > 0.55) {
+            kind = h2 < 0.4 ? "house2" : h2 < 0.7 ? "house1" : "house3";
+            s = 0.4 + h2 * 0.12;
+          }
+          if (kind === "pineA") s *= 0.7;
+          const im = TINT[kind]?.[t][d];
+          if (!im) return;
+          const w = ATLAS[kind][4] * s;
+          const q = ATLAS[kind][5] * s;
+          g.globalAlpha = a;
+          g.drawImage(im, sx - w / 2, top(sx) - q + 5 * s + 3, w, q);
+        });
+      }
+      g.globalAlpha = 1;
+      const y0 = L.y() - 20;
+      const f = g.createLinearGradient(0, y0, 0, y0 + 190);
+      f.addColorStop(0, pal[L.c[0]]);
+      f.addColorStop(1, pal[L.c[1]]);
+      g.fillStyle = f;
+      g.beginPath();
+      g.moveTo(0, VH);
+      for (let x = 0; x <= VW + 24; x += 24) g.lineTo(x, top(x));
+      g.lineTo(VW, VH);
+      g.fill();
+    });
+  }
+
+  function world() {
+    const z = cam.z;
+    const sh = calm ? 0 : cam.shake;
+    const ax = cam.ax + cam.lead + rnd(-sh, sh) * 0.6;
+    const ay = AY() + rnd(-sh, sh) * 0.6;
+    const x0 = r.x - ax / z - 60;
+    const x1 = r.x + (VW - ax) / z + 80;
+    const bottom = cam.y + (VH - ay) / z + 30;
+    g.save();
+    g.translate(ax, ay);
+    g.scale(z, z);
+    g.translate(-r.x, -cam.y);
+
+    // うしろの飾り
+    for (const o of C.deco) {
+      if (o.x < x0 - 260) continue;
+      if (o.x > x1 + 260) break;
+      const y = ground(o.x) + 10;
+      if (o.t[0] === "h" && tod > 1) glow(o.x, y - 80, 230, "255,196,110", 0.42 * (tod - 1));
+      if (TINT[o.t]) {
+        layers((t, a) => {
+          g.globalAlpha = a;
+          const w = ATLAS[o.t][4] * o.s;
+          const h = ATLAS[o.t][5] * o.s;
+          g.drawImage(TINT[o.t][t][2], o.x - w / 2, y - h + 6 * o.s, w, h);
+        });
+        g.globalAlpha = 1;
+      } else {
+        if (o.t === "lamp" && tod > 1) glow(o.x, y - 96 * o.s, 78, "255,214,120", 0.6 * (tod - 1));
+        spr(o.t, o.x, y, o.s);
+      }
+    }
+    if (mode === "dead" || (mode === "result" && !st.goal)) stuck();
+
+    // 割れ目の中
+    const i0 = Math.max(0, Math.floor(x0 / DX));
+    const i1 = Math.min(C.gy.length - 1, Math.ceil(x1 / DX));
+    for (const o of near) {
+      if (o.t !== "gap") continue;
+      const a = ground(o.x);
+      const b = ground(o.x2);
+      const f = g.createLinearGradient(0, a, 0, a + 300);
+      f.addColorStop(0, pal.shade);
+      f.addColorStop(0.3, pal.ice);
+      f.addColorStop(1, "#050d22");
+      g.fillStyle = f;
+      g.beginPath();
+      g.moveTo(o.x - 24, a + 20);
+      g.lineTo(o.x2 + 24, b + 20);
+      g.lineTo(o.x2 + 24, bottom + 40);
+      g.lineTo(o.x - 24, bottom + 40);
+      g.fill();
+      // 奥の氷の壁と、つらら
+      g.fillStyle = pal.snow3;
+      for (let i = 0; i < 9; i++) {
+        const u = (i + 0.5) / 9;
+        const x = lerp(o.x - 10, o.x2 + 10, u);
+        const h = 26 + hash(i + o.x) * 62;
+        g.globalAlpha = 0.5;
+        g.beginPath();
+        g.moveTo(x - 17, lerp(a, b, u) + 18);
+        g.lineTo(x + 17, lerp(a, b, u) + 18);
+        g.lineTo(x + 2, lerp(a, b, u) + 18 + h);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    // 雪の地面
+    const f = g.createLinearGradient(0, cam.y - 40, 0, cam.y + 330);
+    f.addColorStop(0, pal.snow);
+    f.addColorStop(0.3, pal.snow2);
+    f.addColorStop(1, pal.snow3);
+    let open = false;
+    const line = [];
+    const body = () => {
+      if (!open) return;
+      open = false;
+      const last = line[line.length - 1];
+      g.lineTo(last[0] + (last[2] ? 8 : 0), last[1] + 26);
+      g.lineTo(last[0] - (last[2] ? 10 : 0), bottom + 40);
+      g.closePath();
+      g.fillStyle = f;
+      g.fill();
+    };
+    for (let i = i0; i <= i1; i++) {
+      const x = i * DX;
+      const y = C.gy[i];
+      if (C.hole[i]) {
+        if (open) line[line.length - 1][2] = 1;
+        body();
+        continue;
+      }
+      if (!open) {
+        open = true;
+        const cut = i > i0;
+        g.beginPath();
+        g.moveTo(x + (cut ? 12 : 0), bottom + 40);
+        g.lineTo(x - (cut ? 8 : 0), y + 26);
+        line.push([x, y, 0, 1]);
+      } else line.push([x, y, 0, 0]);
+      g.lineTo(x, y);
+    }
+    body();
+    for (const o of near) {
+      if (o.t !== "gap") continue;
+      for (const [x, d] of [
+        [o.x - 1, -1],
+        [o.x2 + 1, 1],
+      ]) {
+        const y = ground(x);
+        const f2 = g.createLinearGradient(x, 0, x + d * 24, 0);
+        f2.addColorStop(0, pal.shade);
+        f2.addColorStop(1, pal.shade.replace("rgb", "rgba").replace(")", ",0)"));
+        g.globalAlpha = 0.45;
+        g.fillStyle = f2;
+        g.fillRect(Math.min(x, x + d * 24), y + 24, 24, bottom - y);
+        g.globalAlpha = 1;
+      }
+    }
+    // 表面の光と、中の筋
+    const path = (dy) => {
+      g.beginPath();
+      for (const q of line) q[3] ? g.moveTo(q[0], q[1] + dy) : g.lineTo(q[0], q[1] + dy);
+    };
+    g.lineJoin = g.lineCap = "round";
+    g.lineWidth = 7;
+    g.strokeStyle = pal.snow;
+    path(2);
+    g.stroke();
+    g.strokeStyle = pal.line;
+    for (const [dy, w, a] of [
+      [24, 3.5, 0.55],
+      [62, 3, 0.34],
+      [120, 3, 0.22],
+      [200, 3, 0.14],
+    ]) {
+      g.globalAlpha = a;
+      g.lineWidth = w;
+      path(dy);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    // 雪のきらめき
+    g.fillStyle = "#fff";
+    for (let n = Math.floor(x0 / 74); n < x1 / 74; n++) {
+      const w = Math.max(0, Math.sin(clock * 2.6 + hash(n) * 40)) ** 8;
+      if (w < 0.05) continue;
+      const x = (n + hash(n * 3)) * 74;
+      if (isHole(x)) continue;
+      const y = ground(x) + 16 + hash(n * 9) ** 2 * 250;
+      const q = (4 + hash(n * 5) * 7) * w;
+      g.globalAlpha = w;
+      g.beginPath();
+      g.moveTo(x, y - q);
+      g.quadraticCurveTo(x, y, x + q, y);
+      g.quadraticCurveTo(x, y, x, y + q);
+      g.quadraticCurveTo(x, y, x - q, y);
+      g.quadraticCurveTo(x, y, x, y - q);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    // 滑った跡
+    g.strokeStyle = pal.shade;
+    g.globalAlpha = 0.5;
+    g.lineWidth = 4;
+    g.beginPath();
+    let pen = false;
+    for (const q of trail) {
+      if (!q) {
+        pen = false;
+        continue;
+      }
+      if (q[0] < x0) continue;
+      pen ? g.lineTo(q[0], q[1] + 2.5) : g.moveTo(q[0], q[1] + 2.5);
+      pen = true;
+    }
+    if (pen && r.on === "g") g.lineTo(r.x - 40, ground(r.x - 40) + 2.5);
+    g.stroke();
+    g.globalAlpha = 1;
+
+    // 物
+    for (const o of near) if (!o.gone) thing(o);
+    if (ball) {
+      g.globalAlpha = 0.3;
+      g.fillStyle = pal.ice;
+      g.beginPath();
+      g.ellipse(ball.x, ground(ball.x) + 6, 96, 13, Math.atan(slope(ball.x)), 0, 7);
+      g.fill();
+      g.globalAlpha = 1;
+      spr("ball", ball.x, ball.y, 0.95, ball.rot, 0.5);
+    }
+    if (mode !== "dead" && !(mode === "result" && !st.goal)) person();
+    effects();
+    g.restore();
+  }
+  function glow(x, y, rad, rgb, a) {
+    const q = g.createRadialGradient(x, y, 0, x, y, rad);
+    q.addColorStop(0, `rgba(${rgb},${a})`);
+    q.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = q;
+    g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+
+  function thing(o) {
+    const bob = Math.sin(clock * 3 + o.x * 0.013) * 5;
+    if (o.t === "star") {
+      const w = Math.cos(clock * 3.4 + o.x * 0.01);
+      const a = ATLAS.star;
+      g.save();
+      g.translate(o.x, o.y + bob * 0.6);
+      g.scale(0.35 + Math.abs(w) * 0.65, 1);
+      g.drawImage(IMG.atlas, a[0], a[1], a[2], a[3], -20, -20, 40, 40);
+      g.restore();
+    } else if (o.t === "token") {
+      glow(o.x, o.y + bob, 46, "216,245,94", 0.6 + Math.sin(clock * 6) * 0.15);
+      spr("token", o.x, o.y + bob, 0.94 + Math.sin(clock * 5) * 0.05, 0, 0.5);
+    } else if (o.t === "item") {
+      const k = o.kind === "?" ? "token" : o.kind;
+      glow(o.x, o.y + bob, 86, "233,255,160", 0.55);
+      spr(k, o.x, o.y + bob, k === "goggles" ? 0.92 : 1, Math.sin(clock * 2 + 1) * 0.1, 0.5);
+      spr("bubble", o.x, o.y + bob, 1 + Math.sin(clock * 4) * 0.025, 0, 0.5);
+    } else if (o.t === "rail") rail(o);
+    else if (o.t === "lip") board(o);
+    else if (o.t === "monster") {
+      // よたよた動く
+      const q = Math.sin(clock * 6 + (o.ph || 0));
+      const a = ATLAS.monster;
+      shadow(o.x, 42);
+      g.save();
+      g.translate(o.x, o.y + 6);
+      g.rotate(q * 0.05);
+      g.scale(1 + q * 0.03, 1 - q * 0.035);
+      g.drawImage(IMG.atlas, a[0], a[1], a[2], a[3], -a[4] / 2, -a[5], a[4], a[5]);
+      g.restore();
+    } else if (BOX[o.t]) {
+      const y = o.t === "log" ? (o.gy ?? o.y) : o.y;
+      shadow(o.x, o.t === "log" ? 80 : 44);
+      spr(o.t, o.x, y + (o.t === "log" ? 7 : 9), o.low ? 0.72 : 1, o.t === "log" ? Math.atan(slope(o.x)) : 0);
+    }
+  }
+  function shadow(x, w) {
+    g.globalAlpha = 0.26;
+    g.fillStyle = pal.ice;
+    g.beginPath();
+    g.ellipse(x + 8, ground(x) + 5, w, 8, Math.atan(slope(x)), 0, 7);
+    g.fill();
+    g.globalAlpha = 1;
+  }
+  function rail(o) {
+    const n = Math.max(2, Math.round((o.x2 - o.x) / 150));
+    g.lineCap = "round";
+    for (const [w, c] of [
+      [13, "#16304f"],
+      [6, "#6b8fc2"],
+    ]) {
+      g.lineWidth = w;
+      g.strokeStyle = c;
+      for (let i = 0; i <= n; i++) {
+        const x = lerp(o.x + 16, o.x2 - 16, i / n);
+        const y = o.y + (x - o.x) * o.k;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x, ground(x) + 6);
+        g.stroke();
+      }
+    }
+    for (const [w, c, d] of [
+      [19, "#16304f", 0],
+      [11, "#b9da4c", 0],
+      [3.5, "#f3ffc4", -2.6],
+    ]) {
+      g.lineWidth = w;
+      g.strokeStyle = c;
+      g.beginPath();
+      g.moveTo(o.x, o.y + 6 + d);
+      g.lineTo(o.x2, o.y + (o.x2 - o.x) * o.k + 6 + d);
+      g.stroke();
+    }
+  }
+  // ジャンプ台の板
+  function board(o) {
+    const y0 = ground(o.x0 + 40);
+    g.beginPath();
+    g.moveTo(o.x0 + 40, y0 + 2);
+    for (let x = o.x0 + 40; x <= o.x; x += 10) g.lineTo(x, ground(x));
+    g.lineTo(o.x + 4, o.y - 2);
+    g.lineTo(o.x + 4, o.y + 92);
+    g.lineTo(o.x0 + 90, y0 + 70);
+    g.closePath();
+    g.fillStyle = "#1b3556";
+    g.fill();
+    g.lineWidth = 7;
+    g.strokeStyle = "#16304f";
+    g.stroke();
+    g.save();
+    g.clip();
+    g.strokeStyle = "#b9da4c";
+    g.lineWidth = 12;
+    g.lineJoin = "miter";
+    for (let x = o.x0 + 70; x < o.x; x += 38) {
+      const y = ground(x) + 40;
+      g.beginPath();
+      g.moveTo(x - 9, y + 20);
+      g.lineTo(x + 9, y);
+      g.lineTo(x - 9, y - 20);
+      g.stroke();
+    }
+    g.restore();
+    g.lineJoin = "round";
+    g.lineWidth = 10;
+    g.strokeStyle = "#ffffff";
+    g.beginPath();
+    for (let x = o.x0; x <= o.x; x += 10) x === o.x0 ? g.moveTo(x, ground(x) + 1) : g.lineTo(x, ground(x) + 1);
+    g.stroke();
+  }
+
+  /* ── やつもりん：1枚の絵を横に細く切って、しゃがみ・しなりを付ける ── */
+  const RS = 2.4;
+  const RH = 108;
+  const RW = (520 / 444) * RH;
+  const rc = document.createElement("canvas");
+  rc.width = Math.ceil((RW + 60) * RS);
+  rc.height = Math.ceil((RH + 40) * RS);
+  const rg = rc.getContext("2d");
+  function pose() {
+    const im = IMG.rider;
+    if (!im) return;
+    rg.setTransform(1, 0, 0, 1, 0, 0);
+    rg.clearRect(0, 0, rc.width, rc.height);
+    rg.setTransform(RS, 0, 0, RS, 30 * RS, 36 * RS);
+    const c = r.cr;
+    const N = 12;
+    const H = 444;
+    for (let sy = 0; sy < H; sy += N) {
+      const t = sy / H;
+      const legs = t >= 0.6 && t < 0.8;
+      const y = t >= 0.8 ? t : legs ? 0.8 - (0.8 - t) * (1 - c) : t + 0.2 * c;
+      const h = (N / H) * (legs ? 1 - c : 1);
+      const up = Math.max(0, 0.8 - t);
+      const x = r.bend * up * up * 34 + Math.sin(clock * 13 - t * 5) * up * up * 2.2;
+      rg.drawImage(im, 0, sy, 520, Math.min(N + 1, H - sy), x, y * RH, RW, h * RH + 0.7);
+    }
+  }
+  const ghosts = [];
+  function person() {
+    const joy = mode === "goal" || mode === "result";
+    // 影
+    const gr = ground(r.x);
+    const far = clamp((gr - r.y) / 420, 0, 1);
+    if (!isHole(r.x)) {
+      g.globalAlpha = 0.34 * (1 - far);
+      g.fillStyle = pal.ice;
+      g.beginPath();
+      g.ellipse(r.x, gr + 5, 52 * (1 - far * 0.5), 8, Math.atan(slope(r.x)), 0, 7);
+      g.fill();
+      g.globalAlpha = 1;
+    }
+    if (r.fever > 0) {
+      const k = r.fever < 1.5 ? (Math.sin(clock * 24) > 0 ? 1 : 0.4) : 1;
+      glow(r.x, r.y - 50, 150 + Math.sin(clock * 9) * 12, "226,255,110", 0.75 * k);
+    }
+    if (r.boost > 0) glow(r.x - 20, r.y - 40, 120, "255,255,255", 0.5);
+    if (joy && r.v < 90 && IMG.chibi && r.on) {
+      // ゴールしたら、こっちを向いてよろこぶ
+      const j = Math.abs(Math.sin(clock * 5)) * 16;
+      const h = 122;
+      g.save();
+      g.translate(r.x, r.y - j + 3);
+      g.rotate(Math.sin(clock * 5) * 0.05);
+      g.drawImage(IMG.chibi, (-h * 0.852) / 2, -h, h * 0.852, h);
+      g.restore();
+      return;
+    }
+    pose();
+    const wob = Math.sin(clock * 26) * r.wob * 0.42;
+    const put = (x, y, ang, piv, a) => {
+      g.save();
+      g.globalAlpha = a;
+      g.translate(x, y - 46 * piv);
+      g.rotate(ang);
+      g.translate(0, 46 * piv);
+      g.drawImage(rc, -RW / 2 - 30, -RH - 33, rc.width / RS, rc.height / RS);
+      g.restore();
+    };
+    if (r.fever > 0 || r.boost > 0) {
+      ghosts.push([r.x, r.y, r.ang, r.piv]);
+      if (ghosts.length > 9) ghosts.shift();
+      for (let i = 0; i < ghosts.length; i += 3) put(...ghosts[i], 0.12 + i * 0.022);
+    } else ghosts.length = 0;
+    const blink = r.inv > 0 && Math.floor(clock * 15) % 2;
+    put(r.x, r.y + 2, r.ang + wob, r.piv, blink ? 0.4 : 1);
+    if (r.shield) {
+      g.save();
+      g.translate(r.x, r.y - 48);
+      g.lineWidth = 2.5;
+      g.strokeStyle = "rgba(226,255,130,.6)";
+      g.fillStyle = "rgba(216,245,94,.07)";
+      g.beginPath();
+      g.arc(0, 0, 72 + Math.sin(clock * 6) * 2, 0, 7);
+      g.fill();
+      g.stroke();
+      g.strokeStyle = "#ffffffc0";
+      g.lineWidth = 4;
+      g.beginPath();
+      g.arc(0, 0, 63, 3.7, 4.5);
+      g.stroke();
+      g.restore();
+    }
+  }
+  // リタイア：頭から雪にささる
+  function stuck() {
+    if (!IMG.chibi) return;
+    const h = 128;
+    const gy = ground(r.x);
+    const t = st.deadT || 0;
+    g.save();
+    g.translate(r.x, gy + 34 + Math.max(0, 0.18 - t) * -300);
+    g.rotate(Math.PI + Math.sin(t * 14) * 0.16 * Math.max(0, 1 - t));
+    g.drawImage(IMG.chibi, (-h * 0.852) / 2, -h * 0.42, h * 0.852, h);
+    g.restore();
+  }
+
+  function effects() {
+    for (const f of fxs) {
+      const q = f.t / f.life;
+      if (f.k === "snow") {
+        g.globalAlpha = (1 - q) * 0.95;
+        g.fillStyle = tod > 1.5 ? "#dbe8ff" : "#fff";
+        g.beginPath();
+        g.arc(f.x, f.y, f.r * (1 + q * 0.7), 0, 7);
+        g.fill();
+      } else if (f.k === "spark" || f.k === "fire") {
+        g.globalAlpha = 1 - q * q;
+        g.strokeStyle = f.c;
+        g.lineWidth = f.k === "fire" ? 4.5 * (1 - q * 0.6) : 4 * (1 - q);
+        g.beginPath();
+        g.moveTo(f.x, f.y);
+        g.lineTo(f.x - f.vx * 0.045, f.y - f.vy * 0.045);
+        g.stroke();
+      } else if (f.k === "ring") {
+        g.globalAlpha = 1 - q;
+        g.lineWidth = 6 * (1 - q);
+        g.strokeStyle = f.big ? "#e9ff8b" : "#fff";
+        g.beginPath();
+        f.big ? g.arc(f.x, f.y, 40 + q * 90, 0, 7) : g.ellipse(f.x, f.y, 14 + q * 52, 5 + q * 13, 0, 0, 7);
+        g.stroke();
+      } else if (f.k === "star") {
+        g.globalAlpha = 1 - q;
+        spr("star", f.x, f.y, f.s, f.t * f.spin, 0.5);
+      } else if (f.k === "chunk") {
+        g.save();
+        g.globalAlpha = 1 - q * q;
+        g.translate(f.x, f.y);
+        g.rotate(f.t * f.spin);
+        g.fillStyle = f.c;
+        g.strokeStyle = "#16304f";
+        g.lineWidth = 2.5;
+        g.beginPath();
+        g.moveTo(-f.r, -f.r * 0.5);
+        g.lineTo(f.r * 0.2, -f.r);
+        g.lineTo(f.r, f.r * 0.1);
+        g.lineTo(-f.r * 0.1, f.r * 0.9);
+        g.closePath();
+        g.fill();
+        g.stroke();
+        g.restore();
+      } else if (f.k === "text") {
+        const u = Math.min(1, f.t / 0.13);
+        g.globalAlpha = q > 0.65 ? (1 - q) / 0.35 : 1;
+        g.save();
+        g.translate(f.x, f.y - 34 * smooth(q));
+        const k = (0.6 + 0.4 * u + Math.sin(u * 3.14) * 0.22) * (f.big ? 1.12 : 1);
+        g.scale(k, k);
+        g.font = "900 23px " + FONT;
+        g.textAlign = "center";
+        g.lineJoin = "round";
+        g.lineWidth = 7;
+        g.strokeStyle = "#0f2a52";
+        g.strokeText(f.text, 0, 0);
+        g.fillStyle = f.big ? "#e6ff7c" : "#fff";
+        g.fillText(f.text, 0, 0);
+        g.restore();
+      }
+    }
+    g.globalAlpha = 1;
+  }
+  const FONT = 'SD,"Hiragino Maru Gothic ProN","PingFang TC","Yu Gothic",Meiryo,"Noto Sans CJK JP",system-ui,sans-serif';
+
+  // 画面の手前：ふる雪・速い線・光
+  const flakes = Array.from({ length: 74 }, () => ({ x: Math.random(), y: Math.random(), d: Math.random() ** 2 }));
+  function front(dt) {
+    const v = mode === "run" || mode === "goal" ? r.v : 60;
+    g.fillStyle = "#fff";
+    for (const f of flakes) {
+      const p = 0.35 + f.d * 1.5;
+      f.x -= ((v * p * 0.9 + 30) * dt) / VW;
+      f.y += ((46 + f.d * 90 - (r.vy && !r.on ? r.vy * 0.12 : 0)) * dt) / VH;
+      if (f.x < -0.03) ((f.x = 1.03), (f.y = Math.random()));
+      if (f.y > 1.03) f.y = -0.03;
+      if (f.y < -0.04) f.y = 1.02;
+      g.globalAlpha = 0.45 + f.d * 0.4;
+      const q = 1.2 + f.d * 3.4;
+      g.beginPath();
+      g.ellipse(f.x * VW, f.y * VH, q * (1 + v * p * 0.0011), q, 0.08, 0, 7);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    if (gust > 0) {
+      // 地ふぶき：景色の変わり目をかくす
+      const a = Math.sin(clamp(gust, 0, 1) * Math.PI) ** 0.8;
+      const l = g.createLinearGradient(0, 0, VW, 0);
+      l.addColorStop(0, "rgba(255,255,255," + 0.72 * a + ")");
+      l.addColorStop(0.5, "rgba(240,248,255," + 0.9 * a + ")");
+      l.addColorStop(1, "rgba(255,255,255," + 0.72 * a + ")");
+      g.fillStyle = l;
+      g.fillRect(0, 0, VW, VH);
+    }
+    const fast = Math.max(r.boost > 0 ? 1 : 0, r.fever > 0 ? 0.7 : 0);
+    if (fast && !calm) {
+      g.strokeStyle = r.fever > 0 ? "#f1ffb4" : "#ffffff";
+      for (let i = 0; i < 15; i++) {
+        const y = hash(i * 7 + Math.floor(clock * 13)) * VH;
+        const x = hash(i * 3 + Math.floor(clock * 13) * 5) * VW;
+        const edge = Math.abs(y / VH - 0.5) * 2;
+        g.globalAlpha = 0.42 * fast * edge;
+        g.lineWidth = 2 + edge * 3;
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(x + 130 + edge * 170, y);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
+    if (r.fever > 0) {
+      // 画面のふちが光る
+      const end = Math.min(1, r.fever / 0.6);
+      const l = g.createRadialGradient(VW / 2, VH / 2, Math.hypot(VW, VH) * 0.3, VW / 2, VH / 2, Math.hypot(VW, VH) * 0.52);
+      l.addColorStop(0, "rgba(190,255,60,0)");
+      l.addColorStop(1, "rgba(190,255,60," + (0.4 + Math.sin(clock * 8) * 0.1) * end + ")");
+      g.globalCompositeOperation = "lighter";
+      g.fillStyle = l;
+      g.fillRect(0, 0, VW, VH);
+      g.globalCompositeOperation = "source-over";
+    }
+    if (flashA > 0) {
+      g.globalAlpha = flashA;
+      g.fillStyle = flashC;
+      g.fillRect(0, 0, VW, VH);
+      g.globalAlpha = 1;
+    }
+  }
+  // たて長の画面だけ：いちばん手前の木と雪（速く流れて、奥行きが出る）
+  function foreground() {
+    if (!tall) return;
+    const off = r.x * 1.32;
+    const top = (sx) => VH - 128 + Math.sin((sx + off) * 0.0046) * 24 + Math.sin((sx + off) * 0.0113 + 1) * 11 + clamp((ground(r.x) - cam.y) * 0.3, -20, 150);
+    const gap = 330;
+    for (let n = Math.floor((off - 200) / gap); n <= Math.ceil((off + VW + 200) / gap); n++) {
+      const h = hash(n * 5 + 3);
+      if (h < 0.3) continue;
+      const sx = n * gap - off + (hash(n * 11) - 0.5) * 150;
+      const kind = h < 0.65 ? "pineD" : "pineE";
+      const s2 = 0.75 + hash(n * 17) * 0.35;
+      const w = ATLAS[kind][4] * s2;
+      const q = ATLAS[kind][5] * s2;
+      layers((t, a) => {
+        g.globalAlpha = a;
+        g.drawImage(TINT[kind][t][2], sx - w / 2, top(sx) - q + 22, w, q);
+      });
+    }
+    g.globalAlpha = 1;
+    const f = g.createLinearGradient(0, VH - 160, 0, VH);
+    f.addColorStop(0, pal.snow);
+    f.addColorStop(1, pal.snow2);
+    g.fillStyle = f;
+    g.beginPath();
+    g.moveTo(0, VH + 160);
+    for (let x = 0; x <= VW + 25; x += 25) g.lineTo(x, top(x));
+    g.lineTo(VW, VH + 160);
+    g.fill();
+  }
+  function draw(dt) {
+    if (!IMG.atlas || !C) return;
+    colors();
+    g.setTransform(S, 0, 0, S, 0, 0);
+    paintFar();
+    hills();
+    world();
+    foreground();
+    front(dt);
+  }
+
+  /* ============================================================
+     画面の文字（HTML）
+     ============================================================ */
+  addEventListener("load", () => setTimeout(() => navigator.connection?.saveData || loadArt(), 2500)); // 遊ぶ前に読んでおく
+  const hud = $("sdHud");
+  const setHtml = (id, h) => {
+    const e = $(id);
+    if (e.dataset.h !== h) {
+      e.dataset.h = h;
+      e.innerHTML = h;
+    }
+  };
+  const icon2 = (k, h) => {
+    const a = ATLAS[k];
+    const s = h / a[3];
+    return `<i class="sd-i" style="width:${(a[2] * s).toFixed(1)}px;height:${h}px;background-position:${(-a[0] * s).toFixed(1)}px ${(-a[1] * s).toFixed(1)}px;background-size:${(IMG.atlas.width * s).toFixed(1)}px auto"></i>`;
+  };
+  const hearts = () =>
+    setHtml("sdHearts", Array.from({ length: CONF.hearts }, (_, i) => `<span class="${i < r.hp ? "" : "off"}">${icon2("heart", 26)}</span>`).join(""));
+  const gauge = () => setHtml("sdGauge", Array.from({ length: 8 }, (_, i) => `<i class="${r.fever > 0 || i < r.tok ? "on" : ""}"></i>`).join(""));
+  let shown = 0;
+  function updateHud(dt) {
+    shown += (st.score - shown) * Math.min(1, dt * 11);
+    if (st.score - shown < 2) shown = st.score;
+    $("sdScore").textContent = num(shown);
+    const c = $("sdCombo");
+    c.hidden = mult() < 2;
+    if (!c.hidden) {
+      setHtml("sdMult", "×" + mult());
+      $("sdComboBar").style.transform = "scaleX(" + clamp(r.comboT / 5, 0, 1).toFixed(3) + ")";
+    }
+    const far = (clamp((r.x - START) / (C.goal - START), 0, 1) * 100).toFixed(2) + "%";
+    $("sdMark").style.left = far;
+    $("sdDone").style.width = far;
+    const on = [];
+    if (r.shield) on.push(["helmet", 1]);
+    if (r.gog > 0) on.push(["goggles", r.gog / CONF.item]);
+    if (r.mag > 0) on.push(["magnet", r.mag / CONF.item]);
+    if (r.boost > 0) on.push(["wax", r.boost / CONF.boost]);
+    setHtml("sdItems", on.map(([k]) => `<span>${icon2(k, k === "goggles" ? 17 : 26)}<b></b></span>`).join(""));
+    on.forEach(([, v], i) => ($("sdItems").children[i].lastChild.style.transform = "scaleX(" + v.toFixed(3) + ")"));
+    hud.classList.toggle("fever", r.fever > 0);
+    if (r.fever > 0) $("sdFeverBar").style.transform = "scaleX(" + (r.fever / CONF.fever).toFixed(3) + ")";
+    if (r.fever <= 0 && hud.dataset.f === "1") gauge();
+    hud.dataset.f = r.fever > 0 ? "1" : "0";
+  }
+  const hudOff = () => hud.classList.add("out");
+
+  let callT;
+  function call(main, sub, cls = "", kind) {
+    const e = $("sdCall");
+    e.className = "sd-call " + cls;
+    e.innerHTML = (kind ? icon2(kind, kind === "goggles" ? 30 : 48) : "") + "<div><b>" + main + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>";
+    e.hidden = false;
+    void e.offsetWidth;
+    e.classList.add("go");
+    clearTimeout(callT);
+    callT = setTimeout(() => (e.hidden = true), cls === "item" || cls === "warn" ? 1700 : 1250);
+  }
+  let sayT;
+  let sayAt = 0;
+  function say(s) {
+    const e = $("sdSay");
+    e.textContent = T(s);
+    e.hidden = false;
+    sayAt = performance.now();
+    clearTimeout(sayT);
+    sayT = setTimeout(() => (e.hidden = true), 1900);
+  }
+  function placeSay() {
+    const e = $("sdSay");
+    if (e.hidden) return;
+    const k = cv.clientWidth / VW;
+    const x = (cam.ax + cam.lead + 30) * k;
+    const y = (AY() + (r.y - 122 - cam.y) * cam.z) * k;
+    e.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(96, y))}px) translateY(-100%)`;
+  }
+  function zoneName(z) {
+    const e = $("sdZone");
+    e.innerHTML = "<small>AREA " + (z + 1) + "</small><b>" + T(["樹氷の尾根", "夕焼けの森", "夜の温泉街"][z]) + "</b>";
+    e.hidden = false;
+    e.classList.remove("go");
+    void e.offsetWidth;
+    e.classList.add("go");
+    setTimeout(() => (e.hidden = true), 2600);
+  }
+  function cutin() {
+    if (calm) return;
+    const e = $("sdCut");
+    e.hidden = false;
+    e.classList.remove("go");
+    void e.offsetWidth;
+    e.classList.add("go");
+    setTimeout(() => (e.hidden = true), 1050);
+  }
+  /* 最初だけ出る、操作の案内 */
+  const HOW = matchMedia("(hover: hover) and (pointer: fine)").matches ? "クリックか、スペースキーでジャンプ" : "タップでジャンプ";
+  let tipNow = 0;
+  function tip(n) {
+    const d = memory.dash;
+    if (d["tip" + n] || tipNow === n) return;
+    tipNow = n;
+    const e = $("sdTip");
+    e.innerHTML = "<i></i>" + T(n === 1 ? HOW : "空中で長おし、くるっと回る");
+    e.className = "sd-tip t" + n;
+    e.hidden = false;
+    if (n === 2) setTimeout(() => tipNow === 2 && ((e.hidden = true), (tipNow = 0)), 2200);
+  }
+  function tipDone(n) {
+    if (tipNow !== n) return;
+    memory.dash["tip" + n] = 1;
+    persist();
+    tipNow = 0;
+    $("sdTip").hidden = true;
+  }
+
+  /* ── はじめの画面 ── */
+  const MEDAL = [
+    ["goal", "ゴール"],
+    ["fever", "フィーバー2回"],
+    ["clean", "ノーミス"],
+  ];
+  const medals = (d, fresh = []) =>
+    '<ul class="sd-medals">' +
+    MEDAL.map(([k, n]) => `<li class="${d["m_" + k] ? "on" : ""}${fresh.includes(k) ? " new" : ""}">${icon("star")}${T(n)}</li>`).join("") +
+    "</ul>";
+  const bestRun = () => memory.runs?.[0];
+  const live = (on) => {
+    $("world").classList.toggle("sd-on", on);
+    $("world").classList.toggle("sd-end", mode === "result");
+    $("pause").hidden = !on;
+  };
+  function title() {
+    const b = bestRun();
+    ui.hidden = false;
+    ui.className = "sd-title";
+    ui.innerHTML =
+      `<div class="sd-logo"><b>SNOW</b><b>DASH</b><span>${T("山頂から、温泉街まで。")}</span></div>` +
+      `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>` +
+      `<button class="big lime" data-action="run">${T("滑る")}</button>` +
+      `<div class="sd-foot">${b ? `<p>${T("ベスト")} <b>${num(b[0])}</b><em>${b[2]}</em></p>` : ""}${medals(memory.dash)}</div>` +
+      `<button class="sd-sound" data-action="sound"></button>`;
+    soundLabel();
+    live(false);
+  }
+  function soundLabel() {
+    const e = ui.querySelector(".sd-sound");
+    if (e) e.innerHTML = icon(sound ? "audio" : "mute") + T(sound ? "音：オン" : "音を出して遊ぶ");
+  }
+  // 本体（yatsumorin-game.js）が音を切りかえたあとに呼ばれる
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest('[data-action="sound"]')) return;
+    soundLabel();
+    if (view === "dash") snd.wake();
+  });
+
+  /* ── 結果 ── */
+  function result(goal) {
+    st.goal = goal;
+    mode = "result";
+    const score = Math.round(st.score);
+    const rank = goal ? RANK.find(([, n]) => score >= n)[0] : "D";
+    const d = memory.dash;
+    const fresh = [];
+    const got = { goal, fever: st.fevers >= 2, clean: goal && !st.hits };
+    for (const [k] of MEDAL)
+      if (got[k] && !d["m_" + k]) {
+        d["m_" + k] = 1;
+        fresh.push(k);
+      }
+    const old = bestRun()?.[0] ?? 0;
+    memory.runs = [...(memory.runs || []), [score, new Date().toLocaleDateString("ja-JP"), goal ? rank : "–"]].sort((a, b) => b[0] - a[0]).slice(0, 5);
+    const pics = [];
+    if (goal) pics.push("snowman");
+    if (rank === "A" || rank === "S") pics.push("hanami");
+    if (rank === "S") pics.push("tanabata");
+    const opened = pics.filter((k) => unlock(k));
+    persist();
+    const m = Math.round((r.x - START) / 10);
+    const face = { S: "sunset", A: "dusk", B: "kv", C: "rental", D: "lodge" }[rank];
+    const line = {
+      S: "「……すご。ちょっと、くやしい。」",
+      A: "「やるじゃん。……となり、座っていいよ。」",
+      B: "「いい感じ。次は、もっと回ってみて。」",
+      C: "「ゴールできたら、まずは合格。」",
+      D: "「大丈夫。わたしも最初は、転んでばっかりだった。」",
+    }[rank];
+    const rows = goal
+      ? [
+          ["タイム", st.time.toFixed(1) + " s"],
+          ["星", st.stars],
+          ["回転", st.flips],
+          ["モンスター", st.stomps],
+          ["最大コンボ", "×" + st.maxCombo],
+          ["ハート", "♥".repeat(r.hp)],
+        ]
+      : [
+          ["距離", m + " m"],
+          ["星", st.stars],
+          ["回転", st.flips],
+          ["最大コンボ", "×" + st.maxCombo],
+        ];
+    ui.hidden = false;
+    ui.className = "sd-result r" + rank;
+    ui.innerHTML =
+      `<div class="sd-board"><div class="sd-face" style="background-image:url(${art(face)})">${goal ? `<b class="sd-rank">${rank}</b>` : ""}<p>${T(line)}</p></div>` +
+      `<div class="sd-info"><p class="sd-head">${T(goal ? "ゴール！" : "リタイア")}${goal ? "" : `<small>${T("あと @ m").replace("@", Math.max(1, Math.round((C.goal - r.x) / 10)))}</small>`}${score > old && old ? `<em>${T("自己ベスト！")}</em>` : ""}</p>` +
+      `<p class="sd-pt"><b id="sdPt">0</b>pt</p>` +
+      `<dl>${rows.map(([a, b]) => `<div><dt>${T(a)}</dt><dd${/♥/.test(b) ? ' class="h"' : ""}>${b}</dd></div>`).join("")}</dl>${medals(d, fresh)}` +
+      (opened.length
+        ? `<button class="sd-new" data-action="photo" data-key="${opened[opened.length - 1]}">${icon("album")}${T("アルバムに、新しい絵が入りました")}</button>`
+        : "") +
+      `<div class="sd-btn"><button class="cta" data-action="run">${T("もう一度滑る")}</button><button class="choice" data-action="album">${T("アルバムを見る")}</button><button class="choice" data-action="home">${T("タイトルに戻る")}</button></div></div></div>`;
+    ui.scrollTop = 0;
+    live(false);
+    const t0 = performance.now();
+    const roll = (now) => {
+      const e = $("sdPt");
+      if (!e || mode !== "result") return;
+      const k = clamp((now - t0 - 250) / 1100, 0, 1);
+      e.textContent = num(score * (1 - (1 - k) ** 3));
+      if (k < 1) requestAnimationFrame(roll);
+      else snd.play(goal ? "rank" : "land", 0.5);
+    };
+    requestAnimationFrame(roll);
+  }
+
+  /* ============================================================
+     動かす
+     ============================================================ */
+  let raf = 0;
+  let last = 0;
+  let lag = 0.016;
+  let quality = 1;
+  let acc = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    let dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    if (mode === "run") {
+      lag += (dt - lag) * 0.03;
+      if (lag > 0.025 && quality > 0.5) {
+        quality *= 0.8;
+        lag = 0.016;
+        fit();
+      }
+    }
+    if (mode === "paused" || mode === "off") return;
+    if (mode === "title") {
+      // スタートの前で待っている
+      clock += dt;
+      r.ang = Math.atan(slope(r.x));
+      cam.y = r.y;
+      cam.ax = VW * (tall ? 0.42 : 0.2);
+      cam.z = tall ? 1.24 : 1.06;
+      objects(0);
+      draw(dt);
+      return;
+    }
+    if (stop > 0) {
+      stop -= dt;
+      dt *= 0.06;
+    }
+    ts += (1 - ts) * Math.min(1, dt * (mode === "dead" ? 1.2 : 2.6));
+    const sim = dt * ts;
+    if (mode !== "count" && mode !== "result") {
+      acc += sim;
+      while (acc > 1 / 120) {
+        acc -= 1 / 120;
+        if (mode === "run" || mode === "goal") step(1 / 120);
+      }
+    } else clock += sim;
+    moveFx(sim);
+    if (mode === "dead") {
+      st.deadT += sim;
+      clock += sim;
+      cam.shake = Math.max(0, cam.shake - sim * 30);
+      cam.y += (r.y - cam.y) * Math.min(1, sim * 6);
+      cam.z += (1.35 - cam.z) * Math.min(1, sim * 4);
+      if (st.deadT > 1.5) result(false);
+    }
+    if (mode === "goal") {
+      st.goalT += sim;
+      if (Math.random() < sim * 3.4) firework();
+      if (st.goalT > 2.9 && r.on) result(true);
+    }
+    if (mode === "result" && st.goal && Math.random() < dt * 1.5) firework();
+    draw(dt);
+    if (mode === "run") updateHud(dt);
+    placeSay();
+    snd.tick();
+  }
+  function firework() {
+    const x = r.x + rnd(-VW * 0.2, VW * 0.62);
+    const y = cam.y - rnd(VH * 0.18, VH * 0.52);
+    const c = ["#e6ff7c", "#ffd22e", "#ff8fb0", "#8fe3ff", "#ffffff"][Math.floor(rnd(0, 5))];
+    for (let i = 0; i < 34; i++) {
+      const a = (i / 34) * 6.283;
+      const q = rnd(150, 330);
+      fxs.push({ k: "fire", x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, t: 0, life: rnd(0.8, 1.3), c });
+    }
+    snd.play("fire");
+  }
+
+  /* ほかのプログラムから呼ばれるところ */
+  function setupRun() {
+    cancelAnimationFrame(raf);
+    ui.hidden = false;
+    ui.className = "sd-load";
+    ui.textContent = T("コースを読みこんでいます…");
+    hud.classList.add("out");
+    live(false);
+    $("sdCut").querySelector("img").src = art("cover");
+    for (const i of ["sdCall", "sdSay", "sdZone", "sdCut", "sdTip"]) $(i).hidden = true;
+    loadArt().then(() => {
+      if (view !== "dash") return;
+      if (!IMG.atlas || !IMG.rider) {
+        ready = null;
+        ui.innerHTML = `<div><p>${T("うまく読みこめませんでした。")}</p><button class="big lime" data-action="dash">${T("もう一度ためす")}</button></div>`;
+        return;
+      }
+      fit();
+      reset();
+      cam.ax = VW * 0.25;
+      mode = "title";
+      title();
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    });
+  }
+  function startRun(seed) {
+    if (!IMG.atlas) return;
+    fit();
+    reset(typeof seed === "number" ? seed : undefined);
+    cam.ax = VW * 0.25;
+    shown = 0;
+    acc = 0;
+    ui.hidden = true;
+    ui.innerHTML = "";
+    hud.classList.remove("out");
+    hud.classList.remove("fever");
+    hearts();
+    gauge();
+    updateHud(0);
+    live(true);
+    mode = "run";
+    tipNow = 0;
+    tip(1);
+    snd.start();
+    last = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+  function pauseRun() {
+    if (mode !== "run") return;
+    mode = "paused";
+    hold = false;
+    snd.hush();
+    ui.hidden = false;
+    ui.className = "sd-pause";
+    ui.innerHTML = `<h2>PAUSE</h2><p>${T("ちょっと、ひと休み。")}</p><button class="big lime" data-action="resume">${T("続ける")}</button><button class="sd-quit" data-action="home">${T("やめる")}</button>`;
+    live(false);
+  }
+  function resumeRun() {
+    if (mode !== "paused") return;
+    ui.hidden = true;
+    live(true);
+    mode = "run";
+    last = performance.now();
+    snd.go();
+  }
+  function stopRun() {
+    cancelAnimationFrame(raf);
+    mode = "off";
+    hold = false;
+    live(false);
+    snd.hush();
+  }
+  Object.assign(window, { setupRun, startRun, pauseRun, resumeRun, stopRun });
+
+  /* 操作：画面のどこを押してもよい */
+  const area = $("dash");
+  area.addEventListener("pointerdown", (e) => {
+    if (e.button || e.target.closest("button,a")) return;
+    if (mode === "run") {
+      e.preventDefault();
+      press();
+    }
+  });
+  for (const n of ["pointerup", "pointercancel", "pointerleave"]) addEventListener(n, release);
+  area.addEventListener("contextmenu", (e) => e.preventDefault());
+  addEventListener("keydown", (e) => {
+    if (view !== "dash" || modal.open) return;
+    if (e.key === "Escape" || e.key === "p") {
+      mode === "paused" ? resumeRun() : pauseRun();
+      return;
+    }
+    if (e.code !== "Space" && e.code !== "ArrowUp" && e.code !== "KeyW") return;
+    if (e.target.closest?.("button") && mode !== "run") return;
+    e.preventDefault();
+    if (e.repeat) return;
+    if (mode === "run") press();
+    else if (mode === "paused") resumeRun();
+    else if (mode === "title" || (mode === "result" && $("sdPt")?.textContent === num(st.score))) startRun();
+  });
+  addEventListener("keyup", release);
+  addEventListener("resize", () => {
+    fit();
+    if (cam && (mode === "paused" || mode === "title" || mode === "result")) draw(0);
+  });
+  document.addEventListener("visibilitychange", () => document.hidden && pauseRun());
+
+  /* ============================================================
+     音：曲も効果音も、その場で作って鳴らす（最初は音なし。ボタンで出す）
+     ============================================================ */
+  const snd = (() => {
+    let ac, out, music, echo, noise, wind, windG, next, beat, playing, zoneNow;
+    const init = () => {
+      if (ac) return ac;
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return null;
+      ac = new A();
+      // 全体：大きすぎる音をおさえてから、ちょうどよい大きさに上げる
+      out = ac.createDynamicsCompressor();
+      out.threshold.value = -24;
+      out.ratio.value = 7;
+      out.attack.value = 0.004;
+      out.release.value = 0.16;
+      const all = ac.createGain();
+      all.gain.value = 1.9;
+      out.connect(all).connect(ac.destination);
+      music = ac.createGain();
+      music.gain.value = 0;
+      music.connect(out);
+      // やまびこ（メロディーだけ）
+      echo = ac.createGain();
+      const wait = ac.createDelay(1);
+      const back = ac.createGain();
+      const wet = ac.createGain();
+      wait.delayTime.value = (60 / 150) * 0.75;
+      back.gain.value = 0.3;
+      wet.gain.value = 0.26;
+      echo.connect(music);
+      echo.connect(wait).connect(back).connect(wait);
+      wait.connect(wet).connect(music);
+      noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      const d = noise.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // 滑る音
+      wind = ac.createBufferSource();
+      wind.buffer = noise;
+      wind.loop = true;
+      const f = ac.createBiquadFilter();
+      f.type = "bandpass";
+      f.frequency.value = 900;
+      f.Q.value = 0.6;
+      windG = ac.createGain();
+      windG.gain.value = 0;
+      wind.connect(f).connect(windG).connect(out);
+      wind.f = f;
+      wind.start();
+      return ac;
+    };
+    const tone = (f0, f1, len, vol, type = "triangle", at = 0, to = out) => {
+      const t = ac.currentTime + at;
+      const o = ac.createOscillator();
+      const v = ac.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len);
+      v.gain.setValueAtTime(0.0001, t);
+      v.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+      v.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(v).connect(to);
+      o.start(t);
+      o.stop(t + len + 0.02);
+    };
+    const hiss = (freq, len, vol, type = "lowpass", at = 0, to = out, q = 0.7) => {
+      const t = ac.currentTime + at;
+      const s = ac.createBufferSource();
+      const f = ac.createBiquadFilter();
+      const v = ac.createGain();
+      s.buffer = noise;
+      f.type = type;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      v.gain.setValueAtTime(vol, t);
+      v.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      s.connect(f).connect(v).connect(to);
+      s.start(t, Math.random() * 0.5);
+      s.stop(t + len + 0.02);
+    };
+    const N = (n) => 440 * 2 ** ((n - 69) / 12);
+    const FX = {
+      jump: () => (tone(260, 620, 0.16, 0.12), hiss(1800, 0.14, 0.1, "highpass")),
+      jump2: () => tone(420, 900, 0.16, 0.11),
+      spin: () => hiss(1200, 0.4, 0.09, "bandpass", 0, out, 1.6),
+      land: (v) => (tone(150, 60, 0.13, 0.12 + v * 0.16, "sine"), hiss(700, 0.2, 0.1 + v * 0.18)),
+      star: (n) => {
+        const s = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, (n - 1) % 11)];
+        tone(N(76 + s), N(76 + s), 0.13, 0.075, "sine");
+        tone(N(88 + s), N(88 + s), 0.09, 0.03, "sine", 0.02);
+      },
+      token: (n) => [0, 4, 7].forEach((k, i) => tone(N(71 + n + k), N(71 + n + k), 0.2, 0.08, "triangle", i * 0.05)),
+      item: () => [0, 4, 7, 12, 16].forEach((k, i) => tone(N(69 + k), N(69 + k), 0.18, 0.09, "square", i * 0.055)),
+      trick: (n) => [0, 7, 12, 19].slice(0, n + 1).forEach((k, i) => tone(N(74 + k), N(74 + k), 0.22, 0.08, "triangle", i * 0.07)),
+      stomp: () => (tone(300, 760, 0.13, 0.15, "square"), hiss(900, 0.16, 0.16)),
+      rail: () => hiss(4200, 0.3, 0.1, "bandpass", 0, out, 5),
+      guard: () => [0, 5].forEach((k, i) => tone(N(81 + k), N(81 + k), 0.3, 0.1, "sine", i * 0.06)),
+      smash: () => (hiss(1100, 0.26, 0.24), tone(180, 70, 0.16, 0.12, "square")),
+      hit: () => (tone(210, 60, 0.3, 0.22, "sawtooth"), hiss(500, 0.34, 0.3)),
+      warn: () => [0, 1, 2].forEach((i) => tone(660, 520, 0.16, 0.12, "square", i * 0.2)),
+      boom: () => (tone(110, 34, 0.7, 0.34, "sine"), hiss(420, 0.9, 0.42)),
+      fever: () => [0, 4, 7, 11, 14, 19].forEach((k, i) => tone(N(69 + k), N(69 + k), 0.5, 0.085, "sawtooth", i * 0.045)),
+      goal: () => [0, 4, 7, 12, 7, 12, 16].forEach((k, i) => tone(N(72 + k), N(72 + k), 0.34, 0.11, "square", i * 0.11)),
+      rank: () => [0, 7, 12].forEach((k) => tone(N(76 + k), N(76 + k), 0.7, 0.08, "triangle")),
+      lose: () => [7, 5, 3, 0].forEach((k, i) => tone(N(62 + k), N(62 + k), 0.26, 0.11, "triangle", i * 0.16)),
+      fire: () => (hiss(1600, 0.5, 0.07, "lowpass"), tone(900, 200, 0.12, 0.03, "sine")),
+    };
+    // 曲：8小節 × 2種類（A・B）のくり返し。TYPE の 3 はマイナー
+    const SONG = [
+      {
+        ch: [57, 59, 56, 61, 57, 59, 52, 59],
+        type: [0, 0, 3, 3, 0, 0, 0, 0],
+        lead: [
+          [73, 76, 0, 78, 80, 0, 76, 0],
+          [75, 78, 0, 80, 83, 0, 78, 0],
+          [71, 75, 0, 80, 78, 0, 75, 0],
+          [76, 0, 73, 0, 71, 73, 76, 0],
+          [73, 76, 0, 81, 80, 0, 76, 78],
+          [80, 0, 78, 0, 75, 78, 83, 0],
+          [80, 0, 76, 0, 71, 76, 80, 83],
+          [85, 0, 83, 0, 80, 78, 75, 0],
+        ],
+      },
+      {
+        ch: [57, 59, 56, 61, 54, 59, 52, 52],
+        type: [0, 0, 3, 3, 3, 0, 0, 0],
+        lead: [
+          [81, 0, 80, 76, 0, 78, 80, 0],
+          [78, 0, 75, 71, 0, 75, 78, 0],
+          [80, 0, 78, 75, 0, 71, 75, 0],
+          [76, 0, 73, 0, 76, 78, 80, 0],
+          [81, 0, 80, 78, 0, 76, 78, 0],
+          [83, 0, 81, 80, 0, 78, 75, 0],
+          [76, 0, 0, 71, 76, 80, 83, 0],
+          [88, 0, 83, 0, 80, 0, 0, 0],
+        ],
+      },
+    ];
+    const BPM = 150;
+    const note = (n, t, len, vol, type, cut, to = music) => {
+      const o = ac.createOscillator();
+      const v = ac.createGain();
+      const f = ac.createBiquadFilter();
+      o.type = type;
+      o.frequency.value = N(n);
+      f.type = "lowpass";
+      f.frequency.value = cut;
+      v.gain.setValueAtTime(0.0001, t);
+      v.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      v.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(f).connect(v).connect(to);
+      o.start(t);
+      o.stop(t + len + 0.02);
+    };
+    const drum = (t, freq, len, vol, type) => {
+      const s = ac.createBufferSource();
+      const f = ac.createBiquadFilter();
+      const v = ac.createGain();
+      s.buffer = noise;
+      f.type = type;
+      f.frequency.value = freq;
+      v.gain.setValueAtTime(vol, t);
+      v.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      s.connect(f).connect(v).connect(music);
+      s.start(t, 0.1);
+      s.stop(t + len + 0.02);
+    };
+    const seq = (i, t) => {
+      const loop = Math.floor(i / 64);
+      const part = SONG[loop < 2 ? 0 : loop % 2 === 0 ? 1 : 0];
+      const bar = Math.floor(i / 8) % 8;
+      const e = i % 8;
+      const root = part.ch[bar];
+      const third = part.type[bar] || 4;
+      const hot = r?.fever > 0;
+      const night = zoneNow === 2;
+      const len = 60 / BPM / 2;
+      // ベース
+      note(root - 12 + (e % 4 === 3 ? 12 : 0), t, len * 0.92, 0.17, "sawtooth", 520);
+      // ドラム
+      if (e % 4 === 0) {
+        const k = ac.createOscillator();
+        const v = ac.createGain();
+        k.frequency.setValueAtTime(150, t);
+        k.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+        v.gain.setValueAtTime(0.36, t);
+        v.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+        k.connect(v).connect(music);
+        k.start(t);
+        k.stop(t + 0.2);
+      } else if (e % 4 === 2) drum(t, 1700, 0.13, 0.2, "bandpass");
+      drum(t, 7500, e % 2 ? 0.05 : 0.03, e % 2 ? 0.075 : 0.045, "highpass");
+      if (bar === 7 && e > 5) drum(t + len / 2, 1500, 0.08, 0.13, "bandpass");
+      // きざみ
+      const ar = [0, third, 7, 12, 7, third, 7, 12][e];
+      note(root + 12 + ar, t, len * 0.8, night ? 0.07 : 0.05, night ? "triangle" : "square", 2300, echo);
+      if (hot) note(root + 24 + ar, t + len / 2, len * 0.6, 0.04, "square", 3600);
+      // メロディー（はじめの4小節は休み）
+      const m = part.lead[bar][e];
+      if (m && i > 31) {
+        const long = part.lead[bar][(e + 1) % 8] ? 1 : 1.9;
+        note(m + (hot ? 12 : 0), t, len * long, night ? 0.17 : 0.115, night ? "triangle" : "square", night ? 4200 : 2600, echo);
+        if (night) note(m - 12, t, len * long, 0.03, "sawtooth", 1500, echo);
+      }
+      // 和音
+      if (e === 0) for (const c of [0, third, 7]) note(root + 12 + c, t, len * 7.4, 0.03, "sawtooth", 900 + zoneNow * 350);
+    };
+    return {
+      play(k, v) {
+        if (!sound || !init()) return;
+        ac.resume();
+        FX[k]?.(v);
+      },
+      // 押した瞬間に呼ぶ（iPhoneは、押したときしか音を始められない）
+      wake() {
+        if (sound && init()) ac.resume();
+      },
+      go() {
+        playing = true;
+        next = 0;
+        this.wake();
+      },
+      start() {
+        playing = true;
+        this.wake();
+        beat = 0;
+        next = 0;
+        zoneNow = 0;
+      },
+      zone(z) {
+        zoneNow = z;
+      },
+      hush() {
+        playing = false;
+        if (ac) {
+          setTimeout(() => playing || ac.suspend(), 500);
+          music.gain.setTargetAtTime(0, ac.currentTime, 0.08);
+          windG.gain.setTargetAtTime(0, ac.currentTime, 0.05);
+        }
+      },
+      tick() {
+        const on = sound && playing && ["run", "goal", "dead", "result"].includes(mode);
+        if (!on) {
+          if (ac) {
+            music.gain.setTargetAtTime(0, ac.currentTime, 0.08);
+            windG.gain.setTargetAtTime(0, ac.currentTime, 0.05);
+          }
+          next = 0;
+          return;
+        }
+        if (!init()) return;
+        ac.resume();
+        const t = ac.currentTime;
+        music.gain.setTargetAtTime(mode === "run" ? 0.66 : mode === "dead" ? 0.06 : 0.3, t, 0.12);
+        const slide = r.on && (mode === "run" || mode === "goal") ? clamp(r.v / 900, 0, 0.9) : 0;
+        windG.gain.setTargetAtTime(slide * (r.on === "r" ? 0.03 : 0.05), t, 0.05);
+        wind.f.frequency.setTargetAtTime(r.on === "r" ? 3600 : 500 + r.v * 1.1, t, 0.05);
+        if (!next || next < t - 0.2) next = t + 0.05;
+        while (next < t + 0.12) {
+          seq(beat++, next);
+          next += 60 / BPM / 2;
+        }
+      },
+    };
+  })();
+
+  // 確認用（自動で滑らせて、むずかしさを調べるときに使う）
+  window.SnowDash = {
+    get r() {
+      return r;
+    },
+    get st() {
+      return st;
+    },
+    get C() {
+      return C;
+    },
+    get mode() {
+      return mode;
+    },
+    set mode(v) {
+      mode = v;
+    },
+    get near() {
+      return near;
+    },
+    get ball() {
+      return ball;
+    },
+    get cam() {
+      return cam;
+    },
+    get view() {
+      return { VW, VH, AY: AY() };
+    },
+    snd,
+    press,
+    release,
+    step,
+    reset,
+    ground,
+    slope,
+    isHole,
+    objects,
+    result,
+    RANK,
+  };
+})();

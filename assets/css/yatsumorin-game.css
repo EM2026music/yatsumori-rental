@@ -309,9 +309,7 @@ h1 {
   color: var(--cyan);
 }
 #location,
-.tag,
-.hud > span,
-#pad span {
+.tag {
   border-radius: 40px;
   padding: 0.6em 1.1em;
   background: #092457ec;
@@ -326,8 +324,7 @@ h1 {
   border: 1px solid #fff9;
 }
 #location b,
-.tag i,
-.hud i {
+.tag i {
   color: var(--green);
 }
 #story {
@@ -541,94 +538,6 @@ td strong {
   font: 900 22px Arial;
   color: #008ead;
 }
-#world[data-view="dash"] #scene {
-  filter: blur(6px) brightness(0.68);
-  transform: scale(1.06);
-}
-#dash {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 11vh 2vw 1vh;
-  gap: 2vh;
-}
-#gameframe {
-  width: min(96vw, 145vh);
-  position: relative;
-  overflow: hidden;
-  border-radius: 22px;
-  box-shadow:
-    0 0 0 3px #fff,
-    0 8px 30px #0516396b;
-  background: #89ceff;
-}
-canvas {
-  display: block;
-  width: 100%;
-  touch-action: none;
-}
-.hud {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  right: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  pointer-events: none;
-  font: 900 clamp(17px, 2vw, 29px) Arial;
-}
-.hud > span {
-  padding: 8px 16px;
-}
-.hud button {
-  pointer-events: auto;
-}
-#runOverlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  text-align: center;
-  background: linear-gradient(#04317316, #06265ba1);
-  color: white;
-  text-shadow: 0 2px 4px #0a2249;
-}
-#runOverlay h2 {
-  font: italic 1000 clamp(32px, 5.6vw, 88px)/1.04 Arial;
-  letter-spacing: -0.045em;
-  text-shadow:
-    0 4px 0 #072d69,
-    0 7px 14px #12438b;
-}
-#runOverlay p {
-  font-size: clamp(16px, 1.5vw, 26px);
-  line-height: 1.6;
-}
-#runOverlay button,
-#pad button {
-  color: var(--ink);
-  min-width: 185px;
-}
-#pad {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2vw;
-}
-#pad span {
-  min-width: 145px;
-  justify-content: center;
-}
-#pad span:first-child {
-  color: #ff859a;
-  letter-spacing: 0.2em;
-  font-size: 20px;
-}
 @media (max-aspect-ratio: 11/10) {
   #scene {
     object-position: 70% 38%;
@@ -767,40 +676,6 @@ canvas {
     white-space: normal;
     text-wrap: pretty;
   }
-  #gameframe {
-    width: 96vw;
-    border-radius: 15px;
-  }
-  #pad {
-    flex-wrap: wrap;
-    gap: 12px;
-    width: 100%;
-  }
-  #pad button {
-    order: 3;
-    width: 84%;
-    min-height: 60px;
-  }
-  #pad span {
-    min-width: 120px;
-    font-size: 15px;
-  }
-  .hud {
-    inset: 8px 8px auto;
-  }
-  .hud > span {
-    font-size: 17px;
-    padding: 7px 11px;
-  }
-  #runOverlay h2 {
-    font-size: clamp(30px, 9vw, 50px);
-  }
-  #runOverlay p {
-    font-size: 15px;
-  }
-  #dash {
-    padding-top: 8vh;
-  }
 }
 @media (max-height: 550px) and (orientation: landscape) {
   header {
@@ -865,21 +740,6 @@ canvas {
     font-size: 14px;
     padding: 6px 10px;
     min-height: 34px;
-  }
-  #gameframe {
-    width: min(95vw, 157vh);
-  }
-  #pad {
-    display: none;
-  }
-  #dash {
-    padding-top: 12vh;
-  }
-  #runOverlay {
-    gap: 8px;
-  }
-  #runOverlay .big {
-    min-height: 38px;
   }
 }
 @media (max-height: 690px) and (orientation: portrait) {
@@ -1718,4 +1578,26 @@ html[lang="en"] {
   background: var(--green);
   border-color: #acda2c;
   box-shadow: 0 3px 0 #79a742;
+}
+
+/* 記録の表：スマホでも折り返さない */
+td,
+th {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  td,
+  th {
+    padding: 11px 5px;
+    font-size: 14px;
+  }
+  td strong {
+    font-size: 19px;
+  }
+}
+.card img {
+  object-fit: cover;
+}
+#inside p {
+  text-wrap: pretty;
 }
