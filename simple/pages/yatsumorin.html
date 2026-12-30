@@ -10,7 +10,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="8つ森レンタル">
 <meta property="og:title" content="やつもりん（公式キャラクター） | 8つ森レンタル">
-<meta property="og:description" content="準備には厳しい。初心者にはやさしい。8つ森レンタルの看板娘「やつもりん」と、雪山の一日をすごそう。">
+<meta property="og:description" content="準備には厳しい。初心者にはやさしい。8つ森レンタルの看板娘「やつもりん」と、雪山へ行こう。">
 <meta property="og:url" content="https://em2026music.github.io/yatsumori-rental/simple/pages/yatsumorin.html">
 <meta property="og:image" content="https://em2026music.github.io/yatsumori-rental/assets/img/yatsumorin-profile/og.jpg">
 <meta property="og:locale" content="ja_JP">
@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Shippori+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
-<link rel="stylesheet" href="../../assets/css/yatsumorin-page.css?v=2">
+<link rel="stylesheet" href="../../assets/css/yatsumorin-page.css?v=3">
 <script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches)document.documentElement.classList.add("js")</script>
 </head>
 <!-- 文章の訳は assets/js/yatsumorin-page.js の TX にあります（i18n.js の辞書は使いません） -->
@@ -28,7 +28,7 @@
 <header id="hd">
   <a class="pill home" href="../index.html" aria-label="8つ森レンタルのホームページへもどる">← 8つ森レンタルHP</a>
   <div class="r">
-    <nav><a href="#top">トップ</a><a href="#game">ゲーム</a><a href="#who">プロフィール</a><a href="#day">雪山の一日</a><a href="#seasons">四季</a><a href="#goods">グッズ</a><a href="#ready">お店へ</a></nav>
+    <nav><a href="#top">トップ</a><a href="#game">ゲーム</a><a href="#who">プロフィール</a><a href="#seasons">四季</a><a href="#goods">グッズ</a><a href="#ready">お店へ</a></nav>
     <div class="container"></div>
   </div>
 </header>
@@ -44,7 +44,7 @@
     <small>宮城蔵王・遠刈田温泉</small>
     <h1 id="nm">やつもりん</h1><i class="en">YATSUMORIN</i>
     <p><b>8つ森レンタルの看板娘</b><br><span class="k">「迷ったら聞いて。教えてあげる。」</span></p>
-    <div class="cb"><button class="pill" id="go">▶ 雪山の一日</button><a class="pill g" href="#who">プロフィール</a></div>
+    <div class="cb"><a class="pill" href="yatsumorin-game.html">▶ ゲームで遊ぶ</a><a class="pill g" href="#who">プロフィール</a></div>
   </div>
   <button id="say" aria-live="polite" title="押すと、ひとことが変わります">……来たんだ。</button>
   <button class="h8 a"></button>
@@ -74,33 +74,30 @@
       <h2>準備には厳しい。<br>初心者にはやさしい。</h2>
       <ul id="pf"><li><b>12月8日</b>誕生日</li><li><b>158cm</b>身長</li><li><b>わたし</b>自分のこと</li></ul>
       <p class="pf2">好きなものは、雪山と森とスノーボード、温かい飲み物。苦手なのは、暑さと、ぐだぐだした準備。</p>
-      <h3 class="ask">やつもりんに聞く</h3>
+    </div>
+    <div id="ask">
+      <h3>やつもりんに聞く</h3>
       <div class="sw" role="group" aria-label="話し方"><button id="tsun" aria-pressed="true">ツン</button><button id="dere" aria-pressed="false">デレ</button></div>
       <div id="qs"></div>
-      <p class="k" id="tx" aria-live="polite"></p>
+      <div class="fs">
+        <div class="face rv" id="fc"><div class="fw"><img loading="lazy" decoding="async" src="../../assets/img/yatsumorin-profile/ask.webp" alt="窓ぎわで、こちらを見て話すやつもりん"><i class="shy"></i><i class="shut"></i><i class="shut both"></i><i class="open"></i></div></div>
+        <div class="sp"><b>やつもりん</b><p class="k" id="tx" aria-hidden="true"></p><span class="sr" id="tl" aria-live="polite"></span></div>
+      </div>
     </div>
   </div>
   <button class="h8" style="right:5%;top:22%"></button>
 </section>
 
-<section id="day">
-  <div class="in">
-    <h2>雪山の一日</h2>
-    <p class="lead">朝、昼、帰り際。3つの場面で、やつもりんと一日をすごす。</p>
-    <div id="dl" class="rv" style="--rx:60px"></div>
-  </div>
-</section>
-<dialog id="dg"><button id="dx" aria-label="とじる">×</button><div class="w"><img id="di" alt=""></div><div class="c"><p id="dt"></p><button class="pill" id="dn"></button></div></dialog>
-
 <section id="gear">
-  <img loading="lazy" decoding="async" src="../../assets/img/yatsumorin-profile/gear.webp" alt="「8」と木の絵が入ったスノーボードと、ブーツ">
+  <div class="g a"><img loading="lazy" decoding="async" src="../../assets/img/yatsumorin-profile/slide2.webp" alt="雪しぶきをあげて滑る、やつもりん"></div>
+  <div class="g b"><img loading="lazy" decoding="async" src="../../assets/img/yatsumorin-profile/gear.webp" alt="「8」と木の絵が入ったスノーボードと、ブーツ"></div>
   <div class="t"><h2>いつもの相棒。</h2><p class="k">「手入れは、毎日。……当然でしょ。」</p></div>
 </section>
 
 <section id="seasons">
   <div class="in">
     <h2>雪山でも、街でも。</h2>
-    <p class="lead">ゲレンデを飛び出した、いつものやつもりん。</p>
+    <p class="lead">季節がかわっても、いつものやつもりん。</p>
     <div id="st" class="rv" style="--rx:60px"><div id="po"><b></b><em></em><s></s></div><div id="th"></div></div>
   </div>
   <button class="h8" style="left:3%;bottom:5%;--c:#d2e3b0"></button>
@@ -119,16 +116,27 @@
   <button class="h8" style="left:46%;bottom:6%;--c:#e6ecd9"></button>
 </section>
 
+<section id="sing">
+  <div class="pic"><div class="mw"><img loading="lazy" decoding="async" src="../../assets/img/yatsumorin-profile/mic.webp" alt="ヘッドホンをつけて、マイクに向かって歌うやつもりん"><i></i></div></div>
+  <div class="no" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i><i>♩</i><i>♫</i></div>
+  <div class="in rv">
+    <h2>歌ってみた</h2>
+    <p class="soon"><span>準備中</span></p>
+    <p class="k">「……まだ、練習中。」</p>
+  </div>
+</section>
+
 <section id="goods">
   <div class="in rv">
     <h2>やつもりんのグッズ</h2>
-    <p id="soon"><span>準備中</span></p>
+    <p class="soon"><span>準備中</span></p>
     <p class="lead" style="margin-top:26px">できたら、ここでお知らせします。</p>
   </div>
   <button class="h8" style="right:4%;top:17%;--c:#a3c638"></button>
 </section>
 
 <section id="ready">
+  <div class="me rv" style="--rx:60px"><img loading="lazy" decoding="async" src="../../assets/img/yatsumorin-profile/apron.webp" alt="お店の入り口に立つ、緑のエプロンのやつもりん"></div>
   <div class="in rv">
     <h2>雪山で、<br>待ってるから。</h2>
     <p class="lead" id="wt">8つ森レンタルは、宮城蔵王・遠刈田温泉のスキー・スノーボードレンタル店です。</p>
@@ -152,6 +160,6 @@
 <div id="bar"><a class="pill" href="tel:07024723633">電話で予約</a><a class="pill w" href="https://ig.me/m/yatsumorirental" target="_blank" rel="noopener">インスタで予約</a></div>
 
 <script src="../../assets/js/i18n.js?v=15"></script>
-<script src="../../assets/js/yatsumorin-page.js?v=4" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="../../assets/js/yatsumorin-page.js?v=5" onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

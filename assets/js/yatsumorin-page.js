@@ -25,7 +25,6 @@
     "8つ森レンタルのホームページへもどる": ["Back to the Yatsumori Rental website", "回到8つ森租借官網"],
     トップ: ["Top", "頂部"],
     プロフィール: ["Profile", "角色介紹"],
-    雪山の一日: ["A day in the snow", "雪山的一天"],
     四季: ["Seasons", "四季"],
     ゲーム: ["Game", "遊戲"],
     グッズ: ["Goods", "周邊商品"],
@@ -38,7 +37,7 @@
     "宮城蔵王・遠刈田温泉": ["Togatta Onsen, Miyagi Zao", "宮城藏王・遠刈田溫泉"],
     "8つ森レンタルの看板娘": ["The face of Yatsumori Rental", "8つ森租借的看板娘"],
     "「迷ったら聞いて。教えてあげる。」": ["“Not sure? Ask me. I'll tell you.”", "「有疑問就問我，我會告訴你。」"],
-    "▶ 雪山の一日": ["▶ A day in the snow", "▶ 雪山的一天"],
+    "▶ ゲームで遊ぶ": ["▶ Play the game", "▶ 玩遊戲"],
     "押すと、ひとことが変わります": ["Tap for another line", "點一下，換一句話"],
     "早いね。……えらいじゃん。": ["You're up early. …Not bad.", "這麼早。……不錯嘛。"],
     "もう寝なよ。朝、早いんでしょ。": ["Go to bed already. You've got an early start, right?", "快去睡啦。早上不是要早起嗎？"],
@@ -89,24 +88,21 @@
     "8つ森の、8。": ["Yatsumori means “eight forests.” So, 8.", "8つ森的8。"],
     "……ほかに何があるの。": ["…What else would it be?", "……不然還會是什麼。"],
     "……気づいてくれたんだ。": ["…You noticed.", "……你有注意到啊。"],
-    // 雪山の一日
-    "朝、昼、帰り際。3つの場面で、やつもりんと一日をすごす。": [
-      "Morning, midday, time to go. Spend a day with Yatsumorin in three scenes.",
-      "早晨、中午、回程前。用三個場景，和 Yatsumorin 一起度過一天。",
-    ],
-    朝の準備: ["Getting ready", "早晨的準備"],
-    "ブーツ、よし。": ["Boots, check.", "雪靴，OK。"],
-    "……あなたの分も、見といた。": ["…I checked yours, too.", "……你的份，我也順便看過了。"],
-    ゲレンデの一本: ["One good run", "滑一趟"],
-    "ついてきて。": ["Follow me.", "跟我來。"],
-    "……ゆっくり行くから。": ["…I'll take it slow.", "……我會慢慢滑。"],
-    帰り際の一言: ["Before you go", "臨別一句"],
-    "……また来れば。": ["…Come back sometime.", "……下次再來啊。"],
-    "待ってるし。": ["I'll be waiting.", "我會等你的。"],
-    つぎへ: ["Next", "下一個"],
-    おわり: ["Done", "結束"],
+    "窓ぎわで、こちらを見て話すやつもりん": ["Yatsumorin by the window, looking at you and talking", "在窗邊看著這裡說話的 Yatsumorin"],
+    "夏は、何してるの？": ["What do you do in summer?", "夏天都在做什麼？"],
+    "森にいる。": ["I'm in the forest.", "在森林裡。"],
+    "……涼しいから。それだけ。": ["…It's cool in there. That's all.", "……因為很涼快。就這樣。"],
+    "沢の音を、聞きに行くの。": ["I go to listen to the stream.", "我會去聽溪流的聲音。"],
+    "……今度、いっしょに来る？": ["…Want to come along sometime?", "……下次要一起來嗎？"],
+    "お店では、何を着てるの？": ["What do you wear at the shop?", "在店裡都穿什麼？"],
+    "緑のエプロン。": ["A green apron.", "綠色的圍裙。"],
+    "……じろじろ見ないで。": ["…Don't stare.", "……不要一直盯著看。"],
+    "緑のエプロン。ポケットが大きいの。": ["A green apron. The pockets are huge.", "綠色的圍裙，口袋很大喔。"],
+    "……似合ってる？": ["…Does it suit me?", "……適合我嗎？"],
+    "……今日が何の日か、知ってる？": ["…Do you know what day it is today?", "……你知道今天是什麼日子嗎？"],
     とじる: ["Close", "關閉"],
     // 相棒
+    "雪しぶきをあげて滑る、やつもりん": ["Yatsumorin carving through a spray of snow", "揚起雪花滑行的 Yatsumorin"],
     "「8」と木の絵が入ったスノーボードと、ブーツ": [
       "A snowboard with a big 8 and trees on it, and a pair of boots",
       "印有「8」和樹木圖案的雪板，以及雪靴",
@@ -115,13 +111,21 @@
     "「手入れは、毎日。……当然でしょ。」": ["“I look after it every day. …Obviously.”", "「每天都有保養。……當然的吧。」"],
     // 四季
     "雪山でも、街でも。": ["On the slopes and around town.", "在雪山，也在街頭。"],
-    "ゲレンデを飛び出した、いつものやつもりん。": ["Everyday Yatsumorin, away from the slopes.", "離開滑雪場，平常的 Yatsumorin。"],
+    "季節がかわっても、いつものやつもりん。": ["Whatever the season, she's still Yatsumorin.", "不管什麼季節，都是平常的 Yatsumorin。"],
     "雪がとけたら、花の番。": ["When the snow melts, it's the flowers' turn.", "雪融了，就輪到花了。"],
     "春は、一目千本桜でお花見。": ["Spring: cherry blossoms at Hitome Senbonzakura.", "春天，在一目千本櫻賞花。"],
+    "森の中は、涼しいから。": ["Because it's cool in the forest.", "因為森林裡很涼快。"],
+    "夏の昼は、沢のそばを散歩。": ["Summer days: a walk by the stream.", "夏天的白天，在溪邊散步。"],
+    "……べつに、待ってないし。": ["…Not that I was waiting.", "……我又沒有在期待。"],
+    "12月8日は、誕生日。": ["December 8: her birthday.", "12月8日，是她的生日。"],
     "願いごとは、教えない。": ["My wish? Not telling.", "願望是什麼？不告訴你。"],
     "夏の夜は、仙台七夕まつり。": ["Summer night: the Sendai Tanabata Festival.", "夏夜，仙台七夕祭。"],
     "手袋は、二組もってきた。": ["I brought two pairs of gloves.", "手套，我帶了兩雙。"],
     "冬は、友だちと雪だるま。": ["Winter: building a snowman with a friend.", "冬天，和朋友堆雪人。"],
+    "ブーツ、よし。": ["Boots, check.", "雪靴，OK。"],
+    "朝は、道具の準備から。": ["Mornings start with getting the gear ready.", "早晨，從準備裝備開始。"],
+    "……また来れば。": ["…Come back sometime.", "……下次再來啊。"],
+    "夕方は、山小屋のテラスで。": ["Evening, on the lodge terrace.", "傍晚，在山屋的露台。"],
     "ココア、二つ買っちゃった。": ["I ended up buying two cocoas.", "熱可可，不小心買了兩杯。"],
     "滑ったあとの、ごほうび。": ["A treat after riding.", "滑完雪的獎勵。"],
     "次の冬も、ここで。": ["Next winter, too. Right here.", "下個冬天，也在這裡。"],
@@ -146,6 +150,10 @@
     ],
     マンガを読む: ["Read the comics", "看漫畫"],
     予約案内マンガ第1話の一部: ["Part of episode 1 of the booking comic", "預約導覽漫畫第1話的一部分"],
+    // 歌ってみた
+    "ヘッドホンをつけて、マイクに向かって歌うやつもりん": ["Yatsumorin wearing headphones and singing into a microphone", "戴著耳機，對著麥克風唱歌的 Yatsumorin"],
+    歌ってみた: ["Yatsumorin sings", "試著唱唱看"],
+    "「……まだ、練習中。」": ["“…I'm still practicing.”", "「……還在練習啦。」"],
     // グッズ
     やつもりんのグッズ: ["Yatsumorin goods", "Yatsumorin 周邊商品"],
     準備中: ["Coming soon", "即將推出"],
@@ -157,6 +165,7 @@
       "Yatsumori Rental is a ski and snowboard rental shop in Togatta Onsen, Miyagi Zao.",
       "8つ森租借是位於宮城藏王・遠刈田溫泉的雙板・單板滑雪器材租借店。",
     ],
+    "お店の入り口に立つ、緑のエプロンのやつもりん": ["Yatsumorin in a green apron at the shop entrance", "穿著綠色圍裙，站在店門口的 Yatsumorin"],
     "電話で予約 070-2472-3633": ["Call to book 070-2472-3633", "電話預約 070-2472-3633"],
     インスタで予約: ["Instagram DM", "Instagram 預約"],
     "インスタは「レンタル希望」とお送りください（24時間自動応答）。": [
@@ -220,8 +229,11 @@
 
   /* ── はじめの絵 ── */
   // ひとこと：時間と回数で変わる
-  const hr = new Date().getHours();
+  const now = new Date();
+  const hr = now.getHours();
+  const birthday = now.getMonth() === 11 && now.getDate() === 8;
   const says = [
+    ...(birthday ? ["……今日が何の日か、知ってる？"] : []),
     hr >= 4 && hr < 10 ? "早いね。……えらいじゃん。" : hr > 21 || hr < 4 ? "もう寝なよ。朝、早いんでしょ。" : "……来たんだ。",
     "ちょうどリフト、空いてるよ。",
     "……手袋、ちゃんとした？",
@@ -372,84 +384,180 @@
     all(".rv").forEach((e) => io.observe(e));
   }
 
-  /* ── プロフィール：ツン／デレ ── */
+  // 文を1文字ずつ出す。場所は先に取っておくので、途中で行が動かない
+  // on(i)＝i行めが始まった、beat(開いた口か)＝口の動き、end＝出し終わった。返す関数を呼ぶと、止まる
+  const type = (box, voice, html, { on, beat, end } = {}) => {
+    const lines = html.split("<br>");
+    voice.textContent = lines.join(" ");
+    box.innerHTML = lines
+      .map((l) => `<span>${[...l].map((c) => (c === " " ? " " : `<i>${c === "&" ? "&amp;" : c === "<" ? "&lt;" : c}</i>`)).join("")}</span>`)
+      .join("<br>");
+    const q = [...box.children].filter((e) => e.tagName === "SPAN").map((e) => [...e.children]);
+    if (still) {
+      q.flat().forEach((e) => (e.className = "v"));
+      on?.(q.length - 1);
+      end?.();
+      return () => {};
+    }
+    let row = 0;
+    let i = 0;
+    let rest = 0;
+    on?.(0);
+    const step = lang === "en" ? 7 : 3;
+    const id = setInterval(
+      () => {
+        if (rest-- > 0) return;
+        const e = q[row][i++];
+        if (e) {
+          e.className = "v";
+          beat?.(!/[…。、.,？?！!♪]/.test(e.textContent) && Math.floor(i / step) % 2 === 0);
+        }
+        if (i >= q[row].length) {
+          beat?.(false);
+          i = 0;
+          rest = 9;
+          if (++row >= q.length) {
+            clearInterval(id);
+            end?.();
+          } else on?.(row);
+        }
+      },
+      lang === "en" ? 24 : 46,
+    );
+    return () => clearInterval(id);
+  };
+
+  /* ── やつもりんに聞く：ツン／デレ ──
+     顔は、ask.webp の上に ask-p.webp の部品（照れ・とじた目・開いた口）を重ねて動かす。
+     行ごとの顔： n＝いつもの顔、s＝照れ、c＝にっこり（目をとじる） */
   {
     const Q = [
       [
         "初めてでも大丈夫？",
-        "だめだった人、見たことない。<br>……靴のサイズだけ、先に教えて。",
-        "最初の一本は、わたしも緊張したよ。<br>……まず、できるところからいこ。",
+        ["だめだった人、見たことない。<br>……靴のサイズだけ、先に教えて。", "nn"],
+        ["最初の一本は、わたしも緊張したよ。<br>……まず、できるところからいこ。", "sc"],
       ],
       [
         "何を持っていけばいい？",
-        "帽子、手袋、ネックウォーマー。<br>貸してないから。忘れても知らない。",
-        "帽子と手袋と、ネックウォーマー。<br>……寒いとつらいから、ちゃんと持ってきて。",
+        ["帽子、手袋、ネックウォーマー。<br>貸してないから。忘れても知らない。", "nn"],
+        ["帽子と手袋と、ネックウォーマー。<br>……寒いとつらいから、ちゃんと持ってきて。", "ns"],
       ],
       [
         "好きなものは？",
-        "雪山と、森。あと、温かい飲み物。<br>……べつに、普通でしょ。",
-        "雪山と森と、滑ったあとの温かい飲み物。<br>……いっしょに飲む？",
+        ["雪山と、森。あと、温かい飲み物。<br>……べつに、普通でしょ。", "ns"],
+        ["雪山と森と、滑ったあとの温かい飲み物。<br>……いっしょに飲む？", "cs"],
       ],
-      ["ボードの「8」は？", "8つ森の、8。<br>……ほかに何があるの。", "8つ森の、8。<br>……気づいてくれたんだ。"],
+      ["ボードの「8」は？", ["8つ森の、8。<br>……ほかに何があるの。", "nn"], ["8つ森の、8。<br>……気づいてくれたんだ。", "ns"]],
+      ["夏は、何してるの？", ["森にいる。<br>……涼しいから。それだけ。", "nn"], ["沢の音を、聞きに行くの。<br>……今度、いっしょに来る？", "cs"]],
+      ["お店では、何を着てるの？", ["緑のエプロン。<br>……じろじろ見ないで。", "ns"], ["緑のエプロン。ポケットが大きいの。<br>……似合ってる？", "cs"]],
     ];
+    const fw = document.querySelector("#fc .fw");
     let q = 0;
     let sweet = 0;
+    let stop = () => {};
+    let rest;
+    let ready = false; // 画面に入るまでは、しゃべらない
+    const look = (f) => {
+      fw.classList.toggle("s", f === "s" || (f === "c" && !!sweet));
+      fw.classList.toggle("c", f === "c");
+    };
     const answer = () => {
-      $("tx").innerHTML = tt(Q[q][sweet + 1]);
       [...$("qs").children].forEach((b, i) => b.setAttribute("aria-pressed", i === q));
       $("tsun").setAttribute("aria-pressed", !sweet);
       $("dere").setAttribute("aria-pressed", !!sweet);
+      stop();
+      clearTimeout(rest);
+      fw.classList.remove("o");
+      if (!ready && !still) {
+        $("tx").innerHTML = $("tl").textContent = "";
+        return;
+      }
+      const [text, face] = Q[q][sweet + 1];
+      stop = type($("tx"), $("tl"), tt(text), {
+        on: (i) => look(face[i]),
+        beat: (o) => fw.classList.toggle("o", o),
+        // にっこりした目は、少しあとで開く
+        end: () => (rest = setTimeout(() => look(sweet ? "s" : face.at(-1) === "s" ? "s" : "n"), 1700)),
+      });
     };
+    // いちばん長い答えに合わせて、ふきだしの高さを決めておく（答えるたびに、下が動かないように）
+    const room = () => {
+      const p = $("tx");
+      const now = p.innerHTML;
+      p.style.minHeight = "";
+      const h = Q.flatMap((a) => [a[1][0], a[2][0]]).map((x) => ((p.innerHTML = tt(x)), p.offsetHeight));
+      p.innerHTML = now;
+      p.style.minHeight = Math.max(...h) + "px";
+    };
+    let wide = 0;
+    new ResizeObserver(([e]) => {
+      const w = Math.round(e.contentRect.width);
+      if (w !== wide) {
+        wide = w;
+        room();
+      }
+    }).observe($("tx"));
+    document.fonts?.ready.then(room);
     live(() => {
+      room();
       $("qs").innerHTML = Q.map((a) => `<button>${t(a[0])}</button>`).join("");
-      [...$("qs").children].forEach((b, i) => (b.onclick = () => ((q = i), answer())));
+      [...$("qs").children].forEach((b, i) => (b.onclick = () => ask(i, sweet)));
       answer();
     });
-    $("tsun").onclick = () => ((sweet = 0), answer());
-    $("dere").onclick = () => ((sweet = 1), answer());
-  }
-
-  /* ── 雪山の一日：3つの場面 ── */
-  {
-    const D = [
-      ["rental", "朝の準備", "ブーツ、よし。<br>……あなたの分も、見といた。", "80% 30%"],
-      ["slide2", "ゲレンデの一本", "ついてきて。<br>……ゆっくり行くから。", "58% 30%"],
-      ["dusk", "帰り際の一言", "……また来れば。<br>待ってるし。", "74% 30%"],
-    ];
-    let at = 0;
-    const words = () => {
-      $("di").alt = t(D[at][1]);
-      $("dt").innerHTML = `<b>${t(D[at][1])}　${at + 1} / 3</b><span class="k">${tt(D[at][2])}</span>`;
-      $("dn").textContent = t(at < 2 ? "つぎへ" : "おわり");
+    const ask = (i, s) => {
+      q = i;
+      sweet = s;
+      ready = true;
+      answer();
+      // スマホ：押した質問を全部見せる。顔がかくれていたら、顔の所まで戻る
+      const qs = $("qs");
+      const b = qs.children[i];
+      if (qs.scrollWidth > qs.clientWidth)
+        qs.scrollTo({ left: b.offsetLeft - qs.offsetLeft - (qs.clientWidth - b.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
+      const r = $("fc").getBoundingClientRect();
+      if (r.top < 60 - r.height * 0.35) scrollBy({ top: r.top - 84, behavior: still ? "auto" : "smooth" });
     };
-    const open = (i) => {
-      at = i;
-      $("di").src = `${B}${D[i][0]}.webp`;
-      $("di").className = "";
-      void $("di").offsetWidth;
-      $("di").className = "mv";
-      words();
-      if (!$("dg").open) $("dg").showModal();
-    };
-    live(() => {
-      $("dl").innerHTML = D.map(
-        (d) =>
-          `<button class="dp"><img loading="lazy" src="${B}${d[0]}.webp" alt="" style="object-position:${d[3]}"><span><b>${t(d[1])}</b></span></button>`,
-      ).join("");
-      [...$("dl").children].forEach((b, i) => (b.onclick = () => open(i)));
-      if ($("dg").open) words();
-    });
-    $("go").onclick = () => open(0);
-    $("dn").onclick = () => (at < 2 ? open(at + 1) : $("dg").close());
-    $("dx").onclick = () => $("dg").close();
+    $("tsun").onclick = () => ask(q, 0);
+    $("dere").onclick = () => ask(q, 1);
+    // 右のはしまで動かしたら、ぼかしを消す
+    const edge = () => $("qs").classList.toggle("end", $("qs").scrollLeft + $("qs").clientWidth > $("qs").scrollWidth - 12);
+    $("qs").addEventListener("scroll", edge, { passive: true });
+    new ResizeObserver(edge).observe($("qs"));
+    // 見えている間だけ、まばたきする
+    let seen = false;
+    new IntersectionObserver(
+      ([e]) => {
+        seen = e.isIntersecting;
+        if (seen && !ready) {
+          ready = true;
+          answer();
+        }
+      },
+      { threshold: 0.45 },
+    ).observe($("fc"));
+    if (!still) {
+      const blink = () => {
+        if (seen && !fw.classList.contains("c")) {
+          fw.classList.add("b");
+          setTimeout(() => fw.classList.remove("b"), 130);
+        }
+        setTimeout(blink, 2200 + Math.random() * 3600);
+      };
+      blink();
+    }
   }
 
   /* ── 四季の絵：板の斜めラインでめくれる ── */
   {
+    // 4つめと5つめ＝絵を切りとる位置（横％、たて％）。書かなければ、真ん中
     const A = [
       ["hanami", "雪がとけたら、花の番。", "春は、一目千本桜でお花見。"],
+      ["forest", "森の中は、涼しいから。", "夏の昼は、沢のそばを散歩。"],
       ["tanabata", "願いごとは、教えない。", "夏の夜は、仙台七夕まつり。"],
+      ["cake", "……べつに、待ってないし。", "12月8日は、誕生日。", 36, 72],
       ["snowman", "手袋は、二組もってきた。", "冬は、友だちと雪だるま。"],
+      ["rental", "ブーツ、よし。", "朝は、道具の準備から。", 84],
+      ["dusk", "……また来れば。", "夕方は、山小屋のテラスで。", 80],
       ["sunset", "ココア、二つ買っちゃった。", "滑ったあとの、ごほうび。"],
       ["night", "次の冬も、ここで。", "流れ星の夜。"],
     ];
@@ -458,7 +566,7 @@
     let at = -1;
     let auto;
     $("th").innerHTML = A.map(
-      (a) => `<button aria-pressed="false"><img loading="lazy" src="${B}${a[0]}.webp" alt="" style="object-position:50% 25%"></button>`,
+      (a) => `<button aria-pressed="false"><img loading="lazy" src="${B}${a[0]}.webp" alt="" style="object-position:${a[3] ?? 50}% ${a[4] ?? 25}%"></button>`,
     ).join("");
     const words = () => {
       po.querySelector("b").textContent = t(A[at][1]);
@@ -473,7 +581,7 @@
       const im = new Image();
       im.src = `${B}${A[i][0]}.webp`;
       im.className = "new";
-      im.style.objectPosition = "50% 30%";
+      im.style.objectPosition = `${A[i][3] ?? 50}% ${A[i][4] ?? 30}%`;
       po.insertBefore(im, po.querySelector("b"));
       line.className = "";
       void line.offsetWidth;
@@ -481,8 +589,14 @@
       words();
       setTimeout(() => [...po.querySelectorAll("img")].slice(0, -1).forEach((x) => x.remove()), 900);
       [...$("th").children].forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+      // スマホでは、えらんだ小さい絵が見える所まで、横に動かす
+      const th = $("th");
+      const b = th.children[i];
+      if (th.scrollWidth > th.clientWidth)
+        th.scrollTo({ left: b.offsetLeft - th.offsetLeft - (th.clientWidth - b.offsetWidth) / 2, behavior: still ? "auto" : "smooth" });
     };
-    show(0);
+    // 今の季節の絵から始める（1〜12月。誕生日はケーキ）
+    show(birthday ? 3 : [4, 4, 0, 0, 1, 1, 2, 2, 8, 8, 8, 4][now.getMonth()]);
     live(() => {
       [...$("th").children].forEach((b, i) => b.setAttribute("aria-label", t(A[i][2])));
       words();
@@ -563,7 +677,7 @@
       let y = st + 120;
       let k = 0;
       // 場面の切れ目だけで左右に渡り、文字の上は通らない
-      for (const id of ["who", "day", "gear", "seasons", "manga", "goods", "ready", "town"]) {
+      for (const id of ["who", "gear", "seasons", "manga", "sing", "goods", "ready", "town"]) {
         const last = id === "town";
         const b = last ? en - 40 : top($(id));
         const a = b - g;
