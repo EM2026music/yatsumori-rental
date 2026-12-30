@@ -454,9 +454,26 @@ dialog {
     0 7px 0 #133677,
     0 20px 60px #071c5599;
   overscroll-behavior: contain;
-  /* Windowsの太いスクロールバーで、角がくずれないように */
-  scrollbar-width: thin;
-  scrollbar-color: #a9c6e2 transparent;
+}
+/* PCのスクロールバー：細くして、角の丸みと矢印がぶつからないように、上下をあける（スマホは、もともと出ない） */
+@media (hover: hover) and (pointer: fine) {
+  dialog::-webkit-scrollbar {
+    width: 16px;
+  }
+  dialog::-webkit-scrollbar-track {
+    margin: 24px 0;
+  }
+  dialog::-webkit-scrollbar-thumb {
+    border: 5px solid transparent;
+    border-radius: 99px;
+    background: #a9c6e2 padding-box;
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  dialog {
+    scrollbar-width: thin;
+    scrollbar-color: #a9c6e2 transparent;
+  }
 }
 dialog[open] {
   animation: rise 0.25s;
