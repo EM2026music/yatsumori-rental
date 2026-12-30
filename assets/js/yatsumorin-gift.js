@@ -8,20 +8,21 @@
 "use strict";
 (() => {
   const V = 1;
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   Object.assign(TX, {
     "スマホの壁紙です。すきな絵を、保存してね。": ["Phone wallpapers. Save the ones you like.", "這是手機桌布。喜歡的圖就存下來吧。"],
     "「@」を最後まで見る": ["Finish “@”", "看完「@」"],
     "5つのお話を、全部見る": ["See all five stories", "看完5個故事"],
     "スノーボードのメダルを、3つ集める": ["Collect all three snowboard medals", "集滿3個單板滑雪獎章"],
-    壁紙を保存する: ["Save wallpaper", "儲存桌布"],
-    "読みこみ中…": ["Loading…", "載入中…"],
+    壁紙をダウンロード: ["Download wallpaper", "下載桌布"],
     "絵を長く押しても、保存できます。": ["You can also press and hold the picture to save it.", "長按圖片也可以儲存。"],
     "壁紙の設定は、写真アプリからできます。": ["Set it as your wallpaper from your Photos app.", "可以從相簿App設定成桌布。"],
     "スマホにちょうどいい大きさです。保存した絵をスマホに送って、壁紙に設定してください。": [
       "Sized for phones. Send the saved picture to your phone and set it as your wallpaper.",
       "尺寸適合手機。請把儲存的圖片傳到手機，設定成桌布。",
     ],
-    "保存しました。": ["Saved.", "已儲存。"],
+    ダウンロードをはじめました: ["Download started", "已開始下載"],
+    "iPhoneは、絵の長押しで写真に入ります。": ["On iPhone, press and hold the picture to save it to Photos.", "iPhone請長按圖片，就能存到「照片」。"],
     ほかの壁紙: ["More wallpapers", "其他桌布"],
     ロック画面のイメージ: ["Lock screen preview", "鎖定畫面預覽"],
     ホーム画面のイメージ: ["Home screen preview", "主畫面預覽"],
@@ -72,7 +73,6 @@
         "</div>",
     );
   };
-  let file = null;
   window.gift = (id, from) => {
     const g = GIFTS.find((x) => x.id === id);
     if (!g || !own(g)) return gifts();
@@ -106,13 +106,15 @@
             ":" +
             String(now.getMinutes()).padStart(2, "0") +
             "</b></div>") +
-        '</div><div class="giftside"><button class="cta" data-save disabled>' +
+        '</div><div class="giftside"><button class="cta" data-save>' +
         icon("gift") +
         "<span>" +
-        T("読みこみ中…") +
+        T("壁紙をダウンロード") +
         '</span></button><p class="note">' +
         (matchMedia("(pointer: coarse)").matches
-          ? T("絵を長く押しても、保存できます。") + "<br>" + T("壁紙の設定は、写真アプリからできます。")
+          ? T(IOS ? "iPhoneは、絵の長押しで写真に入ります。" : "絵を長く押しても、保存できます。") +
+            "<br>" +
+            T("壁紙の設定は、写真アプリからできます。")
           : T("スマホにちょうどいい大きさです。保存した絵をスマホに送って、壁紙に設定してください。")) +
         '</p><button class="choice" data-action="gifts">' +
         T("ほかの壁紙") +
@@ -120,41 +122,18 @@
       "gift",
       from === "list" ? "gifts" : "close",
     );
-    // 先に読んでおき、押したらすぐに保存できるようにする
-    const btn = $("inside").querySelector("[data-save]"),
-      name = "yatsumorin-" + g.n + ".jpg";
-    file = null;
-    const ready = () => {
-      if (!btn.isConnected) return;
-      btn.disabled = false;
-      btn.querySelector("span").textContent = T("壁紙を保存する");
-    };
-    fetch(src(g))
-      .then((r) => (r.ok ? r.blob() : Promise.reject()))
-      .then((b) => (file = new File([b], name, { type: "image/jpeg" })))
-      .catch(() => {})
-      .finally(ready);
-    btn.onclick = async () => {
-      // スマホは共有の画面から「画像を保存」。PCはダウンロード
-      if (file && matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file] });
-          return;
-        } catch (e) {
-          if (e.name === "AbortError") return;
-        }
-      }
-      const a = document.createElement("a"),
-        url = file ? URL.createObjectURL(file) : src(g);
-      a.href = url;
-      a.download = name;
+    // 押したら、そのままダウンロードする（スマホも。共有の画面は出さない）
+    const btn = $("inside").querySelector("[data-save]");
+    btn.onclick = () => {
+      const a = document.createElement("a");
+      a.href = src(g);
+      a.download = "yatsumorin-" + g.n + ".jpg";
       document.body.append(a);
       a.click();
       a.remove();
-      if (file) setTimeout(() => URL.revokeObjectURL(url), 20000);
       const t = btn.querySelector("span");
-      t.textContent = T("保存しました。");
-      setTimeout(() => (t.textContent = T("壁紙を保存する")), 2400);
+      t.textContent = T("ダウンロードをはじめました");
+      setTimeout(() => (t.textContent = T("壁紙をダウンロード")), 2400);
     };
   };
   window.ownGift = (id) => own(GIFTS.find((g) => g.id === id));
