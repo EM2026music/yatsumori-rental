@@ -998,9 +998,9 @@ html[lang="en"] .sd-title .big {
 }
 .sd-rack {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 12px;
-  width: min(100%, 980px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 860px);
 }
 #runOverlay .sd-rack button {
   display: grid;
@@ -1026,7 +1026,7 @@ html[lang="en"] .sd-title .big {
   min-width: min(260px, 60vw);
 }
 .sd-rack i {
-  width: min(100%, 230px);
+  width: min(100%, 21vh);
   aspect-ratio: 500/470;
   background-size: 300% auto;
 }
@@ -1073,11 +1073,24 @@ html[lang="en"] .sd-title .big {
     padding-top: 12px;
     gap: 7px;
   }
+  .sd-rack {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    width: min(100%, 700px);
+    margin-right: 0;
+  }
+  .sd-wear h2 {
+    display: none;
+  }
+  .sd-rack small {
+    font-size: 11px;
+    line-height: 1.3;
+  }
   .sd-rack i {
-    width: min(100%, 34vh);
+    width: min(100%, 19vh);
   }
   #runOverlay .sd-rack button {
-    padding: 3px 6px 7px;
+    padding: 2px 6px 5px;
     font-size: 13px;
   }
   .sd-row {

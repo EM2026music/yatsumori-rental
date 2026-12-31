@@ -104,6 +104,7 @@
       scenes: [
         { name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0, house: 1 },
         { name: L("ロープウェイ", "The Ropeway", "纜車"), tod: 1 },
+        { name: L("夜のてっぺん", "Summit at Night", "夜晚的山頂"), tod: 2, veil: "#1a1c52", say: L("……星、近い。", "…The stars feel close.", "……星星好近。") },
       ],
       talk: [
         L("……店の「8」の灯りが、ない。\nぬすまれたの。", "…The shop's “8” light is gone.\nSomebody took it.", "……店裡「8」的燈不見了。\n被偷走了。"),
@@ -160,7 +161,8 @@
           { tilt: -0.16 },
         ); // ゴンドラを乗りついで、山をのぼる
         foe("bat", 90);
-        P.rest(1.5);
+        P.rest(1.1);
+        scene(2);
         Q.pipe(1);
         Q.plunge(1.5, { tilt: 0.85 }); // てっぺんから、一気に
         Q.egg();
@@ -171,7 +173,8 @@
       fast: 0.99,
       boss: "yuki",
       scenes: [
-        { name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), tod: 2, bg: "qForest", ridge: 0.48, trick: "dark" },
+        { name: L("夜の森の入り口", "Edge of the Night Forest", "夜晚森林的入口"), tod: 2 },
+        { name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), tod: 2, bg: "qForest", ridge: 0.48, trick: "dark", veil: "#0b0a2a" },
         {
           name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"),
           tod: 0,
@@ -202,6 +205,7 @@
         foe("lamp", 150);
         P.rest(1.5);
         Q.hills(2, 0.24, [["hop", 1.9]]);
+        scene(1);
         Q.door(70); // 雪玉でレバーをたおすと、門が開く
         foe("ghost", 60);
         P.rest(1.6);
@@ -219,7 +223,7 @@
         P.item("?");
         Q.bridge(8, { ahead: [5, 6, 7] }); // ここで、足もとがくずれる
         P.rest(0.1);
-        scene(1, 560); // 深い穴の底へ
+        scene(2, 560); // 深い穴の底へ
         foe("ski");
         P.rest(1.5);
         Q.cart(
@@ -250,7 +254,18 @@
       boss: "count",
       scenes: [
         { name: L("洞くつの奥", "Deeper In", "洞窟深處"), tod: 0, bg: "qCave", ridge: 0.5, plant: "ice" },
-        { name: L("氷の城", "The Ice Castle", "冰之城"), tod: 2, bg: "hall", ridge: 0.65, bare: 1, inside: 1 },
+        { name: L("氷の城の前", "Before the Ice Castle", "冰之城前"), tod: 1, storm: 0.3, bg: "qCastle", ridge: 0.44, trick: "bolt" },
+        {
+          name: L("お城の中", "Inside the Castle", "城堡裡面"),
+          tod: 2,
+          bg: "qHall",
+          ridge: 0.6445,
+          tile: 1,
+          bare: 1,
+          inside: 1,
+          veil: "#0d1540",
+          say: L("……おじゃま、します。", "…Pardon the intrusion.", "……打擾了。"),
+        },
       ],
       talk: [
         L("奥のほう、光ってる。\n……お城？", "Something's glowing back there.\n…A castle?", "裡面在發光。\n……城堡？"),
@@ -288,6 +303,9 @@
         scene(1);
         foe("knight");
         P.rest(2);
+        Q.cliff(200);
+        Q.door(70); // お城の門
+        scene(2);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
         Q.bar("low"); // 低い → 跳ぶ
         foe("wolf");
@@ -314,11 +332,22 @@
       fast: 1.02,
       boss: "patch",
       horde: 1,
-      art: ["qFoe1", "qFoe2", "qFoe5"],
+      art: ["qFoe1", "qFoe2", "qFoe5", "qFoe6"],
       roof: "ghost",
       scenes: [
-        { name: L("オバケの街の入り口", "Ghost Town Gate", "鬼怪之街入口"), tod: 2, bg: "qForest", ridge: 0.48, house: 1 },
-        { name: L("大通り", "Main Street", "大街"), tod: 2, storm: 0.15, house: 1 },
+        { name: L("墓場の森", "Graveyard Woods", "墓地森林"), tod: 2, bg: "qForest", ridge: 0.48, grave: 1 },
+        {
+          name: L("オバケの街", "Ghost Town", "鬼怪之街"),
+          tod: 2,
+          bg: "qGhost",
+          ridge: 0.602,
+          near: 1,
+          bare: 1,
+          grave: 1,
+          veil: "#2a1a5c",
+          say: L("……だれか、いる。", "…Somebody's here.", "……有人在。"),
+        },
+        { name: L("街はずれ", "Edge of Town", "城鎮外圍"), tod: 2, storm: 0.15, veil: "#140f38" },
       ],
       talk: [
         L("つぎは、オバケの街。\n……きみ、先に歩いて。", "Next is a ghost town.\n…You go first.", "接下來是鬼怪之街。\n……你先走。"),
@@ -344,8 +373,8 @@
         P.rest(1.7);
         P.item("?");
         P.monsters(2);
-        foe("witch", 150);
-        P.rest(1.7);
+        foe("pumpkin", 150);
+        P.rest(1.9);
         scene(1);
         Q.branch(
           [
@@ -359,7 +388,7 @@
             spring: 1,
             rocks: [2.2],
             foes: [
-              ["mummy", 2.9],
+              ["bone", 2.9],
               ["zombie", 4.1],
               ["zombie", 4.7],
             ],
@@ -367,7 +396,7 @@
             kokeshi: 1,
           },
         ); // 上は屋根、下は大通り
-        foe("lamp", 130);
+        foe("pumpkin", 150);
         P.rest(1.6);
         P.item("?");
         // うしろから、ゾンビの大群
@@ -385,7 +414,7 @@
           { tilt: 0.42 },
         ); // 屋根から屋根へ、下へ下へ
         P.log(1);
-        Q.cliff(320); // 街はずれの、大きながけ
+        scene(2, 320); // 街はずれの、大きながけ
         P.rocks();
         Q.stop();
         Q.egg();
@@ -398,7 +427,7 @@
       art: ["qFoe1", "qFoe3", "qFoe4"],
       roof: "city",
       scenes: [
-        { name: L("都会", "The Big City", "都會"), tod: 1, bg: "qCity", ridge: 0.655, bare: 1, warm: 1 },
+        { name: L("夕方の都会", "The City at Dusk", "傍晚的都會"), tod: 1, bg: "qTown", ridge: 0.642, tile: 1, bare: 1 },
         {
           name: L("AIの街", "City of the Lonely AI", "AI之城"),
           tod: 2,
@@ -481,18 +510,28 @@
       kite: 1,
       fast: 1.04,
       boss: "thunder",
-      art: ["qFoe1", "qFoe2", "qFoe3", "qFoe4"],
+      art: ["qFoe1", "qFoe2", "qFoe3", "qFoe4", "qFoe6", "qBridge"],
       roof: "edo",
       scenes: [
         { name: L("AIの街", "City of the Lonely AI", "AI之城"), tod: 2, bg: "qCity", ridge: 0.655, bare: 1 },
+        { name: L("時間のトンネル", "The Time Tunnel", "時光隧道"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "time", veil: "#6a4fd0" },
         {
           name: L("雪の江戸", "Snowy Edo", "雪之江戶"),
+          tod: 0,
+          bg: "qEdo",
+          ridge: 0.6145,
+          near: 1,
+          bare: 1,
+          portal: "worm",
+          say: L("……ほんとに、江戸だ。", "…It's really Edo.", "……真的是江戶。"),
+        },
+        {
+          name: L("雲の上", "Above the Clouds", "雲朵之上"),
           tod: 0,
           bg: "qSky",
           ridge: 0.665,
           bare: 1,
-          portal: "time",
-          say: L("……ほんとに、江戸だ。", "…It's really Edo.", "……真的是江戶。"),
+          say: L("……下、見ない。", "…Not looking down.", "……不看下面。"),
         },
       ],
       talk: [
@@ -518,7 +557,9 @@
         foe("robo");
         P.rest(1.6);
         P.rock();
-        scene(1); // タイムマシーン
+        scene(1); // タイムマシーンに乗って
+        Q.plunge(1.6, { tilt: 0.6, rings: [0.9, 1.8] }); // 時間のトンネル
+        scene(2);
         foe("kappa");
         P.rest(1.6);
         Q.hop("arch", [
@@ -526,12 +567,12 @@
           [0.44, 0.7, { amp: 26 }],
           [0.44, 0.75],
         ]); // 太鼓橋
-        foe("oni");
+        foe("ninja");
         P.rest(1.8);
         P.item("?");
         Q.wheel(2); // 水車
-        foe("teru", 90);
-        foe("frog", 160, 0.9);
+        foe("rokuro");
+        foe("frog", 160, 1);
         P.rest(2);
         Q.branch(
           [
@@ -539,7 +580,7 @@
             [2.3, 0.9, 40],
             [3.5, 1.1, 70],
           ],
-          { kind: "roof", spring: 1, rocks: [2], foes: [["kappa", 3]], sunk: [1.2, 1.5, 2.5, 3.6], kokeshi: 1 },
+          { kind: "roof", spring: 1, rocks: [2], foes: [["kasa", 3]], sunk: [1.2, 1.5, 2.5, 3.6], kokeshi: 1 },
         ); // 瓦屋根と、下の通り
         P.item("?");
         Q.climb(1.1);
@@ -555,6 +596,7 @@
           ],
           { tilt: -0.45, foes: [["teru", 3.6, 60]] },
         ); // 大だこで、雲の上へ
+        scene(3);
         foe("cloud", 330);
         P.rest(1.7);
         Q.egg();
@@ -566,7 +608,7 @@
       boss: "moon",
       art: ["qFoe1", "qFoe4"],
       scenes: [
-        { name: L("ロケットの発射台", "Launch Pad", "火箭發射台"), tod: 2 },
+        { name: L("夜の江戸", "Edo by Night", "夜晚的江戶"), tod: 2, bg: "qEdo", ridge: 0.6145, near: 1, bare: 1, tint: "rgba(14,16,74,.6)" },
         {
           name: L("月", "The Moon", "月球"),
           tod: 2,
@@ -576,6 +618,17 @@
           grav: 0.74,
           veil: "#0b1836",
           say: L("……ふわふわする。", "…I feel all floaty.", "……輕飄飄的。"),
+        },
+        {
+          name: L("月のうら側", "Far Side of the Moon", "月球背面"),
+          tod: 2,
+          bg: "qSpace",
+          ridge: 0.645,
+          bare: 1,
+          grav: 0.74,
+          flip: 1,
+          tint: "rgba(110,30,130,.3)",
+          veil: "#12062e",
         },
       ],
       talk: [
@@ -625,7 +678,7 @@
         Q.pipe(1.6);
         foe("octo", 100);
         P.rest(1.7);
-        Q.cliff(460); // 月のがけ
+        scene(2, 460); // 月のがけを落ちて、うら側へ
         P.item("?");
         Q.hop("moon", [
           [0.62, 0.5, { crumble: 0.42 }],
@@ -641,7 +694,7 @@
       art: ["qFoe3", "qFoe4", "qKing", "qYuki", "qCount", "qFoe2", "qAi", "qThunder", "qMoon"],
       scenes: [
         { name: L("宇宙", "Outer Space", "宇宙"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, grav: 0.74 },
-        { name: L("ワームホール", "The Wormhole", "蟲洞"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, worm: 1, portal: "worm", veil: "#6a4fd0" },
+        { name: L("ワームホール", "The Wormhole", "蟲洞"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "worm", veil: "#6a4fd0" },
         {
           name: L("江戸の空", "Skies of Edo", "江戶的天空"),
           tod: 0,
@@ -657,7 +710,10 @@
         {
           name: L("今の遠刈田", "Togatta, Today", "現在的遠刈田"),
           tod: 1,
-          house: 1,
+          bg: "qHome",
+          ridge: 0.647,
+          near: 1,
+          bare: 1,
           portal: "time",
           say: L("……みんな、いる。", "…Everyone's here.", "……大家都在。"),
         },
@@ -1071,7 +1127,7 @@
     },
     // 江戸：ころがってくる大だるま
     daruma: {
-      art: ["qDaruma", 0],
+      art: ["qFoe6", 3],
       w: 38,
       h: 76,
       hp: 3,
@@ -1081,6 +1137,83 @@
         o.x -= 235 * dt;
         o.rot = -o.t * 6;
         if (Math.random() < dt * 22) K.puff(o.x + 34, ground(o.x + 34), 1, 120);
+      },
+    },
+    // 江戸：雪玉を投げてくる忍者
+    ninja: {
+      art: ["qFoe6", 0],
+      w: 30,
+      h: 80,
+      hp: 2,
+      pt: 400,
+      c: "#24306a",
+      move(o, dt) {
+        o.cd = (o.cd ?? 0.5) - dt;
+        o.rot = Math.sin(o.t * 5) * 0.03 - Math.max(0, 0.25 - Math.abs(o.cd - 1.3)) * 0.5;
+        if (o.cd < 0 && o.x - K.r.x > 260) {
+          o.cd = 1.5;
+          lob(o.x - 34, foot(o) - 52, 0.9, 13);
+        }
+      },
+    },
+    // かさおばけ：高くはねる
+    kasa: {
+      art: ["qFoe6", 1],
+      w: 28,
+      h: 92,
+      hp: 1,
+      pt: 300,
+      c: "#d8392f",
+      move(o, dt) {
+        FOE.hop.move(o, dt);
+        o.rot = Math.sin(o.t * 5) * 0.12;
+      },
+    },
+    // ろくろ首：のんびり、ゆらゆら
+    rokuro: {
+      art: ["qFoe6", 2],
+      w: 34,
+      h: 94,
+      hp: 2,
+      pt: 350,
+      c: "#3a5fae",
+      move(o) {
+        o.rot = Math.sin(o.t * 1.8) * 0.06;
+        o.sq = Math.sin(o.t * 1.8) * 0.05;
+      },
+    },
+    // ガイコツのギターひき：リズムにのって、歩いてくる
+    bone: {
+      art: ["qFoe6", 4],
+      w: 28,
+      h: 90,
+      hp: 2,
+      pt: 350,
+      c: "#f3ead8",
+      move(o, dt) {
+        o.x -= 70 * dt;
+        o.rot = Math.sin(o.t * 7) * 0.09;
+        o.sq = Math.abs(Math.sin(o.t * 7)) * 0.05;
+        if (Math.floor(o.t * 1.4) !== o.beat) {
+          o.beat = Math.floor(o.t * 1.4);
+          K.pop("♪", o.x + 10, foot(o) - 108);
+        }
+      },
+    },
+    // かぼちゃオバケ：ランタンの明かり
+    pumpkin: {
+      art: ["qFoe6", 5],
+      fly: 1,
+      w: 34,
+      h: 84,
+      hp: 2,
+      pt: 350,
+      c: "#f0952a",
+      glow: "255,214,90",
+      move(o, dt) {
+        o.h0 = o.base + Math.sin(o.t * 2.1) * 48;
+        o.x -= 45 * dt;
+        o.rot = Math.sin(o.t * 2.1 + 1) * 0.1;
       },
     },
     // AIの街
@@ -1263,7 +1396,7 @@
       h: 190,
       hp: 3,
       c: "#9bb08d",
-      set: ["roll", "lob", "roll2", "wave"],
+      set: ["lob", "roll", "wave", "roll"],
       more: "lob", // 1回当てると、ふえる攻撃
       tip: L(
         "とまらないで。全部とびこえたら、\n勝手にころぶから。",
@@ -1497,6 +1630,7 @@
     K.pop(W.weak, b.x, b.y - b.d.h - 24, 1);
     K.r.inv = Math.max(K.r.inv, 1.2);
     if (b.hp <= 0) return (down(), true);
+    if (K.r.hp === 1) gifts.push({ k: "heart", x: K.r.x + 480, y: ground(K.r.x) - 160, t: 0 }); // あと1つのときは、ハートを出す
     b.fly = 0.001; // ふきとんで、また前にもどってくる
     return true;
   }
@@ -2426,7 +2560,11 @@
     },
     // 赤い太鼓橋（上は平ら）
     arch(o, w) {
-      if (part("qPart4", 4, -6, -4, w + 12)) return;
+      const im = IMG.qBridge;
+      if (im) {
+        const h = ((w + 12) * im.height) / im.width;
+        return void g.drawImage(im, -6, -h * 0.47, w + 12, h);
+      }
       g.lineJoin = g.lineCap = "round";
       for (const [q, c] of [
         [17, INK],
@@ -2498,6 +2636,23 @@
       g.stroke();
     },
   };
+  // 道ばたの物（墓場・店）
+  function roadside(o) {
+    const y = ground(o.x);
+    if (o.t === "grave") {
+      K.glow(o.x + 24, y - 78, 90, "255,214,110", 0.45);
+      return part("qPart4", 5, o.x - 64, y - 126, 128);
+    }
+    // 8つ森レンタル。看板の文字は、ここで書く
+    const w = 380;
+    const h = (w * 289) / 299;
+    K.glow(o.x, y - 110, 260, "255,206,120", 0.5);
+    if (!part("qPart4", 2, o.x - w / 2, y - h + 10, w)) return;
+    g.fillStyle = "#fff7dc";
+    g.font = '900 25px "Zen Kaku Gothic New", sans-serif';
+    g.textAlign = "center";
+    g.fillText("8つ森レンタル", o.x - w * 0.002, y - h * 0.385);
+  }
   function thing(o) {
     if (o.t === "kokeshi") {
       const y = o.y + Math.sin(K.clock * 2.6) * 6;
@@ -2598,7 +2753,18 @@
       K.glow(o.x, y, 210, time ? "255,214,110" : "150,120,255", 0.75);
       g.save();
       g.translate(o.x, y);
-      if (!part("qPart4", time ? 1 : 3, -110, -140, 220)) {
+      if (time && IMG.qPart4) {
+        // 時計の門の中は、光のまく
+        const l = g.createRadialGradient(0, 20, 8, 0, 20, 92);
+        l.addColorStop(0, "#ffffff");
+        l.addColorStop(0.55, "rgba(150,232,255,.85)");
+        l.addColorStop(1, "rgba(90,110,255,.55)");
+        g.fillStyle = l;
+        g.beginPath();
+        g.ellipse(0, 24, 72, 88, 0, 0, 7);
+        g.fill();
+      }
+      if (!(time ? part("qPart4", 1, -125, -124, 250) : part("qPart4", 3, -78, -128, 156))) {
         const l = g.createRadialGradient(0, 0, 10, 0, 0, 130);
         l.addColorStop(0, "#ffffff");
         l.addColorStop(0.6, time ? "#bff3ff" : "#b7a4ff");
@@ -3109,7 +3275,7 @@
   const quest = {
     charge,
     thing,
-    sign: (o) => part("qPart2", 5, o.x - 44, ground(o.x) - 106, 88),
+    sign: (o) => (o.t === "sign" ? part("qPart2", 5, o.x - 44, ground(o.x) - 106, 88) : roadside(o)),
     // 急降下の着地：まわりの敵をやっつける
     quake() {
       let n = 0;
@@ -3209,7 +3375,7 @@
         n.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
       };
       hole(r.x + 90, r.y - 50, 300);
-      for (const o of foes) if (o.kind === "lamp") hole(o.x, foot(o) - 40, 170);
+      for (const o of foes) if (o.kind === "lamp" || o.kind === "pumpkin") hole(o.x, foot(o) - 40, 170);
       for (const o of shots) hole(o.x, o.y, o.hot ? 170 : 80, 0.8);
       for (const o of K.near) if (o.t === "token" && !o.gone) hole(o.x, o.y, 70, 0.7);
       g.drawImage(night, 0, 0, VW, VH);
@@ -3320,6 +3486,8 @@
       C.deco = C.deco.filter((o) => !/^house/.test(o.t) || (sc(o.x).house && o.x > C.goal));
       const last = S.boss ? arena + 400 : C.goal;
       for (let x = 1500, i = 0; x < last; x += 620 + ((i * 137) % 260), i++) if (sc(x).house) C.deco.push({ t: "house" + ((i % 3) + 1), x, s: 0.86 });
+      for (let x = 1700, i = 0; x < last; x += 700 + ((i * 211) % 420), i++) if (sc(x).grave && K.isHole(x) === false) C.deco.push({ t: "grave", x, s: 1 });
+      if (!S.boss) C.deco = C.deco.filter((o) => o.t !== "house1" || o.x < C.goal).concat({ t: "shop", x: C.goal + 560, s: 1 });
       C.deco.sort((a, b) => a.x - b.x);
       C.deco = C.deco.filter((o) => !K.isHole(o.x) && !K.isHole(o.x - 50) && !K.isHole(o.x + 50));
       C.deco = C.deco.map((o) => (/^pine/.test(o.t) && sc(o.x).plant ? { ...o, t: sc(o.x).plant } : o));
@@ -3703,16 +3871,40 @@
     },
     far() {
       const c = SC();
-      const im = c.bg === "hall" ? hall() : c.bg && IMG[c.bg];
+      const im = IMG[c.bg] || (c.bg === "qHall" && hall());
       if (!im) return false;
       const { VW, VH, HY } = K.size;
-      const k = Math.max((HY * 1.03) / (im.height * c.ridge), (VW * 1.14) / im.width);
+      // tile＝左右をうらがえしながら並べて、絵を上のほうまで見せる
+      const k = c.tile ? (HY * 1.32) / (im.height * c.ridge) : Math.max((HY * 1.03) / (im.height * c.ridge), (VW * (c.near ? 1.04 : 1.14)) / im.width);
       const pan = clamp((K.r.x - from(cur)) / (until(cur) - from(cur) || 1), 0, 1);
       g.fillStyle = "#0b1836";
       g.fillRect(0, 0, VW, VH);
-      g.drawImage(im, -(im.width * k - VW) * pan, HY - im.height * k * c.ridge, im.width * k, im.height * k);
+      g.save();
+      if (c.flip) {
+        // 同じ絵を、左右反対で使う
+        g.translate(VW, 0);
+        g.scale(-1, 1);
+      }
+      const top = HY - im.height * k * c.ridge;
+      const w = im.width * k;
+      if (c.tile) {
+        const off = pan * VW * 0.6;
+        for (let i = 0; i * w - off < VW; i++) {
+          if ((i + 1) * w - off < 0) continue;
+          g.save();
+          g.translate(i * w - off + (i % 2 ? w : 0), 0);
+          if (i % 2) g.scale(-1, 1);
+          g.drawImage(im, 0, top, w + 0.6, im.height * k);
+          g.restore();
+        }
+      } else g.drawImage(im, -(w - VW) * (c.flip ? 1 - pan : pan), top, w, im.height * k);
+      g.restore();
       const low = HY + im.height * k * (1 - c.ridge); // 絵の下が足りない所は、いちばん下の色をのばす
       if (low < VH) g.drawImage(im, 0, im.height - 3, im.width, 2, 0, low - 1, VW, VH - low + 1);
+      if (c.tint) {
+        g.fillStyle = c.tint;
+        g.fillRect(0, 0, VW, VH);
+      }
       if (c.warm) {
         // 夕方の色
         const f = g.createLinearGradient(0, 0, 0, HY);
@@ -4207,6 +4399,16 @@
     "Foe5",
     "Part1",
     "Part2",
+    "Part3",
+    "Part4",
+    "Foe6",
+    "Bridge",
+    "Hall",
+    "Home",
+    "Worm",
+    "Edo",
+    "Town",
+    "Ghost",
     "King",
     "Yuki",
     "Count",
@@ -4264,6 +4466,30 @@
       [233, 88, 126, 223],
       [365, 88, 127, 180],
     ],
+    qFoe6: [
+      [0, 0, 276, 254],
+      [282, 0, 227, 289],
+      [515, 0, 285, 299],
+      [0, 305, 249, 256],
+      [255, 305, 231, 291],
+      [492, 305, 289, 276],
+    ],
+    qPart3: [
+      [0, 0, 87, 144],
+      [93, 0, 143, 118],
+      [242, 0, 135, 134],
+      [0, 150, 120, 141],
+      [126, 150, 135, 121],
+      [267, 150, 131, 131],
+    ],
+    qPart4: [
+      [0, 0, 171, 265],
+      [177, 0, 279, 276],
+      [462, 0, 299, 289],
+      [0, 295, 177, 290],
+      [183, 295, 324, 138],
+      [513, 295, 256, 279],
+    ],
     qPart2: [
       [0, 0, 158, 231],
       [164, 0, 228, 227],
@@ -4285,7 +4511,7 @@
   const loadArt = () => {
     const boss = S.boss && [BOSS[S.boss].art].flat()[0];
     return Promise.all(
-      ["qThrow", "qPart1", "qPart2", ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]), ...S.scenes.map((c) => c.bg), boss]
+      ["qThrow", "qPart1", "qPart2", "qPart3", "qPart4", ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]), ...S.scenes.map((c) => c.bg), boss]
         .filter((k, i, a) => k && ART[k] && !IMG[k] && a.indexOf(k) === i)
         .map(
           (k) =>

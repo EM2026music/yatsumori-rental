@@ -70,6 +70,12 @@
     こぐま: ["Bear Cub", "小熊"],
     夜空: ["Night Sky", "夜空"],
     炎: ["Fire", "火焰"],
+    金: ["Gold", "金色"],
+    にじ: ["Rainbow", "彩虹"],
+    冬の私服: ["Winter Casual", "冬日便服"],
+    星の点が2倍: ["Double points for stars", "星星分數2倍"],
+    "空中で、もう1回跳べる": ["One more jump in midair", "空中可以再跳一次"],
+    全ステージクリアのごほうび: ["For clearing every stage", "全關卡通關獎勵"],
     "フィーバーが長い。冒険では火の玉": ["Longer FEVER, fireballs in Adventure", "FEVER更久，冒險中丟火球"],
     やつもりんの定番: ["Her usual look", "Yatsumorin 的招牌"],
     レールと丸太の点が2倍: ["Double points on rails and logs", "滑桿和圓木分數2倍"],
@@ -264,6 +270,9 @@
     { id: "bear", name: "こぐま", note: "ハートが1つ多い", need: 5, stage: 2 },
     { id: "star", name: "夜空", note: "星が集まりやすい", need: 10, stage: 3 },
     { id: "fire", name: "炎", note: "フィーバーが長い。冒険では火の玉", need: 15, stage: 5 },
+    { id: "gold", name: "金", note: "星の点が2倍", need: 99, stage: 6 },
+    { id: "rainbow", name: "にじ", note: "空中で、もう1回跳べる", need: 99, stage: 7 },
+    { id: "plain", name: "冬の私服", note: "全ステージクリアのごほうび", need: 99, stage: 8 },
   ];
   let wear = "";
   const maxFever = () => CONF.fever + (wear === "fire" ? 4 : 0);
@@ -898,8 +907,15 @@
     if (r.fly) return void (r.vy > -120 && snd.play("lift"));
     if (r.on || r.coy > 0) jump();
     else if (r.lipT > 0) bigAir();
-    else if (r.jumps < 2) jump2();
-    else if (r.land > 0.17 && !r.spin && !r.dive) dive();
+    else if (r.jumps < 2) {
+      r.third = 0;
+      jump2();
+    } else if (wear === "rainbow" && !r.third && !r.dive) {
+      // にじのウェア：3段ジャンプ
+      r.third = 1;
+      jump2();
+      for (let i = 0; i < 6; i++) burst(r.x - 24 + i * 9, r.y - 10, ["#ff5a5a", "#ffa63d", "#ffe14a", "#6fdc6a", "#5ab4ff", "#a07bff"][i], 3);
+    } else if (r.land > 0.17 && !r.spin && !r.dive) dive();
     else r.buf = 0.14;
     tipDone(1);
   }
@@ -1612,7 +1628,7 @@
             st.starRow++;
             st.starT = 1.1;
             if (r.combo > 1) r.comboT = Math.min(5, r.comboT + 0.3);
-            gain(POINT.star, null);
+            gain(POINT.star * (wear === "gold" ? 2 : 1), null);
             burst(o.x, o.y, "#ffe27a", 6);
             snd.play("star", st.starRow);
           } else {
@@ -2139,8 +2155,8 @@
 
     // うしろの飾り
     for (const o of C.deco) {
-      if (o.t === "sign") {
-        quest?.sign(o);
+      if (o.t === "sign" || o.t === "grave" || o.t === "shop") {
+        if (Math.abs(o.x - r.x) < 1700) quest?.sign(o);
         continue;
       }
       if (o.x < x0 - 260) continue;
