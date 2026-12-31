@@ -128,7 +128,7 @@
       boss: "king",
       art: ["qFoe1", "qFoe5", "gLime", "gTeal", "gCabin"],
       scenes: [
-        { name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0, house: 1 },
+        { name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0, bg: "qAlpine", ridge: 0.535, bare: 1 },
         { name: L("ロープウェイ", "The Ropeway", "纜車"), tod: 1 },
         { name: L("夜のてっぺん", "Summit at Night", "夜晚的山頂"), tod: 2, say: L("……星、近い。", "…The stars feel close.", "……星星好近。") },
       ],
@@ -148,7 +148,8 @@
       after: L("かけら、ひとつめ。\n……まあまあ、やるじゃん。", "That's one piece.\n…Not bad, I guess.", "第一片碎片。\n……還算不錯嘛。"),
       // 店の前の坂 → がけ → 雪崩から逃げる → 谷底 → ロープウェイで山のてっぺんへ → 一気にすべりおりる
       layout({ P, Q, foe, scene }) {
-        P.flow(6);
+        P.flow(4);
+        P.rest(0.82);
         P.rock();
         foe("zombie");
         P.rest(1.5);
@@ -199,7 +200,7 @@
       fast: 0.97,
       boss: "yuki",
       scenes: [
-        { name: L("夜の森の入り口", "Edge of the Night Forest", "夜晚森林的入口"), tod: 2 },
+        { name: L("灯りの森", "Forest of Lights", "燈火之森"), tod: 2, bg: "qFirefly", ridge: 0.59, bare: 1 },
         { name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), via: "woods", tod: 2, bg: "qForest", ridge: 0.48, trick: "dark" },
         {
           name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"),
@@ -375,7 +376,7 @@
           grave: 1,
           say: L("……だれか、いる。", "…Somebody's here.", "……有人在。"),
         },
-        { name: L("街はずれ", "Edge of Town", "城鎮外圍"), tod: 2, storm: 0.15 },
+        { name: L("街はずれ", "Edge of Town", "城鎮外圍"), tod: 2, storm: 0.15, bg: "qGhost", ridge: 0.602, bare: 1, flip: true, tint: "rgba(34,9,72,.25)" },
       ],
       talk: [
         L("つぎは、オバケの街。\n……きみ、先に歩いて。", "Next is a ghost town.\n…You go first.", "接下來是鬼怪之街。\n……你先走。"),
@@ -392,7 +393,7 @@
       after: L("……最後のほう、\nわたし、目つぶってたかも。", "…I might have had my eyes closed\nfor the last part.", "……最後那段，\n我可能一直閉著眼睛。"),
       // 墓場の丘 → 街の門 → 屋根の上と、大通りの二段 → ゾンビの大群から、屋根を下へ下へ逃げる → 街はずれのがけ
       layout({ P, Q, foe, scene }) {
-        P.flow(6);
+        P.rest(1.4);
         Q.hills(3, 0.32, [
           ["zombie", 1.5],
           ["hop", 2.8],
@@ -461,8 +462,8 @@
           name: L("AIの街", "City of the Lonely AI", "AI之城"),
           via: "tunnel",
           tod: 2,
-          bg: "qCity",
-          ridge: 0.655,
+          bg: "qCircuit",
+          ridge: 0.6,
           bare: 1,
           say: L("……あれ。だれも、いない。", "…Huh. There's nobody here.", "……咦。沒有人。"),
         },
@@ -490,7 +491,7 @@
       ),
       // 夕方のビルの屋上 → ビルから大ジャンプ → 走る電車の屋根 → だれもいない街 → 光の階段で、いちばん上のサーバーへ
       layout({ P, Q, foe, scene }) {
-        P.flow(6);
+        P.rail(690, true);
         foe("tv");
         P.rest(1.5);
         Q.hop("roof", [
@@ -743,8 +744,8 @@
         {
           name: L("今の遠刈田", "Togatta, Today", "現在的遠刈田"),
           tod: 1,
-          bg: "qHome",
-          ridge: 0.647,
+          bg: "qFestival",
+          ridge: 0.62,
           near: 1,
           bare: 1,
           portal: "time",
@@ -762,7 +763,7 @@
       ),
       // 月の大ジャンプ台を、だんだん高く → 月から飛び出して、地球へ → 雲の上 → タイムマシーン → 今の遠刈田 → 店
       layout({ P, Q, foe, scene }) {
-        P.flow(4);
+        P.rest(0.65);
         Q.mega(860);
         foe("ufo", 190);
         P.rest(1.3);
@@ -821,6 +822,7 @@
     [5, 0.72, 1],
   ];
   STAGES.forEach((s, i) => ((s.no = i), ([s.lv, s.more, s.pace] = LEVEL[i])));
+
   /* ── 前のステージ ──
      8ステージの旅に組みかえる前の、8つのコース（1〜5と、もっと先の3つ）。地図の2ページ目で遊べる。番号は 100 から */
   const CLASSIC = [
@@ -2037,6 +2039,7 @@
   /* ============================================================
      遊んでいるときの中身
      ============================================================ */
+  const tripBook = makeAdventure(K, STAGES, BOSS, q8, W);
   let S = null; // いまのステージ
   let foes = [];
   let shots = []; // やつもりんの雪玉
@@ -2173,6 +2176,17 @@
     if (!b || b.hp <= 0 || b.safe > 0) return false;
     b.hp--;
     b.flash = 1;
+    if (!S.classic) {
+      b.n = 0;
+      if (!calm)
+        $("qBoss").animate(
+          [
+            { scale: "1.08", filter: "brightness(2)" },
+            { scale: "1", filter: "none" },
+          ],
+          { duration: 320 },
+        );
+    }
     b.safe = 2.6;
     b.used = 1;
     b.win = 1;
@@ -2206,6 +2220,7 @@
     b.heat = 0;
     b.rest = 6;
     b.daze = 1.3;
+    if (!S.classic) charge(2);
     b.todo = [];
     b.cd = Math.max(b.cd, 1.7);
     K.pop(W.daze, b.x, b.y - b.d.h - 24, 1);
@@ -2232,6 +2247,7 @@
       gun.ammo -= big ? 2 : 1;
     }
     const r = K.r;
+    tripBook.jet();
     memory.dash.tossed = 1;
     gun.cd = 0.24;
     gun.pose = 0.24;
@@ -2505,9 +2521,14 @@
     e.classList.add("go");
     K.snd.play("fever");
     K.buzz(120);
-    setTimeout(() => (e.hidden = true), 1300);
+    const cast = gun;
     setTimeout(() => {
-      if (K.mode !== "run" || K.quest !== quest) return;
+      if (gun === cast) e.hidden = true;
+    }, 1300);
+    setTimeout(function resolveCast() {
+      if (K.quest !== quest || gun !== cast) return;
+      if (K.mode === "paused") return setTimeout(resolveCast, 100);
+      if (K.mode !== "run") return;
       K.ts = 0.6;
       K.flash("#ffffff", 0.8);
       K.cam.shake = 22;
@@ -2557,7 +2578,7 @@
     const kind = SC().trick;
     const u = (r.x - from(cur)) / (until(cur) - from(cur));
     const on = playing && !boss && !won;
-    const want = kind === "dark" && on && ((u > 0.18 && u < 0.52) || (u > 0.66 && u < 0.9)) ? 1 : 0;
+    const want = !tripBook.lit && kind === "dark" && on && ((u > 0.18 && u < 0.52) || (u > 0.66 && u < 0.9)) ? 1 : 0;
     dark = clamp(dark + (want ? dt : -dt) * 1.1, 0, 1);
     const go = on && u > 0.12 && u < 0.93 && (kind === "drip" || kind === "bolt");
     if ((want || go) && !told) {
@@ -4013,7 +4034,7 @@
       return true;
     }
     if (o.t === "bar") {
-      const laser = SC().bg === "qCity";
+      const laser = ["qCity", "qCircuit"].includes(SC().bg);
       const a = K.clock * o.w + o.ph;
       const y0 = ground(o.x);
       g.lineCap = "round";
@@ -5624,12 +5645,13 @@
       if (r.on !== "g") return false;
       const o = K.near.find((q) => ((q.t === "spring" && q.ramp) || q.t === "leap") && !q.used && q.x > r.x && q.x - r.x < V() * 0.62);
       if (!o) return false;
-      if (o.hit) return true;
-      const d = (o.x - r.x) / V();
-      o.hit = d < 0.13 ? 3 : d < 0.27 ? 2 : 1;
+      if (o.hit > 1) return true;
+      const d = (o.x - r.x - (o.ramp ? 44 : 16)) / V();
+      o.hit = d < 0.14 ? 3 : d < 0.3 ? 2 : 1;
       K.snd.play(o.hit === 3 ? "pita" : o.hit === 2 ? "star" : "guard", 3);
       K.pop([W.early, W.good, W.great][o.hit - 1], r.x + 10, r.y - 120, o.hit > 1);
       if (o.hit > 1) K.burst(r.x + 20, r.y - 20, o.hit === 3 ? "#e6ff7c" : "#8ff3ff", 18);
+      tripBook.ramp(o);
       if (o.hit === 3) K.gain(500, null);
       return true;
     },
@@ -5669,6 +5691,7 @@
       };
       hole(r.x + 90, r.y - 50, 300);
       for (const o of foes) if (o.kind === "lamp" || o.kind === "pumpkin") hole(o.x, foot(o) - 40, 170);
+      for (const o of tripBook.targets) if (!o.used) hole(o.x, o.y, 115, 0.85);
       for (const o of shots) hole(o.x, o.y, o.hot ? 170 : 80, 0.8);
       for (const o of K.near) if (o.t === "token" && !o.gone) hole(o.x, o.y, 70, 0.7);
       g.drawImage(night, 0, 0, VW, VH);
@@ -5792,7 +5815,12 @@
       );
       if (x) K.st.zone = cur;
       CONF.gravity = G(cur);
+      tripBook.setup(S, arena, fromBoss === "flag");
       hudOn(true);
+    },
+    surface: tripBook.surface,
+    onJump() {
+      tripBook.jump();
     },
     step(dt) {
       const { r, C } = K;
@@ -6112,7 +6140,7 @@
         if (Math.abs(o.x - r.x) < 50 && Math.abs(o.y - r.y + 44) < 90) {
           o.dead = 1;
           if (o.k === "heart") {
-            r.hp++;
+            r.hp = Math.min(r.hp + 1, K.maxHp());
             K.hearts();
             K.call(W.heart, "", "gold");
           } else {
@@ -6125,6 +6153,7 @@
         }
         if (o.x < r.x - W0 * 0.4) o.dead = 1;
       }
+      if (playing) tripBook.tick(dt, shots, foes, kill, boss, won);
       if (boss) bossStep(dt);
       else if (S.boss && playing && !won && r.x > arena + 200) meet();
       foes = foes.filter((o) => !o.dead);
@@ -6138,6 +6167,7 @@
       }
     },
     draw() {
+      tripBook.draw();
       for (const o of gifts) orb(o);
       palDraw();
       aura();
@@ -6167,6 +6197,7 @@
       if (A) quest.scenery(a, B ? 1 : 1 - t);
       if (B && t > 0 && b !== a) quest.scenery(b, t);
       g.globalAlpha = 1;
+      tripBook.weather();
     },
     // 昼・夕方・夜の色と、木の多さ。くぐる物の中では、すこしずつ変える
     get tod() {
@@ -6242,6 +6273,7 @@
       }
     },
     hud() {
+      tripBook.hud(boss, trip, won);
       const set = (k, v, f) => {
         if (shown[k] !== v) f((shown[k] = v));
       };
@@ -6292,6 +6324,7 @@
     },
     end(goal) {
       K.st.goal = goal;
+      $("sdSay").hidden = $("sdCall").hidden = $("sdZone").hidden = true;
       hudOn(false);
       const t = K.st.time;
       const d = q8();
@@ -6305,6 +6338,7 @@
         wear = K.WEAR.find((w) => w.stage > before && w.stage <= d.clear && w.need > (memory.dash.done || 0));
         persist();
       }
+      const resultBanner = tripBook.finish(goal);
       const prize = goal && !S.classic ? window.newGift?.("quest" + (no + 1)) : null;
       window.giftDot?.();
       const last = !S.classic && no + 1 >= STAGES.length;
@@ -6314,7 +6348,7 @@
       ui.hidden = false;
       ui.className = "q-end" + (goal ? "" : " lose");
       ui.innerHTML =
-        `<div class="q-card ${goal ? "win" : ""}"><h2>${goal ? W.clear : W.lose}</h2>` +
+        `<div class="q-card ${goal ? "win" : ""}">${resultBanner}<h2>${goal ? W.clear : W.lose}</h2>` +
         (goal
           ? `<p class="q-say">${S.after.replace(/\n/g, "<br>")}</p><ul class="q-star">${[
               [1, W.clear],
@@ -6339,10 +6373,14 @@
           : `<button class="big lime" data-q="${here ? "here" : "again"}">${here ? (boss ? W.boss : W.here) : W.again}</button>` +
             (here ? `<button class="choice" data-q="again">${W.first}</button>` : "")) +
         (goal && last ? "" : `<button class="choice" data-q="map">${W.map}</button>`) +
+        (goal && !S.classic ? `<button class="choice" data-q="again">${W.again}</button>` : "") +
         `</div></div>`;
       fromBoss = false;
     },
     leave() {
+      job = null;
+      dlg = null;
+      tripBook.clear();
       ui.style.backgroundImage = "";
       hudOn(false);
       CONF.gravity = 1500;
@@ -6555,6 +6593,7 @@
     foes = [];
     bad = [];
     $("qBossName").textContent = d.name;
+    $("sdZone").hidden = $("sdSay").hidden = true;
     K.call(W.warn, "", "warn");
     K.snd.play("warn");
     K.buzz(120);
@@ -6624,6 +6663,7 @@
       b.todo = [];
       b.hop = 0;
       if (!shown.cue || b.lost) K.call(b.d.cue, "", "gold");
+      if (!S.classic && !shown.cue) K.ts = 0.52;
       if (!shown.cue) setTimeout(() => K.mode === "run" && boss === b && K.say(b.d.tip), 500);
       shown.cue = 1;
     } else if (!c) {
@@ -6633,6 +6673,11 @@
         Object.assign(b, { at: null, mark: null, cable: null, sink: 0, stun: 0, glow: 0, inT: back ? 0 : 0.55, cd: 1 });
         if (!b.win) {
           b.lost = 1;
+          // Failed openings still build an alternate way to break the guard.
+          if (!S.classic) {
+            charge(2);
+            reload(3);
+          }
           K.say(b.d.tip);
         }
       }
@@ -6658,7 +6703,15 @@
     // 技をきめる場面の少し前からは、攻撃しない
     const soon = cues.some((q) => q.x > r.x && q.x - r.x < V() * 1.5);
     if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon) {
-      const set = b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set;
+      const set = S.classic
+        ? b.hp < b.d.hp
+          ? [...b.d.set, b.d.more]
+          : b.d.set
+        : b.hp === 1
+          ? [b.d.more, ...b.d.set.slice().reverse()]
+          : b.hp === 2
+            ? [...b.d.set.slice(1), b.d.set[0]]
+            : b.d.set;
       b.cd = ATTACK[set[b.n++ % set.length]](b) * [1, 0.8, 0.9, 1][b.hp] * (S.pace || 1); // 弱ってくると、少し早くなる
     }
     const tall = b.swoop > 0.6 ? 104 : b.d.h; // つっこんでくる間は、横になって飛ぶ
@@ -6686,8 +6739,11 @@
     K.snd.play("boom");
     K.snd.play("fever");
     K.r.inv = 9;
-    setTimeout(() => {
-      if (K.mode !== "run" || K.quest !== quest) return;
+    const defeated = boss;
+    setTimeout(function finishFight() {
+      if (K.quest !== quest || boss !== defeated) return;
+      if (K.mode === "paused") return setTimeout(finishFight, 100);
+      if (K.mode !== "run") return;
       snap("fade");
       shift(K.C.goal - 1500 - K.r.x);
       boss = null;
@@ -6722,6 +6778,10 @@
     "Part3",
     "Part4",
     "Foe6",
+    "Alpine",
+    "Firefly",
+    "Circuit",
+    "Festival",
     "Bridge",
     "Hall",
     "Home",
@@ -7595,7 +7655,7 @@
      ============================================================ */
   $("runOverlay").insertAdjacentHTML(
     "beforebegin",
-    `<div id="qHud" hidden><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><button id="qSp" hidden>${icon("spark")}<b>${W.sp}</b></button><div id="qAmmo" aria-hidden="true">${"<i></i>".repeat(8)}</div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
+    `<div id="qHud" hidden><div id="trailTask" hidden></div><div id="trailHint" hidden></div><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><button id="qSp" hidden>${icon("spark")}<b>${W.sp}</b></button><div id="qAmmo" aria-hidden="true">${"<i></i>".repeat(8)}</div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
   );
   $("sdCut").insertAdjacentHTML("afterend", `<div id="qCut" aria-hidden="true" hidden><div class="line"></div><img alt=""><b>${W.spName}</b></div>`);
   $("qSp").addEventListener("pointerdown", (e) => {
@@ -7605,7 +7665,10 @@
   });
   $("qSp").addEventListener("click", (e) => (e.stopPropagation(), special()));
   const hudOn = (on) => {
-    if (on) $("qCut").querySelector("img").src = BASE + "quest/cutin.webp";
+    if (on) {
+      $("qCut").querySelector("img").src = BASE + "quest/cutin.webp";
+      $("qCut").querySelector("b").textContent = T(K.WEAR.find((w) => w.id === K.wear)?.sp || W.spName);
+    }
     $("qCut").hidden = true;
     $("qSp").hidden = true;
     $("qHud").hidden = !on;
@@ -7637,12 +7700,22 @@
         ];
   let page; // 地図のページ（0 旅の8ステージ・1 前のステージ）
   function map() {
+    job = null;
+    dlg = null;
+    tripBook.clear();
+    ui.style.backgroundImage = "";
+    K.snd.hush();
+    $("sdSay").hidden = $("sdCall").hidden = $("sdZone").hidden = true;
     K.rest();
     CONF.gravity = 1500;
     hudOn(false);
     const { clear, best, star, seen } = q8();
     const pos = POS();
     if (page === undefined) page = 0;
+    if (!page) {
+      ui.hidden = false;
+      return tripBook.map();
+    }
     const list = page ? CLASSIC : STAGES;
     const at = page ? clamp((S?.no ?? 100) - 100, 0, 7) : clamp(clear, 0, STAGES.length - 1);
     ui.hidden = false;
@@ -7685,19 +7758,10 @@
 
   /* 会話：[だれ, 文] を順に出す。スキップで、全部とばす */
   let dlg = null;
-  // ボスの絵を、1枚の画像にする
-  const faces = {};
+  // ボスの絵を、そのまま出す（ファイルを直接開いても動くように）
   function face(key) {
-    if (faces[key]) return faces[key];
-    const [k, cell] = [BOSS[key].art].flat();
-    const im = IMG[k];
-    if (!im) return "";
-    const [x, y, w, h] = CUT[k]?.[cell] || [0, 0, im.width, im.height];
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    c.getContext("2d").drawImage(im, x, y, w, h, 0, 0, w, h);
-    return (faces[key] = c.toDataURL());
+    const [k] = [BOSS[key].art].flat();
+    return BASE + ART[k] + ".webp";
   }
   function line() {
     const [who, text, pic] = dlg.list[dlg.i];
@@ -7707,14 +7771,18 @@
     ui.style.backgroundImage = dlg.bg ? `url(${dlg.bg})` : "";
     const src = b ? face(S.boss) : pic || (S.boss === "moon" && dlg.cls === " mid" ? BASE + "story/stand_space.webp" : art("stand"));
     ui.innerHTML =
-      (src ? `<img class="${b ? "foe" : pic ? "bust" : ""}" src="${src}" alt="">` : "") +
+      (b && S.boss === "patch"
+        ? `<div class="patchFace" style="background-image:url('${src}')"></div>`
+        : src
+          ? `<img class="${b ? "foe" : pic ? "bust" : ""}" src="${src}" alt="">`
+          : "") +
       `<div class="q-box"><button class="q-skip" data-q="skip">${W.skip}</button><button class="q-line" data-q="line"><b>${b ? BOSS[S.boss].name : T("やつもりん")}</b><span>${text.replace(/\n/g, "<br>")}</span><i></i></button></div>`;
   }
   function speak(list, done, more = {}) {
     dlg = { list, done, i: 0, ...more };
     line();
   }
-  const nextLine = () => (++dlg.i < dlg.list.length ? line() : endTalk());
+  const nextLine = () => dlg && (++dlg.i < dlg.list.length ? line() : endTalk());
   function endTalk() {
     const d = dlg;
     dlg = null;
@@ -7725,6 +7793,7 @@
   // ステージをえらぶ。前のコースの絵は、ここで止める
   function pick(n) {
     if (K.mode !== "title") K.mode = "off";
+    hudOn(false);
     S = stageOf(n);
   }
   function talk(n) {
@@ -7736,6 +7805,7 @@
         persist();
         play(n);
       },
+      { bg: S.classic ? "" : tripBook.picture(n) },
     );
   }
   // ボスの前：動きを止めて話す
@@ -7751,7 +7821,7 @@
         ui.hidden = true;
         if (boss === at && K.mode === "paused") K.mode = "run";
       },
-      { cls: " mid" },
+      { cls: " mid", bg: S.classic ? "" : tripBook.picture(S.no) },
     );
   }
   // ぜんぶ終わったあとの、お店の場面
@@ -7828,6 +7898,7 @@
       });
       boss.y = ground(boss.x);
       boss.off = 1;
+      shown = {};
       hudOn(true);
       return K.rewind(from, x, () => boss && (boss.off = 0));
     }
@@ -7860,6 +7931,7 @@
   let job = null; // いちばん新しい「読みこみ」。あとから別のステージを選んだら、前のは捨てる
   function play(n, boss0 = false) {
     pick(n);
+    ui.hidden = false;
     quick = false;
     fromBoss = boss0;
     flag = -1;
@@ -7881,8 +7953,17 @@
   addEventListener(
     "keydown",
     (e) => {
-      if (view !== "dash" || ui.hidden || !ui.className.startsWith("q-")) return;
-      if (dlg && (e.code === "Space" || e.code === "Enter")) {
+      if (view !== "dash" || modal.open || ui.hidden || !ui.className.startsWith("q-")) return;
+      if (ui.classList.contains("q-atlas") && ["ArrowLeft", "ArrowRight"].includes(e.code)) {
+        const from = +ui.querySelector("[data-q=select][aria-pressed=true]").dataset.n;
+        const n = (from + (e.code === "ArrowLeft" ? 7 : 1)) % 8;
+        tripBook.select(n);
+        ui.querySelector(".depart").focus({ preventScroll: true });
+        e.preventDefault();
+      } else if (ui.classList.contains("q-atlas") && e.code === "Enter" && !e.target.closest("button") && !e.repeat) {
+        e.preventDefault();
+        ui.querySelector(".depart").click();
+      } else if (dlg && (e.code === "Space" || e.code === "Enter")) {
         e.preventDefault();
         if (!e.repeat) nextLine();
       } else if (dlg && e.key === "Escape") endTalk();
@@ -7895,6 +7976,21 @@
     if (!b) return;
     const n = +b.dataset.n;
     const q = b.dataset.q;
+    if (q === "exit") {
+      page = S?.classic ? 1 : 0;
+      quest.leave();
+      map();
+      return;
+    }
+    if (q === "restart") {
+      const no = S.no;
+      quest.leave();
+      K.rest();
+      play(no);
+      return;
+    }
+    if (q === "letter") return tripBook.letter(n);
+    if (q === "select") return tripBook.select(n);
     if (q === "line") return nextLine();
     if (q === "skip") return endTalk();
     ui.style.backgroundImage = "";

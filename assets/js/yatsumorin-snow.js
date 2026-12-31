@@ -942,6 +942,7 @@
     hold = true;
     r.holdT = 0;
     if (quest?.riding || quest?.ramp()) return; // 移動のミニゲーム中と、大ジャンプ台の「光る板」
+    quest?.onJump();
     if (r.fly) return void (r.vy > -120 && snd.play("lift"));
     if (r.on || r.coy > 0) jump();
     else if (r.lipT > 0) bigAir();
@@ -2412,6 +2413,7 @@
       g.stroke();
     }
     g.globalAlpha = 1;
+    quest?.surface(line);
     // 雪のきらめき
     g.fillStyle = "#fff";
     for (let n = Math.floor(x0 / 74); n < x1 / 74; n++) {
@@ -3107,6 +3109,7 @@
   const HOW2 = matchMedia("(hover: hover) and (pointer: fine)").matches ? "右クリックを長おし、はなすと大ジャンプ" : "右下のボタンを長おし、はなすと大ジャンプ";
   let tipNow = 0;
   function tip(n) {
+    if (quest) return;
     const d = memory.dash;
     if (d["tip" + n] || tipNow === n) return;
     if (n > 3) {
@@ -3443,6 +3446,7 @@
     }
     if (mode === "paused" || mode === "off") return;
     if (mode === "title") {
+      if (ui.classList.contains("q-atlas") || ui.classList.contains("q-talk")) return;
       // スタートの前で待っている
       clock += dt;
       r.ang = Math.atan(slope(r.x));
@@ -3583,7 +3587,8 @@
     live(true);
     mode = "run";
     tipNow = 0;
-    tip(1);
+    for (const id of ["sdSay", "sdTip", "sdZone", "sdCall"]) $(id).hidden = true;
+    if (!quest) tip(1);
     snd.start();
     last = performance.now();
     cancelAnimationFrame(raf);
@@ -3596,7 +3601,8 @@
     snd.hush();
     ui.hidden = false;
     ui.className = "sd-pause";
-    ui.innerHTML = `<img class="nap" src="${art("c_nap")}" alt=""><h2>PAUSE</h2><p>${T("ちょっと、ひと休み。")}</p><button class="big lime" data-action="resume">${T("続ける")}</button><button class="sd-sound" data-soft></button><button class="sd-quit" data-action="home">${T("やめる")}</button>`;
+    if (quest) quest.up({ type: "keyup", code: "KeyX" });
+    ui.innerHTML = `<img class="nap" src="${art("c_nap")}" alt=""><h2>PAUSE</h2><p>${T("ちょっと、ひと休み。")}</p><button class="big lime" data-action="resume">${T("続ける")}</button><button class="sd-sound" data-soft></button>${quest ? `<div class="re-route"><button data-q="restart">${L("最初から", "Restart", "重玩")}</button><button data-q="exit">${L("ステージ選択", "Stages", "選關")}</button></div>` : ""}<button class="sd-quit" data-action="home">${T("やめる")}</button>`;
     softLabel();
     live(false);
   }
@@ -4082,8 +4088,10 @@
       stop = 0;
       ts = 1;
       ui.hidden = true;
-      live(true);
       mode = "back";
+      hud.classList.remove("out");
+      live(true);
+      $("sdSay").hidden = $("sdCall").hidden = $("sdZone").hidden = true;
     },
     // 地図にもどる：うしろは、スタートの前の景色にしておく
     rest() {

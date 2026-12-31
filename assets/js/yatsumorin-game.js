@@ -794,10 +794,20 @@ function help() {
   const sec = (h, p) => "<h3>" + T(h) + "</h3><p>" + T(p) + "</p>";
   popup(
     T("遊び方"),
-    sec(
-      "ストーリー",
-      "やつもりんと過ごす雪山の一日。お話は5つあって、始めるたびにランダムで変わります。画面を押すと、セリフが進みます。返事を選ぶと、その場で反応が返ってきます。やつもりんの話を覚えていると、いいことがあるかも。結末は、それぞれ3つ。途中でやめても、その場面の最初から続けられます。",
-    ) +
+    (view === "dash" && window.openQuest
+      ? sec(
+          L("冒険のコツと雪山だより", "Adventure & postcards", "冒險與雪山明信片"),
+          L(
+            "画面下の絵を選んで「出発」。左タップかスペースでジャンプ、右タップかXで雪玉。必殺技がたまったら、ボタンかCで発動！　ボス戦では画面上の合図が黄色になったら反撃のチャンス。各面の★の目標を達成してゴールすると「雪山だより」が届きます。出発の横から何度でも読めます。",
+            "Choose a picture and press Go. Jump with a left tap or Space. Throw with a right tap or X. When charged, use the special button or C. Watch for the yellow boss cue. Meet the star goal and finish the stage for a postcard. Read it again next to Go.",
+            "選擇下方圖片並出發。左側或空白鍵跳躍，右側或X丟雪球。集滿後按必殺技或C。頭目戰的黃色提示是反擊機會。達成星星目標並過關可取得明信片，從出發旁可再次閱讀。",
+          ),
+        )
+      : "") +
+      sec(
+        "ストーリー",
+        "やつもりんと過ごす雪山の一日。お話は5つあって、始めるたびにランダムで変わります。画面を押すと、セリフが進みます。返事を選ぶと、その場で反応が返ってきます。やつもりんの話を覚えていると、いいことがあるかも。結末は、それぞれ3つ。途中でやめても、その場面の最初から続けられます。",
+      ) +
       sec(
         "本音をのぞく",
         "お話の中で「本音をのぞく」が光ったら、押してみて。心の声が聞こえます。1話につき、新しい本音は3つまで。一度見た本音は、何回でも見られます。",
@@ -1970,7 +1980,7 @@ document.addEventListener("click", async (e) => {
     case "lang":
       try {
         localStorage.setItem("yatsumori:lang", k);
-        location.replace(location.pathname);
+        location.replace(location.pathname + (view === "dash" && window.openQuest ? "#adventure" : ""));
       } catch {
         location.search = "?lang=" + k;
       }

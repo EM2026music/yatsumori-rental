@@ -1,0 +1,1056 @@
+/* Snow expedition / route selector */
+.q-atlas {
+  --edge: max(5vw, env(safe-area-inset-left));
+  --dock: clamp(202px, 30dvh, 322px);
+  overflow: hidden;
+  background: #061942;
+  isolation: isolate;
+}
+.atlas-scene,
+.scenic,
+.scenic:after {
+  position: absolute;
+  inset: 0;
+}
+.scenic {
+  bottom: calc(var(--dock) * 0.22);
+  background: center 40% / cover;
+  animation: pan-in 0.68s ease-out both;
+}
+.scenic:after {
+  content: "";
+  background: linear-gradient(100deg, #031844df, #081e5066 36%, transparent 70%), linear-gradient(transparent 49%, #051c4280 72%, #061942 95%);
+}
+@keyframes pan-in {
+  from {
+    opacity: 0.6;
+    transform: scale(1.04);
+  }
+}
+.atlas-info {
+  position: absolute;
+  top: calc((100% - var(--dock) + 8vh) / 2);
+  left: calc(var(--edge) + 1vw);
+  transform: translateY(-50%);
+  width: 56%;
+  text-shadow: 0 3px 5px #00143970;
+}
+.atlas-info h2 {
+  font-size: clamp(28px, min(4.35vw, 7.9dvh), 89px);
+  font-weight: 1000;
+  line-height: 1.18;
+  letter-spacing: -0.045em;
+  margin: 0.29em 0 0.36em;
+  transform: skew(-7deg);
+  text-shadow:
+    0 0.065em #0c2358,
+    0 0.1em 0.18em #05255490;
+  -webkit-text-stroke: 0.02em;
+}
+.stage-no,
+.atlas-cta,
+.atlas-rule,
+.atlas-top,
+.atlas-base,
+.atlas-base > button,
+.stage-no span,
+.atlas-top span {
+  display: flex;
+  align-items: center;
+}
+.stage-no {
+  gap: 1.2em;
+  transform: skew(-9deg);
+  font: 900 clamp(15px, min(1.75vw, 3vh), 32px)/1 var(--num);
+}
+.stage-no strong {
+  background: var(--tone);
+  color: var(--ink);
+  letter-spacing: 0.05em;
+  padding: 0.36em 1em 0.3em 0.75em;
+  clip-path: polygon(0 0, 100% 0, 91% 100%, 0 100%);
+  text-shadow: none;
+}
+.stage-no span {
+  gap: 0.15em;
+}
+.stage-no i {
+  background: #fff5;
+  width: 0.44em;
+  height: 0.74em;
+}
+.stage-no i.lit {
+  background: var(--tone);
+}
+.stage-no small {
+  font-size: 0.73em;
+}
+.atlas-rule {
+  gap: 0.55em;
+  font-size: clamp(15px, min(1.53vw, 2.5vh), 30px);
+  max-width: 92%;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  text-wrap: pretty;
+}
+.atlas-rule svg,
+.stage-result svg {
+  color: var(--tone);
+  fill: currentColor;
+  filter: drop-shadow(0 1px 3px #143764);
+}
+.atlas-cta {
+  margin: clamp(15px, 4vh, 60px) 0 0 0.4em;
+  gap: 2em;
+}
+#runOverlay .depart {
+  background: linear-gradient(160deg, #efffa5, #cafa38 47%, #aff419);
+  transform: skew(-10deg);
+  border: 3px solid #fff;
+  box-shadow:
+    0 5px #08234b,
+    0 11px 24px #07164066;
+  border-radius: 13px;
+  min-width: clamp(195px, 21vw, 380px);
+  min-height: clamp(56px, 8.4dvh, 94px);
+  font-size: clamp(24px, 3.8dvh, 40px);
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+  overflow: hidden;
+}
+#runOverlay .depart:after {
+  content: "";
+  position: absolute;
+  width: 22%;
+  height: 110%;
+  background: linear-gradient(90deg, transparent, #ffffffb0, transparent);
+  animation: gleam 4s infinite;
+  pointer-events: none;
+}
+#runOverlay .depart:hover {
+  translate: 0 -3px;
+}
+#runOverlay .depart:active {
+  translate: 0 3px;
+}
+#runOverlay .read-again {
+  color: white;
+  font-size: 1.1rem;
+}
+.atlas-input {
+  font-size: clamp(12px, 1vw, 20px);
+  margin: 1.3em 0 0 0.45em;
+  color: #f1faff;
+  white-space: pre-wrap;
+}
+.atlas-actor {
+  position: absolute;
+  bottom: calc(var(--dock) + 2.5vh);
+  width: min(38vw, 55vh);
+  height: min(36vw, 44vh);
+  left: 74%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.atlas-figure {
+  position: absolute;
+  inset: 0;
+  background: center bottom/contain no-repeat;
+  filter: drop-shadow(0 8px 4px #0316356e);
+  animation:
+    enter-boss 0.37s cubic-bezier(0.2, 0.75, 0.5, 1.12),
+    hover-boss 4s ease-in-out infinite;
+}
+.atlas-actor.a3 .atlas-figure,
+.patchFace {
+  aspect-ratio: 291/318;
+  width: auto;
+  height: 100%;
+  left: 50%;
+  translate: -50% 0;
+  background-size: 305.5% auto;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+}
+.atlas-actor.a7 {
+  width: min(50vw, 72vh);
+  height: 48vh;
+}
+.atlas-shadow {
+  position: absolute;
+  inset: 95% 6% -3%;
+  border-radius: 50%;
+  background: #09195596;
+  filter: blur(7px);
+}
+@keyframes enter-boss {
+  from {
+    opacity: 0;
+    transform: translate(18%, 4%) rotate(7deg);
+  }
+}
+@keyframes hover-boss {
+  50% {
+    margin-top: -5px;
+    margin-bottom: 5px;
+  }
+}
+.atlas-vs {
+  display: flex;
+  gap: 0.9em;
+  align-items: center;
+  white-space: nowrap;
+  position: absolute;
+  bottom: -0.6em;
+  left: 50%;
+  transform: translateX(-50%) skew(-9deg);
+  background: #081c41;
+  border: 2px solid #fff;
+  padding: 0.35em 1em 0.35em 0;
+  border-radius: 7px;
+  box-shadow: 0 4px #071941;
+  font-size: clamp(16px, min(1.6vw, 2.6vh), 31px);
+}
+.atlas-vs i {
+  background: #ef345c;
+  font: 900 1em var(--num);
+  padding: 0.15em 0.85em 0.1em;
+  margin-left: -0.4em;
+}
+.atlas-dock {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: max(1.7dvh, env(safe-area-inset-bottom));
+  height: calc(var(--dock) - 2.5dvh);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 1.55dvh;
+}
+.atlas-top {
+  gap: 1em;
+  font-size: clamp(14px, min(1.38vw, 2.25vh), 26px);
+  text-shadow: 0 1px 3px #081a35;
+}
+.atlas-top b {
+  margin-right: auto;
+  padding-left: 0.68em;
+  border-left: 0.32em solid var(--tone);
+  letter-spacing: 0.07em;
+}
+.atlas-top span {
+  gap: 0.35em;
+  font: 800 1em var(--num);
+}
+.atlas-top svg {
+  color: var(--tone);
+  width: 1.14em;
+  height: 1.14em;
+}
+.atlas-track {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 1vw;
+  min-height: 0;
+  transform: skew(-5deg);
+}
+#runOverlay .atlas-track button {
+  isolation: isolate;
+  position: relative;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 4px 8px #06152d;
+  border: 2px solid #fff7;
+  border-radius: 10px;
+  overflow: hidden;
+  color: white;
+  text-shadow: 0 2px 4px #000;
+}
+.atlas-track button:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(140deg, #041632b0, transparent 50%), linear-gradient(transparent 33%, #041d4dc9 85%);
+}
+#runOverlay .atlas-track button[aria-pressed="true"] {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 4px var(--tone),
+    0 7px 16px #041539;
+  translate: 0 -3px;
+}
+.atlas-track b {
+  position: absolute;
+  top: 4%;
+  left: 8%;
+  font: 900 clamp(20px, min(2.1vw, 4vh), 38px)/1 var(--num);
+}
+.atlas-track span {
+  position: absolute;
+  bottom: 7%;
+  font-size: clamp(12px, 1.15vw, 23px);
+  letter-spacing: 0.02em;
+}
+.atlas-track i {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  color: var(--green);
+  background: #091839bb;
+  border-radius: 3px;
+}
+.atlas-track svg {
+  width: 1em;
+  height: 1em;
+}
+.atlas-base {
+  gap: 2em;
+  font-size: clamp(14px, 1.13vw, 20px);
+}
+.atlas-base .q-life {
+  margin: 0 auto 0 0;
+  background: #00102f;
+  border: 1px solid #9fc9fe70;
+}
+#runOverlay .atlas-base > button {
+  color: #fff;
+  min-height: 36px;
+}
+#runOverlay .atlas-base .q-life button {
+  font-size: inherit;
+  padding: 0.37em 1.1em;
+  min-width: 0;
+}
+#world:has(.q-atlas:not([hidden])) nav .circle {
+  background: #081f46da;
+  color: white;
+  border: 1px solid #fff9;
+}
+#world[data-view="home"] #brand {
+  margin-right: auto;
+}
+.patchFace {
+  position: absolute;
+  bottom: 27%;
+  height: 49%;
+  max-width: 92vw;
+}
+.q-talk .q-line {
+  border: 3px solid white;
+  box-shadow:
+    0 6px #102953,
+    0 15px 60px #010f354d;
+}
+#runOverlay .q-line b {
+  background: #0a2c62;
+  color: var(--green);
+  border-radius: 5px;
+  padding: 0.24em 1em;
+  transform: skew(-7deg);
+}
+#runOverlay .q-end {
+  overflow-y: auto;
+  touch-action: pan-y;
+  align-items: safe center;
+  padding-block: 10px;
+  background: #061733aa;
+}
+#runOverlay .q-card {
+  max-height: none;
+  border: 3px solid white;
+  box-shadow:
+    0 12px 0 #0b2151,
+    0 18px 45px #07183c80;
+}
+.stage-result {
+  background-size: cover;
+  background-position: center 40%;
+  border-radius: 16px;
+  padding: 12px 16px;
+  text-align: left;
+  color: white;
+  margin: 0 0 8px;
+}
+.stage-result b {
+  font: 900 1.1em var(--num);
+  color: var(--tone);
+  margin-right: 8px;
+}
+.stage-result div {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.result-tip {
+  font-size: 0.9em;
+  margin: 7px 0 !important;
+  color: #226391;
+}
+#trailTask,
+#trailHint {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  background: #06183cde;
+  color: white;
+  font-size: clamp(14px, min(1.34vw, 2.2vh), 22px);
+  box-shadow: 0 3px 12px #0018474d;
+  overflow: hidden;
+}
+#trailTask {
+  top: max(2.4dvh, env(safe-area-inset-top));
+  border-radius: 8px;
+  transform: skew(-5deg);
+}
+#trailTask div {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.4em 1em 0.45em 0.55em;
+  line-height: 1.26;
+}
+#trailTask strong {
+  font: 900 1.15em var(--num);
+  color: var(--tone);
+}
+#trailTask em {
+  font: 900 1em var(--num);
+  color: var(--tone);
+}
+#trailTask i {
+  display: block;
+  height: 4px;
+  background: var(--tone);
+  transform-origin: left;
+}
+#trailHint {
+  bottom: 7%;
+  padding: 0.58em 1em;
+  border-radius: 6px;
+  border-left: 5px solid var(--tone);
+  max-width: 84%;
+  width: max-content;
+}
+#trailTask.won b {
+  color: var(--green);
+}
+#dash.quest .sd-mid {
+  display: none;
+}
+#dash:has(.sd-pause:not([hidden])) #qHud {
+  visibility: hidden;
+}
+#runOverlay .re-route button {
+  color: white;
+  background: #082554;
+  padding: 8px 14px;
+  border-radius: 9px;
+  margin: 4px;
+}
+@media (max-aspect-ratio: 1/1) {
+  .q-atlas {
+    --edge: 4vw;
+    --dock: min(34dvh, 365px);
+  }
+  .atlas-info {
+    top: auto;
+    bottom: calc(var(--dock) + 1.7dvh);
+    width: 92%;
+    left: var(--edge);
+    transform: none;
+  }
+  .atlas-info h2 {
+    font-size: clamp(26px, min(7.8vw, 4.1dvh), 55px);
+  }
+  .scenic {
+    bottom: calc(var(--dock) * 0.65);
+    background-position: 62% 30%;
+  }
+  .scenic:after {
+    background: linear-gradient(#0416395e, transparent 25%, #02103452 46%, #051a46ef 79%, #061942 99%);
+  }
+  .atlas-actor,
+  .atlas-actor.a7 {
+    left: 61%;
+    width: min(65vw, 33vh);
+    height: min(28dvh, 53vw);
+    bottom: auto;
+    top: 10dvh;
+  }
+  .atlas-vs {
+    font-size: clamp(12px, 3.4vw, 22px);
+    bottom: -0.4em;
+  }
+  .atlas-input {
+    display: none;
+  }
+  .atlas-cta {
+    margin: 1.35dvh 0 0 5px;
+  }
+  #runOverlay .depart {
+    min-width: 51vw;
+    min-height: 5.8dvh;
+    font-size: clamp(18px, 2.8dvh, 31px);
+    border-width: 2px;
+  }
+  .atlas-rule {
+    font-size: clamp(13px, min(3.6vw, 2vh), 21px);
+    line-height: 1.3;
+    max-width: 100%;
+  }
+  .atlas-track {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.3dvh 2.4vw;
+    transform: skew(-3deg);
+  }
+  .atlas-track span {
+    font-size: clamp(11px, 2.9vw, 18px);
+  }
+  .atlas-track b {
+    font-size: clamp(17px, 2.8dvh, 28px);
+  }
+  .atlas-top {
+    gap: 0.6em;
+    font-size: clamp(12px, 3.3vw, 20px);
+  }
+  .atlas-dock {
+    gap: 1.2dvh;
+  }
+  .atlas-base {
+    font-size: clamp(11px, 2.94vw, 18px);
+    gap: 0.8em;
+  }
+  #runOverlay .atlas-base .q-life button {
+    padding: 0.52em 0.55em;
+  }
+  #runOverlay .atlas-base > button {
+    gap: 0.21em;
+  }
+  #trailTask {
+    top: calc(max(15px, env(safe-area-inset-top)) + 84px);
+    font-size: 14px;
+    text-align: center;
+    width: max-content;
+    max-width: 90vw;
+  }
+  #trailHint {
+    bottom: 22%;
+  }
+  #qBoss {
+    top: auto;
+    bottom: max(11px, env(safe-area-inset-bottom));
+    width: 46vw;
+  }
+}
+@media (max-width: 520px) {
+  #world:has(.q-atlas:not([hidden])) header {
+    top: max(13px, env(safe-area-inset-top));
+  }
+  #world:has(.q-atlas:not([hidden])) nav {
+    gap: 5px;
+  }
+  #world:has(.q-atlas:not([hidden])) nav .circle {
+    width: 36px;
+  }
+  .q-atlas .sd-mode {
+    top: max(12px, env(safe-area-inset-top));
+    left: 10px;
+    gap: 0;
+  }
+  #runOverlay.q-atlas .sd-mode button {
+    min-height: 31px;
+    padding: 5px 9px;
+    font-size: 13px;
+  }
+  #runOverlay.q-atlas .sd-mode em {
+    display: none;
+  }
+  #trailTask.trail-duel {
+    font-size: 13px;
+  }
+  .atlas-track i {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) and (orientation: portrait) {
+  #world:has(.q-atlas:not([hidden])) #full {
+    display: none;
+  }
+  .atlas-top {
+    font-size: 11px;
+  }
+  .atlas-base .q-life {
+    gap: 0;
+  }
+  .atlas-actor,
+  .atlas-actor.a7 {
+    height: 23dvh;
+  }
+  .atlas-base {
+    gap: 4px;
+    font-size: 10.5px;
+  }
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .q-atlas {
+    --dock: 33dvh;
+    --edge: 4vw;
+  }
+  .atlas-dock {
+    gap: 1.4dvh;
+    bottom: 1.2dvh;
+  }
+  .atlas-top {
+    font-size: 12px;
+  }
+  .atlas-actor {
+    height: 40vh;
+    bottom: calc(var(--dock) + 3.5vh);
+  }
+  .atlas-vs {
+    font-size: 12px;
+  }
+  .atlas-input {
+    display: none;
+  }
+  .stage-no {
+    font-size: 12px;
+  }
+  .atlas-info {
+    top: 41%;
+  }
+  .atlas-info h2 {
+    font-size: 7.8dvh;
+    margin: 0.16em 0 0.26em;
+  }
+  .atlas-rule {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .atlas-cta {
+    margin-top: 2vh;
+  }
+  #runOverlay .depart {
+    min-height: 9dvh;
+    font-size: 18px;
+    border-width: 2px;
+    min-width: 22vw;
+  }
+  .atlas-base {
+    font-size: 11px;
+  }
+  .atlas-track b {
+    font-size: 16px;
+  }
+  .atlas-track span {
+    font-size: 10px;
+  }
+  .atlas-track i {
+    font-size: 10px;
+  }
+  #runOverlay .atlas-base > button {
+    min-height: 26px;
+  }
+  .atlas-base .q-life {
+    padding: 1px;
+  }
+  .atlas-track {
+    gap: 1.35vw;
+  }
+  #trailTask {
+    font-size: 12px;
+    max-width: 45vw;
+  }
+  #trailHint {
+    font-size: 13px;
+    max-width: 56vw;
+  }
+  .stage-result {
+    padding: 4px 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+  .result-tip {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-atlas * {
+    animation: none !important;
+  }
+}
+.atlas-rule svg,
+.stage-result svg {
+  width: 1.35em;
+  height: 1.35em;
+  flex: none;
+}
+#runOverlay .view-card {
+  background: #0c3766;
+  color: #fff;
+  border-radius: 9px;
+  min-height: 36px;
+  padding: 0 18px;
+  font-size: 15px;
+  margin: 2px auto 8px;
+}
+#runOverlay .postcard {
+  color: var(--tone);
+}
+#runOverlay .postcard svg {
+  fill: currentColor;
+}
+.souvenir {
+  max-width: 620px;
+  margin: auto;
+}
+.souvenir > div {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.8;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  border-radius: 8px;
+}
+.souvenir img {
+  position: absolute;
+  height: 134%;
+  bottom: -44%;
+  left: 4%;
+}
+.souvenir b {
+  position: absolute;
+  right: 4%;
+  top: 7%;
+  font: 900 1.25em var(--num, Arial);
+  padding: 0.38em 0.65em;
+  border: 3px double white;
+  color: white;
+  background: #081f4599;
+  rotate: 6deg;
+}
+.souvenir p {
+  line-height: 1.95;
+  background: repeating-linear-gradient(transparent 0 calc(1.95em - 1px), #bed7ea 0 1.95em);
+}
+.souvenir small {
+  display: block;
+  text-align: right;
+  margin-top: 1em;
+}
+.souvenir h3 {
+  margin: 0.8em 0;
+}
+#dash:has(.q-end:not([hidden])) {
+  touch-action: pan-y;
+}
+#runOverlay.q-end .q-card {
+  padding: 16px 18px;
+}
+#runOverlay.q-end .q-btn {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+}
+#runOverlay.q-end .q-btn .big {
+  grid-column: 1/-1;
+  min-height: 50px;
+  font-size: 20px;
+}
+#runOverlay.q-end .q-btn .choice {
+  font-size: 14px;
+  padding: 10px;
+  min-height: 42px;
+  width: 100%;
+}
+#runOverlay.q-end .q-btn .choice:last-child:nth-child(2) {
+  grid-column: 1/-1;
+}
+#trailTask.window-open {
+  background: #fff47a;
+  color: var(--ink);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 5px white;
+}
+#trailTask.window-open strong {
+  color: #0a416c;
+}
+#trailTask.trail-duel {
+  max-width: 51vw;
+  text-align: center;
+}
+#dash.quest #sdSay {
+  z-index: 2;
+  pointer-events: none;
+}
+#dash.quest #sdZone {
+  top: 20%;
+}
+#dash.quest #sdZone b {
+  font-size: clamp(23px, 4dvh, 46px);
+}
+#dash.quest #sdZone:before {
+  inset: -8px 0;
+}
+#dash.quest #sdZone small {
+  font-size: clamp(12px, 1.7dvh, 20px);
+}
+#dash.quest #sdZone.go,
+#dash.quest #sdZone.go b {
+  animation-duration: 1.7s;
+}
+#dash.quest #sdZone:not([hidden]) ~ .sd-call {
+  margin-top: 0;
+}
+#dash.quest:has(.sd-call.go:not([hidden])) #sdZone {
+  visibility: hidden;
+}
+#dash.quest #sdCall {
+  max-width: 95vw;
+}
+#dash.quest #sdCall.gold b {
+  font-size: clamp(20px, 4vw, 43px);
+}
+#dash.quest #sdCall.gold small {
+  font-size: clamp(13px, 2vw, 24px);
+}
+#dash.quest .sd-left {
+  padding: 8px 12px;
+  background: #112c5a88;
+  border-radius: 16px;
+  border: 1px solid #ffffff61;
+  backdrop-filter: blur(5px);
+}
+#dash.quest #sdItems:empty {
+  display: none;
+}
+#qJump:before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border-top: 6px solid #fff;
+  border-left: 6px solid #fff;
+  rotate: 45deg;
+  margin-top: 8px;
+}
+#qJump,
+#qThrow {
+  align-content: center;
+  gap: 5px;
+  background: #0d275daa;
+  box-shadow:
+    inset 0 -5px #00184977,
+    0 2px 7px #02295938;
+}
+#qBoss {
+  background: #071d46dd;
+  padding: 7px 15px 13px;
+  border-radius: 12px;
+  max-width: 46vw;
+}
+#qBoss i {
+  height: 10px;
+}
+#world.sd-end #sdHud {
+  visibility: hidden;
+}
+@media (max-aspect-ratio: 1/1) {
+  .atlas-cta {
+    gap: 2.8vw;
+  }
+  #runOverlay .read-again {
+    font-size: clamp(11px, 3.1vw, 18px);
+    gap: 0.18em;
+    flex-direction: column;
+  }
+  #runOverlay .depart {
+    min-width: 49vw;
+  }
+  #trailTask.trail-duel {
+    max-width: 92vw;
+  }
+  #dash.quest #sdZone {
+    top: 24%;
+  }
+  #dash.quest .sd-left {
+    padding: 5px 8px;
+  }
+  #dash.quest #sdCall.gold {
+    flex-direction: column;
+    gap: 2px;
+  }
+  #dash.quest #sdCall.gold b {
+    font-size: clamp(19px, 5.5vw, 35px);
+  }
+  #trailTask {
+    top: calc(max(15px, env(safe-area-inset-top)) + 91px);
+  }
+  #qJump,
+  #qThrow {
+    width: 77px;
+    height: 77px;
+    bottom: max(17px, env(safe-area-inset-bottom));
+  }
+  #qJump {
+    left: 10px;
+  }
+  #qThrow {
+    right: 10px;
+  }
+  #qBoss {
+    font-size: 12px;
+    padding: 6px 8px 9px;
+  }
+  #qAmmo {
+    right: 6px;
+    bottom: calc(max(17px, env(safe-area-inset-bottom)) + 84px);
+  }
+  #qSp {
+    width: 74px;
+    height: 74px;
+    bottom: 139px;
+    right: 12px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #runOverlay.q-end .q-btn {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #runOverlay.q-end .q-btn .big {
+    grid-column: auto;
+    font-size: 14px;
+    min-height: 40px;
+  }
+  #runOverlay.q-end .q-card {
+    width: min(88vw, 660px);
+    padding: 8px 14px;
+  }
+  #runOverlay .sd-pause {
+    gap: 5px;
+  }
+  #runOverlay.sd-pause .nap {
+    display: none;
+  }
+  #runOverlay.sd-pause {
+    gap: 5px;
+  }
+  #runOverlay .read-again {
+    font-size: 13px;
+  }
+  #dash.quest .sd-left {
+    padding: 4px 8px;
+    gap: 2px;
+  }
+  #qBoss {
+    bottom: 8px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  #runOverlay.q-end .q-btn {
+    gap: 7px;
+  }
+  #runOverlay.q-end .q-card {
+    padding: 10px 12px;
+  }
+  #runOverlay.q-end .q-card h2 {
+    font-size: 20px;
+  }
+  .q-end .q-card .q-say {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  .stage-result {
+    padding: 7px 12px;
+    font-size: 14px;
+  }
+  #runOverlay .atlas-track button[aria-pressed="true"] {
+    box-shadow: 0 0 0 2px var(--tone);
+    translate: 0;
+  }
+  #trailTask {
+    top: 87px;
+  }
+}
+
+#dash:has(.q-talk:not([hidden])) #sdHud,
+#world:has(.q-talk.mid:not([hidden])) #pause {
+  visibility: hidden;
+}
+.q-talk.mid:after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#09224d66, #051536c4);
+  content: "";
+  pointer-events: none;
+  z-index: -1;
+}
+.q-talk.mid {
+  isolation: isolate;
+}
+#trailTask.trail-duel div {
+  justify-content: center;
+}
+#trailTask.trail-duel em {
+  display: none;
+}
+#dash.quest #trailTask.trail-duel {
+  width: max-content;
+}
+#trailTask.trail-duel.window-open {
+  border-radius: 8px;
+}
+@media (max-aspect-ratio: 1/1) {
+  #trailTask.trail-duel b {
+    font-size: 13px;
+  }
+  #qBoss {
+    top: auto;
+  }
+}
+
+/* スマホ横：クリアの画面が、下に切れないように */
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  #runOverlay.q-end .q-card {
+    max-height: 96vh;
+    overflow-y: auto;
+  }
+  #runOverlay.q-end .q-card.win {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    align-items: center;
+  }
+  #runOverlay.q-end .q-card.win > * {
+    grid-column: 1 / -1;
+    margin-block: 0 !important;
+  }
+  #runOverlay.q-end .q-card.win > .q-wear {
+    grid-column: 1;
+    font-size: 13px;
+  }
+  #runOverlay.q-end .q-card.win > .q-gift {
+    grid-column: 2;
+    padding: 4px 12px 4px 4px;
+    font-size: 13px;
+  }
+  #runOverlay.q-end .q-card.win > .q-gift i {
+    width: 28px;
+    height: 42px;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  #runOverlay.q-end .q-btn {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  #runOverlay.q-end .q-btn .choice:last-child:nth-child(2) {
+    grid-column: auto;
+  }
+}
