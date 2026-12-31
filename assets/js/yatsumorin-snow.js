@@ -78,6 +78,7 @@
     フィーバーが長い: ["Longer FEVER", "FEVER更久"],
     レールの点が2倍: ["Double rail points", "滑桿分數2倍"],
     ピタッの点が2倍: ["Double points for perfect landings", "完美落地分數2倍"],
+    難しさ: ["Difficulty", "難度"],
     雪玉: ["Throw", "雪球"],
     必殺: ["Special", "必殺"],
     まっすぐ雪玉: ["Straight shot", "直球"],
@@ -244,14 +245,15 @@
   const DX = 10;
   const OPEN_ALL = true; // おためし中：全コース・全ステージを開けておく。ふつうに戻すときは false にする
   /* コース：need＝開くまでに必要な挑戦の数、tod＝景色（0 朝・1 夕・2 夜）、storm＝ふぶきの強さ、rank＝ランクの線の倍率 */
+  // lv＝むずかしさ（1〜5）。自動プレイ（hards.py）で、なくすハートの数を測って決めた
   const COURSE = [
-    { name: "山頂コース", need: 0, zone: ["樹氷の尾根", "夕焼けの森", "夜の温泉街"], tod: [0, 1, 2], storm: [0, 0, 0], rank: 1 },
-    { name: "ナイターコース", need: 3, zone: ["ナイターゲレンデ", "レールの森", "星空ジャンプ台"], tod: [2, 2, 2], storm: [0, 0, 0], rank: 1 },
-    { name: "ふぶきコース", need: 8, zone: ["ふぶきの尾根", "まっしろな谷", "夕焼けの晴れ間"], tod: [0, 0, 1], storm: [0.7, 1, 0], rank: 1 },
+    { name: "山頂コース", lv: 1, need: 0, zone: ["樹氷の尾根", "夕焼けの森", "夜の温泉街"], tod: [0, 1, 2], storm: [0, 0, 0], rank: 1 },
+    { name: "ナイターコース", lv: 2, need: 3, zone: ["ナイターゲレンデ", "レールの森", "星空ジャンプ台"], tod: [2, 2, 2], storm: [0, 0, 0], rank: 1 },
+    { name: "ふぶきコース", lv: 4, need: 8, zone: ["ふぶきの尾根", "まっしろな谷", "夕焼けの晴れ間"], tod: [0, 0, 1], storm: [0.7, 1, 0], rank: 1 },
     // ここから下は、形と景色が yatsumorin-quest.js の SCORE にある
-    { name: "大がけコース", need: 4, zone: [], tod: [], storm: [], rank: 0.85 },
-    { name: "夜の街コース", need: 9, zone: [], tod: [], storm: [], rank: 0.75 },
-    { name: "お城コース", need: 14, zone: [], tod: [], storm: [], rank: 1 },
+    { name: "大がけコース", lv: 2, need: 4, zone: [], tod: [], storm: [], rank: 0.85 },
+    { name: "夜の街コース", lv: 3, need: 9, zone: [], tod: [], storm: [], rank: 0.75 },
+    { name: "お城コース", lv: 3, need: 14, zone: [], tod: [], storm: [], rank: 1 },
   ];
   /* 挑戦：[文, 数, いまの数の数え方]。上から順に出る。最後まで行ったら、LOOP 番目からくり返す */
   const GOALS = [
@@ -300,6 +302,8 @@
     { id: "rainbow", name: "にじ", note: "空中で、もう1回跳べる", ball: "はねる玉", sp: "にじの空", need: 99, stage: 7 },
     { id: "plain", name: "冬の私服", note: "ピタッの点が2倍", ball: "もどる雪玉", sp: "ひと休み", need: 99, stage: 8 },
   ];
+  // むずかしさの山（1〜5）
+  const pips = (n) => `<span class="lv l${n}" role="img" aria-label="${T("難しさ")} ${n} / 5">${"<i></i>".repeat(5)}</span>`;
   let wear = "";
   const maxFever = () => CONF.fever + (wear === "fire" ? 4 : 0);
   // 冒険のハートの数。life：0＝しなない、5、3（地図でえらぶ）。普通のスノーボードは、いつも3つ
@@ -766,7 +770,7 @@
         P.kick(1.5);
       },
     ];
-    kit() ? kit().layout({ P, run, cliff, chasm, zone, open, next, add, star, X, V, at, ob, deco, R, pick, shuffle }) : LAY[no]();
+    kit() ? kit().layout({ P, run, cliff, chasm, zone, zones, open, next, add, star, X, V, at, ob, deco, R, pick, shuffle }) : LAY[no]();
     const goal = X() + 60;
     run(260, 0.1);
     run(700, 0.02);
@@ -3183,7 +3187,7 @@
     `<div class="sd-course">` +
     COURSE.map((c, n) =>
       isOpen(n)
-        ? `<button data-course="${n}" aria-pressed="${n === course}"><b>${T(c.name)}</b><small>${bestOf(n) ? T("ベスト") + " " + num(bestOf(n)) : "NEW"}</small></button>`
+        ? `<button data-course="${n}" aria-pressed="${n === course}"><b>${T(c.name)}</b>${pips(c.lv)}<small>${bestOf(n) ? T("ベスト") + " " + num(bestOf(n)) : "NEW"}</small></button>`
         : `<button disabled>${icon("lock")}<b>${T(c.name)}</b><small>${T("挑戦 あと@つ").replace("@", c.need - (memory.dash.done || 0))}</small></button>`,
     ).join("") +
     "</div>";
@@ -4006,6 +4010,7 @@
       return wear;
     },
     gauge,
+    pips,
     hearts,
     maxHp,
     set stop(v) {

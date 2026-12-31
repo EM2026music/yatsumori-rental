@@ -891,3 +891,138 @@
 #world.sd-end .sd-road {
   display: none;
 }
+
+/* 難しさの山（1〜5）と、達成のしるし */
+.lv {
+  display: inline-flex;
+  gap: 1px;
+  --on: #7fe3a0;
+}
+.lv.l2 {
+  --on: #cefb42;
+}
+.lv.l3 {
+  --on: #ffd23a;
+}
+.lv.l4 {
+  --on: #ff9d3f;
+}
+.lv.l5 {
+  --on: #ff5f6d;
+}
+.lv i {
+  width: 10px;
+  height: 9px;
+  background: #ffffff47;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.l1 i:nth-child(-n + 1),
+.l2 i:nth-child(-n + 2),
+.l3 i:nth-child(-n + 3),
+.l4 i:nth-child(-n + 4),
+.l5 i {
+  background: var(--on);
+}
+#runOverlay .sd-course button[aria-pressed="true"] .lv {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #0b2450;
+}
+.q-field .st {
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: #0b2450cc;
+}
+.st em,
+.q-key em {
+  display: grid;
+  color: #fff;
+}
+.st em svg,
+.q-key em svg {
+  width: 13px;
+  height: 13px;
+}
+.m1 {
+  color: #cefb42 !important;
+}
+.m2 {
+  color: #ffd23a !important;
+}
+.m4 {
+  color: #ff8fb0 !important;
+}
+.q-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 14px;
+  margin: 0 auto 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.q-key span:not(.lv) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (max-aspect-ratio: 20/21) {
+  .q-map > p {
+    display: none;
+  }
+  .q-field button b {
+    width: 60px;
+    height: 60px;
+    font-size: 25px;
+  }
+  #runOverlay .q-field .stage {
+    translate: -50% -30px;
+    gap: 2px;
+    font-size: clamp(12px, 3.7vw, 17px);
+  }
+  .q-field .st {
+    margin-top: 0;
+  }
+  .q-field img {
+    height: 72px;
+    translate: calc(-50% - 58px) -62%;
+  }
+  .q-key {
+    gap: 2px 10px;
+    margin-top: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  .q-map > p {
+    display: none;
+  }
+  .q-field .st {
+    margin-top: 0;
+    padding: 1px 6px;
+  }
+  #runOverlay .q-field .stage {
+    gap: 1px;
+  }
+  .q-key {
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  .q-key {
+    position: absolute;
+    left: 18px;
+    bottom: 16px;
+    max-width: 230px;
+    justify-content: flex-start;
+  }
+}
+@media (min-height: 481px) and (min-aspect-ratio: 20/21) {
+  .q-key {
+    margin-top: 10px;
+  }
+}

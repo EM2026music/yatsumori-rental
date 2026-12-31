@@ -374,6 +374,8 @@ const icons = {
   pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
   eye: '<path d="M2 12q10-14 20 0-10 14-20 0Z"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
   sword: '<path d="M20 3v4L9 18l-3-3L17 4Zm-15 11 5 5m-3-2-4 4"/>',
+  check: '<path stroke-width="4" d="m4 13 5 5L20 6"/>',
+  kokeshi: '<path fill="currentColor" d="M8 11h8l2 11H6Z"/><circle cx="12" cy="7" r="5" fill="currentColor"/>',
   heart: '<path fill="currentColor" d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/>',
   star: '<path fill="currentColor" d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5L6 21l1-7-5-5 7-1Z"/>',
   gift: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20v4H2ZM12 9v12M12 9C8 9 6 7 7 4.500 8 2.500 12 4 12 9ZM12 9c4 0 6-2 5-4.500-1-2-5-.5-5 4.500"/>',

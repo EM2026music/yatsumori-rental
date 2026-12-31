@@ -58,7 +58,7 @@
     beam: L("ぶら下がってる所は、跳ばないで。", "Don't jump under hanging things.", "有東西垂下來的地方，不要跳。"),
     back: L("はね返した！", "Sent it back!", "打回去了！"),
     home: L("おかえり！", "Welcome back!", "歡迎回來！"),
-    wear: L("新しいウェア「@」がもらえた！", "New outfit: @!", "獲得新服裝「@」！"),
+    wear: L("新しいウェア「」がもらえた！", "New outfit: !", "獲得新服裝「」！"),
     fly: L("おしている間、うかぶよ。", "Hold to float.", "按住就會浮起來。"),
     toss: L("右クリックで、雪玉。", "Right-click to throw a snowball.", "右鍵丟雪球。"),
     tossTap: L("右をタップで、雪玉。", "Tap the right side to throw.", "點右邊丟雪球。"),
@@ -107,7 +107,7 @@
     gLeap: L("おすと右、はなすと左", "Hold: right. Let go: left", "按住往右，放開往左"),
     gWorm: L("おすと右回り、はなすと左回り", "Hold: spin right. Let go: left", "按住順時針，放開逆時針"),
     all8: L("8こ、ぜんぶ！", "ALL 8!", "8個全拿到！"),
-    got8: L("@こ とれた！", "Got @!", "拿到@個！"),
+    got8: L("こ とれた！", "Got !", "拿到個！"),
     end: L("つづき", "Continue", "繼續"),
     fin: L("おしまい", "THE END", "全劇終"),
     fin2: L("「8」の灯りが、もどってきた。", "The light of 8 is back.", "「8」的燈光回來了。"),
@@ -124,7 +124,7 @@
   const STAGES = [
     {
       name: L("雪山とロープウェイ", "Slopes and Ropeway", "雪山與纜車"),
-      fast: 0.96,
+      fast: 0.93,
       boss: "king",
       art: ["qFoe1", "qFoe5", "gLime", "gTeal", "gCabin"],
       scenes: [
@@ -196,7 +196,7 @@
     },
     {
       name: L("暗い森と洞くつ", "Dark Woods", "暗森與洞窟"),
-      fast: 0.99,
+      fast: 0.97,
       boss: "yuki",
       scenes: [
         { name: L("夜の森の入り口", "Edge of the Night Forest", "夜晚森林的入口"), tod: 2 },
@@ -276,7 +276,7 @@
     },
     {
       name: L("氷の城", "Ice Castle", "冰之城"),
-      fast: 1.01,
+      fast: 1,
       boss: "count",
       pals: 1,
       scenes: [
@@ -450,7 +450,7 @@
     },
     {
       name: L("都会とAIの街", "Big City, AI City", "都會與AI之城"),
-      fast: 1.03,
+      fast: 1.05,
       boss: "ai",
       pals: 1,
       art: ["qFoe1", "qFoe3", "qFoe4"],
@@ -538,7 +538,7 @@
     {
       name: L("雪の江戸", "Snowy Edo", "雪之江戶"),
       kite: 1,
-      fast: 1.04,
+      fast: 1.08,
       boss: "thunder",
       art: ["qFoe1", "qFoe2", "qFoe3", "qFoe4", "qFoe6", "qBridge"],
       roof: "edo",
@@ -637,7 +637,7 @@
     },
     {
       name: L("ロケットで月へ", "Rocket to the Moon", "搭火箭去月球"),
-      fast: 1.05,
+      fast: 1.11,
       boss: "moon",
       art: ["qFoe1", "qFoe4"],
       scenes: [
@@ -722,7 +722,7 @@
     },
     {
       name: L("遠刈田へ帰る", "Home to Togatta", "回到遠刈田"),
-      fast: 1.05,
+      fast: 1.13,
       art: ["qFoe3", "qFoe4", "qKing", "qYuki", "qCount", "qFoe2", "qAi", "qThunder", "qMoon"],
       pals: 1,
       scenes: [
@@ -808,7 +808,19 @@
       },
     },
   ];
-  STAGES.forEach((s, i) => (s.no = i));
+  /* むずかしさ：[地図に出す数（1〜5）, すき間に足す岩と敵の間かく（秒。小さいほど多い。0＝足さない）, ボスの攻撃の間かく（倍）]
+     数は、腕前をかえた自動プレイ（hard.py）で、なくすハートの数を測って決めた */
+  const LEVEL = [
+    [1, 0, 1.12],
+    [2, 0, 1.06],
+    [3, 0.96, 1],
+    [3, 0, 1.12],
+    [3, 1, 0.95],
+    [4, 0.6, 0.78],
+    [4, 1.08, 0.84],
+    [5, 0.72, 1],
+  ];
+  STAGES.forEach((s, i) => ((s.no = i), ([s.lv, s.more, s.pace] = LEVEL[i])));
   /* ── 前のステージ ──
      8ステージの旅に組みかえる前の、8つのコース（1〜5と、もっと先の3つ）。地図の2ページ目で遊べる。番号は 100 から */
   const CLASSIC = [
@@ -1316,7 +1328,7 @@
       },
     },
   ];
-  CLASSIC.forEach((s, i) => Object.assign(s, { no: 100 + i, classic: 1 }));
+  CLASSIC.forEach((s, i) => Object.assign(s, { no: 100 + i, classic: 1, lv: [1, 3, 4, 2, 5, 3, 3, 5][i] }));
   const stageOf = (n) => (n >= 100 ? CLASSIC[n - 100] : STAGES[n]);
   const kokeN = () => STAGES.filter((s) => (q8().star[s.no] || 0) & 2).length;
 
@@ -5228,6 +5240,29 @@
     return true;
   }
 
+  // むずかしいステージ：何もない所に、岩と敵を足す。敵は、その景色に出ているものだけ
+  function thicken(k, gap) {
+    const v = k.V();
+    const soft = ["star", "token", "item", "kokeshi", "pal", "ring", "cheer"];
+    const busy = k.ob.filter((o) => !soft.includes(o.t)).map((o) => [o.x, o.x2 ?? o.x]);
+    for (const o of k.ob) if (RIDE.includes(o.t)) busy.push([o.x - v, (k.zones.find((z) => z.x > o.x + 40)?.x ?? o.x) + v * 1.2]); // 乗り物の前と、着地する所
+    for (const z of k.zones) busy.push([z.x, z.x + v * 0.9]);
+    const end = Math.min(k.X() - v * 1.6, k.ob.find((o) => o.t === "cheer")?.x - v * 1.5 || Infinity);
+    const zoneOf = (x) => k.zones.findLastIndex((z) => z.x <= x);
+    const all = k.ob.filter((o) => o.t === "foe");
+    let n = 0;
+    for (let x = k.zones[0].x + v * 3; x < end; x += 30) {
+      if (busy.some(([a, b]) => x > a - v * gap && x < b + v * gap)) continue;
+      if (Math.abs(k.at(x + 40) - k.at(x - 40)) > 34) continue;
+      const pool = all.filter((o) => zoneOf(o.x) === zoneOf(x));
+      if (n++ % 2 && pool.length) {
+        const o = pool[(n >> 1) % pool.length];
+        k.ob.push({ t: "foe", kind: o.kind, h: o.h, x, y: 0 });
+      } else k.ob.push({ t: "rock1", x, y: k.at(x) });
+      busy.push([x, x]);
+    }
+  }
+
   /* ── 普通のスノーボードのコース ──
      点・ピタッ・フィーバー・ランクは yatsumorin-snow.js。ここは、コースの形と景色だけ。
      敵は出さない（雪玉がないため）。1コースに景色は3つ。順番は、毎回少しだけ変わる（shuffle） */
@@ -5673,6 +5708,7 @@
       const Q = parts(k);
       const scene = scener(k);
       S.layout({ ...k, foe, scene, Q });
+      if (S.more) thicken(k, S.more);
       // 使わない区切り。点の表示をこわさないように、場所だけ入れておく
       for (let i = S.scenes.length; i < 3; i++) k.next(i);
       k.P.rest(0.5);
@@ -6286,7 +6322,7 @@
               [4, W.noHit],
             ]
               .filter(([b]) => b !== 2 || !S.classic)
-              .map(([b, l]) => `<li class="${star & b ? "on" : ""}">${icon("star")}<span>${l}</span></li>`)
+              .map(([b, l]) => `<li class="${star & b ? "on" : ""}">${icon({ 1: "check", 2: "kokeshi", 4: "heart" }[b])}<span>${l}</span></li>`)
               .join("")}</ul><dl><div><dt>${W.time}</dt><dd>${t.toFixed(1)} s</dd></div><div><dt>${W.beat}</dt><dd>${beat}</dd></div></dl>` +
             (wear ? `<p class="q-wear"><i style="background-image:url(${BASE}game/riders-${wear.id}.webp)"></i>${W.wear.replace("@", T(wear.name))}</p>` : "") +
             (prize
@@ -6354,13 +6390,13 @@
       k.run(s * 4.6, 0.2);
       const x = k.X();
       k.run(s * 7.8, 0.2, 0.06, 3);
-      const list = [2.2, 3.7, 5.2];
+      const list = [2.4, 4.7];
       list.forEach((u, i) => {
         const q = x + s * u;
-        k.add(["rock1", "log", "rock1"][i], q);
+        k.add(["rock1", "log"][i], q);
         for (const d of [-0.2, 0, 0.2]) k.star(q + s * d, 128 - Math.abs(d) * 80);
       });
-      cue({ x, x2: x + s * 7.2, trip: x + s * 5.2 });
+      cue({ x, x2: x + s * 7.2, trip: x + s * 4.7 });
     },
     // AI：上のレールを最後まですべると、線が切れる
     ai(k, s, cue) {
@@ -6623,7 +6659,7 @@
     const soon = cues.some((q) => q.x > r.x && q.x - r.x < V() * 1.5);
     if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon) {
       const set = b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set;
-      b.cd = ATTACK[set[b.n++ % set.length]](b) * [1, 0.8, 0.9, 1][b.hp]; // 弱ってくると、少し早くなる
+      b.cd = ATTACK[set[b.n++ % set.length]](b) * [1, 0.8, 0.9, 1][b.hp] * (S.pace || 1); // 弱ってくると、少し早くなる
     }
     const tall = b.swoop > 0.6 ? 104 : b.d.h; // つっこんでくる間は、横になって飛ぶ
     if (Math.abs(b.x - r.x) < b.d.w + 24 && r.y > b.y - tall - 6 && r.y - 80 < b.y) {
@@ -7579,14 +7615,15 @@
   const POS = () =>
     innerHeight > innerWidth * 1.05
       ? [
-          [20, 86],
-          [64, 80],
-          [80, 61],
-          [42, 63],
-          [18, 48],
-          [48, 38],
-          [80, 29],
-          [44, 17],
+          // たて長：2列×4段を、下から上へ
+          [26, 86],
+          [74, 82],
+          [76, 57],
+          [28, 60],
+          [25, 34],
+          [73, 31],
+          [75, 6],
+          [28, 8],
         ]
       : [
           [6, 78],
@@ -7621,18 +7658,30 @@
           const put = `left:${pos[i][0]}%;top:${pos[i][1]}%`;
           return (
             `<button style="${put}" class="stage${(page ? got & 1 : i < clear) ? " done" : ""}${i === at ? " now" : ""}${s.boss ? " boss" : ""}" data-q="play" data-n="${n}"${open ? "" : " disabled"}><b>${open ? i + 1 : icon("lock")}</b><span>${s.name}</span>` +
-            (got || best[n] ? `<small class="st">${(page ? [1, 4] : [1, 2, 4]).map((b) => `<i class="${got & b ? "on" : ""}">★</i>`).join("")}</small>` : "") +
+            `<small class="st">${K.pips(s.lv)}${MARK.filter(([b]) => got & b)
+              .map(([b, k]) => `<em class="m${b}">${icon(k)}</em>`)
+              .join("")}</small>` +
             `</button>` +
             (seen["t" + n] ? `<button style="${put}" class="re" data-q="talk" data-n="${n}" aria-label="${W.replay}">${icon("chat")}</button>` : "")
           );
         })
         .join("") +
       `<img src="${art("c_ride")}" alt="" style="left:${pos[at][0]}%;top:${pos[at][1]}%"></div>` +
+      `<div class="q-key"><span>${K.pips(3)}${T("難しさ")}</span>${MARK.filter(([b]) => b !== 2 || !page)
+        .map(([b, k, t]) => `<span><em class="m${b}">${icon(k)}</em>${t}</span>`)
+        .join("")}</div>` +
       `<div class="q-life" role="group" aria-label="${W.life}">${[0, 5, 3].map((n) => `<button data-q="life" data-n="${n}" aria-pressed="${(memory.dash.life ?? 5) === n}">${W["life" + n]}</button>`).join("")}</div>` +
       `<p>${matchMedia("(hover: hover) and (pointer: fine)").matches ? W.howPc : W.how}</p><div class="q-foot">` +
       (page ? "" : `<span class="koke">${W.koke} <b>${kokeN()} / ${STAGES.length}</b></span>`) +
       `<button class="choice" data-wear="open">${icon("gift")}${T("着がえ")}</button></div>`;
   }
+
+  // 達成のしるし：[星の番号, 絵, 名前]。難しさ（山）とまちがえないように、星は使わない
+  const MARK = [
+    [1, "check", L("クリア", "Clear", "通關")],
+    [2, "kokeshi", L("こけし", "Kokeshi", "木芥子")],
+    [4, "heart", W.noHit],
+  ];
 
   /* 会話：[だれ, 文] を順に出す。スキップで、全部とばす */
   let dlg = null;
