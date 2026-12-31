@@ -94,7 +94,7 @@
     くまの大雪玉: ["Giant Bear Ball", "小熊大雪球"],
     流れ星の雨: ["Meteor Shower", "流星雨"],
     炎のダッシュ: ["Flame Dash", "火焰衝刺"],
-    金の大玉: ["Golden Giants", "黃金大雪球"],
+    黄金ラッシュ: ["Gold Rush", "黃金狂潮"],
     にじの空: ["Rainbow Sky", "彩虹天空"],
     ひと休み: ["Little Break", "小憩一下"],
     やつもりんの定番: ["Her usual look", "Yatsumorin 的招牌"],
@@ -298,7 +298,7 @@
     { id: "bear", name: "こぐま", note: "ハートが1つ多い", ball: "ころがる雪玉", sp: "くまの大雪玉", need: 5, stage: 2 },
     { id: "star", name: "夜空", note: "星が集まりやすい", ball: "ねらう星", sp: "流れ星の雨", need: 10, stage: 3 },
     { id: "fire", name: "炎", note: "フィーバーが長い", ball: "火の玉", sp: "炎のダッシュ", need: 15, stage: 5 },
-    { id: "gold", name: "金", note: "星の点が2倍", ball: "3方向", sp: "金の大玉", need: 99, stage: 6 },
+    { id: "gold", name: "金", note: "星の点が2倍", ball: "3方向", sp: "黄金ラッシュ", need: 99, stage: 6 },
     { id: "rainbow", name: "にじ", note: "空中で、もう1回跳べる", ball: "はねる玉", sp: "にじの空", need: 99, stage: 7 },
     { id: "plain", name: "冬の私服", note: "ピタッの点が2倍", ball: "もどる雪玉", sp: "ひと休み", need: 99, stage: 8 },
   ];

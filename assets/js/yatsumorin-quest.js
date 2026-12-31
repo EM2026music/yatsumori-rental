@@ -2395,7 +2395,7 @@
       if (boss) K.r.inv = Math.max(K.r.inv, 4);
       else K.r.boost = Math.max(K.r.boost, 4);
     },
-    gold: () => (gun.big = 5), // 金の大玉：5秒間、投げ放題の大玉
+    gold: () => (gun.big = 5), // 黄金ラッシュ：5秒間、投げ放題の大玉
     rainbow() {
       gun.sky = 5; // にじの空：5秒間、何回でも跳べて、無敵
       K.r.inv = Math.max(K.r.inv, 5);
@@ -2412,7 +2412,7 @@
     bear: L("ハートも、1つもどる", "One heart back, too", "還會恢復1顆愛心"),
     star: L("4秒間、敵に星がふる", "Stars rain on foes for 4 seconds", "4秒內，流星落向敵人"),
     fire: L("4秒間、無敵", "Unstoppable for 4 seconds", "無敵4秒"),
-    gold: L("5秒間、大玉が投げ放題", "Unlimited giants for 5 seconds", "5秒內，大雪球丟不完"),
+    gold: L("5秒間、でっかい雪が投げ放題", "Unlimited giants for 5 seconds", "5秒內，大雪球丟不完"),
     rainbow: L("5秒間、何回でも跳べる", "Endless jumps for 5 seconds", "5秒內，可以一直跳"),
     plain: L("ハートが、全部もどる", "All hearts restored", "愛心全部恢復"),
   };
