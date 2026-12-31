@@ -37,7 +37,7 @@
 }
 .atlas-info h2 {
   font-size: clamp(28px, min(4.35vw, 7.9dvh), 89px);
-  font-weight: 1000;
+  font-weight: 900;
   line-height: 1.18;
   letter-spacing: -0.045em;
   margin: 0.29em 0 0.36em;
@@ -45,7 +45,6 @@
   text-shadow:
     0 0.065em #0c2358,
     0 0.1em 0.18em #05255490;
-  -webkit-text-stroke: 0.02em;
 }
 .stage-no,
 .atlas-cta,
@@ -114,7 +113,7 @@
   min-width: clamp(195px, 21vw, 380px);
   min-height: clamp(56px, 8.4dvh, 94px);
   font-size: clamp(24px, 3.8dvh, 40px);
-  font-weight: 1000;
+  font-weight: 900;
   letter-spacing: 0.12em;
   overflow: hidden;
 }
