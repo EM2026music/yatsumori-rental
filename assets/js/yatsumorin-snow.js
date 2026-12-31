@@ -276,7 +276,9 @@
   ];
   let wear = "";
   const maxFever = () => CONF.fever + (wear === "fire" ? 4 : 0);
-  const maxHp = () => CONF.hearts + (wear === "bear" ? 1 : 0);
+  // 冒険のハートの数。life：0＝しなない、5、3（地図でえらぶ）。得点アタックは、いつも3つ
+  const life = () => (quest ? (memory.dash.life ?? 5) : CONF.hearts);
+  const maxHp = () => (life() || 5) + (wear === "bear" ? 1 : 0);
   let course = 0;
   let quest = null; // 冒険モード（yatsumorin-quest.js）で遊んでいるとき
   const START = 900; // 滑り始める場所
@@ -1401,7 +1403,7 @@
     // 場所ごとの出来事
     const z = C.zones.findLastIndex((q) => r.x >= q.x);
     if (z > st.zone && mode === "run") enter(z);
-    if (tod !== todTo) tod = quest ? todTo : Math.min(todTo, tod + dt / 1.1);
+    if (!quest && tod !== todTo) tod = Math.min(todTo, tod + dt / 1.1);
     if (r.x >= C.goal && mode === "run") goalIn();
     quest?.step(dt);
     const mark = trail[trail.length - 1];
@@ -1526,7 +1528,7 @@
       cam.shake = 7;
       return;
     }
-    r.hp--;
+    if (life()) r.hp--;
     st.hits++;
     st.pitaRow = 0;
     r.inv = 1.9;
@@ -1603,13 +1605,16 @@
   let near = [];
   const p0 = () => r.x / LENGTH;
   const BOX = { rock1: [33, 46], rock2: [22, 74], snowman: [23, 92], monster: [27, 98], log: [70, 46] };
-  function objects(dt) {
+  function gather() {
     near = [];
     for (const o of C.ob) {
       if ((o.x2 ?? o.x) < r.x - VW * 0.5 - 160) continue;
       if (o.x > r.x + VW * 1.15 + 200) break;
       if (!o.gone) near.push(o);
     }
+  }
+  function objects(dt) {
+    gather();
     const mid = r.y - 44;
     for (const o of near) {
       const dx = o.x - r.x;
@@ -1914,16 +1919,42 @@
     mode = "dead";
     st.deadT = 0;
     ts = 0.5;
-    r.y = ground(r.x);
-    const pit = isHole(r.x) && near.find((o) => o.t === "gap" && r.x > o.x - 40 && r.x < o.x2 + 80);
-    if (pit) r.x = r.x - pit.x < pit.x2 - r.x ? pit.x - 60 : pit.x2 + 60;
-    for (const o of near) if (BOX[o.t] && Math.abs(o.x - r.x) < 130) r.x = Math.min(r.x, o.x - 95);
-    r.y = ground(r.x);
-    puff(r.x, r.y, 40, 380);
+    // ぶつかった物からは、うしろへはね返る。谷では、そのまま落ちる
+    const wall = near.some((o) => (BOX[o.t] || o.t === "door") && !o.gone && o.x > r.x - 20 && o.x - r.x < 120 && Math.abs(o.y - r.y) < 130);
+    const pit = isHole(r.x) && r.y > ground(r.x) + 10;
+    r.vx = pit ? r.vx * 0.3 : wall ? -110 : Math.max(60, (r.on ? r.v : r.vx) * 0.42);
+    r.vy = pit ? Math.max(r.vy, 60) : r.on || r.y > ground(r.x) - 40 ? -430 : Math.min(r.vy, -120);
+    r.on = null;
+    r.rail = null;
+    r.spin = r.grab = r.dive = r.fly = r.charge = 0;
+    st.down = 0; // 1 雪にささった・2 谷に落ちた
+    puff(r.x, r.y, 18, 260);
     snd.play("lose");
     hudOff();
     $("sdZone").hidden = true;
-    say("……むぐぐ。");
+  }
+  // やられたあとの動き：転がって、雪にささる（谷なら、下へ落ちていく）
+  function tumble(dt) {
+    if (st.down) return;
+    r.oops = 1;
+    r.vy += CONF.gravity * dt;
+    r.x += r.vx * dt;
+    r.y += r.vy * dt;
+    r.ang += (r.vx < 0 ? -5 : 7) * dt;
+    const gy = ground(r.x);
+    if (isHole(r.x) || (r.y > gy + 60 && r.vy > 0)) {
+      if (r.y < gy + 430) return;
+      st.down = 2;
+      puff(r.x, gy + 120, 30, 420);
+      snd.play("land", 1);
+    } else if (r.y >= gy && r.vy > 0) {
+      r.y = gy;
+      st.down = 1;
+      puff(r.x, r.y, 40, 380);
+      snd.play("stomp");
+      say("……むぐぐ。");
+    } else return;
+    st.downT = st.deadT;
   }
 
   /* ============================================================
@@ -2022,6 +2053,7 @@
   let pal = {};
   let palAt = -1;
   function colors() {
+    if (quest) tod = quest.tod;
     const t = Math.round(tod * 40) / 40;
     if (t === palAt) return;
     palAt = t;
@@ -2043,7 +2075,10 @@
     { k: "night", hz: 1190, sky: [650, 1100], top: "#050d24", flip: 1 },
   ];
   function paintFar() {
-    if (quest?.far()) return;
+    if (!quest) return paintSky();
+    quest.far(paintSky); // paintSky＝いつもの雪山の絵
+  }
+  function paintSky() {
     layers((i, a) => {
       const P = PAINT[i];
       const im = IMG[P.k];
@@ -2118,10 +2153,10 @@
           }
           if (kind === "pineA") s *= 0.7;
           const im = TINT[kind]?.[t][d];
-          if (!im || quest?.bare) return;
+          if (!im || (quest && quest.trees < 0.01)) return;
           const w = ATLAS[kind][4] * s;
           const q = ATLAS[kind][5] * s;
-          g.globalAlpha = a;
+          g.globalAlpha = quest ? a * quest.trees : a;
           g.drawImage(im, sx - w / 2, top(sx) - q + 5 * s + 3, w, q);
         });
       }
@@ -2176,7 +2211,7 @@
         spr(o.t, o.x, y, o.s);
       }
     }
-    if (mode === "dead" || (mode === "result" && !st.goal)) stuck();
+    if ((mode === "dead" || (mode === "result" && !st.goal)) && st.down === 1) stuck();
     // 追い風：流れる線
     for (const o of near) {
       if (o.t !== "wind") continue;
@@ -2387,7 +2422,7 @@
         g.restore();
       } else spr("ball", ball.x, ball.y, 0.95, ball.rot, 0.5);
     }
-    if (mode !== "dead" && !(mode === "result" && !st.goal)) person();
+    if (mode !== "back" && !(st.down && (mode === "dead" || (mode === "result" && !st.goal)))) person();
     quest?.draw();
     effects();
     g.restore();
@@ -2664,7 +2699,7 @@
     if (!im) return;
     const h = 118;
     const w = (h * im.width) / im.height;
-    const t = st.deadT || 0;
+    const t = (st.deadT || 0) - (st.downT || 0);
     const k = Math.min(1, t / 0.14) + 0.2 * Math.sin(Math.min(1, t / 0.3) * Math.PI);
     g.save();
     g.translate(r.x, ground(r.x) + 14);
@@ -2880,6 +2915,7 @@
     g.setTransform(S, 0, 0, S, 0, 0);
     paintFar();
     hills();
+    quest?.wall();
     world();
     foreground();
     front(dt);
@@ -2904,7 +2940,12 @@
     return `<i class="sd-i" style="width:${(a[2] * s).toFixed(1)}px;height:${h}px;background-position:${(-a[0] * s).toFixed(1)}px ${(-a[1] * s).toFixed(1)}px;background-size:${(IMG.atlas.width * s).toFixed(1)}px auto"></i>`;
   };
   const hearts = () =>
-    setHtml("sdHearts", Array.from({ length: maxHp() }, (_, i) => `<span class="${i < r.hp ? "" : "off"}">${icon2("heart", 26)}</span>`).join(""));
+    setHtml(
+      "sdHearts",
+      !life()
+        ? `<span>${icon2("heart", 26)}</span><b class="sd-inf">∞</b>`
+        : Array.from({ length: maxHp() }, (_, i) => `<span class="${i < r.hp ? "" : "off"}">${icon2("heart", 26)}</span>`).join(""),
+    );
   const gauge = () => setHtml("sdGauge", Array.from({ length: 8 }, (_, i) => `<i class="${r.fever > 0 || i < r.tok ? "on" : ""}"></i>`).join(""));
   let shown = 0;
   function updateHud(dt) {
@@ -3334,7 +3375,7 @@
     }
     ts += (1 - ts) * Math.min(1, dt * (mode === "dead" ? 1.2 : 2.6));
     const sim = dt * ts;
-    if (mode !== "count" && mode !== "result") {
+    if (mode !== "count" && mode !== "result" && mode !== "back") {
       acc += sim;
       while (acc > 1 / 120) {
         acc -= 1 / 120;
@@ -3346,9 +3387,35 @@
       st.deadT += sim;
       clock += sim;
       cam.shake = Math.max(0, cam.shake - sim * 30);
-      cam.y += (r.y - cam.y) * Math.min(1, sim * 6);
-      cam.z += ((soft() ? 1 : 1.16) - cam.z) * Math.min(1, sim * 4);
-      if (st.deadT > 1.5) result(false);
+      for (let left = sim; left > 0; left -= 1 / 120) tumble(Math.min(left, 1 / 120));
+      gather();
+      cam.y += (Math.min(r.y, ground(r.x)) - cam.y) * Math.min(1, sim * 5);
+      cam.z += ((soft() ? 1 : 1.08) - cam.z) * Math.min(1, sim * 2.4);
+      if (st.down && st.deadT - st.downT > 0.75) result(false);
+    }
+    if (mode === "back") {
+      const b = st.back;
+      b.t = Math.min(1, b.t + dt / b.T);
+      r.x = lerp(b.from, b.to, smooth(b.t));
+      r.y = ground(r.x);
+      cam.y += (r.y - cam.y) * Math.min(1, dt * 9);
+      cam.z += (1 - cam.z) * Math.min(1, dt * 4);
+      gather();
+      if (b.t >= 1) {
+        mode = "run";
+        r.v = 300;
+        r.y -= 120; // 上から、ぽすっとおりてくる
+        r.on = null;
+        r.vx = 300;
+        r.vy = 0;
+        r.jumps = 1;
+        r.ang = r.base = 0;
+        r.inv = 2.2;
+        r.crv = -4;
+        snd.play("jump2");
+        hud.classList.remove("out");
+        b.done?.();
+      }
     }
     if (mode === "goal") {
       st.goalT += sim;
@@ -3850,6 +3917,7 @@
     },
     gauge,
     hearts,
+    maxHp,
     set stop(v) {
       stop = v;
     },
@@ -3888,10 +3956,24 @@
     lerp,
     rnd,
     num,
-    begin() {
+    begin(seed) {
       fit();
       course = 0;
-      startRun((Math.random() * 1e9) | 0);
+      startRun(seed ?? (Math.random() * 1e9) | 0);
+    },
+    // from から to まで、画面をもどしてから滑り出す
+    rewind(from, to, done) {
+      const d = Math.abs(from - to);
+      st.back = { from, to, t: 0, T: soft() ? 0.02 : clamp(d / 1100, 0.45, 1.15), done };
+      r.x = from;
+      r.y = ground(from);
+      r.on = "g";
+      st.down = 0;
+      stop = 0;
+      ts = 1;
+      ui.hidden = true;
+      live(true);
+      mode = "back";
     },
     // 地図にもどる：うしろは、スタートの前の景色にしておく
     rest() {

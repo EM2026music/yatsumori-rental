@@ -30,8 +30,15 @@
     title: L("ぬすまれた「8」の灯り", "The Stolen Light of 8", "被偷走的「8」之光"),
     go: L("出発", "Go", "出發"),
     again: L("もう一度", "Try again", "再試一次"),
-    boss: L("ボスから", "From the boss", "從頭目開始"),
-    mid: L("途中から", "From halfway", "從中途開始"),
+    boss: L("ボスのつづきから", "Continue the boss fight", "從頭目戰繼續"),
+    here: L("旗から、もう一回", "Again from the flag", "從旗子再來一次"),
+    first: L("さいしょから", "From the start", "從頭開始"),
+    flag: L("旗が立った！", "Checkpoint!", "旗子立起來了！"),
+    flagSay: L("やられても、ここから。", "If you wipe out, you start here.", "就算摔倒，也從這裡開始。"),
+    life: L("ハート", "Hearts", "愛心"),
+    life0: L("しなない", "No game over", "不會失敗"),
+    life5: L("♥5つ", "5 hearts", "5顆愛心"),
+    life3: L("♥3つ", "3 hearts", "3顆愛心"),
     map: L("地図にもどる", "Back to map", "回到地圖"),
     next: L("つぎのステージへ", "Next stage", "前往下一關"),
     score: L("得点アタック", "Score attack", "得分挑戰"),
@@ -104,7 +111,7 @@
       scenes: [
         { name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0, house: 1 },
         { name: L("ロープウェイ", "The Ropeway", "纜車"), tod: 1 },
-        { name: L("夜のてっぺん", "Summit at Night", "夜晚的山頂"), tod: 2, veil: "#1a1c52", say: L("……星、近い。", "…The stars feel close.", "……星星好近。") },
+        { name: L("夜のてっぺん", "Summit at Night", "夜晚的山頂"), tod: 2, say: L("……星、近い。", "…The stars feel close.", "……星星好近。") },
       ],
       talk: [
         L("……店の「8」の灯りが、ない。\nぬすまれたの。", "…The shop's “8” light is gone.\nSomebody took it.", "……店裡「8」的燈不見了。\n被偷走了。"),
@@ -174,15 +181,15 @@
       boss: "yuki",
       scenes: [
         { name: L("夜の森の入り口", "Edge of the Night Forest", "夜晚森林的入口"), tod: 2 },
-        { name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), tod: 2, bg: "qForest", ridge: 0.48, trick: "dark", veil: "#0b0a2a" },
+        { name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), via: "woods", tod: 2, bg: "qForest", ridge: 0.48, trick: "dark" },
         {
           name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"),
+          via: "rock",
           tod: 0,
           bg: "qCave",
           ridge: 0.5,
           plant: "ice",
           trick: "drip",
-          veil: "#0b1836",
           say: L("……きれい。", "…It's beautiful.", "……好漂亮。"),
         },
       ],
@@ -254,16 +261,16 @@
       boss: "count",
       scenes: [
         { name: L("洞くつの奥", "Deeper In", "洞窟深處"), tod: 0, bg: "qCave", ridge: 0.5, plant: "ice" },
-        { name: L("氷の城の前", "Before the Ice Castle", "冰之城前"), tod: 1, storm: 0.3, bg: "qCastle", ridge: 0.44, trick: "bolt" },
+        { name: L("氷の城の前", "Before the Ice Castle", "冰之城前"), via: "rock", tod: 1, storm: 0.3, bg: "qCastle", ridge: 0.44, trick: "bolt" },
         {
           name: L("お城の中", "Inside the Castle", "城堡裡面"),
+          via: "castle",
           tod: 2,
           bg: "qHall",
           ridge: 0.6445,
           tile: 1,
           bare: 1,
           inside: 1,
-          veil: "#0d1540",
           say: L("……おじゃま、します。", "…Pardon the intrusion.", "……打擾了。"),
         },
       ],
@@ -338,16 +345,16 @@
         { name: L("墓場の森", "Graveyard Woods", "墓地森林"), tod: 2, bg: "qForest", ridge: 0.48, grave: 1 },
         {
           name: L("オバケの街", "Ghost Town", "鬼怪之街"),
+          via: "town",
           tod: 2,
           bg: "qGhost",
           ridge: 0.602,
           near: 1,
           bare: 1,
           grave: 1,
-          veil: "#2a1a5c",
           say: L("……だれか、いる。", "…Somebody's here.", "……有人在。"),
         },
-        { name: L("街はずれ", "Edge of Town", "城鎮外圍"), tod: 2, storm: 0.15, veil: "#140f38" },
+        { name: L("街はずれ", "Edge of Town", "城鎮外圍"), tod: 2, storm: 0.15 },
       ],
       talk: [
         L("つぎは、オバケの街。\n……きみ、先に歩いて。", "Next is a ghost town.\n…You go first.", "接下來是鬼怪之街。\n……你先走。"),
@@ -430,11 +437,11 @@
         { name: L("夕方の都会", "The City at Dusk", "傍晚的都會"), tod: 1, bg: "qTown", ridge: 0.642, tile: 1, bare: 1 },
         {
           name: L("AIの街", "City of the Lonely AI", "AI之城"),
+          via: "tunnel",
           tod: 2,
           bg: "qCity",
           ridge: 0.655,
           bare: 1,
-          veil: "#8ff3ff",
           say: L("……あれ。だれも、いない。", "…Huh. There's nobody here.", "……咦。沒有人。"),
         },
       ],
@@ -514,7 +521,7 @@
       roof: "edo",
       scenes: [
         { name: L("AIの街", "City of the Lonely AI", "AI之城"), tod: 2, bg: "qCity", ridge: 0.655, bare: 1 },
-        { name: L("時間のトンネル", "The Time Tunnel", "時光隧道"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "time", veil: "#6a4fd0" },
+        { name: L("時間のトンネル", "The Time Tunnel", "時光隧道"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "time" },
         {
           name: L("雪の江戸", "Snowy Edo", "雪之江戶"),
           tod: 0,
@@ -527,6 +534,7 @@
         },
         {
           name: L("雲の上", "Above the Clouds", "雲朵之上"),
+          via: "cloud",
           tod: 0,
           bg: "qSky",
           ridge: 0.665,
@@ -611,12 +619,12 @@
         { name: L("夜の江戸", "Edo by Night", "夜晚的江戶"), tod: 2, bg: "qEdo", ridge: 0.6145, near: 1, bare: 1, tint: "rgba(14,16,74,.6)" },
         {
           name: L("月", "The Moon", "月球"),
+          via: "cloud",
           tod: 2,
           bg: "qSpace",
           ridge: 0.645,
           bare: 1,
           grav: 0.74,
-          veil: "#0b1836",
           say: L("……ふわふわする。", "…I feel all floaty.", "……輕飄飄的。"),
         },
         {
@@ -628,7 +636,6 @@
           grav: 0.74,
           flip: 1,
           tint: "rgba(110,30,130,.3)",
-          veil: "#12062e",
         },
       ],
       talk: [
@@ -694,13 +701,14 @@
       art: ["qFoe3", "qFoe4", "qKing", "qYuki", "qCount", "qFoe2", "qAi", "qThunder", "qMoon"],
       scenes: [
         { name: L("宇宙", "Outer Space", "宇宙"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, grav: 0.74 },
-        { name: L("ワームホール", "The Wormhole", "蟲洞"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "worm", veil: "#6a4fd0" },
+        { name: L("ワームホール", "The Wormhole", "蟲洞"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "worm" },
         {
           name: L("江戸の空", "Skies of Edo", "江戶的天空"),
           tod: 0,
           bg: "qSky",
           ridge: 0.665,
           bare: 1,
+          portal: "worm",
           say: L(
             "ここ、まだ江戸だ。\nタイムマシーンで、帰ろ。",
             "This is still old Edo.\nLet's take the time machine home.",
@@ -1489,7 +1497,8 @@
   let arena = 0;
   let beat = 0;
   let fromBoss = false;
-  let half = false; // 真ん中より先まで来た
+  let flag = -1; // 最後に通った旗
+  let flags = [];
   let won = false; // ボスをたおした
   let shown = {};
   let dark = 0; // まっくらの濃さ
@@ -2860,6 +2869,43 @@
       g.restore();
       return true;
     }
+    if (o.t === "cp") {
+      // とちゅうの旗。通ると、上がって光る
+      const u = o.on ? Math.min(1, o.at === undefined ? 1 : (K.clock - o.at) * 3) : 0;
+      const y = ground(o.x);
+      g.lineCap = g.lineJoin = "round";
+      if (o.on) K.glow(o.x + 20, y - 112, 84, "216,245,94", 0.45 * u);
+      for (const [w, c] of [
+        [11, INK],
+        [5, "#ffffff"],
+      ]) {
+        g.lineWidth = w;
+        g.strokeStyle = c;
+        g.beginPath();
+        g.moveTo(o.x, y + 8);
+        g.lineTo(o.x, y - 142);
+        g.stroke();
+      }
+      const top = y - lerp(66, 138, 1 - (1 - u) ** 3);
+      const wv = (k) => Math.sin(K.clock * 6 + k) * (o.on ? 5 : 2);
+      g.fillStyle = o.on ? "#cefb42" : "#b7c3d6";
+      g.strokeStyle = INK;
+      g.lineWidth = 4.5;
+      g.beginPath();
+      g.moveTo(o.x + 4, top);
+      g.quadraticCurveTo(o.x + 34, top - 6 + wv(0), o.x + 72, top + 4 + wv(1));
+      g.lineTo(o.x + 60, top + 24 + wv(1));
+      g.lineTo(o.x + 72, top + 46 + wv(1));
+      g.quadraticCurveTo(o.x + 34, top + 38 + wv(0), o.x + 4, top + 46);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.fillStyle = INK;
+      g.font = "900 30px sans-serif";
+      g.textAlign = "center";
+      g.fillText("8", o.x + 31, top + 33 + wv(0) * 0.5);
+      return true;
+    }
     if (o.t === "track") {
       // 線路
       const y = (x) => ground(x) + (o.high ? 134 : 12);
@@ -3272,6 +3318,323 @@
     return false;
   }
 
+  /* ── 景色の切りかえ ──
+     場所が変わる所には、くぐる物（森・洞くつ・門・トンネル・雲）を置く。それが画面をおおっている間に、うしろの景色が入れかわる。
+     時間が変わる所（朝→夕方など）は、ゆっくりまざる。光の輪は、輪が広がって次の景色になる */
+  const viaOf = (i) => S.scenes[i].via || (S.scenes[i].portal ? "portal" : "fade");
+  const zoneX = (i) => K.C.zones[i].x;
+  const FADE = 1900; // ゆっくりまざる長さ（px）
+  // いまの場所で、どの景色とどの景色が、どれくらいまざっているか
+  function mix(color) {
+    const x = K.r.x;
+    const last = S.scenes.length - 1;
+    for (let i = 1; i <= last; i++) {
+      const d = x - zoneX(i);
+      const k = viaOf(i);
+      if (k === "fade" || (color && WALL[k])) {
+        const u = clamp(d / (k === "fade" ? FADE : 560) + 0.5, 0, 1);
+        if (u < 1) return { a: i - 1, b: i, t: u * u * (3 - 2 * u) };
+      } else if (d < 0) return { a: i - 1, b: i, t: 0 };
+    }
+    return { a: last, b: last, t: 1 };
+  }
+  const WALL = { woods: 1, rock: 1, castle: 1, town: 1, tunnel: 1, cloud: 1 };
+  // くぐる物の、始まりと終わり。まん中で、画面が全部かくれる長さにする
+  function walls() {
+    const { VW } = K.size;
+    const L = [];
+    for (let i = 1; i < S.scenes.length; i++) {
+      const k = viaOf(i);
+      if (WALL[k]) L.push({ i, k, x: zoneX(i), x0: zoneX(i) - VW * (k === "cloud" ? 0.3 : 0.36) - 60, x1: zoneX(i) + VW * 0.92 + 100 });
+    }
+    return L;
+  }
+  const noise = (n) => {
+    const v = Math.sin(n * 91.7 + 13.1) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  // 壁のもよう（1回だけ描いて、しきつめる）
+  const TILE = {};
+  function tile(k) {
+    if (TILE[k]) return TILE[k];
+    const c = document.createElement("canvas");
+    c.width = 480;
+    c.height = 480;
+    const n = c.getContext("2d");
+    const base = { woods: "#0c0f33", rock: "#1d3a6b", castle: "#3a5796", town: "#3a2c66", tunnel: "#22314f", cloud: "#f3f7ff" }[k];
+    n.fillStyle = base;
+    n.fillRect(0, 0, 480, 480);
+    // はしが、となりとつながるように、まわりにも描く
+    const wrap = (x, y, r, f) => {
+      for (const dx of [-480, 0, 480])
+        for (const dy of [-480, 0, 480]) if (x + dx > -r && x + dx < 480 + r && y + dy > -r && y + dy < 480 + r) f(x + dx, y + dy);
+    };
+    if (k === "rock") {
+      for (let i = 0; i < 46; i++) {
+        const [x, y, r] = [noise(i) * 480, noise(i + 50) * 480, 34 + noise(i + 99) * 58];
+        wrap(x, y, r + 20, (px, py) => {
+          n.fillStyle = ["#24477f", "#1a3462", "#2b5391", "#18305b"][i % 4];
+          n.beginPath();
+          for (let j = 0; j < 6; j++)
+            n.lineTo(px + Math.cos(j * 1.05 + i) * r * (0.7 + noise(i * 7 + j) * 0.4), py + Math.sin(j * 1.05 + i) * r * (0.6 + noise(i * 9 + j) * 0.35));
+          n.closePath();
+          n.fill();
+          n.strokeStyle = "rgba(150,205,255,.20)";
+          n.lineWidth = 3;
+          n.beginPath();
+          n.moveTo(px + Math.cos(i + 3.1) * r * 0.7, py - r * 0.42);
+          n.lineTo(px + Math.cos(i) * r * 0.4, py - r * 0.5);
+          n.stroke();
+        });
+      }
+    } else if (k === "castle" || k === "town") {
+      const [a, b, l] = k === "castle" ? ["#4467ab", "#32508e", "rgba(190,225,255,.30)"] : ["#463577", "#33265c", "rgba(190,160,255,.18)"];
+      const h = 60;
+      for (let y = 0, row = 0; y < 480; y += h, row++)
+        for (let x = (row % 2) * -60; x < 480; x += 120) {
+          n.fillStyle = noise(row * 31 + ((x + 480) % 480)) > 0.5 ? a : b;
+          n.fillRect(x + 3, y + 3, 114, h - 6);
+          n.fillStyle = l;
+          n.fillRect(x + 3, y + 3, 114, 4);
+        }
+    } else if (k === "tunnel") {
+      n.fillStyle = "#293b5e";
+      for (let x = 0; x < 480; x += 120) n.fillRect(x + 4, 0, 112, 480);
+      n.fillStyle = "#1a2640";
+      for (const y of [120, 360]) n.fillRect(0, y, 480, 12);
+      n.fillStyle = "rgba(160,200,255,.12)";
+      for (let x = 0; x < 480; x += 120) n.fillRect(x + 4, 0, 5, 480);
+      n.fillStyle = "#3c537e";
+      for (const [y, h] of [
+        [190, 16],
+        [216, 9],
+      ])
+        n.fillRect(0, y, 480, h);
+    } else if (k === "woods") {
+      for (let i = 0; i < 9; i++) {
+        const x = noise(i + 5) * 480;
+        const w = 22 + noise(i + 9) * 40;
+        n.fillStyle = ["#151a4a", "#1c2158", "#10133c"][i % 3];
+        for (const dx of [-480, 0, 480]) {
+          n.beginPath();
+          n.moveTo(x + dx - w / 2, 0);
+          n.quadraticCurveTo(x + dx - w * 0.2 + 14, 240, x + dx - w / 2, 480);
+          n.lineTo(x + dx + w / 2, 480);
+          n.quadraticCurveTo(x + dx + w * 0.4 + 14, 240, x + dx + w / 2, 0);
+          n.fill();
+        }
+      }
+    } else if (k === "cloud") {
+      for (let i = 0; i < 26; i++) {
+        const [x, y, r] = [noise(i + 3) * 480, noise(i + 31) * 480, 50 + noise(i + 7) * 70];
+        wrap(x, y, r, (px, py) => {
+          n.fillStyle = i % 3 ? "rgba(255,255,255,.55)" : "rgba(200,216,250,.42)";
+          n.beginPath();
+          n.arc(px, py, r, 0, 7);
+          n.fill();
+        });
+      }
+    }
+    return (TILE[k] = g.createPattern(c, "repeat"));
+  }
+  function paintWalls() {
+    const { VW, VH, AY } = K.size;
+    const { cam, r } = K;
+    const z = cam.z;
+    const X = (x) => cam.ax + cam.lead + (x - r.x) * z;
+    for (const w of walls()) {
+      const [a, b] = [X(w.x0), X(w.x1)];
+      if (b < -260 || a > VW + 260) continue;
+      const y0 = AY + (ground(w.x) - cam.y) * z; // もようの、上下の基準
+      const Y = (h) => y0 + h * z;
+      g.save();
+      g.lineJoin = "round";
+      // ふちの形
+      const path = () => {
+        g.beginPath();
+        const soft0 = w.k === "rock" || w.k === "woods" || w.k === "cloud";
+        const e = (i, s) => (soft0 ? (noise(i + s * 40 + w.i) - 0.5) * (w.k === "cloud" ? 150 : 104) : 0);
+        const n = Math.ceil(VH / 62) + 1;
+        const shift = soft0 ? Math.floor(-y0 / z / 62) : 0;
+        g.moveTo(a + e(shift, 1) * z, -20);
+        for (let i = 0; i <= n; i++) g.lineTo(a + e(i + shift, 1) * z, i * 62);
+        g.lineTo(a, VH + 30);
+        g.lineTo(b, VH + 30);
+        for (let i = n; i >= 0; i--) g.lineTo(b + e(i + shift, 2) * z, i * 62);
+        g.lineTo(b, -20);
+        g.closePath();
+      };
+      if (w.k === "cloud") {
+        // 雲は、ふちをまるく
+        g.fillStyle = "#f3f7ff";
+        g.fillRect(a, -20, b - a, VH + 40);
+        g.fillStyle = tile("cloud");
+        g.save();
+        g.translate(a, y0);
+        g.scale(z, z);
+        g.fillRect(0, (-20 - y0) / z, (b - a) / z, (VH + 60) / z);
+        g.restore();
+        for (const [ex, s] of [
+          [a, 1],
+          [b, 2],
+        ])
+          for (let i = -1; i < VH / 70 + 1; i++)
+            for (const [c, q, o] of [
+              ["rgba(214,227,252,.95)", 1.16, 16],
+              ["#ffffff", 1, 0],
+            ]) {
+              const rr = (62 + noise(i * 3 + s * 17) * 54) * q;
+              g.fillStyle = c;
+              g.beginPath();
+              g.arc(ex + (noise(i + s * 9) - 0.5) * 60, i * 70 + o, rr, 0, 7);
+              g.fill();
+            }
+        g.restore();
+        continue;
+      }
+      path();
+      g.save();
+      g.clip();
+      g.translate(a, y0);
+      g.scale(z, z);
+      if (w.k !== "rock") g.transform(1, 0.2, 0, 1, 0, 0); // 坂に合わせる
+      g.fillStyle = tile(w.k);
+      const W = (b - a) / z;
+      g.fillRect(-140, (-40 - y0) / z - W * 0.25, W + 280, (VH + 80) / z + W * 0.5);
+      // おくは、少し暗い
+      const l = g.createLinearGradient(-60, 0, W + 60, 0);
+      const D = { woods: "4,5,24", rock: "6,16,40", castle: "14,26,70", town: "18,10,44", tunnel: "6,12,28" }[w.k];
+      l.addColorStop(0, `rgba(${D},0)`);
+      l.addColorStop(0.18, `rgba(${D},.55)`);
+      l.addColorStop(0.82, `rgba(${D},.55)`);
+      l.addColorStop(1, `rgba(${D},0)`);
+      g.fillStyle = l;
+      g.fillRect(-140, (-40 - y0) / z - W * 0.25, W + 280, (VH + 80) / z + W * 0.5);
+      // 明かり
+      const every = w.k === "tunnel" ? 210 : 320;
+      for (let x = 170; x < W - 60; x += every) {
+        const y = ground(w.x0 + x) - ground(w.x) - 0.2 * x * (w.k === "rock" ? 0 : 1) - 196;
+        if (w.k === "tunnel") {
+          K.glow(x, y - 40, 150, "150,215,255", 0.5);
+          g.fillStyle = "#e9fbff";
+          g.fillRect(x - 46, y - 46, 92, 11);
+        } else if (w.k === "woods") {
+          // 光る目と、ほたる
+          for (let j = 0; j < 3; j++)
+            K.glow(x + j * 90 - 60 + Math.sin(K.clock + j + x) * 16, y - j * 46 + Math.cos(K.clock * 1.3 + j) * 14, 26, "214,255,120", 0.7);
+        } else {
+          const fire = w.k === "rock" || w.k === "castle" ? "150,225,255" : "255,196,110";
+          K.glow(x, y, 150, fire, 0.55 + Math.sin(K.clock * 9 + x) * 0.05);
+          g.strokeStyle = INK;
+          g.lineWidth = 5;
+          g.fillStyle = w.k === "town" ? "#ffd98a" : "#d9f6ff";
+          round(x - 13, y - 20, 26, 36, 7);
+          g.fill();
+          g.stroke();
+          g.fillStyle = INK;
+          g.fillRect(x - 17, y - 26, 34, 8);
+          g.fillRect(x - 4, y - 44, 8, 20);
+        }
+      }
+      g.restore();
+      // ふち
+      path();
+      g.lineWidth = 9 * z;
+      g.strokeStyle = { woods: "#060824", rock: "#0e2348", castle: INK, town: "#180f38", tunnel: "#0f1a30" }[w.k];
+      g.stroke();
+      if (w.k === "castle" || w.k === "town" || w.k === "tunnel") {
+        // 入り口と出口の柱
+        const [c1, c2] = w.k === "castle" ? ["#e6f4ff", "#7da9e2"] : w.k === "town" ? ["#7a66b4", "#46357c"] : ["#7f95bd", "#46597f"];
+        for (const x of [a, b]) {
+          const p = g.createLinearGradient(x - 44 * z, 0, x + 44 * z, 0);
+          p.addColorStop(0, c2);
+          p.addColorStop(0.35, c1);
+          p.addColorStop(1, c2);
+          g.fillStyle = p;
+          g.strokeStyle = INK;
+          g.lineWidth = 5 * z;
+          g.beginPath();
+          g.rect(x - 40 * z, -20, 80 * z, VH + 40);
+          g.fill();
+          g.stroke();
+          g.beginPath();
+          g.rect(x - 56 * z, Y(-430), 112 * z, 34 * z);
+          g.fill();
+          g.stroke();
+          if (w.k !== "tunnel") {
+            K.glow(x, Y(-300), 130 * z, w.k === "castle" ? "150,225,255" : "255,196,110", 0.6);
+            g.fillStyle = w.k === "castle" ? "#b02a50" : "#cefb42";
+            g.beginPath();
+            g.moveTo(x - 24 * z, Y(-392));
+            g.lineTo(x + 24 * z, Y(-392));
+            g.lineTo(x + 24 * z, Y(-262));
+            g.lineTo(x, Y(-236));
+            g.lineTo(x - 24 * z, Y(-262));
+            g.closePath();
+            g.fill();
+            g.stroke();
+          }
+        }
+      }
+      g.restore();
+    }
+  }
+  // 1つ前の画面をとっておいて、とけるように（fade）、または光の輪が広がるように（ring）、次の画面へ
+  const shot0 = document.createElement("canvas");
+  const shot1 = document.createElement("canvas");
+  let snapped = null;
+  function snap(kind, x) {
+    const c = g.canvas;
+    if (!c.width) return;
+    shot0.width = c.width;
+    shot0.height = c.height;
+    shot0.getContext("2d").drawImage(c, 0, 0);
+    snapped = { kind: calm ? "fade" : kind, x, t: performance.now() };
+  }
+  function paintSnap() {
+    if (!snapped) return;
+    const { VW, VH, AY } = K.size;
+    const { cam, r } = K;
+    const T0 = snapped.kind === "ring" ? 780 : 520;
+    const u = (performance.now() - snapped.t) / T0;
+    if (u >= 1 || u < 0) return void (snapped = null);
+    if (snapped.kind === "fade") {
+      g.globalAlpha = (1 - u) ** 1.4;
+      g.drawImage(shot0, 0, 0, VW, VH);
+      g.globalAlpha = 1;
+      return;
+    }
+    const px = cam.ax + cam.lead + (snapped.x - r.x) * cam.z;
+    const py = AY + (ground(snapped.x) - 118 - cam.y) * cam.z;
+    const R = 60 + u ** 1.7 * Math.hypot(VW, VH) * 1.05;
+    shot1.width = Math.ceil(VW / 1.5);
+    shot1.height = Math.ceil(VH / 1.5);
+    const n = shot1.getContext("2d");
+    n.drawImage(shot0, 0, 0, shot1.width, shot1.height);
+    n.globalCompositeOperation = "destination-out";
+    const l = n.createRadialGradient(px / 1.5, py / 1.5, (R * 0.9) / 1.5, px / 1.5, py / 1.5, R / 1.5);
+    l.addColorStop(0, "#000");
+    l.addColorStop(1, "rgba(0,0,0,0)");
+    n.fillStyle = l;
+    n.beginPath();
+    n.arc(px / 1.5, py / 1.5, R / 1.5, 0, 7);
+    n.fill();
+    g.drawImage(shot1, 0, 0, VW, VH);
+    // 光の輪
+    g.globalAlpha = (1 - u) * 0.85;
+    for (const [w, c] of [
+      [26, "#8ff3ff"],
+      [9, "#ffffff"],
+    ]) {
+      g.lineWidth = w;
+      g.strokeStyle = c;
+      g.beginPath();
+      g.arc(px, py, R * 0.96, 0, 7);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+
   const quest = {
     charge,
     thing,
@@ -3347,14 +3710,7 @@
     },
     // いちばん手前に重ねるもの：まっくら
     over() {
-      for (let i = 1; i < S.scenes.length && !boss; i++) {
-        const d = 1 - Math.abs(K.r.x - K.C.zones[i].x) / (V() * 0.62);
-        if (d <= 0) continue;
-        g.globalAlpha = Math.min(1, d * 1.5) ** 1.3;
-        g.fillStyle = S.scenes[i].veil || "#f4faff";
-        g.fillRect(0, 0, K.size.VW, K.size.VH);
-        g.globalAlpha = 1;
-      }
+      paintSnap();
       if (dark < 0.01) return;
       const { VW, VH, AY } = K.size;
       const { cam, r } = K;
@@ -3490,29 +3846,30 @@
       if (!S.boss) C.deco = C.deco.filter((o) => o.t !== "house1" || o.x < C.goal).concat({ t: "shop", x: C.goal + 560, s: 1 });
       C.deco.sort((a, b) => a.x - b.x);
       C.deco = C.deco.filter((o) => !K.isHole(o.x) && !K.isHole(o.x - 50) && !K.isHole(o.x + 50));
+      for (const w of walls()) C.deco = C.deco.filter((o) => o.x < w.x0 - 60 || o.x > w.x1 + 60);
       C.deco = C.deco.map((o) => (/^pine/.test(o.t) && sc(o.x).plant ? { ...o, t: sc(o.x).plant } : o));
       C.deco = C.deco.filter((o) => !(sc(o.x).bare && /^(pine|ice|flag|lamp)/.test(o.t)));
-      half = fromBoss === "mid";
-      if (fromBoss) {
-        let x = half ? 900 + (arena - 900) * 0.5 : arena - 500;
-        // 真ん中からのときは、じゃまな物のない所をさがす
-        while (
-          half &&
-          (K.isHole(x) || K.isHole(x + 200) || C.ob.some((o) => !["star", "token", "item", "foe"].includes(o.t) && o.x < x + 420 && (o.x2 ?? o.x) > x - 90))
-        )
-          x += 60;
+      // とちゅうの旗：やられたら、最後に通った旗から
+      flags = [];
+      if (S.boss) for (let x = 900 + 4200; x < arena - 1500; x += 4200) flags.push(clearSpot(x, 1));
+      else for (let x = 900 + 4200; x < C.goal - 3500; x += 4200) flags.push(clearSpot(x, 1));
+      if (S.boss) flags.push(arena - 500);
+      C.ob = [...C.ob, ...flags.map((x, n) => ({ t: "cp", x, y: C.at(x), n, on: n <= flag }))].sort((a, b) => a.x - b.x);
+      let x = 0;
+      if (fromBoss === true) flag = flags.length - 1;
+      if (fromBoss) x = flags[flag] ?? 900;
+      if (x) {
         K.r.x = x;
-        K.r.y = ground(K.r.x);
+        K.r.y = ground(x);
         K.r.v = 380;
         K.cam.y = K.r.y;
-        cur = clamp(
-          C.zones.findLastIndex((z) => x >= z.x),
-          0,
-          S.scenes.length - 1,
-        );
-        K.st.zone = cur - 1;
-        if (half) K.r.inv = 2;
-      } else cur = 0;
+      } else flag = -1;
+      cur = clamp(
+        C.zones.findLastIndex((z) => (x || 900) >= z.x),
+        0,
+        S.scenes.length - 1,
+      );
+      if (x) K.st.zone = cur;
       CONF.gravity = G(cur);
       hudOn(true);
     },
@@ -3548,6 +3905,7 @@
         S.scenes.length - 1,
       );
       if (now !== cur && !boss) {
+        if (now > cur && viaOf(now) === "portal") snap("ring", C.zones[now].x);
         cur = now;
         CONF.gravity = G(cur);
         told = false;
@@ -3556,7 +3914,6 @@
         if (text) setTimeout(() => K.mode === "run" && S === at && K.say(text), 1500);
       }
       trick(dt, playing);
-      if (r.x > 900 + (arena - 900) * 0.52) half = true;
       // 敵を出す
       if (playing && !boss)
         for (const o of C.ob)
@@ -3780,7 +4137,25 @@
       if (playing)
         for (const o of K.near) {
           const d = o.x - r.x;
-          if (o.t === "beam") {
+          if (o.t === "cp") {
+            if (d < 20 && !o.on) {
+              o.on = 1;
+              o.at = K.clock;
+              flag = Math.max(flag, o.n);
+              reload(6);
+              if (r.hp < K.maxHp()) {
+                r.hp++;
+                K.hearts();
+              }
+              K.pop(W.flag, o.x, o.y - 130, 1);
+              K.burst(o.x, o.y - 100, "#d8f55e", 18);
+              K.snd.play("item");
+              if (!hint.flag && !q8().seen.flag) {
+                hint.flag = q8().seen.flag = 1;
+                setTimeout(() => K.mode === "run" && K.say(W.flagSay), 500);
+              }
+            }
+          } else if (o.t === "beam") {
             // 上から下がった物。跳ぶと、ぶつかる
             if (Math.abs(d) < 26 && r.y - 72 < o.y) harm();
             if (!hint.beam && d > 0 && d < V() * 1.7) {
@@ -3869,14 +4244,38 @@
       for (const s of shots) s.hot ? fireball(s) : snowball(s.x, s.y, s.r, s.t * 14);
       for (const b of bad) paintBad(b);
     },
-    far() {
-      const c = SC();
+    // 遠くの景色。切りかわる所では、2つの景色を重ねる
+    far(sky) {
+      const { a, b, t } = mix();
+      const has = (i) => {
+        const k = S.scenes[i].bg;
+        return !!k && (!!IMG[k] || k === "qHall");
+      };
+      const [A, B] = [has(a), has(b)];
+      if ((!A && t < 1) || (!B && t > 0)) sky();
+      if (A) quest.scenery(a, B ? 1 : 1 - t);
+      if (B && t > 0 && b !== a) quest.scenery(b, t);
+      g.globalAlpha = 1;
+    },
+    // 昼・夕方・夜の色と、木の多さ。くぐる物の中では、すこしずつ変える
+    get tod() {
+      const { a, b, t } = mix(1);
+      return lerp(S.scenes[a].tod, S.scenes[b].tod, t);
+    },
+    get trees() {
+      const { a, b, t } = mix(1);
+      return lerp(S.scenes[a].bare ? 0 : 1, S.scenes[b].bare ? 0 : 1, t);
+    },
+    wall: paintWalls,
+    scenery(i, alpha) {
+      const c = S.scenes[i];
       const im = IMG[c.bg] || (c.bg === "qHall" && hall());
-      if (!im) return false;
+      if (alpha < 0.005) return;
+      g.globalAlpha = alpha;
       const { VW, VH, HY } = K.size;
       // tile＝左右をうらがえしながら並べて、絵を上のほうまで見せる
       const k = c.tile ? (HY * 1.32) / (im.height * c.ridge) : Math.max((HY * 1.03) / (im.height * c.ridge), (VW * (c.near ? 1.04 : 1.14)) / im.width);
-      const pan = clamp((K.r.x - from(cur)) / (until(cur) - from(cur) || 1), 0, 1);
+      const pan = clamp((K.r.x - from(i)) / (until(i) - from(i) || 1), 0, 1);
       g.fillStyle = "#0b1836";
       g.fillRect(0, 0, VW, VH);
       g.save();
@@ -3889,11 +4288,11 @@
       const w = im.width * k;
       if (c.tile) {
         const off = pan * VW * 0.6;
-        for (let i = 0; i * w - off < VW; i++) {
-          if ((i + 1) * w - off < 0) continue;
+        for (let j = 0; j * w - off < VW; j++) {
+          if ((j + 1) * w - off < 0) continue;
           g.save();
-          g.translate(i * w - off + (i % 2 ? w : 0), 0);
-          if (i % 2) g.scale(-1, 1);
+          g.translate(j * w - off + (j % 2 ? w : 0), 0);
+          if (j % 2) g.scale(-1, 1);
           g.drawImage(im, 0, top, w + 0.6, im.height * k);
           g.restore();
         }
@@ -3930,7 +4329,6 @@
         }
         g.restore();
       }
-      return true;
     },
     hud() {
       const set = (k, v, f) => {
@@ -3996,11 +4394,10 @@
         persist();
       }
       const last = no + 1 >= STAGES.length;
-      const canBoss = !goal && (boss || fromBoss === true);
-      const again = canBoss ? "boss" : half ? "mid" : "again";
+      const here = !goal && (boss || flag >= 0);
       const star = d.star[no] || 0;
       ui.hidden = false;
-      ui.className = "q-end";
+      ui.className = "q-end" + (goal ? "" : " lose");
       ui.innerHTML =
         `<div class="q-card ${goal ? "win" : ""}"><h2>${goal ? W.clear : W.lose}</h2>` +
         (goal
@@ -4018,7 +4415,8 @@
           ? last
             ? `<button class="big lime" data-q="ending" data-i="0">${W.end}</button>`
             : `<button class="big lime" data-q="play" data-n="${no + 1}">${W.next}</button>`
-          : `<button class="big lime" data-q="${again}">${W[again]}</button>`) +
+          : `<button class="big lime" data-q="${here ? "here" : "again"}">${here ? (boss ? W.boss : W.here) : W.again}</button>` +
+            (here ? `<button class="choice" data-q="again">${W.first}</button>` : "")) +
         (goal && last ? "" : `<button class="choice" data-q="map">${W.map}</button>`) +
         `</div></div>`;
       fromBoss = false;
@@ -4242,6 +4640,7 @@
   }
   function bossStep(dt) {
     const b = boss;
+    if (b.off) return;
     const { r } = K;
     b.t += dt;
     for (const k of ["stun", "glow", "safe", "rest", "daze"]) if (b[k] > 0) b[k] -= dt;
@@ -4294,7 +4693,7 @@
     }
     if (b.hp < 2 && !b.gift) {
       b.gift = 1;
-      gifts.push({ k: r.hp < 3 ? "heart" : "three", x: r.x + VW * 0.5, y: ground(r.x) - 160, t: 0 });
+      gifts.push({ k: r.hp < K.maxHp() ? "heart" : "three", x: r.x + VW * 0.5, y: ground(r.x) - 160, t: 0 });
     }
     // 技をきめる場面
     const c = K.mode === "run" && b.met && (b.inT >= 1 || b.at) && cues.find((q) => r.x > q.x && r.x < q.x2);
@@ -4368,7 +4767,7 @@
     K.r.inv = 9;
     setTimeout(() => {
       if (K.mode !== "run" || K.quest !== quest) return;
-      K.flash("#ffffff", 1);
+      snap("fade");
       shift(K.C.goal - 1500 - K.r.x);
       boss = null;
     }, 1500);
@@ -5243,6 +5642,7 @@
         );
       }).join("") +
       `<img src="${art("c_ride")}" alt="" style="left:${pos[at][0]}%;top:${pos[at][1]}%"></div>` +
+      `<div class="q-life" role="group" aria-label="${W.life}">${[0, 5, 3].map((n) => `<button data-q="life" data-n="${n}" aria-pressed="${(memory.dash.life ?? 5) === n}">${W["life" + n]}</button>`).join("")}</div>` +
       `<p>${matchMedia("(hover: hover) and (pointer: fine)").matches ? W.howPc : W.how}</p><div class="q-foot">` +
       `<span class="koke">${W.koke} <b>${kokeN()} / ${STAGES.length}</b></span>` +
       `<button class="choice" data-action="dash">${icon("cup")}${W.score}</button><button class="choice" data-wear="open">${icon("gift")}${T("着がえ")}</button></div>`;
@@ -5360,10 +5760,77 @@
     );
   }
   let quick = false; // 確認用：会話を出さない
+  // やられた所から、つづける。景色は切らずに、旗の所まで画面がもどる
+  function retry() {
+    const { r } = K;
+    const from = r.x;
+    gun.hold = 0;
+    if (boss && boss.hp > 0) {
+      // ボス：その場から。ボスの体力も、そのまま
+      const old = { hp: boss.hp, gift: boss.gift };
+      const x = clearSpot(from - 120, -1, arena + 220);
+      r.hp = K.maxHp();
+      K.hearts();
+      foes = [];
+      bad = [];
+      shots = [];
+      gifts = [];
+      Object.assign(boss, {
+        x: from + 900,
+        inT: 0,
+        at: null,
+        q: null,
+        todo: [],
+        hop: 0,
+        swoop: 0,
+        fly: 0,
+        rot: 0,
+        sink: 0,
+        stun: 0,
+        glow: 0,
+        mark: null,
+        cable: null,
+        win: 0,
+        cd: 1.6,
+        h0: boss.d.high,
+        ...old,
+      });
+      boss.y = ground(boss.x);
+      boss.off = 1;
+      hudOn(true);
+      return K.rewind(from, x, () => boss && (boss.off = 0));
+    }
+    const keep = { beat, time: K.st.time, hits: K.st.hits, score: K.st.score };
+    const f = flag;
+    const near = Math.abs(from - flags[f]) < 1900;
+    if (!near) snap("fade");
+    fromBoss = "flag";
+    CONF.gravity = G(0);
+    K.begin(seed);
+    flag = f;
+    quest.ready();
+    beat = keep.beat;
+    Object.assign(K.st, { time: keep.time, hits: keep.hits, score: keep.score });
+    K.rewind(near ? from : flags[f], flags[f]);
+  }
+  let seed = 1;
+  // 何もない、平らな場所をさがす（dir 1＝先へ、-1＝手前へ）
+  function clearSpot(x, dir, min = 900) {
+    const W = walls();
+    const bad0 = (q) =>
+      W.some((w) => q > w.x0 - 80 && q < w.x1 + 40) ||
+      [-120, -60, 0, 60, 120, 200, 280, 360].some((d) => K.isHole(q + d)) ||
+      Math.abs(slope(q)) > 0.45 ||
+      K.C.ob.some((o) => !["star", "token", "item", "foe", "kokeshi", "egg", "cp", "portal", "lip"].includes(o.t) && o.x < q + 400 && (o.x2 ?? o.x) > q - 110);
+    for (let i = 0; i < 90 && bad0(x) && x > min; i++) x += dir * 50;
+    return Math.max(min, x);
+  }
   function play(n, boss0 = false) {
     pick(n);
     quick = false;
     fromBoss = boss0;
+    flag = -1;
+    seed = (Math.random() * 1e9) | 0;
     const at = S;
     ui.className = "sd-load";
     ui.textContent = T("コースを読みこんでいます…");
@@ -5371,7 +5838,7 @@
       if (view !== "dash" || S !== at) return;
       K.quest = quest;
       CONF.gravity = G(0);
-      K.begin();
+      K.begin(seed);
       quest.ready();
     });
   }
@@ -5401,8 +5868,12 @@
     if (q === "play") q8().seen["t" + n] ? play(n) : talk(n);
     if (q === "talk") talk(n);
     if (q === "again") play(S.no);
-    if (q === "boss") play(S.no, true);
-    if (q === "mid") play(S.no, "mid");
+    if (q === "here") retry();
+    if (q === "life") {
+      memory.dash.life = n;
+      persist();
+      map();
+    }
   });
   window.SnowQuest = {
     map,
@@ -5413,6 +5884,7 @@
     play0(n, b = false) {
       S = STAGES[n];
       quick = true;
+      flag = -1;
       fromBoss = b;
       CONF.gravity = G(0);
       K.quest = quest;
@@ -5420,8 +5892,9 @@
       quest.ready();
     },
     STAGES,
+    retry,
     get now() {
-      return { foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
+      return { flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
     },
     fire,
     special,
