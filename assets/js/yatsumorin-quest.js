@@ -278,6 +278,7 @@
       name: L("氷の城", "Ice Castle", "冰之城"),
       fast: 1.01,
       boss: "count",
+      pals: 1,
       scenes: [
         { name: L("洞くつの奥", "Deeper In", "洞窟深處"), tod: 0, bg: "qCave", ridge: 0.5, plant: "ice" },
         { name: L("氷の城の前", "Before the Ice Castle", "冰之城前"), via: "rock", tod: 1, storm: 0.3, bg: "qCastle", ridge: 0.44, trick: "bolt" },
@@ -333,6 +334,7 @@
         Q.door(70); // お城の門
         scene(2);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
+        Q.pal("crown"); // 氷の王冠の子が、とちゅうまで一緒にすべる
         Q.bar("low"); // 低い → 跳ぶ
         foe("wolf");
         P.rest(1.5);
@@ -450,6 +452,7 @@
       name: L("都会とAIの街", "Big City, AI City", "都會與AI之城"),
       fast: 1.03,
       boss: "ai",
+      pals: 1,
       art: ["qFoe1", "qFoe3", "qFoe4"],
       roof: "city",
       scenes: [
@@ -510,6 +513,7 @@
           [0.35, 1.4, 0, { up: 1 }],
           [0.4, 1],
         ]); // 光のレール
+        Q.pal("mic"); // だれもいない街に、歌が聞こえてくる
         P.item("?");
         foe("cam", 130);
         foe("plug", 0, 1);
@@ -718,6 +722,7 @@
       name: L("遠刈田へ帰る", "Home to Togatta", "回到遠刈田"),
       fast: 1.05,
       art: ["qFoe3", "qFoe4", "qKing", "qYuki", "qCount", "qFoe2", "qAi", "qThunder", "qMoon"],
+      pals: 1,
       scenes: [
         { name: L("月の大ジャンプ台", "The Great Moon Ramps", "月球大跳台"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, grav: 0.74 },
         {
@@ -798,7 +803,7 @@
         scene(3); // タイムマシーンで、今の遠刈田へ
         P.kick(0.6);
         Q.plunge(1);
-        Q.cheer(["king", "yuki", "count", "patch", "ai", "thunder", "moon"]); // みんなが、手をふって待っている
+        Q.cheer(["king", "yuki", "crown", "count", "patch", "mic", "ai", "thunder", "moon"]); // みんなが、手をふって待っている
         P.kick(1.2);
       },
     },
@@ -2753,6 +2758,8 @@
         const x = a + v() * 0.9;
         coin("egg", x, at(x) - 74);
       },
+      // 友だちが、うしろから追いついてくる
+      pal: (who) => put("pal", X() + 40, 0, { who }),
       // 町で、手をふって待っているボスたち
       cheer(list) {
         const a = X();
@@ -3312,8 +3319,9 @@
       g.stroke();
       return true;
     }
+    if (o.t === "pal") return true;
     if (o.t === "cheer") {
-      const d = BOSS[o.key];
+      const d = BOSS[o.key] || { art: ["qPal", PAL[o.key].n], h: PAL[o.key].h, size: 1.25 };
       const [k, cell] = [d.art].flat();
       const im = IMG[k];
       const q = K.clock * 5 + o.i;
@@ -4256,6 +4264,150 @@
     g.globalAlpha = 1;
   }
 
+  /* ── 友だち ──（名前は未定なので、ゲームの中でも名前は出さない）
+     mic＝マイクの子（ソリ）：歌っている間、星が集まってくる
+     crown＝氷の王冠の子（スキー）：前の敵を、つぎつぎに こおらせる */
+  const PAL = {
+    mic: {
+      n: 0,
+      h: 98,
+      say: L("……歌、聞こえる。\n……なんで、いるの。", "…I hear singing.\n…What are you doing here?", "……聽到歌聲。\n……妳怎麼在這裡。"),
+      tip: L("歌で、星が集まる", "Her song draws in the stars", "歌聲會吸引星星"),
+    },
+    crown: {
+      n: 1,
+      h: 116,
+      say: L("……来てくれたの。\nべつに、たのんでないけど。", "…You came?\nNot that I asked you to.", "……妳來了啊。\n我又沒拜託妳。"),
+      tip: L("前の敵を、こおらせる", "She freezes foes ahead", "會把前面的敵人凍住"),
+    },
+  };
+  const PALCOME = L("友だちが来た！", "A friend joins in!", "朋友來了！");
+  let pal = null;
+  function palStep(dt) {
+    const { r } = K;
+    if (!pal) {
+      const o = !boss && K.near.find((q) => q.t === "pal" && !q.used && r.x > q.x && r.x < q.x + 500);
+      if (!o) return;
+      o.used = 1;
+      pal = { who: o.who, d: PAL[o.who], t: 0, x: r.x - K.size.VW * 0.4, y: ground(r.x), vy: 0, rx: r.x, path: [], cd: 0, ice: [] };
+      K.call(PALCOME, pal.d.tip, "gold");
+      K.snd.play("star", 5);
+      setTimeout(() => K.mode === "run" && K.say(PAL[o.who].say), 1300);
+    }
+    pal.t += dt;
+    const bye = pal.t > 15 || boss || trip;
+    const tall = K.size.tall;
+    const vx = dt > 0 ? (r.x - pal.rx) / dt : 0;
+    pal.rx = r.x;
+    pal.path.push([r.x, r.y]);
+    if (pal.path.length > 240) pal.path.shift();
+    // ふだんは少し前。谷が近いときは うしろへ下がって、やつもりんと同じ道を通る
+    let gap = false;
+    for (let x = r.x - 200; x < r.x + 620 && !gap; x += 40) gap = K.isHole(x);
+    const want = r.x + (gap ? (tall ? -58 : -130) : tall ? 100 : 180);
+    pal.x += (bye && !gap ? vx + 460 : vx + clamp((want - pal.x) * 2.6, -300, 420)) * dt;
+    if (pal.x < r.x && pal.path[0][0] < pal.x) {
+      const i = pal.path.findIndex((q) => q[0] >= pal.x);
+      const [x0, y0] = pal.path[Math.max(0, i - 1)];
+      const [x1, y1] = pal.path[i];
+      const y = x1 > x0 ? lerp(y0, y1, (pal.x - x0) / (x1 - x0)) : y1;
+      pal.y += (y - pal.y) * Math.min(1, dt * 14);
+      pal.vy = 0;
+    } else if (K.isHole(pal.x)) {
+      pal.y += (r.y - pal.y) * Math.min(1, dt * 8);
+      pal.vy = 0;
+    } else {
+      // 岩は、自分で跳びこえる
+      const gy = ground(pal.x);
+      if (pal.y >= gy - 3) {
+        pal.y = gy;
+        pal.vy = K.near.some((o) => /^(rock|log|snowman|monster|stump)/.test(o.t) && o.x > pal.x && o.x - pal.x < 90) ? -560 : 0;
+      }
+      if (pal.vy || pal.y < gy - 3) {
+        pal.vy += 1500 * dt;
+        pal.y = Math.min(gy, pal.y + pal.vy * dt);
+      }
+    }
+    if (!bye && pal.t > 1) {
+      if (pal.who === "mic") {
+        if ((pal.cd -= dt) < 0) {
+          pal.cd = 0.42;
+          pal.ice.push({ x: pal.x - 20, y: pal.y - 96, t: 0, k: Math.floor(Math.random() * 3) });
+        }
+      } else if ((pal.cd -= dt) < 0) {
+        const o = foes.filter((q) => !q.dead && !q.off && q.x > r.x + 60 && q.x - r.x < K.size.VW * 0.62).sort((a, b) => a.x - b.x)[0];
+        if (o) {
+          pal.cd = 1.5;
+          pal.ice.push({ x: o.x, y: foot(o) - o.d.h / 2, t: 0, from: 1 });
+          K.burst(o.x, foot(o) - o.d.h / 2, "#bff1ff", 22);
+          K.snd.play("pita", 4);
+          kill(o);
+        }
+      }
+    }
+    for (const q of pal.ice) q.t += dt;
+    pal.ice = pal.ice.filter((q) => q.t < 1.1);
+    if (pal.x > r.x + K.size.VW) pal = null;
+  }
+  function palDraw() {
+    if (!pal) return;
+    const s = slope(pal.x);
+    g.save();
+    g.translate(pal.x, pal.y + 5);
+    g.rotate(Math.atan(s) * (pal.y > ground(pal.x) - 6 ? 0.9 : 0.3));
+    if (IMG.qPal) sprite(IMG.qPal, "qPal", pal.d.n, pal.d.h, 0);
+    g.restore();
+    for (const q of pal.ice) {
+      if (q.from) {
+        // 氷の光線と、結晶
+        g.globalAlpha = clamp(1 - q.t * 3, 0, 1);
+        g.lineCap = "round";
+        const two = (w) => {
+          // 白い雪の上でも見えるように、青でふちどる
+          for (const [c, k] of [
+            ["#3f9fdc", 7],
+            ["#e6fbff", 0],
+          ]) {
+            g.strokeStyle = c;
+            g.lineWidth = w + k;
+            g.stroke();
+          }
+        };
+        g.beginPath();
+        g.moveTo(pal.x + 34, pal.y - 50);
+        g.lineTo(q.x, q.y);
+        two(6);
+        g.globalAlpha = clamp((1.1 - q.t) * 1.6, 0, 1);
+        g.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 + q.t * 0.8;
+          const l = 34 + q.t * 34;
+          g.moveTo(q.x, q.y);
+          g.lineTo(q.x + Math.cos(a) * l, q.y + Math.sin(a) * l);
+          for (const e of [-0.5, 0.5]) {
+            g.moveTo(q.x + Math.cos(a) * l * 0.6, q.y + Math.sin(a) * l * 0.6);
+            g.lineTo(q.x + Math.cos(a + e * 0.7) * l * 0.95, q.y + Math.sin(a + e * 0.7) * l * 0.95);
+          }
+        }
+        two(5);
+      } else {
+        // 音ぷ
+        const y = q.y - q.t * 60;
+        const x = q.x + Math.sin(q.t * 5 + q.k) * 14 - q.t * 40;
+        g.globalAlpha = clamp((1.1 - q.t) * 2, 0, 1);
+        g.fillStyle = ["#cefb42", "#8fe9ff", "#ffd45e"][q.k];
+        g.strokeStyle = INK;
+        g.lineWidth = 6;
+        g.lineJoin = "round";
+        g.font = "900 32px sans-serif";
+        g.textAlign = "center";
+        g.strokeText(q.k ? "♪" : "♫", x, y);
+        g.fillText(q.k ? "♪" : "♫", x, y);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
   /* ── 乗り物の場面（TRIP） ──
      ただ通りすぎないで、画面いっぱいで「移動している間」を見せる。
      rocket＝ロケットで空へ → 月、leap＝月から大ジャンプ → 地球の雲、worm・time＝すいこまれて、うずの中を回りながら進む
@@ -5186,6 +5338,10 @@
       }
     },
     trip: travel,
+    // マイクの子が歌っている間は、星が集まる
+    get song() {
+      return pal?.who === "mic" && pal.t > 1;
+    },
     get riding() {
       return !!trip;
     },
@@ -5306,6 +5462,7 @@
     // 始めるとき
     ready() {
       trip = null;
+      pal = null;
       foes = [];
       shots = [];
       bad = [];
@@ -5410,6 +5567,7 @@
         if (text) setTimeout(() => K.mode === "run" && S === at && K.say(text), 1500);
       }
       trick(dt, playing);
+      if (playing) palStep(dt);
       // 敵を出す
       if (playing && !boss)
         for (const o of C.ob)
@@ -5712,6 +5870,7 @@
     },
     draw() {
       for (const o of gifts) orb(o);
+      palDraw();
       for (const o of foes) paint(o);
       if (boss) paintBoss();
       if (gun.hold && gun.ht > 0.18 && K.mode === "run" && !free()) {
@@ -6275,7 +6434,7 @@
   /* ============================================================
      絵
      ============================================================ */
-  const ART = { chaser: "game/snow-chaser", qThrow: "quest/throw", qSuit: "game/riders-space" };
+  const ART = { chaser: "game/snow-chaser", qThrow: "quest/throw", qSuit: "game/riders-space", qPal: "quest/pal" };
   for (const k of ["Lime", "Teal", "Cabin"]) ART["g" + k] = "gondola-" + k.toLowerCase();
   for (const k of [
     "Foe1",
@@ -6311,6 +6470,10 @@
     ART["q" + k] = "quest/" + k.toLowerCase();
   // 敵の絵の中の位置 [左, 上, 幅, 高さ]
   const CUT = {
+    qPal: [
+      [0, 0, 369, 460],
+      [377, 0, 403, 460],
+    ],
     qFoe1: [
       [0, 0, 266, 302],
       [272, 0, 315, 271],
@@ -6407,6 +6570,7 @@
         ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]),
         ...S.scenes.map((c) => c.bg),
         S.scenes.some((c) => c.bg === "qSpace") && "qSuit",
+        S.pals && "qPal",
         boss,
       ]
         .filter((k, i, a) => k && ART[k] && !IMG[k] && a.indexOf(k) === i)
@@ -7404,7 +7568,7 @@
     retry,
     dress: (n) => DRESS[n - 3], // 0〜2 は、もとの3コース
     get now() {
-      return { trip, flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
+      return { pal, trip, flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
     },
     fire,
     special,

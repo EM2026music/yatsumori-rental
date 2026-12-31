@@ -1644,7 +1644,7 @@
     for (const o of near) {
       const dx = o.x - r.x;
       if (o.t === "star" || o.t === "token") {
-        const reach = r.fever > 0 || r.mag > 0 ? 270 : wear === "star" ? 135 : 0;
+        const reach = r.fever > 0 || r.mag > 0 || quest?.song ? 270 : wear === "star" ? 135 : 0;
         const d = Math.hypot(dx, o.y - mid);
         if (reach && d < reach && dx > -120) {
           const k = Math.min(1, dt * (10 + (reach - d) * 0.05));
