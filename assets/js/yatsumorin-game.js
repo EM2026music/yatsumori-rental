@@ -105,10 +105,10 @@ const TX = {
   "さらに1回おすと、急降下": ["Press once more to dive", "再按一次，急降"],
   "右クリックを長おし、はなすと大ジャンプ": ["Hold right-click, let go for a big jump", "長按右鍵再放開，大跳躍"],
   "右下のボタンを長おし、はなすと大ジャンプ": ["Hold the lower-right button, let go for a big jump", "長按右下按鈕再放開，大跳躍"],
-  "技をふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。":
+  "スピードが出ているほど、高く跳べます。技もふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。":
     [
-      "More tricks: press again at the very top of a jump to float even higher. After a double jump, press once more to dive and smash rocks. Right-click (X key, or the lower-right button on a phone): hold on the ground and let go for a big jump, or hold in the air to grab. Let go of the grab before you land.",
-      "更多技巧：在跳躍最高點再按一次，會輕飄飄跳得更高。二段跳之後再按一次，會急速下降，連岩石都能撞碎。右鍵（X鍵，手機是右下按鈕）：在地面長按再放開是大跳躍，在空中長按是抓板。抓板要在落地前放開喔。",
+      "The faster you go, the higher you jump. More tricks: press again at the very top of a jump to float even higher. After a double jump, press once more to dive and smash rocks. Right-click (X key, or the lower-right button on a phone): hold on the ground and let go for a big jump, or hold in the air to grab. Let go of the grab before you land.",
+      "速度越快，跳得越高。更多技巧：在跳躍最高點再按一次，會輕飄飄跳得更高。二段跳之後再按一次，會急速下降，連岩石都能撞碎。右鍵（X鍵，手機是右下按鈕）：在地面長按再放開是大跳躍，在空中長按是抓板。抓板要在落地前放開喔。",
     ],
   "やつもりんと雪山へ！｜8つ森レンタル": ["To the snow with Yatsumorin! | Yatsumori Rental", "和 Yatsumorin 去雪山！｜8つ森租借"],
   // タイトル画面
@@ -118,7 +118,13 @@ const TX = {
   ストーリーを始める: ["Start the story", "開始故事"],
   つづきから: ["Continue", "繼續故事"],
   スノーボード: ["Snowboard", "單板滑雪"],
-  冒険: ["Adventure", "冒險"],
+  冒険: ["Quest", "冒險"],
+  スノボ: ["Ride", "單板"],
+  モード: ["", "模式"],
+  冒険モード: ["Adventure", "冒險模式"],
+  スノボモード: ["Snowboard", "單板模式"],
+  敵とボスの旅: ["Foes and bosses", "打倒敵人和頭目"],
+  技で点をねらう: ["Tricks for points", "用招式挑戰高分"],
   "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。":
     [
       "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). There are eight stages, plus eight classic courses on the second page of the map. Snowballs only make a boss flinch: land three snowboard moves to win, such as stomping its head or spinning into it off a ramp. One kokeshi doll is hidden in each stage. Choose how many hearts you have on the map. If you wipe out, you restart from the last flag.",
@@ -799,7 +805,7 @@ function help() {
         "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。",
       ) +
       sec(
-        "スノーボード",
+        "スノボモード",
         "山頂から温泉街まで、1分ちょっとで滑りおりるゲーム。画面をタップ、またはスペースキーでジャンプ。空中でもう一度押すと2段ジャンプ、長く押すとくるっと回ります。岩や丸太はよけて、モンスターは上からふんづけよう。「8」のメダルを8つ集めると、フィーバー。ハートが3つなくなると終わりです。",
       ) +
       "<p>" +
@@ -808,7 +814,7 @@ function help() {
       ) +
       "</p><p>" +
       T(
-        "技をふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。",
+        "スピードが出ているほど、高く跳べます。技もふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。",
       ) +
       "</p><p>" +
       T(
@@ -816,7 +822,7 @@ function help() {
       ) +
       "</p>" +
       sec(
-        "冒険",
+        "冒険モード",
         "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。",
       ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +

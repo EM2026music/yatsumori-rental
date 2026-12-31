@@ -167,7 +167,7 @@
   });
 
   /* ── 数字の決まり ── */
-  const CONF = { gravity: 1500, jump: 575, jump2: 500, speed: [405, 535], fever: 7, item: 9, boost: 5, hearts: 3 };
+  const CONF = { gravity: 1500, jump: 525, jump2: 500, speed: [405, 535], fever: 7, item: 9, boost: 5, hearts: 3 };
   const POINT = {
     star: 50,
     token: 100,
@@ -964,11 +964,13 @@
     const t = st.pita === 1 ? "……今の、きれい。" : st.pitaRow === 4 ? "……どうやったの、それ。" : "";
     if (t) setTimeout(() => mode === "run" && say(t), 950); // 「ピタッ」の文字が消えてから
   }
+  // 跳ぶ強さ：速いほど、高く跳べる（ふつうの速さで 525。ころんだ後などの、おそい時は低い）
+  const power = () => CONF.jump + (quest ? 15 : 0) + clamp((r.v / speedAt(0) - 1) * 150, -35, 150);
   function jump() {
     const th = Math.atan(r.on === "r" ? r.rail.k : slope(r.x));
     if (r.on === "r") endGrind();
     r.vx = r.v * Math.cos(th);
-    r.vy = r.v * Math.sin(th) * 0.5 - CONF.jump;
+    r.vy = r.v * Math.sin(th) * 0.5 - power();
     takeoff();
     r.jumps = 1;
     r.crv = -5.2;
@@ -1031,7 +1033,7 @@
       const k = clamp((c - 0.1) / 0.5, 0, 1);
       jump();
       if (k > 0.3) {
-        r.vy -= 235 * k;
+        r.vy -= 420 * k; // ためきると、ふつうの3倍くらいの高さ
         r.crv = -7;
         st.bigs++;
         chain();
@@ -2823,7 +2825,7 @@
       g.globalAlpha = 0.45 + f.d * 0.4;
       const q = 1.2 + f.d * 3.4;
       g.beginPath();
-      g.ellipse(f.x * VW, f.y * VH, q * (1 + v * p * 0.0011), q, 0.08, 0, 7);
+      g.ellipse(f.x * VW, f.y * VH, q * (1 + Math.abs(v) * p * 0.0011), q, 0.08, 0, 7);
       g.fill();
     }
     g.globalAlpha = 1;
@@ -3212,11 +3214,20 @@
     $("world").classList.toggle("sd-end", mode === "result");
     $("pause").hidden = !on;
   };
+  // 冒険モードとスノボモードの切りかえ。どちらの画面にも、同じ場所に出す
+  const modes = (now) =>
+    `<div class="sd-mode" role="group">${[
+      ["quest", "sword", "冒険"],
+      ["dash", "board", "スノボ"],
+    ]
+      .map(([k, i, t]) => `<button ${k === now ? 'aria-current="true"' : `data-action="${k}"`}>${icon(i)}<span>${T(t)}<em>${T("モード")}</em></span></button>`)
+      .join("")}</div>`;
   function title() {
     window.SnowQuest?.dress?.(course)?.load();
     ui.hidden = false;
     ui.className = "sd-title";
     ui.innerHTML =
+      modes("dash") +
       `<div class="sd-logo"><b>SNOW</b><b>DASH</b><span>${T("山頂から、温泉街まで。")}</span></div>` +
       courseList() +
       (memory.runs?.length
@@ -3224,7 +3235,7 @@
         : `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>`) +
       `<button class="big lime" data-action="run">${T("滑る")}</button>` +
       `<div class="sd-foot">${medals(memory.dash)}</div>` +
-      `<div class="sd-row"><button class="sd-sound" data-action="quest">${icon("sword")}${T("冒険")}</button><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button><button class="sd-sound" data-soft></button></div>`;
+      `<div class="sd-row"><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button><button class="sd-sound" data-soft></button></div>`;
     soundLabel();
     live(false);
   }
@@ -3963,6 +3974,7 @@
     ui,
     IMG,
     CONF,
+    modes,
     ground,
     slope,
     isHole,

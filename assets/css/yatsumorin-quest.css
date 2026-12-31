@@ -838,3 +838,13 @@
     height: calc(100% - 16px);
   }
 }
+@media (max-height: 720px) and (max-aspect-ratio: 4/5) {
+  .q-map {
+    gap: 4px;
+    padding-top: 66px;
+    padding-bottom: 12px;
+  }
+  .q-map > p {
+    display: none;
+  }
+}

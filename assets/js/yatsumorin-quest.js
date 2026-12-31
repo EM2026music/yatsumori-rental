@@ -1633,7 +1633,7 @@
       art: ["qFoe5", 5],
       size: 1.15,
       w: 54,
-      h: 104,
+      h: 94,
       hp: 5,
       pt: 700,
       c: "#9ed3f5",
@@ -6430,6 +6430,7 @@
     ui.hidden = false;
     ui.className = "q-map";
     ui.innerHTML =
+      K.modes("quest") +
       `<h2>${W.title}</h2><div class="q-page" role="group">${[W.trip, W.classic].map((t, i) => `<button data-q="page" data-n="${i}" aria-pressed="${page === i}">${t}</button>`).join("")}</div><div class="q-field"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pos.map((p) => p.join()).join(" ")}"/></svg>` +
       list
         .map((s, i) => {
@@ -6449,7 +6450,7 @@
       `<div class="q-life" role="group" aria-label="${W.life}">${[0, 5, 3].map((n) => `<button data-q="life" data-n="${n}" aria-pressed="${(memory.dash.life ?? 5) === n}">${W["life" + n]}</button>`).join("")}</div>` +
       `<p>${matchMedia("(hover: hover) and (pointer: fine)").matches ? W.howPc : W.how}</p><div class="q-foot">` +
       (page ? "" : `<span class="koke">${W.koke} <b>${kokeN()} / ${STAGES.length}</b></span>`) +
-      `<button class="choice" data-action="dash">${icon("board")}${W.score}</button><button class="choice" data-wear="open">${icon("gift")}${T("着がえ")}</button></div>`;
+      `<button class="choice" data-wear="open">${icon("gift")}${T("着がえ")}</button></div>`;
   }
 
   /* 会話：[だれ, 文] を順に出す。スキップで、全部とばす */
