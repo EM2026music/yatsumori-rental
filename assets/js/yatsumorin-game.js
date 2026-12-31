@@ -208,10 +208,11 @@ const TX = {
       "A day in the snow with Yatsumorin. There are five stories, and a random one starts each time. Tap the screen to move the conversation along, and choose your replies to see how she reacts. Good things may happen if you remember what she says. Each story has three endings. If you stop partway, you can pick up again from the start of that scene.",
       "和 Yatsumorin 一起度過的雪山一天。故事共有5個，每次開始都會隨機出現。點一下畫面，對話就會前進。選擇回答後，她會馬上有反應。記住她說的話，也許會有好事發生。每個故事各有3種結局。中途離開的話，可以從那個場景的開頭繼續。",
     ],
-  "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。": [
-    "Finish a story to get a phone wallpaper. See all five for a special one, and collect all three snowboard medals for a home-screen wallpaper.",
-    "把故事看完，就能得到一張手機桌布。5個全部看完，會有特別的一張。集滿3個單板滑雪獎章，還能得到主畫面用的桌布。",
-  ],
+  "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。冒険モードでは、3枚もらえます。":
+    [
+      "Finish a story to get a phone wallpaper. See all five for a special one, and collect all three snowboard medals for a home-screen wallpaper. There are three more in Adventure mode.",
+      "把故事看完，就能得到一張手機桌布。5個全部看完，會有特別的一張。集滿3個單板滑雪獎章，還能得到主畫面用的桌布。冒險模式還有3張。",
+    ],
   "山頂から温泉街まで、1分ちょっとで滑りおりるゲーム。画面をタップ、またはスペースキーでジャンプ。空中でもう一度押すと2段ジャンプ、長く押すとくるっと回ります。岩や丸太はよけて、モンスターは上からふんづけよう。「8」のメダルを8つ集めると、フィーバー。ハートが3つなくなると終わりです。":
     [
       "Ride from the summit to the onsen town in a little over a minute. Tap the screen or press Space to jump. Press again in mid-air for a double jump, or hold to flip. Dodge the rocks and logs, and stomp the monsters from above. Collect eight “8” medals to start FEVER. The run ends when you lose all three hearts.",
@@ -802,7 +803,7 @@ function help() {
       ) +
       sec(
         "ごほうびの壁紙",
-        "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。",
+        "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。冒険モードでは、3枚もらえます。",
       ) +
       sec(
         "スノボモード",

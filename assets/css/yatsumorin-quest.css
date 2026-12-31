@@ -848,3 +848,46 @@
     display: none;
   }
 }
+
+/* クリアの画面：ごほうびの壁紙 */
+.q-gift {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+  margin: 12px auto 0;
+  padding: 8px 16px 8px 8px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffe27a;
+  color: #14264a;
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.q-gift i {
+  flex: none;
+  width: 38px;
+  height: 60px;
+  border-radius: 8px;
+  background: center / cover;
+  box-shadow: 0 0 0 2px #fff;
+}
+.q-gift small {
+  display: block;
+  font-weight: 700;
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+@media (hover: hover) {
+  .q-gift:hover {
+    background: #ffd645;
+  }
+}
+/* 結果の画面では、スノボ用のボタンと、道のりの線を出さない */
+#world.sd-end #sdTrick,
+#world.sd-end .sd-road {
+  display: none;
+}

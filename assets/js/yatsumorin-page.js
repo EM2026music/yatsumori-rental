@@ -183,7 +183,7 @@
       "Five stories, a different one each time you start. Your replies change the ending, too. Plus a snowboard run from the summit down to the onsen town.",
       "5個故事，每次開始都不一樣。你的回答，也會改變結局。還有從山頂一路滑到溫泉街的單板滑雪遊戲。",
     ],
-    "クリアした人だけに、スマホの壁紙をプレゼント。全部で7枚。": ["Phone wallpapers, only for those who clear the game. Seven in all.", "過關的人，才能得到手機桌布。共7張。"],
+    "クリアした人だけに、スマホの壁紙をプレゼント。全部で10枚。": ["Phone wallpapers, only for those who clear the game. Ten in all.", "過關的人，才能得到手機桌布。共10張。"],
     今すぐ遊ぶ: ["Play now", "馬上玩"],
     // マンガ
     "予約のしかたは、": ["How to book,", "預約方法，"],

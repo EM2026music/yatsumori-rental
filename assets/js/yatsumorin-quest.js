@@ -6035,6 +6035,8 @@
         wear = K.WEAR.find((w) => w.stage > before && w.stage <= d.clear && w.need > (memory.dash.done || 0));
         persist();
       }
+      const prize = goal && !S.classic ? window.newGift?.("quest" + (no + 1)) : null;
+      window.giftDot?.();
       const last = !S.classic && no + 1 >= STAGES.length;
       const end = S.classic && no - 99 >= CLASSIC.length; // 前のステージの、いちばん最後
       const here = !goal && (boss || flag >= 0);
@@ -6052,7 +6054,10 @@
               .filter(([b]) => b !== 2 || !S.classic)
               .map(([b, l]) => `<li class="${star & b ? "on" : ""}">${icon("star")}<span>${l}</span></li>`)
               .join("")}</ul><dl><div><dt>${W.time}</dt><dd>${t.toFixed(1)} s</dd></div><div><dt>${W.beat}</dt><dd>${beat}</dd></div></dl>` +
-            (wear ? `<p class="q-wear"><i style="background-image:url(${BASE}game/riders-${wear.id}.webp)"></i>${W.wear.replace("@", T(wear.name))}</p>` : "")
+            (wear ? `<p class="q-wear"><i style="background-image:url(${BASE}game/riders-${wear.id}.webp)"></i>${W.wear.replace("@", T(wear.name))}</p>` : "") +
+            (prize
+              ? `<button class="q-gift" data-action="gift" data-key="quest${no + 1}"><i style="background-image:url(${prize.src})"></i><span>${T("ごほうびの壁紙をもらう")}<small>${prize.name}</small></span></button>`
+              : "")
           : "") +
         `<div class="q-btn">` +
         (goal
