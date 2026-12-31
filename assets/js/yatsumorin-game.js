@@ -63,6 +63,9 @@ const FILES = {
   face_d: "story/face_d",
   face_n: "story/face_n",
   face_w: "story/face_w",
+  in_tere: "story/in_tere",
+  in_pout: "story/in_pout",
+  in_joy: "story/in_joy",
   riders: "game/riders",
   legs: "chibi/legs-snow",
   c_ride: "chibi/ride",
@@ -818,6 +821,7 @@ const peeked = (s) => (Array.isArray(memory.honne[s.id]) ? memory.honne[s.id] : 
 const flat = (t) => t.replace(/\{\w+\}/g, "……").replace(/\n/g, LANG === "en" ? " " : "");
 const PEEK = 3; // 1話で、新しくのぞける数
 let inner = null; // いまのセリフの本音
+$("stand").insertAdjacentHTML("afterend", '<img id="heartArt" alt="" aria-hidden="true" hidden>');
 const PLAY = {}; // 話の中の小さなゲーム（中身は yatsumorin-play.js）
 // つぎに出る話。全部出るまで、同じ話は出ない
 function upNext() {
@@ -1188,6 +1192,7 @@ function offer(c) {
   if (!b) return;
   b.hidden = !inner;
   if (!inner) return;
+  load("in_" + (c.how || "tere"));
   const known = peeked(story).includes(honneOf(story).findIndex(([, t]) => t === inner)),
     left = PEEK - (vars.peek || 0);
   b.disabled = !known && left < 1;
@@ -1228,6 +1233,23 @@ function peek() {
   $("world").classList.add("peeking");
   $("who").textContent = T("本音");
   mood({ near: 1, face: own.face === "sad" ? "sad" : "tere" });
+  // 本音のときだけの、アップの絵。まだ読めていないときは、いつもの立ち絵のまま
+  const im = $("heartArt"),
+    pic = "in_" + (own.how || "tere");
+  load(pic).then(() => {
+    if (!$("world").classList.contains("peeking") || $("world").classList.contains("cg")) return;
+    im.src = art(pic);
+    im.hidden = false;
+    $("world").classList.add("bust");
+    if (!calm)
+      im.animate(
+        [
+          { opacity: 0, translate: "0 5%", scale: 0.95 },
+          { opacity: 1, translate: "0 0", scale: 1 },
+        ],
+        { duration: 300, easing: "cubic-bezier(.2,.9,.3,1)" },
+      );
+  });
   fx(620, 1240, 0.3);
   setTimeout(() => fx(930, 1860, 0.35), 90);
   const o = $("world").getBoundingClientRect(),
@@ -1241,7 +1263,8 @@ function unpeek() {
   inner = null;
   if (b) b.hidden = true;
   if (!$("world").classList.contains("peeking")) return;
-  $("world").classList.remove("peeking");
+  $("world").classList.remove("peeking", "bust");
+  $("heartArt").hidden = true;
   if ($("who")) $("who").textContent = T("やつもりん");
   if (!queue.length) mood(own);
 }
@@ -1818,7 +1841,8 @@ function clearStory() {
   clearPlay();
   effect("");
   waiting = null;
-  $("world").classList.remove("cg", "fin", "near", "talk", "peeking");
+  $("world").classList.remove("cg", "fin", "near", "talk", "peeking", "bust");
+  $("heartArt").hidden = true;
   inner = null;
   standing = false;
   $("stand").dataset.on = "";

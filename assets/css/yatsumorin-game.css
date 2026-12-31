@@ -1768,3 +1768,26 @@ ul.note li.yet svg {
     padding-block: 6px;
   }
 }
+/* 本音のアップの絵。下は、会話の箱のうしろにかくれる */
+#heartArt {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  bottom: 0;
+  height: 97vh;
+  margin-left: -38.8vh;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+}
+#world.bust #stand,
+#world.bust #cutin {
+  visibility: hidden;
+}
+@media (max-aspect-ratio: 4/5) {
+  #heartArt {
+    height: auto;
+    width: min(112vw, 92vh);
+    margin-left: calc(min(112vw, 92vh) / -2);
+    bottom: 13vh;
+  }
+}
