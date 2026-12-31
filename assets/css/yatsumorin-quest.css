@@ -714,7 +714,7 @@
   }
 }
 /* 会話の間は、うしろの表示をかくす */
-#dash:has(.q-talk) :is(#qHud, #sdTip, #sdSay, #sdCall, #sdZone) {
+#dash:has(.q-talk:not([hidden])) :is(#qHud, #sdTip, #sdSay, #sdCall, #sdZone) {
   visibility: hidden;
 }
 @media (max-height: 480px) and (min-aspect-ratio: 19/20) {

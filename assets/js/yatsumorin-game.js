@@ -105,10 +105,10 @@ const TX = {
   "さらに1回おすと、急降下": ["Press once more to dive", "再按一次，急降"],
   "右クリックを長おし、はなすと大ジャンプ": ["Hold right-click, let go for a big jump", "長按右鍵再放開，大跳躍"],
   "右下のボタンを長おし、はなすと大ジャンプ": ["Hold the lower-right button, let go for a big jump", "長按右下按鈕再放開，大跳躍"],
-  "スピードが出ているほど、高く跳べます。技もふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。":
+  "長く押すほど、高く跳べます。スピードが出ていると、もっと高く。技もふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。":
     [
-      "The faster you go, the higher you jump. More tricks: press again at the very top of a jump to float even higher. After a double jump, press once more to dive and smash rocks. Right-click (X key, or the lower-right button on a phone): hold on the ground and let go for a big jump, or hold in the air to grab. Let go of the grab before you land.",
-      "速度越快，跳得越高。更多技巧：在跳躍最高點再按一次，會輕飄飄跳得更高。二段跳之後再按一次，會急速下降，連岩石都能撞碎。右鍵（X鍵，手機是右下按鈕）：在地面長按再放開是大跳躍，在空中長按是抓板。抓板要在落地前放開喔。",
+      "The longer you press, the higher you jump. Speed takes you even higher. More tricks: press again at the very top of a jump to float even higher. After a double jump, press once more to dive and smash rocks. Right-click (X key, or the lower-right button on a phone): hold on the ground and let go for a big jump, or hold in the air to grab. Let go of the grab before you land.",
+      "按得越久，跳得越高，速度快的話還能更高。更多技巧：在跳躍最高點再按一次，會輕飄飄跳得更高。二段跳之後再按一次，會急速下降，連岩石都能撞碎。右鍵（X鍵，手機是右下按鈕）：在地面長按再放開是大跳躍，在空中長按是抓板。抓板要在落地前放開喔。",
     ],
   "やつもりんと雪山へ！｜8つ森レンタル": ["To the snow with Yatsumorin! | Yatsumori Rental", "和 Yatsumorin 去雪山！｜8つ森租借"],
   // タイトル画面
@@ -116,7 +116,7 @@ const TX = {
   やつもりんのページへもどる: ["Back to Yatsumorin's page", "回到 Yatsumorin 的介紹頁"],
   "やつもりんと雪山へ！": ["To the snow with Yatsumorin!", "和 Yatsumorin 去雪山！"],
   ストーリーを始める: ["Start the story", "開始故事"],
-  つづきから: ["Continue", "繼續故事"],
+  ストーリーのつづき: ["Continue the story", "繼續故事"],
   スノーボード: ["Snowboard", "單板滑雪"],
   冒険: ["Quest", "冒險"],
   スノボ: ["Ride", "單板"],
@@ -594,7 +594,7 @@ function show(v) {
   $("brand").hidden = v === "story";
   $("location").hidden = v !== "story";
   $("homeBtn").hidden = v === "home";
-  $("startLabel").textContent = memory.save ? T("つづきから") : T("ストーリーを始める");
+  $("startLabel").textContent = memory.save ? T("ストーリーのつづき") : T("ストーリーを始める");
   if (v !== "story") scene(v === "home" ? "kv" : "mountain");
   if (v === "home") window.giftDot?.();
   if (v === "dash") setupRun();
@@ -814,7 +814,7 @@ function help() {
       ) +
       "</p><p>" +
       T(
-        "スピードが出ているほど、高く跳べます。技もふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。",
+        "長く押すほど、高く跳べます。スピードが出ていると、もっと高く。技もふやそう。いちばん高い所でもう一度押すと「ふわり」とさらに高く。2段ジャンプのあとにもう一度押すと、急降下して岩もこわせます。右クリック（Xキー、スマホは右下のボタン）は、地面で長おししてはなすと大ジャンプ、空中で長おしするとグラブ。グラブは、着地の前にはなしてね。",
       ) +
       "</p><p>" +
       T(

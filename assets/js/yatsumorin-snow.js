@@ -973,6 +973,7 @@
     r.vy = r.v * Math.sin(th) * 0.5 - power();
     takeoff();
     r.jumps = 1;
+    r.rise = hold ? 1 : 0; // おしている間、高くのびる
     r.crv = -5.2;
     puff(r.x - 14, r.y, 9, 150);
     snd.play("jump");
@@ -1056,6 +1057,7 @@
   }
   function jump2() {
     r.jumps = 2;
+    r.rise = 0;
     if (Math.abs(r.vy) < 170 && !r.gust) {
       // いちばん高い所でおすと、もっと高く「ふわり」
       r.vy = -CONF.jump2 * 1.16;
@@ -1077,6 +1079,7 @@
     snd.play("jump2");
   }
   function takeoff() {
+    r.rise = 0;
     r.on = null;
     r.rail = null;
     r.coy = 0;
@@ -1164,6 +1167,7 @@
   /* ── 1こま進める ── */
   function step(dt) {
     clock += dt;
+    if (mode === "run" && quest?.trip(dt)) return; // ロケットやワームホールで、移動している間
     if (kit()) decks(dt);
     const p = quest ? r.x / LENGTH : clamp(r.x / C.goal, 0, 1);
     let cruise = speedAt(p) * (r.boost > 0 ? 1.4 : r.fever > 0 ? 1.18 : 1);
@@ -1296,7 +1300,9 @@
     } else {
       // 空中
       r.air += dt;
-      const up = hold && r.vy < 0 && r.holdT < 0.22;
+      // 長くおすほど、高く跳ぶ（1回目のジャンプは、0.09〜0.37秒のおしている間だけ のびる）
+      if (!hold) r.rise = 0;
+      const up = hold && r.vy < 0 && (r.rise ? r.air > 0.09 && r.air < 0.37 : r.holdT < 0.22) ? (r.rise ? 0.26 : 0.48) : 1;
       const G = CONF.gravity * (r.gust ? WIND : 1);
       if (r.fly) {
         const tilt = (slope(r.x) - 0.2) * r.vx; // 上り坂・下り坂に合わせる
@@ -1309,7 +1315,7 @@
       } else if (r.dive) {
         r.vy = Math.min(r.vy + 5200 * dt, 1080);
         if (Math.random() < dt * 60) puff(r.x - 12, r.y - 70, 1, 60);
-      } else r.vy += G * (up && !r.gust ? 0.48 : 1) * dt;
+      } else r.vy += G * (r.gust ? 1 : up) * dt;
       if (mode === "goal") r.vx *= 1 - 0.5 * dt;
       r.x += r.vx * dt;
       r.y += r.vy * dt;
@@ -1335,7 +1341,7 @@
         else if (r.jumps === 2 && r.vy > -40 && land > 0.4 && memory.dash.tip4) tip(5);
       }
       // 長おしで回る。回り始めたら、着地までに必ず1周する（間に合わないときは、回り始めない）
-      if (hold && r.holdT > 0.19 && !r.spin && !r.fly && !r.dive && land > 0.5 && mode === "run") {
+      if (hold && r.holdT > (r.rise ? 0.4 : 0.19) && !r.spin && !r.fly && !r.dive && land > 0.5 && mode === "run") {
         r.spin = 1;
         snd.play("spin");
         tipDone(2);
@@ -1725,7 +1731,8 @@
       } else if (o.t === "spring") {
         // ばね：乗っても、上から落ちても、高くはねる
         o.sq = Math.max(0, (o.sq || 0) - dt * 2.2);
-        if (Math.abs(dx) < 44 && r.y > o.y - 52 && (r.on || r.vy > 0) && mode === "run") {
+        if (Math.abs(dx) < 44 && r.y > o.y - (o.ramp ? 300 : 52) && (r.on || r.vy > 0 || o.ramp) && !(o.ramp && o.used) && mode === "run") {
+          if (o.ramp) o.used = 1;
           if (r.on === "r") endGrind();
           r.vx = r.v;
           takeoff();
@@ -1741,7 +1748,7 @@
           fxs.push({ k: "ring", x: o.x, y: o.y - 30, t: 0, life: 0.35, big: 1 });
           snd.play("spring");
         }
-      } else if (o.t === "cannon" || o.t === "rocket") {
+      } else if (o.t === "cannon") {
         o.sq = Math.max(0, (o.sq || 0) - dt * 1.6);
         if (Math.abs(dx) < 34 && r.y > o.y - 96 && !o.used && mode === "run") {
           o.used = 1;
@@ -1750,8 +1757,8 @@
           r.x = o.x + 40;
           r.y = o.y - 60;
           r.v = Math.max(r.v, speedAt(p0()));
-          r.vx = speedAt(p0()) * (o.t === "rocket" ? 1.15 : 1.5);
-          r.vy = o.t === "rocket" ? -1050 : -780;
+          r.vx = speedAt(p0()) * 1.5;
+          r.vy = -780;
           r.jumps = 1;
           r.inv = Math.max(r.inv, 0.5);
           o.sq = 1;
@@ -2582,7 +2589,9 @@
   rc.height = Math.ceil((CH * RU + 40) * RS);
   const rg = rc.getContext("2d");
   let posed = "land";
+  let forced = null;
   function choosePose() {
+    if (forced) return forced;
     if (mode === "goal" || mode === "result") return "yay";
     if (r.on) {
       if (r.sit > 0) return "sit"; // 割れ目から放り出されて、しりもち
@@ -2624,6 +2633,18 @@
       const x = r.bend * up * up * 14 * soft; // 頭がゆらゆらしないように、波うたせない
       rg.drawImage(im, cx * CW, cy * CH + sy, CW, Math.min(N + 1, CH - sy), x, y * RU, CW * RU, h * RU + 0.7);
     }
+  }
+  // 画面の好きな場所に、やつもりんを描く（移動の場面用）
+  function rider(x, y, ang, s, p) {
+    forced = p;
+    pose();
+    forced = null;
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    g.scale(s, s);
+    g.drawImage(rc, -250 * RU - 20, -450 * RU - 34, rc.width / RS, rc.height / RS);
+    g.restore();
   }
   const ghosts = [];
   function person() {
@@ -2933,6 +2954,7 @@
     if (!IMG.atlas || !C) return;
     colors();
     g.setTransform(S, 0, 0, S, 0, 0);
+    if (quest?.away) return void quest.over();
     paintFar();
     hills();
     kit()?.wall();
@@ -3975,6 +3997,19 @@
     IMG,
     CONF,
     modes,
+    rider,
+    soft,
+    gather,
+    speed: () => speedAt(r.x / LENGTH),
+    get hold() {
+      return hold;
+    },
+    // 乗り物に乗る：地面やレールから、はなす
+    board() {
+      if (r.on === "r") endGrind();
+      takeoff();
+      r.fly = r.grab = 0;
+    },
     ground,
     slope,
     isHole,

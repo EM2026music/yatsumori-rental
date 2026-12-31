@@ -84,13 +84,22 @@
     big: L("大玉", "Giant", "大雪球"),
     time: L("タイム", "Time", "時間"),
     beat: L("たおした敵", "Enemies", "打倒的敵人"),
-    how: L("左でジャンプ、右で雪玉（長おしで大玉）", "Left: jump   Right: throw (hold for a giant one)", "左邊跳躍，右邊丟雪球（長按丟大雪球）"),
+    how: L(
+      "左でジャンプ（長おしで高く）、右で雪玉（長おしで大玉）",
+      "Left: jump, right: throw. Hold for higher and bigger",
+      "左邊跳躍（長按更高），右邊丟雪球（長按更大）",
+    ),
     howPc: L(
-      "クリックでジャンプ、右クリックで雪玉（長おしで大玉）",
-      "Click to jump, right-click to throw (hold for a giant one)",
-      "點擊跳躍，右鍵丟雪球（長按丟大雪球）",
+      "クリックでジャンプ（長おしで高く）、右クリックで雪玉（長おしで大玉）",
+      "Click to jump, right-click to throw. Hold for higher and bigger",
+      "點擊跳躍（長按更高），右鍵丟雪球（長按更大）",
     ),
     warn: L("ボスがくる！", "BOSS!", "頭目來了！"),
+    lift: L("発射！", "LIFT-OFF!", "發射！"),
+    leap: L("月から、大ジャンプ！", "MOON LEAP!", "從月球大跳躍！"),
+    warp: L("すいこまれる！", "PULLED IN!", "被吸進去了！"),
+    turn: L("長おしで回転", "Hold to spin", "長按旋轉"),
+    flip: L("宇宙回転", "Space spin", "宇宙旋轉"),
     end: L("つづき", "Continue", "繼續"),
     fin: L("おしまい", "THE END", "全劇終"),
     fin2: L("「8」の灯りが、もどってきた。", "The light of 8 is back.", "「8」的燈光回來了。"),
@@ -621,7 +630,7 @@
         { name: L("夜の江戸", "Edo by Night", "夜晚的江戶"), tod: 2, bg: "qEdo", ridge: 0.6145, near: 1, bare: 1, tint: "rgba(14,16,74,.6)" },
         {
           name: L("月", "The Moon", "月球"),
-          via: "cloud",
+          via: "trip",
           tod: 2,
           bg: "qSpace",
           ridge: 0.645,
@@ -664,7 +673,7 @@
         P.rest(1.4);
         Q.climb(1.2); // 発射台へ、のぼる
         P.rocks();
-        Q.rocket(); // 打ち上げ
+        Q.rocket(); // ロケットに飛び乗る → 空へ → 月に着陸（TRIP）
         scene(1);
         Q.pipe(1.4); // クレーターを、ハーフパイプみたいに
         foe("pen");
@@ -702,21 +711,21 @@
       fast: 1.05,
       art: ["qFoe3", "qFoe4", "qKing", "qYuki", "qCount", "qFoe2", "qAi", "qThunder", "qMoon"],
       scenes: [
-        { name: L("宇宙", "Outer Space", "宇宙"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, grav: 0.74 },
-        { name: L("ワームホール", "The Wormhole", "蟲洞"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "worm" },
+        { name: L("月の大ジャンプ台", "The Great Moon Ramps", "月球大跳台"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, grav: 0.74 },
         {
-          name: L("江戸の空", "Skies of Edo", "江戶的天空"),
+          name: L("地球の雲の上", "Above the Clouds of Earth", "地球的雲上"),
           tod: 0,
           bg: "qSky",
           ridge: 0.665,
           bare: 1,
-          portal: "worm",
+          via: "trip",
           say: L(
             "ここ、まだ江戸だ。\nタイムマシーンで、帰ろ。",
             "This is still old Edo.\nLet's take the time machine home.",
             "這裡還是江戶。\n搭時光機回去吧。",
           ),
         },
+        { name: L("ワームホール", "The Wormhole", "蟲洞"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "time" },
         {
           name: L("今の遠刈田", "Togatta, Today", "現在的遠刈田"),
           tod: 1,
@@ -724,55 +733,60 @@
           ridge: 0.647,
           near: 1,
           bare: 1,
-          portal: "time",
+          portal: "worm",
           say: L("……みんな、いる。", "…Everyone's here.", "……大家都在。"),
         },
       ],
       talk: [
         L("かけら、7つ。\n……あと、ひとつ。どこだろ。", "Seven pieces.\n…One more. Where could it be?", "碎片有7片了。\n……還差一片。在哪裡呢。"),
-        L("帰ろ。\n月から、スノボで。", "Let's go home.\nFrom the moon, by snowboard.", "回去吧。\n從月球，用滑雪板。"),
+        L("帰ろ。\n月から、大ジャンプで。", "Let's go home.\nOne giant leap from the moon.", "回去吧。\n從月球，來個大跳躍。"),
       ],
       after: L(
         "8つめ、店の前にあった。\n……ずっと、ここにあったんだ。",
         "The eighth piece was in front of the shop.\n…It was right here all along.",
         "第八片就在店門口。\n……原來一直都在這裡。",
       ),
-      // 宇宙から → 大気けんへ飛びこむ → ワームホール → 江戸の空から、雲のがけを下へ → 今の遠刈田 → 店
+      // 月の大ジャンプ台を、だんだん高く → 月から飛び出して、地球へ → 雲の上 → タイムマシーン → ワームホール → 今の遠刈田 → 店
       layout({ P, Q, foe, scene }) {
-        P.flow(6);
-        Q.hop("moon", [
-          [0.62, 0.6],
-          [0.66, 0.55],
-        ]);
+        P.flow(4);
+        Q.mega(860);
         foe("ufo", 190);
-        P.rest(1.5);
-        Q.plunge(2.8, { tilt: 0.8, rings: [0.9, 1.7, 2.5, 3.3], foes: [["meteor", 2.1, 420]] }); // 大気けんへ、いっきに
-        scene(1);
-        Q.fly(
-          5.8,
-          [
-            [1.3, 130, 220],
-            [2.5, 210, 220],
-            [3.8, 120, 215],
-          ],
-          { tilt: 0.5, foes: [["octo", 4.8, 150]], kokeshi: [3.1, 285] },
-        ); // ワームホールを、下へ下へ
-        scene(2);
-        Q.cliff(260, { foe: ["teru", 90] }); // 雲のがけ
+        P.rest(1.3);
+        Q.mega(1010);
+        Q.pipe(1.3);
+        foe("octo", 100);
+        P.rest(1.2);
         P.item("?");
+        Q.mega(1160);
+        Q.leap(); // いちばん長い坂から、月の外へ
+        scene(1);
+        P.flow(5);
+        Q.spring({ pit: 2 }); // 雲の谷を、ばねで はねていく
+        P.item("?");
+        Q.cliff(300, { foe: ["teru", 90] }); // 雲のがけ
+        Q.mega(980);
+        foe("frog", 170);
+        P.rest(1.6);
         Q.hop(
           "cloud",
           [
             [0.44, 0.6],
             [0.48, 0.55, { crumble: 0.34 }],
-            [0.48, 0.55, { crumble: 0.34 }],
             [0.48, 0.6, { token: 1 }],
           ],
           { tilt: 0.4 },
         );
-        foe("frog", 170);
-        P.rest(1.6);
-        Q.cliff(420);
+        P.rest(1.2);
+        scene(2); // タイムマシーンに、すいこまれる
+        Q.fly(
+          4.2,
+          [
+            [1.3, 130, 220],
+            [2.7, 210, 220],
+          ],
+          { tilt: 0.5, foes: [["octo", 3.5, 150]], kokeshi: [2, 290] },
+        );
+        P.rest(0.8);
         scene(3); // タイムマシーンで、今の遠刈田へ
         P.kick(0.6);
         Q.plunge(1);
@@ -2675,7 +2689,47 @@
         run(s * 1.2, 0.2);
         const x = X() - s * 0.12;
         put("rocket", x);
-        for (let i = 1; i < 5; i++) coin("star", x + 50 + s * i * 0.12, at(x) - 90 - i * 85);
+        run(s * 0.8, 0.2);
+      },
+      // 大ジャンプ台：長い坂で勢いをつけて、台から高く飛ぶ。pow＝飛び出す強さ
+      mega(pow) {
+        const s = v();
+        const a = X();
+        const G0 = CONF.gravity;
+        run(s * 0.5, 0.62);
+        run(s * 0.95, 0.72);
+        run(s * 0.35, 0.05);
+        run(s * 0.42, -0.42);
+        const x = X() - 8;
+        const y = at(x);
+        put("spring", x, 0, { pow, ramp: 1 });
+        run(s * 0.3, 0.6);
+        const T = (2 * pow) / G0 + 0.25;
+        run(s * T, 0.3);
+        run(s * 0.95, 0.2);
+        for (let q = a + s * 0.3; q < x - 60; q += s * 0.16) star(q, 44);
+        const n = Math.round(T / 0.13);
+        for (let i = 1; i < n; i++) {
+          const t = i * 0.13;
+          const py = y - 84 - pow * t + 0.5 * G0 * t * t;
+          if (py < at(x + s * t) - 40) coin(i % 6 === 3 ? "token" : "star", x + s * t, py);
+        }
+      },
+      // 月の外へ：いちばん長い坂 → 台 → 地球へ
+      leap() {
+        const s = v();
+        const a = X();
+        deco.push({ t: "arrow", x: a + s * 0.2, s: 1.1 });
+        run(s * 0.6, 0.66);
+        run(s * 1.9, 0.84);
+        run(s * 0.4, 0.05);
+        run(s * 0.55, -0.5);
+        const x = X() - 8;
+        put("leap", x);
+        for (const u of [0.8, 1.5, 2.2]) put("ring", a + s * u, 58);
+        for (let q = a + s * 0.3; q < x - 60; q += s * 0.15) star(q, 44);
+        run(s * 0.3, 0.6);
+        run(s * 1.3, 0.2);
       },
       // ころがってくる大だるま
       roll(n) {
@@ -3315,10 +3369,10 @@
       return true;
     }
     if (o.t === "rocket") {
-      const y = o.used ? o.y - 700 * (o.lift = (o.lift || 0) + 0.03) ** 2 : o.y;
+      const y = o.y - (o.h || 0) + (o.fire && !o.h ? Math.sin(K.clock * 70) * 2 : 0);
       g.save();
       g.translate(o.x + 26, y + 6);
-      if (o.used) K.glow(0, 20, 120, "255,170,60", 0.9);
+      if (o.fire) K.glow(0, 20, 120, "255,170,60", 0.9);
       if (!part("qPart4", 0, -52, -170, 104)) {
         g.lineJoin = "round";
         g.lineWidth = 5;
@@ -3355,7 +3409,7 @@
         g.fill();
         g.stroke();
       }
-      if (o.used) {
+      if (o.fire) {
         g.fillStyle = "#ff9d2e";
         g.beginPath();
         g.moveTo(-22, -14);
@@ -3602,6 +3656,37 @@
         g.fillStyle = "#ffd86a";
         g.fillRect(x, y + 11, w + 1, 3.5);
       }
+      return true;
+    }
+    if ((o.t === "spring" && o.ramp) || o.t === "leap") {
+      // 大ジャンプ台の先：光る矢印の板
+      K.glow(o.x, o.y - 20, 120, "120,230,255", 0.55 + Math.sin(K.clock * 6) * 0.15);
+      g.save();
+      g.translate(o.x + 6, o.y + 4);
+      g.rotate(Math.atan(slope(o.x - 26)));
+      g.lineJoin = "round";
+      g.lineWidth = 5;
+      g.strokeStyle = INK;
+      g.fillStyle = "#17407e";
+      g.beginPath();
+      g.moveTo(-122, 12);
+      g.lineTo(-112, -9);
+      g.lineTo(6, -9);
+      g.lineTo(12, 12);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.lineWidth = 5;
+      g.lineCap = "round";
+      for (let i = 0; i < 4; i++) {
+        g.strokeStyle = (K.clock * 7 - i) % 4 < 1.4 ? "#ffffff" : "#6fe3ff";
+        g.beginPath();
+        g.moveTo(-98 + i * 27, 8);
+        g.lineTo(-86 + i * 27, 1);
+        g.lineTo(-98 + i * 27, -5);
+        g.stroke();
+      }
+      g.restore();
       return true;
     }
     if (o.t === "spring") {
@@ -4146,6 +4231,457 @@
     g.globalAlpha = 1;
   }
 
+  /* ── 乗り物の場面（TRIP） ──
+     ただ通りすぎないで、画面いっぱいで「移動している間」を見せる。
+     rocket＝ロケットで空へ → 月、leap＝月から大ジャンプ → 地球の雲、worm・time＝すいこまれて、うずの中を回りながら進む
+     W＝コースの上で見せる秒、T＝全部の秒。終わると、次の景色の始まりに、上からおりてくる */
+  const RIDE = ["rocket", "leap", "portal"];
+  const TRIP = { rocket: [1.75, 6.2], leap: [0.55, 5.6], worm: [0.6, 3.9], time: [0.6, 3.9] };
+  let trip = null;
+  const nextZone = (x) => {
+    const i = K.C.zones.findIndex((z) => z.x > x);
+    return i < 0 ? K.C.zones.length - 1 : i;
+  };
+  function travel(dt) {
+    const { r, cam } = K;
+    if (!trip) {
+      if (boss) return false;
+      const o = K.near.find((q) => RIDE.includes(q.t) && !q.used && r.x > q.x - (q.t === "portal" ? 30 : 16) && r.x < q.x + 300);
+      if (!o) return false;
+      o.used = 1;
+      const kind = o.t === "portal" ? o.kind : o.t;
+      const [W1, T1] = TRIP[kind];
+      K.board();
+      trip = { kind, o, t: 0, W: W1, T: T1, x: r.x, y: r.y, to: nextZone(o.x), a: 0, w: 0, turns: 0, d: 0 };
+      foes = foes.filter((q) => q.x < r.x - 300);
+      shots = [];
+      bad = [];
+      r.spin = 0;
+      r.boost = 0;
+      if (kind === "leap") {
+        r.vy = -1300;
+        r.vx = V() * 1.1;
+        r.jumps = 2;
+        K.call(W.leap, W.turn, "gold");
+        K.snd.play("boom");
+        K.puff(o.x, o.y, 26, 420);
+        K.fxs().push({ k: "ring", x: o.x, y: o.y - 40, t: 0, life: 0.5, big: 1 });
+      } else if (kind !== "rocket") {
+        K.call(W.warp, W.turn, "gold");
+        K.snd.play("wind");
+      }
+    }
+    const { kind, o } = trip;
+    const was = trip.t;
+    trip.t += dt;
+    const { t } = trip;
+    r.inv = 1.2;
+    r.jumps = 2;
+    if (t <= trip.W) {
+      if (kind === "leap") return false; // 飛び上がるところまでは、ふつうに
+      const s = (a, b) => clamp((t - a) / (b - a), 0, 1);
+      const e = (u) => u * u * (3 - 2 * u);
+      if (kind === "rocket") {
+        const u = e(s(0, 0.45));
+        const h = 950 * Math.max(0, t - 1) ** 2;
+        if (t > 0.5 && !o.fire) {
+          o.fire = 1;
+          K.snd.play("wind");
+        }
+        if (was <= 1 && t > 1) {
+          K.call(W.lift, "", "gold");
+          K.snd.play("boom");
+          K.puff(o.x + 26, o.y, 40, 520);
+          K.cam.shake = 10;
+        }
+        if (o.fire && Math.random() < dt * 50) K.puff(o.x + 26 + K.rnd(-60, 60), o.y + 4, 2, 260);
+        o.h = h;
+        r.x = lerp(trip.x, o.x + 26, u);
+        r.y = lerp(trip.y, o.y - 158, u) - Math.sin(u * Math.PI) * 120 - h;
+        r.ang = lerp(r.ang, 0, Math.min(1, dt * 9));
+      } else {
+        // 門の中へ、くるくる回りながら、すいこまれる
+        const u = e(s(0, trip.W));
+        r.x = lerp(trip.x, Math.min(o.x + 4, zoneX(trip.to) - 3), u); // 吸いこまれるまでは、前の景色のまま
+        r.y = lerp(trip.y, ground(o.x) - 74, u) - Math.sin(u * Math.PI) * 60;
+        r.ang += dt * 15 * u;
+        if (Math.random() < dt * 40) K.burst(o.x + K.rnd(-70, 70), ground(o.x) - 118 + K.rnd(-90, 90), kind === "time" ? "#ffe27a" : "#b7a4ff", 2);
+      }
+      cam.y += (r.y - cam.y) * Math.min(1, dt * 7);
+      cam.z += (1 - cam.z) * Math.min(1, dt * 3);
+      K.gather();
+      return true;
+    }
+    if (was <= trip.W) {
+      document.getElementById("sdSay").hidden = true;
+      snap(kind === "worm" || kind === "time" ? "ring" : "fade", o.x);
+      K.snd.play("lift");
+    }
+    // 長おしで回る。はなすと、まっすぐにもどる
+    if (kind !== "rocket") {
+      const turn = Math.PI * 2;
+      if (K.hold && t < trip.T - 0.7) trip.w += (9.5 - trip.w) * Math.min(1, dt * 6);
+      else {
+        const left = Math.ceil(trip.a / turn - 0.02) * turn - trip.a;
+        trip.w = left > 0.02 ? clamp(left * 6, 1.5, 9.5) : 0;
+      }
+      trip.a += trip.w * dt;
+      const n = Math.floor(trip.a / turn + 0.02);
+      if (n > trip.turns) {
+        trip.turns = n;
+        K.gain(250, null);
+        K.snd.play("trick", Math.min(4, n));
+        trip.pop = t;
+      }
+    }
+    if (t < trip.T) return true;
+    // 着いた：次の景色の始まりに、上からおりてくる
+    snap("fade");
+    const s = V();
+    let x = zoneX(trip.to) + s * 0.3;
+    while (K.isHole(x)) x += 40;
+    r.x = x;
+    r.y = ground(x) - (kind === "rocket" ? 330 : 390);
+    r.v = r.vx = s;
+    r.vy = 40;
+    r.ang = 0.1;
+    r.jumps = 1;
+    cam.y = ground(x) - 190;
+    cam.z = 1;
+    K.gather();
+    trip = null;
+    K.snd.play("spring");
+    return true;
+  }
+  const SKYDOT = Array.from({ length: 110 }, (_, i) => [noise(i + 2), noise(i + 300), 0.35 + noise(i + 600) * 0.65]);
+  function paintTrip() {
+    const { VW, VH } = K.size;
+    const { kind } = trip;
+    const t = trip.t - trip.W;
+    const u = clamp(t / (trip.T - trip.W), 0, 1);
+    const U = Math.min(VH, VW * 1.5) / 720;
+    const s = (a, b) => {
+      const q = clamp((u - a) / (b - a), 0, 1);
+      return q * q * (3 - 2 * q);
+    };
+    const rgb = (a, b, q) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], q))).join()})`;
+    const sky = (a, b) => {
+      const l = g.createLinearGradient(0, 0, 0, VH);
+      l.addColorStop(0, a);
+      l.addColorStop(1, b);
+      g.fillStyle = l;
+      g.fillRect(-2, -2, VW + 4, VH + 4);
+    };
+    const stars = (a, v) => {
+      if (a <= 0) return;
+      g.strokeStyle = "#ffffff";
+      g.lineCap = "round";
+      for (const [x, y, d] of SKYDOT) {
+        const py = (((y + t * v * d) % 1) + 1) % 1;
+        g.globalAlpha = a * (0.35 + d * 0.65);
+        g.lineWidth = (0.8 + d * 1.8) * Math.max(0.8, U);
+        g.beginPath();
+        g.moveTo(x * VW, py * VH);
+        g.lineTo(x * VW, (py - v * d * 0.03) * VH + 0.5);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    };
+    // 地球：背景の絵から、丸く切りぬいて使う
+    const earth = (x, y, R, a = 1) => {
+      if (a <= 0) return;
+      g.save();
+      g.globalAlpha = a;
+      K.glow(x, y, R * 1.22, "110,190,255", 0.7 * a);
+      g.beginPath();
+      g.arc(x, y, R, 0, 7);
+      if (IMG.qSpace) {
+        g.clip();
+        g.drawImage(IMG.qSpace, 273 - 203, 223 - 203, 406, 406, x - R, y - R, R * 2, R * 2);
+      } else {
+        g.fillStyle = "#2f7fe0";
+        g.fill();
+      }
+      g.restore();
+    };
+    const moon = (x, y, R, a = 1) => {
+      if (a <= 0) return;
+      g.save();
+      g.globalAlpha = a;
+      K.glow(x, y, R * 1.35, "235,240,255", 0.5 * a);
+      const l = g.createRadialGradient(x - R * 0.35, y - R * 0.35, R * 0.1, x, y, R);
+      l.addColorStop(0, "#ffffff");
+      l.addColorStop(0.7, "#dfe4f2");
+      l.addColorStop(1, "#a9b1d0");
+      g.fillStyle = l;
+      g.beginPath();
+      g.arc(x, y, R, 0, 7);
+      g.fill();
+      g.clip();
+      g.fillStyle = "#bcc4de";
+      for (const [cx, cy, cr] of [
+        [-0.4, 0.1, 0.2],
+        [0.25, -0.35, 0.15],
+        [0.4, 0.3, 0.24],
+        [-0.1, 0.55, 0.14],
+        [-0.2, -0.5, 0.11],
+        [0.02, 0.05, 0.08],
+      ]) {
+        g.beginPath();
+        g.ellipse(x + cx * R, y + cy * R, cr * R, cr * R * 0.8, 0, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    };
+    // 雲：dir 1＝上から下へ（のぼる）、-1＝下から上へ（おちる）
+    const puffs = (from, to, dir, n) => {
+      for (let i = 0; i < n; i++) {
+        const w = (to - from) * 0.4;
+        const q = (u - from - (i / n) * (to - from - w)) / w;
+        if (q <= 0 || q >= 1) continue;
+        const y = lerp(-0.3, 1.3, dir > 0 ? q : 1 - q) * VH;
+        const x = (noise(i * 7 + 4) * 1.2 - 0.1) * VW;
+        const R = (70 + noise(i + 41) * 90) * U;
+        for (const [c, o] of [
+          ["rgba(196,212,246,.9)", 12],
+          ["#ffffff", 0],
+        ]) {
+          g.fillStyle = c;
+          g.beginPath();
+          for (const [dx, dy, k] of [
+            [0, 0, 1],
+            [-1.05, 0.25, 0.7],
+            [1.05, 0.22, 0.76],
+            [-0.5, -0.4, 0.66],
+            [0.55, -0.42, 0.7],
+          ]) {
+            g.moveTo(x + dx * R + k * R, y + dy * R + o * U);
+            g.arc(x + dx * R, y + dy * R + o * U, k * R, 0, 7);
+          }
+          g.fill();
+        }
+      }
+    };
+    const calmer = K.soft();
+    if (kind === "rocket") {
+      sky(rgb([26, 30, 92], [3, 4, 18], s(0.1, 0.5)), rgb([112, 74, 140], [8, 12, 46], s(0.12, 0.55)));
+      stars(s(0.05, 0.45), 0.5 + s(0, 0.4) * 0.7);
+      // 江戸の町が、下へ小さくなっていく
+      if (u < 0.36 && IMG.qEdo) {
+        const q = s(0, 0.36);
+        const w = Math.max(VW, VH * 1.5) * lerp(1.25, 1.02, q);
+        const h = (w * IMG.qEdo.height) / IMG.qEdo.width;
+        const y = lerp(VH - h * 0.96, VH * 1.08, q);
+        g.drawImage(IMG.qEdo, (VW - w) / 2, y, w, h * 1.02);
+        g.fillStyle = "rgba(14,16,74,.6)";
+        g.fillRect(0, y, VW, VH);
+      }
+      // 地球のまるみが見えて、だんだん小さくなる
+      const e = s(0.3, 0.95);
+      const R = lerp(Math.max(VW, VH) * 1.5, VH * 0.17, e ** 0.55);
+      if (u > 0.3) earth(VW * lerp(0.5, 0.2, e), lerp(VH * 1.04 + R, VH * 0.83, e), R);
+      moon(VW * lerp(0.8, 0.7, s(0.5, 1)), VH * lerp(0.16, 0.2, s(0.5, 1)), lerp(10, 330, s(0.42, 1) ** 2.4) * U, s(0.38, 0.5));
+      puffs(0.08, 0.42, 1, 13);
+      // ロケット。板で、上に乗っている
+      const h = lerp(0.25, 1, s(0, 0.24));
+      const x = VW * (K.size.tall ? 0.53 : lerp(0.42, 0.45, u)) + Math.sin(t * 2.1) * 7 * U;
+      const y = VH * lerp(0.62, 0.56, u) + Math.sin(t * 2.9) * 6 * U;
+      const H = 300 * U;
+      g.save();
+      g.translate(x, y);
+      g.rotate(h);
+      K.glow(0, H * 0.62, H * 0.5, "255,170,60", 0.8);
+      const f = 1 + Math.sin(K.clock * 40) * 0.12;
+      for (const [w, l, c] of [
+        [0.17, 0.62, "#ff8a1f"],
+        [0.12, 0.42, "#ffc83d"],
+        [0.06, 0.26, "#fffbe0"],
+      ]) {
+        g.fillStyle = c;
+        g.beginPath();
+        g.moveTo(-w * H, H * 0.42);
+        g.quadraticCurveTo(-w * H * 0.9, H * (0.42 + l * 0.6 * f), 0, H * (0.42 + l * f));
+        g.quadraticCurveTo(w * H * 0.9, H * (0.42 + l * 0.6 * f), w * H, H * 0.42);
+        g.fill();
+      }
+      part("qPart4", 0, (-H * 0.645) / 2, -H / 2, H * 0.645);
+      g.restore();
+      const n = h - Math.PI / 2; // 機体の上がわ
+      const up = [Math.sin(n), -Math.cos(n)];
+      const along = [Math.cos(n), Math.sin(n)];
+      K.rider(
+        x + up[0] * H * 0.185 + along[0] * H * 0.02,
+        y + up[1] * H * 0.185 + along[1] * H * 0.02,
+        n,
+        1.55 * U,
+        u < 0.2 ? "tuck" : u > 0.86 ? "yay" : "land",
+      );
+    } else if (kind === "leap") {
+      const air = s(0.5, 0.74);
+      sky(rgb(rgbs(3, 4, 18), rgbs(86, 160, 236), air), rgb(rgbs(8, 12, 46), rgbs(255, 214, 232), air));
+      stars(1 - s(0.45, 0.62), -(0.7 + s(0, 0.5) * 1.1));
+      moon(VW * lerp(0.36, 0.2, s(0, 0.5)), lerp(-VH * 0.1, VH * 0.17, s(0, 0.4)), lerp(560, 34, s(0, 0.5) ** 0.6) * U, 1 - s(0.5, 0.6));
+      const e = s(0.04, 0.66);
+      const R = lerp(70 * U, Math.max(VW, VH) * 1.6, e ** 2);
+      earth(VW * lerp(0.7, 0.5, e), lerp(VH * 0.74, VH * 0.5 + R, e), R, 1 - s(0.58, 0.72));
+      puffs(0.7, 1.02, -1, 16);
+      const x = VW * 0.46 + Math.sin(t * 1.7) * 14 * U;
+      const y = VH * lerp(0.4, 0.5, s(0.2, 0.7)) + Math.sin(t * 2.6) * 9 * U;
+      const heat = s(0.44, 0.54) * (1 - s(0.66, 0.76));
+      // 風の線
+      g.strokeStyle = "#ffffff";
+      g.lineCap = "round";
+      for (let i = 0; i < 22; i++) {
+        const q = (noise(i + 70) + t * (1.5 + noise(i + 11))) % 1;
+        g.globalAlpha = 0.4 * Math.sin(q * Math.PI);
+        g.lineWidth = (2 + noise(i) * 3) * U;
+        const px = noise(i + 21) * VW;
+        g.beginPath();
+        g.moveTo(px, (1.1 - q * 1.2) * VH);
+        g.lineTo(px, (1.1 - q * 1.2) * VH + 90 * U);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      if (heat > 0) {
+        // 大気けんへ。足もとが、赤くかがやく
+        K.glow(x, y + 24 * U, 250 * U, "255,140,50", heat);
+        for (let i = 0; i < 9; i++) {
+          const a = Math.PI * (0.16 + i * 0.085);
+          const l = (150 + Math.sin(K.clock * 30 + i * 2) * 26) * U;
+          g.globalAlpha = heat * 0.75;
+          g.strokeStyle = i % 2 ? "#ffd86a" : "#ff8a3d";
+          g.lineWidth = 9 * U;
+          g.beginPath();
+          g.arc(x, y - 60 * U, l, a - 0.09, a + 0.09);
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+      K.rider(x, y + 40 * U, 0.12 + trip.a, 2 * U, trip.w > 1 ? "tuck" : u > 0.8 ? "yay" : "grab");
+      // 最後は、雲の中へ
+      const c = s(0.88, 1);
+      if (c > 0) {
+        g.fillStyle = "#ffffff";
+        g.beginPath();
+        const y0 = lerp(VH * 1.15, -VH * 0.2, c);
+        for (let i = 0; i < 9; i++) {
+          const px = (i / 8) * VW;
+          g.moveTo(px + 150 * U, y0);
+          g.arc(px, y0 + noise(i + 5) * 40 * U, 150 * U, 0, 7);
+        }
+        g.rect(0, y0, VW, VH * 1.4);
+        g.fill();
+      }
+    } else {
+      // うずの中を、ぐるぐる回りながら進む
+      const time = kind === "time";
+      sky(time ? "#1d1147" : "#0c0a3c", time ? "#3d1d5e" : "#1b1260");
+      const cx = VW * 0.56;
+      const cy = VH * 0.46;
+      if (IMG.qWorm) {
+        const k = Math.max((VW * 0.46) / 235, (VH * 0.56) / 480, (VW * 0.58) / 1301) * (1 + s(0, 1) * 0.25);
+        g.drawImage(IMG.qWorm, cx - 1301 * k, cy - 486 * k, 1536 * k, 1024 * k);
+      }
+      const far = Math.hypot(VW, VH) * 0.62;
+      // まわりを暗くして、奥行きを出す
+      const dk = g.createRadialGradient(cx, cy, 40 * U, cx, cy, far);
+      dk.addColorStop(0, "rgba(20,10,80,0)");
+      dk.addColorStop(0.3, time ? "rgba(48,16,92,.5)" : "rgba(22,14,104,.5)");
+      dk.addColorStop(0.75, time ? "rgba(26,8,58,.88)" : "rgba(9,7,58,.88)");
+      dk.addColorStop(1, "rgba(5,3,32,.97)");
+      g.fillStyle = dk;
+      g.fillRect(0, 0, VW, VH);
+      const speed = calmer ? 0.45 : 0.8;
+      for (let i = 0; i < 10; i++) {
+        const q = (t * speed + i / 10) % 1;
+        const R = q ** 2.4 * far + 6;
+        g.globalAlpha = Math.sin(q * Math.PI) * 0.9;
+        g.strokeStyle = (time ? ["#ffe27a", "#ffb03d", "#fff6cf"] : ["#7ff0ff", "#a07bff", "#e2d6ff"])[i % 3];
+        g.lineWidth = (2 + q * q * 26) * U;
+        g.beginPath();
+        g.ellipse(cx, cy, R * 1.12, R, calmer ? 0 : t * 0.5 + i, 0.5, 5.8);
+        g.stroke();
+      }
+      g.lineCap = "round";
+      for (let i = 0; i < 34; i++) {
+        const q = (t * speed * 1.5 + noise(i + 8)) % 1;
+        const a = noise(i + 77) * 6.283 + q * 0.9;
+        const [r0, r1] = [q * q * far, (q * q + 0.06 * q) * far];
+        g.globalAlpha = Math.sin(q * Math.PI) * 0.7;
+        g.strokeStyle = "#ffffff";
+        g.lineWidth = (1 + q * 4) * U;
+        g.beginPath();
+        g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0);
+        g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        g.stroke();
+      }
+      if (time)
+        // 時計が、逆に回りながら流れてくる
+        for (let i = 0; i < 6; i++) {
+          const q = (t * speed * 0.8 + i / 6) % 1;
+          const a = i * 2.4 + q * 1.1;
+          const R = (10 + q * q * 74) * U;
+          const [px, py] = [cx + Math.cos(a) * q * q * far * 0.95, cy + Math.sin(a) * q * q * far * 0.8];
+          g.globalAlpha = Math.sin(q * Math.PI) ** 0.6;
+          g.fillStyle = "#fff6dc";
+          g.strokeStyle = "#c98a2a";
+          g.lineWidth = R * 0.16;
+          g.beginPath();
+          g.arc(px, py, R, 0, 7);
+          g.fill();
+          g.stroke();
+          g.strokeStyle = INK;
+          g.lineWidth = R * 0.1;
+          for (const [w, l] of [
+            [-9, 0.7],
+            [-2.2, 0.48],
+          ]) {
+            g.beginPath();
+            g.moveTo(px, py);
+            g.lineTo(px + Math.sin(t * w + i) * R * l, py - Math.cos(t * w + i) * R * l);
+            g.stroke();
+          }
+        }
+      g.globalAlpha = 1;
+      K.glow(cx, cy, (90 + s(0.7, 1) * 900) * U, time ? "255,240,190" : "190,240,255", 0.9);
+      // うずまきの線にそって、中心へ → 最後に、手前へ飛び出す
+      const a = 2.6 + t * (calmer ? 1.3 : 2.3);
+      const q = 1 - s(0, 0.72);
+      const out = s(0.8, 1);
+      const x = cx + Math.cos(a) * VW * 0.3 * (0.22 + q * 0.78) * (1 - out);
+      const y = cy + Math.sin(a) * VH * 0.27 * (0.25 + q * 0.75) * (1 - out);
+      K.rider(
+        x,
+        y + 40 * U,
+        Math.sin(t * 2) * 0.35 + trip.a,
+        (lerp(0.75, 2, q) + out * 2.2) * U,
+        trip.w > 1 ? "tuck" : out > 0.2 ? "yay" : u < 0.3 ? "wow" : "grab",
+      );
+      if (out > 0.55) {
+        g.globalAlpha = (out - 0.55) / 0.45;
+        g.fillStyle = time ? "#fff8e4" : "#effbff";
+        g.fillRect(0, 0, VW, VH);
+        g.globalAlpha = 1;
+      }
+    }
+    // くるっと回れたら
+    if (trip.pop && trip.t - trip.pop < 0.8) {
+      const q = (trip.t - trip.pop) / 0.8;
+      g.globalAlpha = 1 - q * q;
+      g.font = `900 ${Math.round(30 * U)}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", Meiryo, sans-serif`;
+      g.textAlign = "center";
+      g.lineJoin = "round";
+      g.lineWidth = 8 * U;
+      g.strokeStyle = "#0b2450";
+      g.fillStyle = "#cefb42";
+      const text = `${W.flip} ×${trip.turns}`;
+      g.strokeText(text, VW * 0.5, VH * (0.24 - q * 0.04));
+      g.fillText(text, VW * 0.5, VH * (0.24 - q * 0.04));
+      g.globalAlpha = 1;
+    }
+  }
+  const rgbs = (...a) => a;
+
   // 次の景色へ。deep＝その深さだけ落ちながら変わる
   function scener(k) {
     return (i, deep) => {
@@ -4534,8 +5070,17 @@
         g.fill();
       }
     },
+    trip: travel,
+    get away() {
+      return trip && trip.t > trip.W;
+    },
     // いちばん手前に重ねるもの：まっくら
     over() {
+      if (trip && trip.t > trip.W) {
+        paintTrip();
+        paintSnap();
+        return;
+      }
       paintSnap();
       if (dark < 0.01) return;
       const { VW, VH, AY } = K.size;
@@ -4616,6 +5161,7 @@
     },
     // 始めるとき
     ready() {
+      trip = null;
       foes = [];
       shots = [];
       bad = [];
@@ -4712,7 +5258,6 @@
         S.scenes.length - 1,
       );
       if (now !== cur && !boss) {
-        if (now > cur && viaOf(now) === "portal") snap("ring", C.zones[now].x);
         cur = now;
         CONF.gravity = G(cur);
         told = false;
@@ -5288,7 +5833,7 @@
         return o;
       };
       line(1.3, 1.2, 58);
-      cue({ x, x2: x + s * 4.4, rail: line(2.75, 1.3, 114, 1) });
+      cue({ x, x2: x + s * 4.4, rail: line(2.72, 1.33, 94, 1) });
     },
     // 雷さま：雲の階段をのぼって、太鼓にさわる
     thunder(k, s, cue) {
@@ -6620,6 +7165,7 @@
     const W = walls();
     const bad0 = (q) =>
       W.some((w) => q > w.x0 - 80 && q < w.x1 + 40) ||
+      K.C.ob.some((o) => RIDE.includes(o.t) && q > o.x - 700 && q < zoneX(nextZone(o.x)) + V() * 0.7) || // 乗り物で飛びこす所には、旗を立てない
       [-120, -60, 0, 60, 120, 200, 280, 360].some((d) => K.isHole(q + d)) ||
       Math.abs(slope(q)) > 0.45 ||
       K.C.ob.some((o) => !["star", "token", "item", "foe", "kokeshi", "egg", "cp", "portal", "lip"].includes(o.t) && o.x < q + 400 && (o.x2 ?? o.x) > q - 110);

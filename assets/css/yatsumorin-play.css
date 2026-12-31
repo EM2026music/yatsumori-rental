@@ -176,16 +176,29 @@
 
 /* ── 話の題名の帯 ── */
 #wipe.title {
-  background:
-    var(--chibi) calc(50% + min(33vw, 44vh)) calc(50% + 27vh) / auto min(29vh, 62vw) no-repeat,
-    repeating-linear-gradient(90deg, #ffffff08 0 60px, #ffffff00 60px 120px),
-    #092457;
+  background: repeating-linear-gradient(90deg, #ffffff08 0 60px, #ffffff00 60px 120px), #092457;
 }
 #wipe.title > div {
   display: flex;
   flex-direction: column-reverse;
   align-items: center;
   max-width: 88vw;
+}
+/* ミニキャラ：カードはななめだが、中の箱はまっすぐなので、こちらに置く */
+#wipe.title > div::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + min(24vw, 34vh));
+  top: calc(50% + 12vh);
+  width: min(29vh, 40vw);
+  height: min(29vh, 40vw);
+  background: var(--chibi) 50% 100% / contain no-repeat;
+}
+@media (orientation: portrait) {
+  #wipe.title > div::after {
+    left: calc(50% - min(14.5vh, 20vw));
+    top: calc(100% + 3vh);
+  }
 }
 #wipe.title b {
   font:
