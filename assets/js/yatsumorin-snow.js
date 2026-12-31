@@ -1407,14 +1407,14 @@
       : grinding()
         ? 0.34
         : r.on
-          ? 0.1 + clamp((r.v - 380) / 900, 0, 0.2) + Math.sin(clock * 11) * 0.02
+          ? 0.1 + clamp((r.v - 380) / 900, 0, 0.2)
           : r.vy < 0
             ? -0.04
             : 0.24;
-    r.crv += ((sit - r.cr) * 190 - r.crv * 17) * dt;
+    r.crv += ((sit - r.cr) * 190 - r.crv * 25) * dt;
     r.cr = clamp(r.cr + r.crv * dt, -0.32, 0.8);
     const lean = r.on ? clamp((r.v - 430) / 520, -0.3, 0.5) : clamp(-r.vy / 900, -0.6, 0.6);
-    r.bev += ((lean - r.bend) * 120 - r.bev * 13) * dt;
+    r.bev += ((lean - r.bend) * 120 - r.bev * 22) * dt;
     r.bend += r.bev * dt;
     r.wob = Math.max(0, r.wob - dt * 1.7);
 
@@ -2621,7 +2621,7 @@
       const y = sy >= KNEE ? sy : legs ? KNEE - (KNEE - sy) * (1 - c) : sy + LEG * c;
       const h = N * (legs ? 1 - c : 1);
       const up = Math.max(0, KNEE - sy) / 350;
-      const x = (r.bend * up * up * 34 + Math.sin(clock * 13 - (sy / CH) * 5) * up * up * 2.2) * soft;
+      const x = r.bend * up * up * 14 * soft; // 頭がゆらゆらしないように、波うたせない
       rg.drawImage(im, cx * CW, cy * CH + sy, CW, Math.min(N + 1, CH - sy), x, y * RU, CW * RU, h * RU + 0.7);
     }
   }
