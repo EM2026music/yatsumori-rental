@@ -45,6 +45,10 @@ const FILES = {
   lodge_lamp: "story/lodge_lamp",
   stove: "story/stove",
   juhyo: "story/juhyo",
+  juhyo_fog: "story/juhyo_fog",
+  juhyo_m: "story/juhyo_m",
+  togatta: "story/togatta",
+  togatta_n: "story/togatta_n",
   moko: "story/moko",
   moko_scarf: "story/moko_scarf",
   ebi: "story/ebi",
@@ -86,7 +90,6 @@ const TX = {
   "ステージ@クリア": ["Clear stage @", "通過第@關"],
   "レールの点が2倍。冒険では雪玉が8発": ["Double rail points. 8 snowballs in the adventure", "滑桿分數2倍。冒險中雪球有8顆"],
   地図: ["Map", "地圖"],
-  得点アタック: ["Score attack", "得分挑戰"],
   // スノーボードの技
   "グラブを@回": ["Do @ grabs", "抓板@次"],
   "急降下で@こ こわす": ["Smash @ things with a dive", "用急降撞碎@個"],
@@ -116,10 +119,10 @@ const TX = {
   つづきから: ["Continue", "繼續故事"],
   スノーボード: ["Snowboard", "單板滑雪"],
   冒険: ["Adventure", "冒險"],
-  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。ボスには、それぞれ弱点があります。かくしこけしは、各ステージに1つ。ステージをクリアすると、新しいウェアがもらえます。地図の「得点アタック」では、技と点数を競う3つのコースも滑れます。負けても、途中からやり直せます。":
+  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。":
     [
-      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). There are eight stages, and every boss has a weak spot. One kokeshi doll is hidden in each stage. Clearing stages earns you new outfits. “Score attack” on the map has three more runs for tricks and high scores. If you lose, you can restart partway.",
-      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。共有8關，每個頭目都有弱點。每一關都藏著1個木芥子。過關可以得到新服裝。地圖上的「得分挑戰」還有3條路線，可以比技巧和分數。輸了也可以從中途重新開始。",
+      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). There are eight stages, plus eight classic courses on the second page of the map. Snowballs only make a boss flinch: land three snowboard moves to win, such as stomping its head or spinning into it off a ramp. One kokeshi doll is hidden in each stage. Choose how many hearts you have on the map. If you wipe out, you restart from the last flag.",
+      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。共有8關，在地圖選「之前的關卡」，還能再玩8條路線。雪球只能讓頭目畏縮，要用滑雪板的招式命中3次才能打倒，例如踩牠的頭、從跳台旋轉撞擊。每一關都藏著1個木芥子。愛心數量可以在地圖上選。輸了也可以從旗子重新開始。",
     ],
   アルバム: ["Album", "相簿"],
   記録: ["Records", "紀錄"],
@@ -177,10 +180,10 @@ const TX = {
     "When “Peek inside” lights up in a story, press it to hear what she's really thinking. You can uncover three new ones per playthrough. Ones you've already seen can be viewed as often as you like.",
     "故事中「偷看真心話」亮起時，按下去就能聽到她的心聲。每看一次故事，最多可以發現3句新的真心話。看過的可以重複看。",
   ],
-  "空中で長おしして、着地の瞬間に指をはなすと「ピタッ」。点が入って、少し速くなります。足もとの輪が重なったときが、合図。いつも3つ出ている挑戦をクリアすると、ナイターコースとふぶきコースが開きます。":
+  "空中で長おしして、着地の瞬間に指をはなすと「ピタッ」。点が入って、少し速くなります。足もとの輪が重なったときが、合図。いつも3つ、挑戦が出ています。コースは6つ。":
     [
-      "Hold in the air and let go the moment you land for a Perfect: you get points and a burst of speed. Let go when the rings on the snow line up. There are always three challenges to try, and clearing them unlocks the Night Run and the Blizzard Run.",
-      "在空中長按，落地瞬間放開，就是「完美落地」。可以得分，還會稍微加速。雪地上的圓圈重疊時，就是放開的時機。隨時都有3個挑戰，完成後會開放夜間賽道和暴風雪賽道。",
+      "Hold in the air and let go the moment you land for a Perfect: you get points and a burst of speed. Let go when the rings on the snow line up. There are always three challenges to try, and six runs to choose from.",
+      "在空中長按，落地瞬間放開，就是「完美落地」。可以得分，還會稍微加速。雪地上的圓圈重疊時，就是放開的時機。隨時都有3個挑戰，賽道共有6條。",
     ],
   // 記録
   雪山の記録: ["Mountain records", "雪山紀錄"],
@@ -809,12 +812,12 @@ function help() {
       ) +
       "</p><p>" +
       T(
-        "空中で長おしして、着地の瞬間に指をはなすと「ピタッ」。点が入って、少し速くなります。足もとの輪が重なったときが、合図。いつも3つ出ている挑戦をクリアすると、ナイターコースとふぶきコースが開きます。",
+        "空中で長おしして、着地の瞬間に指をはなすと「ピタッ」。点が入って、少し速くなります。足もとの輪が重なったときが、合図。いつも3つ、挑戦が出ています。コースは6つ。",
       ) +
       "</p>" +
       sec(
         "冒険",
-        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。ボスには、それぞれ弱点があります。かくしこけしは、各ステージに1つ。ステージをクリアすると、新しいウェアがもらえます。地図の「得点アタック」では、技と点数を競う3つのコースも滑れます。負けても、途中からやり直せます。",
+        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。",
       ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +
@@ -983,7 +986,7 @@ function openScene(first = false) {
    立ち絵の顔の上に重ねるので、体の絵は1枚ですむ。_d＝夕方、_n＝夜、_w＝ストーブの部屋 の明るさ。
    セリフの face： tere＝照れ、wow＝おどろき、sad＝ジト目・しょんぼり、joy＝笑顔、nico＝にっこり。書かなければ、いつもの顔。
    セリフの near： 1 にすると、その間だけ背景をぼかして、顔に寄る（人物が描きこまれた絵でも使える） */
-const TONE = { dusk: "_d", sunset: "_d", night: "_n", onsen: "_n", kokeshi: "_n", stove: "_w", lodge_lamp: "_w" };
+const TONE = { togatta: "_d", togatta_n: "_n", dusk: "_d", sunset: "_d", night: "_n", onsen: "_n", kokeshi: "_n", stove: "_w", lodge_lamp: "_w" };
 const MARK = {
   wow: '<path d="M15 5h10l-2 20h-6ZM20 30a4.200 4.200 0 1 1 0 8.400 4.200 4.200 0 0 1 0-8.400Z"/>',
   joy: '<path d="M14 9 33 5v22a6 5 0 1 1-4-4.700V13l-11 2.300V31a6 5 0 1 1-4-4.700Z"/>',

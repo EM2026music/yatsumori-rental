@@ -106,7 +106,7 @@
 }
 .q-map {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr;
   justify-items: center;
   gap: 10px;
   padding: max(74px, 10vh) 4vw 22px;
@@ -755,7 +755,8 @@
 }
 
 /* ハートの数（しなない・5つ・3つ） */
-.q-life {
+.q-life,
+.q-page {
   display: flex;
   gap: 4px;
   margin: 0 auto 8px;
@@ -763,7 +764,8 @@
   border-radius: 99px;
   background: #0b2450cc;
 }
-#runOverlay .q-life button {
+#runOverlay .q-life button,
+#runOverlay .q-page button {
   width: auto;
   min-width: 92px;
   padding: 8px 16px;
@@ -776,6 +778,10 @@
   font-weight: 800;
   line-height: 1.3;
   white-space: nowrap;
+}
+#runOverlay .q-page button[aria-pressed="true"] {
+  background: #cefb42;
+  color: var(--ink);
 }
 #runOverlay .q-life button[aria-pressed="true"] {
   background: #ff5f86;
@@ -812,15 +818,23 @@
   }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 19/20) {
-  .q-life {
+  .q-life,
+  .q-page {
     margin-bottom: 4px;
     padding: 3px;
   }
-  #runOverlay .q-life button {
+  #runOverlay .q-life button,
+  #runOverlay .q-page button {
     padding: 4px 14px;
     font-size: 13px;
   }
   .q-end.lose .q-btn {
     grid-auto-flow: column;
+  }
+}
+
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  .q-map .q-field {
+    height: calc(100% - 16px);
   }
 }

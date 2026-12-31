@@ -41,7 +41,9 @@
     life3: L("♥3つ", "3 hearts", "3顆愛心"),
     map: L("地図にもどる", "Back to map", "回到地圖"),
     next: L("つぎのステージへ", "Next stage", "前往下一關"),
-    score: L("得点アタック", "Score attack", "得分挑戰"),
+    score: L("スノーボード", "Snowboard", "單板滑雪"),
+    trip: L("旅の8ステージ", "The 8-stage journey", "旅程8關"),
+    classic: L("前のステージ", "Classic courses", "之前的關卡"),
     skip: L("スキップ", "Skip", "跳過"),
     replay: L("会話", "Talk", "對話"),
     horde: L("うしろ！　ゾンビの大群！", "Behind you! Zombies!", "後面！殭屍大軍！"),
@@ -780,6 +782,515 @@
     },
   ];
   STAGES.forEach((s, i) => (s.no = i));
+  /* ── 前のステージ ──
+     8ステージの旅に組みかえる前の、8つのコース（1〜5と、もっと先の3つ）。地図の2ページ目で遊べる。番号は 100 から */
+  const CLASSIC = [
+    {
+      name: L("はじめの雪山", "First Slope", "最初的雪山"),
+      fast: 0.96,
+      scenes: [{ name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0 }],
+      talk: [
+        L("……店の「8」の灯りが、ない。\nぬすまれたの。", "…The shop's “8” light is gone.\nSomebody stole it.", "……店裡「8」的燈不見了。\n被偷走了。"),
+        L("足あとは、山の上。\n……とり返しに行く。", "The tracks go up the mountain.\n…I'm getting it back.", "腳印往山上去了。\n……我要去拿回來。"),
+        L("べつに、ひとりでも平気だけど。\n……来る？", "I'd be fine on my own.\n…Coming?", "我一個人也沒關係啦。\n……要來嗎？"),
+      ],
+      after: L("……肩ならし、おわり。\nここからが、本番だから。", "…Warm-up's over.\nThe real thing starts now.", "……熱身結束。\n接下來才是正式的。"),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        P.rock();
+        P.rest(0.6);
+        foe("zombie");
+        P.rest(1.7);
+        P.log(1);
+        Q.pipe(0); // ハーフパイプ
+        P.item("helmet");
+        foe("mole");
+        P.rest(1.6);
+        Q.spring(); // ばね：まず1回
+        P.rocks();
+        P.gap(180, true);
+        foe("zombie");
+        foe("bat", 120, 0.8);
+        P.rest(2);
+        Q.spring({ pit: 0 }); // 谷をこえる
+        P.item("?");
+        P.monsters(2);
+        Q.branch(
+          [
+            [1, 0.9],
+            [2.1, 0.8, 50],
+            [3.1, 1.1, 90],
+          ],
+          { kind: "cloud", spring: 1, rocks: [1.9], foes: [["zombie", 2.6]], prize: 1 },
+        ); // 雲の上の道
+        foe("mole");
+        foe("mole", 0, 0.9);
+        P.rest(2);
+        Q.pipe(1);
+        P.log(1);
+        Q.spring({ pit: 1 });
+        P.snowman();
+        P.kick(1.2);
+      },
+    },
+
+    {
+      name: L("ロープウェイわたり", "Ropeway Crossing", "跨越纜車"),
+      fast: 0.98,
+      boss: "king",
+      art: ["qFoe1", "qFoe5", "gLime", "gTeal", "gCabin"],
+      scenes: [{ name: L("ロープウェイわたり", "Ropeway Crossing", "跨越纜車"), tod: 0 }],
+      talk: [
+        L("つぎは、ゴンドラの屋根の上。\n……ぴょん、って。", "Next, across the gondola roofs.\n…Just hop.", "接下來，從纜車的車頂上過去。\n……輕輕跳過去。"),
+        L("ほんとは、ぜったいだめ。\nゲームの中だけ、だからね。", "Never do this for real.\nOnly in the game, okay?", "現實中絕對不行。\n只有遊戲裡可以喔。"),
+      ],
+      after: L("灯りのかけら、ひとつめ。\n……まあまあ、やるじゃん。", "One piece of the light.\n…Not bad, I guess.", "第一片燈光碎片。\n……還算不錯嘛。"),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        Q.hop("gondola", [[0.42, 0.62]]); // ためす：止まっている1台
+        foe("zombie");
+        P.rest(1.7);
+        Q.hop("gondola", [
+          [0.42, 0.52],
+          [0.46, 0.52],
+        ]); // なれる
+        P.item("?");
+        foe("yeti");
+        P.rest(1.6);
+        Q.hop("gondola", [
+          [0.42, 0.52],
+          [0.46, 0.52, { amp: 34 }],
+        ]); // 上下に動く
+        P.rock();
+        foe("bat", 90);
+        foe("bat", 150, 0.7);
+        P.rest(1.9);
+        Q.hop("gondola", [
+          [0.42, 0.5, { amp: 36 }],
+          [0.46, 0.5, { up: 20 }],
+          [0.46, 0.5, { amp: 36, ph: 3 }],
+        ]); // 組み合わせ
+        P.item("?");
+        foe("hop");
+        foe("zombie", 0, 0.8);
+        P.rest(2.1);
+        P.log(1);
+        Q.hop("gondola", [
+          [0.42, 0.48],
+          [0.48, 0.46, { up: 34 }],
+          [0.46, 0.46, { amp: 40, foe: ["bat", 120] }],
+          [0.48, 0.46, { up: 24, amp: 30, ph: 2 }],
+          [0.46, 0.5, { token: 1 }],
+        ]); // 大技
+        P.item("?");
+      },
+    },
+
+    {
+      name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"),
+      fast: 1,
+      boss: "patch",
+      scenes: [{ name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), ridge: 0.48, trick: "dark", tod: 2, bg: "qForest" }],
+      talk: [
+        L("……なんか、寒くない？\nいや、雪山だけど。", "…Isn't it kind of cold?\nI know it's a snowy mountain, but.", "……是不是有點冷？\n雖然這裡是雪山。"),
+        L("こわくないから。\n……手、はなさないで。", "I'm not scared.\n…Don't let go of my hand.", "我才不怕。\n……手不要放開。"),
+      ],
+      after: L("……最後のほう、\nわたし、目つぶってたかも。", "…I might have had my eyes closed\nfor the last part.", "……最後那段，\n我可能一直閉著眼睛。"),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        foe("lamp", 120);
+        P.rest(1.6);
+        foe("hop");
+        P.rest(1.7);
+        Q.branch(
+          [
+            [1, 1.1],
+            [2.4, 1],
+          ],
+          { rocks: [1.9], spring: 1 },
+        ); // ためす：上の道と、下の道
+        foe("ghost", 60);
+        P.rest(1.7);
+        P.item("?");
+        Q.door(70); // 雪玉でレバーをたおすと、門が開く
+        foe("lamp", 130);
+        foe("zombie", 0, 0.7);
+        P.rest(2.1);
+        Q.branch(
+          [
+            [1, 0.9],
+            [2.2, 0.9],
+            [3.4, 0.9],
+          ],
+          {
+            rocks: [1.7, 3],
+            foes: [
+              ["zombie", 2.4],
+              ["hop", 3.6],
+            ],
+            spring: 1,
+          },
+        ); // なれる
+        Q.door(150);
+        P.gap(220, true);
+        foe("ghost", 50);
+        foe("lamp", 130, 0.5);
+        foe("hop", 0, 1);
+        P.rest(2.3);
+        P.item("?");
+        Q.branch(
+          [
+            [1, 0.8],
+            [2.05, 0.8, 40],
+            [3.1, 0.8, 80],
+            [4.2, 1],
+          ],
+          {
+            rocks: [1.8, 3.6],
+            foes: [
+              ["zombie", 2.6],
+              ["ghost", 3.4, 40],
+            ],
+            spring: 1,
+          },
+        ); // 組み合わせ
+        foe("lamp", 120);
+        foe("ghost", 60, 0.6);
+        foe("zombie", 0, 1.2);
+        foe("witch", 150, 1.9);
+        P.rest(2.9);
+        Q.door(190);
+        P.tall();
+        foe("hop");
+        foe("ghost", 90, 0.8);
+        P.rest(2);
+        P.item("?");
+      },
+    },
+
+    {
+      name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"),
+      fast: 1.02,
+      boss: "yuki",
+      scenes: [{ name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"), ridge: 0.5, trick: "drip", tod: 0, bg: "qCave", plant: "ice" }],
+      talk: [
+        L("きれい……。\nって、見とれてる場合じゃないから。", "Beautiful…\nNo. No time for staring.", "好漂亮……。\n不對，現在不是看呆的時候。"),
+        L("橋、古いみたい。\n……止まったら、落ちるよ。", "The bridges look old.\n…Stop and you'll fall.", "橋好像很舊。\n……停下來就會掉下去喔。"),
+      ],
+      after: L(
+        "雪女、「また来てね」だって。\n……さみしかったのかな。",
+        "The Snow Woman said “come again.”\n…Maybe she was lonely.",
+        "雪女說「再來玩喔」。\n……她是不是很寂寞啊。",
+      ),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        Q.bridge(9); // くずれる橋
+        foe("ski");
+        P.rest(1.6);
+        Q.rails([
+          [0.12, 1.3],
+          [0.4, 1.3],
+        ]); // レール
+        P.item("?");
+        foe("kappa");
+        P.rest(1.7);
+        Q.bridge(14, { skip: [6, 7, 8] });
+        foe("knight");
+        foe("bat", 110, 1);
+        P.rest(2.2);
+        Q.rails([
+          [0.12, 1.1],
+          [0.35, 1.5, 0, { up: 1 }],
+          [0.4, 1.1],
+        ]); // 上のレールと、下のレール
+        P.item("?");
+        foe("lump");
+        P.rest(1.9);
+        Q.fly(3.4, [
+          [1.2, 130, 225],
+          [2.4, 200, 225],
+        ]); // 下からの風：おしている間、うかぶ
+        foe("yeti");
+        foe("ski", 0, 1);
+        P.rest(2.1);
+        Q.bridge(16, { ahead: [8, 9, 10] }); // 目の前が、くずれる
+        P.item("?");
+        foe("witch", 150);
+        P.rest(1.8);
+        Q.fly(
+          4.8,
+          [
+            [1.2, 110, 205],
+            [2.4, 210, 205],
+            [3.6, 120, 205],
+          ],
+          { foes: [["ghost", 4.3, 110]] },
+        );
+        P.item("?");
+      },
+    },
+
+    {
+      name: L("回る氷の城", "Castle of Spinning Ice", "旋轉冰之城"),
+      fast: 1.05,
+      boss: "count",
+      scenes: [{ name: L("回る氷の城", "Castle of Spinning Ice", "旋轉冰之城"), ridge: 0.44, trick: "bolt", tod: 1, storm: 0.3, bg: "qCastle" }],
+      talk: [
+        L("着いた。\n……趣味、わるいお城。", "We're here.\n…What a tacky castle.", "到了。\n……品味真差的城堡。"),
+        L("これで、最後。\n……終わったら、ココアね。", "This is the last one.\n…Cocoa after this, okay?", "這是最後了。\n……結束之後，去喝熱可可喔。"),
+      ],
+      after: L(
+        "「夜が暗くて、さみしかった」って。\n……ばか。そう言えばいいのに。",
+        "“The night was dark and I was lonely.”\n…Idiot. You could have just said so.",
+        "他說「晚上太暗，很寂寞」。\n……笨蛋。直接說不就好了。",
+      ),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        Q.bar("low"); // ためす：低い → 跳ぶ
+        foe("mummy");
+        P.rest(1.6);
+        Q.bar("high"); // 高い → 跳ばない
+        P.item("?");
+        foe("wolf");
+        P.rest(1.8);
+        Q.bar("low");
+        Q.bar("high");
+        foe("knight");
+        P.rest(1.8);
+        Q.cannon();
+        Q.bar("low");
+        P.item("?");
+        foe("mummy");
+        foe("bat", 130, 0.8);
+        P.rest(2.1);
+        Q.hop("ice", [
+          [0.42, 0.55],
+          [0.46, 0.55, { amp: 30 }],
+        ]);
+        Q.bar("high");
+        Q.bar("low");
+        foe("lump");
+        foe("dragon", 130, 1);
+        P.rest(2.2);
+        P.item("?");
+        Q.bridge(14, { skip: [6, 7, 8] });
+        Q.bar("low");
+        Q.bar("low");
+        Q.bar("high");
+        P.item("?");
+      },
+    },
+
+    {
+      name: L("空の上", "Above the Clouds", "天空之上"),
+      fast: 1.03,
+      boss: "thunder",
+      art: ["qFoe3"],
+      scenes: [{ name: L("空の上", "Above the Clouds", "天空之上"), ridge: 0.665, tod: 0, bg: "qSky", bare: 1 }],
+      talk: [
+        L("「8」の灯り、\nまた、ちかちかしてる。", "The light of 8…\nIt's flickering again.", "「8」的燈，\n又在閃了。"),
+        L(
+          "裏側に、階段があった。\n……空まで、続いてるみたい。",
+          "There were stairs behind it.\n…They go all the way up to the sky.",
+          "後面有樓梯。\n……好像一直通到天空。",
+        ),
+        L("行く。\n……きみも、くるよね？", "I'm going.\n…You're coming too, right?", "我要去。\n……你也會來吧？"),
+      ],
+      after: L(
+        "雷さま、くしゃみが止まらなくて、\n鳴らしちゃってたんだって。\n……お大事に。",
+        "The thunder god couldn't stop sneezing.\nThat's what the noise was.\n…Get well soon.",
+        "雷神說他一直打噴嚏，\n才會不停打雷。\n……請多保重。",
+      ),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        Q.hop("cloud", [
+          [0.42, 0.7],
+          [0.44, 0.7],
+        ]);
+        foe("teru", 90);
+        P.rest(1.6);
+        Q.hop("cloud", [
+          [0.42, 0.55],
+          [0.46, 0.55, { amp: 34 }],
+          [0.46, 0.55, { crumble: 0.32 }],
+        ]);
+        P.item("?");
+        foe("frog", 170);
+        foe("wind", 0, 0.8);
+        P.rest(2.1);
+        Q.spring({ pit: 1, foes: [["teru", 1.5, 150]] });
+        foe("cloud", 330);
+        P.rest(1.8);
+        Q.branch(
+          [
+            [1, 0.9],
+            [2.1, 0.8, 50],
+            [3.1, 0.8, 90],
+            [4.1, 1.1, 60],
+          ],
+          { kind: "cloud", spring: 1, rocks: [], foes: [["wind", 2.8]], prize: 1 },
+        );
+        P.item("?");
+        foe("frog", 150);
+        foe("teru", 100, 0.8);
+        P.rest(2);
+        Q.fly(4.4, [], {
+          foes: [
+            ["teru", 1.6, 130],
+            ["frog", 2.4, 220],
+            ["teru", 3.4, 110],
+          ],
+        });
+        foe("cloud", 330);
+        foe("wind", 0, 1.1);
+        P.rest(2.4);
+        P.item("?");
+        Q.hop("cloud", [
+          [0.42, 0.5],
+          [0.46, 0.48, { up: 30, crumble: 0.32 }],
+          [0.46, 0.48, { up: 60, crumble: 0.32 }],
+          [0.46, 0.48, { amp: 36, up: 30 }],
+          [0.46, 0.55, { token: 1 }],
+        ]);
+        P.item("?");
+      },
+    },
+
+    {
+      name: L("AIの街", "City of the Lonely AI", "AI之城"),
+      fast: 1.05,
+      boss: "ai",
+      art: ["qFoe3", "qFoe4"],
+      scenes: [{ name: L("AIの街", "City of the Lonely AI", "AI之城"), ridge: 0.655, tod: 2, bg: "qCity", bare: 1 }],
+      talk: [
+        L("……だれもいない街。\n画面だけが、光ってる。", "…A city with nobody in it.\nOnly the screens are lit.", "……沒有人的城市。\n只有螢幕在發光。"),
+        L("しずかすぎて、\n……なんか、やだ。手、かして。", "It's too quiet.\n…I don't like it. Give me your hand.", "太安靜了，\n……有點討厭。手借我。"),
+      ],
+      after: L(
+        "「だれも、名前をよんでくれない」って。\n……わたしが、よぶ。たまになら。",
+        "“Nobody ever calls my name,” it said.\n…I'll call it. Sometimes.",
+        "它說「沒有人叫我的名字」。\n……我來叫。偶爾的話。",
+      ),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        Q.hop("data", [[0.42, 0.65, { ghost: 1 }]]);
+        foe("robo");
+        P.rest(1.7);
+        Q.hop("data", [
+          [0.42, 0.55, { ghost: 1 }],
+          [0.46, 0.55, { ghost: 1 }],
+        ]);
+        P.item("?");
+        foe("tv");
+        foe("cam", 130, 0.8);
+        P.rest(2.1);
+        Q.bar("low");
+        foe("plug");
+        P.rest(1.8);
+        Q.hop("data", [
+          [0.42, 0.5, { ghost: 1 }],
+          [0.46, 0.5, { ghost: 1, up: 30 }],
+          [0.46, 0.5, { ghost: 1, amp: 34 }],
+        ]);
+        Q.bar("high");
+        P.item("?");
+        foe("robo");
+        foe("robo", 0, 0.8);
+        P.rest(2);
+        Q.rails([
+          [0.12, 1.1],
+          [0.4, 1.4, 0, { up: 1, foe: ["cam", 150] }],
+          [0.4, 0.9],
+        ]);
+        foe("tv");
+        foe("plug", 0, 1);
+        P.rest(2.2);
+        P.item("?");
+        Q.bar("low");
+        Q.bar("high");
+        Q.hop("data", [
+          [0.42, 0.48, { ghost: 1 }],
+          [0.46, 0.46, { ghost: 1, up: 30 }],
+          [0.46, 0.46, { ghost: 1, up: 60 }],
+          [0.46, 0.46, { ghost: 1, up: 20 }],
+          [0.46, 0.55, { ghost: 1, token: 1 }],
+        ]);
+        P.item("?");
+      },
+    },
+
+    {
+      name: L("宇宙", "Outer Space", "宇宙"),
+      fast: 1.06,
+      boss: "moon",
+      art: ["qFoe4"],
+      scenes: [{ name: L("宇宙", "Outer Space", "宇宙"), ridge: 0.645, tod: 2, grav: 0.74, bg: "qSpace", bare: 1 }],
+      talk: [
+        L("……宇宙。\nスノボで来るとこじゃ、ない。", "…Space.\nNot exactly a snowboarding spot.", "……宇宙。\n這不是滑雪板該來的地方。"),
+        L(
+          "体が、ふわふわする。\n……飛んでっちゃうから、つかまえてて。",
+          "I feel all floaty.\n…Hold on to me, or I'll drift away.",
+          "身體輕飄飄的。\n……我會飛走的，抓住我。",
+        ),
+      ],
+      after: L(
+        "月の王さま、おもちをくれた。\n……きみのぶんも、ちゃんとあるから。",
+        "The Moon King gave us mochi.\n…Yes, there's some for you, too.",
+        "月之王送了我們麻糬。\n……也有你的份啦。",
+      ),
+      layout({ P, Q, foe }) {
+        P.flow(6);
+        Q.hop("moon", [
+          [0.62, 0.7],
+          [0.66, 0.7],
+        ]);
+        foe("pen");
+        P.rest(1.8);
+        foe("meteor", 380);
+        P.rest(1.4);
+        Q.hop("moon", [
+          [0.62, 0.55, { amp: 36 }],
+          [0.66, 0.55, { up: 40 }],
+          [0.66, 0.55],
+        ]);
+        P.item("?");
+        foe("ufo", 190);
+        foe("octo", 100, 1);
+        P.rest(2.3);
+        Q.fly(
+          4.6,
+          [
+            [1.3, 120, 215],
+            [2.6, 210, 215],
+          ],
+          { foes: [["octo", 3.7, 150]] },
+        );
+        foe("pen");
+        foe("meteor", 380, 0.6);
+        P.rest(2.1);
+        P.item("?");
+        Q.bar("low");
+        Q.spring({ pit: 1, foes: [["octo", 1.7, 200]] });
+        foe("ufo", 200);
+        P.rest(1.9);
+        Q.bridge(14, { ahead: [6, 7, 8] });
+        P.item("?");
+        foe("pen");
+        foe("octo", 90, 0.9);
+        P.rest(2.2);
+        Q.hop("moon", [
+          [0.62, 0.5],
+          [0.66, 0.46, { up: 40, crumble: 0.4 }],
+          [0.68, 0.46, { up: 80, crumble: 0.4 }],
+          [0.68, 0.46, { amp: 40, up: 40 }],
+          [0.66, 0.6, { token: 1 }],
+        ]);
+        P.item("?");
+      },
+    },
+  ];
+  CLASSIC.forEach((s, i) => Object.assign(s, { no: 100 + i, classic: 1 }));
+  const stageOf = (n) => (n >= 100 ? CLASSIC[n - 100] : STAGES[n]);
   const kokeN = () => STAGES.filter((s) => (q8().star[s.no] || 0) & 2).length;
 
   /* ── 敵 ──
@@ -3635,6 +4146,321 @@
     g.globalAlpha = 1;
   }
 
+  // 次の景色へ。deep＝その深さだけ落ちながら変わる
+  function scener(k) {
+    return (i, deep) => {
+      CONF.gravity = G(i);
+      if (deep) {
+        // 穴に落ちて、下の世界へ
+        const s = k.V();
+        k.run(s * 0.5, 0.2);
+        const x0 = k.X();
+        const y0 = k.at(x0);
+        k.cliff(deep);
+        k.zone(i);
+        for (let t = 0.15; t < 0.8; t += 0.1) k.ob.push({ t: "star", x: x0 + s * t, y: y0 - 40 + 750 * t * t });
+        k.run(s * 1.5, 0.4);
+        k.run(s * 0.9, 0.2);
+        return;
+      }
+      k.P.rest(0.45);
+      k.next(i);
+      const x = k.X() - k.V() * 0.9;
+      if (S.scenes[i].portal) k.ob.push({ t: "portal", kind: S.scenes[i].portal, x, y: k.at(x) });
+    };
+  }
+  // 下がった物と、加速の輪。冒険と普通のスノーボードの両方で使う
+  function extra(o, d) {
+    const { r } = K;
+    if (o.t === "beam") {
+      // 上から下がった物。跳ぶと、ぶつかる
+      if (Math.abs(d) < 26 && r.y - 72 < o.y) harm();
+      if (!hint.beam && d > 0 && d < V() * 1.7) {
+        hint.beam = 1;
+        K.say(W.beam);
+      }
+      return true;
+    }
+    if (o.t !== "ring") return false;
+    if (!o.used && Math.abs(d) < 34 && Math.abs(o.y - r.y + 44) < 92) {
+      o.used = 1;
+      r.boost = Math.max(r.boost, 0.75);
+      K.chain();
+      K.gain(300, null);
+      K.burst(o.x, o.y, "#8ff3ff", 24);
+      K.pop(W.ring, r.x, r.y - 110, 1);
+      K.snd.play("spring");
+    }
+    return true;
+  }
+
+  /* ── 普通のスノーボードのコース ──
+     点・ピタッ・フィーバー・ランクは yatsumorin-snow.js。ここは、コースの形と景色だけ。
+     敵は出さない（雪玉がないため）。1コースに景色は3つ。順番は、毎回少しだけ変わる（shuffle） */
+  const SCORE = [
+    {
+      // 山頂：雪の尾根から、大きながけをおりて、夜の遠刈田まで
+      scenes: [
+        { name: L("樹氷の尾根", "Ice-Tree Ridge", "樹冰稜線"), tod: 0 },
+        { name: L("夕焼けの谷", "Sunset Valley", "夕陽山谷"), tod: 1 },
+        {
+          name: L("夜の遠刈田", "Togatta by Night", "夜晚的遠刈田"),
+          tod: 2,
+          bg: "qHome",
+          ridge: 0.647,
+          near: 1,
+          bare: 1,
+          tint: "rgba(16,16,84,.52)",
+          via: "woods",
+        },
+      ],
+      say: [L("ついてきて。", "Follow me.", "跟我來。"), 0, L("……街の灯り。もうすぐ。", "…City lights. Almost there.", "……街上的燈光。快到了。")],
+      layout({ P, Q, scene, shuffle, pick }) {
+        P.flow(6, true);
+        P.rock();
+        P.item("helmet");
+        Q.cliff(140);
+        P.kick();
+        shuffle([() => P.snowman(), () => P.wind(950)]);
+        Q.branch(
+          [
+            [1, 1.1],
+            [2.4, 1, 40],
+            [3.7, 1.1, 80],
+          ],
+          { spring: 1, dip: 0.28, rocks: [2.1], sunk: [1.2, 1.5, 2.6, 3, 3.6, 4], prize: 1 },
+        ); // 上の橋か、谷の道か
+        P.monsters(2);
+        scene(1);
+        Q.plunge(1.6, { tilt: 0.8, rocks: [1.2] }); // 谷へ、一気に
+        P.log(2);
+        P.ball(); // 大雪玉から逃げる
+        Q.cliff(300);
+        P.item("?");
+        shuffle([() => P.wind(1000), () => Q.pipe(1.1)]);
+        P.rail(520, true);
+        P.monsters(3);
+        P.kick(1);
+        scene(2);
+        P.item("?");
+        Q.hills(3, 0.3);
+        shuffle([() => P.tall(), () => P.gap(260, true)]);
+        P.rail(640, true);
+        P.monsters(2);
+        P.item("?");
+        Q.cliff(360); // 最後の大ジャンプ
+        P.flow(8, true);
+        P.kick(1.5);
+      },
+    },
+    {
+      // ナイター：夕方の街の屋根 → 光のレールの街 → 星空のジャンプ台
+      art: ["qFoe1"],
+      roof: "city",
+      scenes: [
+        { name: L("夕方の街", "The City at Dusk", "傍晚的街道"), tod: 1, bg: "qTown", ridge: 0.642, tile: 1, bare: 1 },
+        { name: L("光のレール", "Rails of Light", "光之軌道"), tod: 2, bg: "qCity", ridge: 0.655, bare: 1, via: "tunnel" },
+        { name: L("星空ジャンプ台", "Starlight Ramps", "星空跳台"), tod: 2, via: "cloud" },
+      ],
+      say: [
+        L("街の屋根、すべってみる？", "Want to ride the rooftops?", "要不要滑滑看街上的屋頂？"),
+        0,
+        L("……星、近い。", "…The stars feel close.", "……星星好近。"),
+      ],
+      layout({ P, Q, scene, shuffle }) {
+        P.flow(6, true);
+        P.rock();
+        P.item("helmet");
+        P.rail(420);
+        Q.hop("roof", [
+          [0.38, 0.9],
+          [0.44, 0.85, { up: 40 }],
+          [0.44, 0.9, { up: 80, token: 1 }],
+        ]); // 屋上から屋上へ
+        Q.cliff(340); // ビルから飛びおりる
+        P.item("?");
+        P.wind(1000);
+        Q.train({ signals: [1.5, 4.3] }); // 電車の屋根
+        P.flow(4, true);
+        scene(1);
+        Q.rails([
+          [0.12, 1.1],
+          [0.36, 1.5, 0, { up: 1 }],
+          [0.4, 1.2],
+          [0.4, 1.4, 0, { up: 1 }],
+        ]); // 上と下のレール
+        P.item("?");
+        shuffle([() => P.monsters(1), () => P.wind(1050), () => P.log(1)]);
+        P.flow(4, true);
+        Q.hop(
+          "data",
+          [
+            [0.34, 0.8],
+            [0.38, 0.75, { ghost: 1 }],
+            [0.4, 0.7],
+            [0.4, 0.8, { ghost: 1, token: 1 }],
+          ],
+          { tilt: -0.14 },
+        ); // 光の階段
+        P.rail(620, true);
+        scene(2);
+        P.item("?");
+        P.kick(1);
+        Q.plunge(1.5, { tilt: 0.75, rings: [0.8, 1.6] }); // 加速の輪
+        P.kick(1.2);
+        shuffle([() => P.tall(), () => P.monsters(2)]);
+        P.rail(700, true);
+        Q.cliff(380);
+        P.flow(8, true);
+        P.kick(1.5);
+      },
+    },
+    {
+      // ふぶき：見えにくい森 → モンスターから逃げて、城へ → 城の大階段
+      scenes: [
+        { name: L("ふぶきの森", "Blizzard Woods", "暴風雪森林"), tod: 0, storm: 0.8 },
+        { name: L("お城の前", "At the Castle Gate", "城堡前"), tod: 1, storm: 0.5, bg: "qCastle", ridge: 0.44, via: "woods" },
+        { name: L("お城の大階段", "The Grand Staircase", "城堡大階梯"), tod: 2, bg: "qHall", ridge: 0.6445, tile: 1, bare: 1, inside: 1, via: "castle" },
+      ],
+      say: [
+        L("……見えにくい。はなれないで。", "…I can barely see. Stay close.", "……看不清楚。別離開我。"),
+        0,
+        L("……中は、しずかだね。", "…It's quiet in here.", "……裡面好安靜。"),
+      ],
+      layout({ P, Q, scene, shuffle }) {
+        P.flow(6, true);
+        P.snowman();
+        P.item("helmet");
+        P.monsters(2);
+        Q.hills(2, 0.28);
+        shuffle([() => P.wind(950), () => P.rock("rock1", true), () => P.gap(210, true)]);
+        P.monsters(3);
+        P.item("?");
+        Q.branch(
+          [
+            [1, 1],
+            [2.3, 1, 40],
+            [3.6, 1.2, 60],
+          ],
+          { spring: 1, dip: 0.3, rocks: [1.9, 3.3], sunk: [1.2, 1.5, 2.6, 3.8, 4.1], prize: 1 },
+        );
+        P.ball(); // 樹氷モンスターから逃げる
+        scene(1);
+        Q.cliff(220);
+        P.monsters(3);
+        P.item("?");
+        P.wind(1050);
+        Q.bridge(13, { skip: [6, 7] }); // くずれる橋
+        P.kick(1);
+        P.monsters(4);
+        Q.cannon(); // 大砲で、城の中へ
+        scene(2);
+        Q.stairs(2.4, { rocks: [1.2, 2] }); // 大階段の手すり
+        P.item("?");
+        Q.bar("low");
+        Q.hop("ice", [
+          [0.44, 0.62],
+          [0.48, 0.6, { amp: 28 }],
+          [0.48, 0.66, { up: 46, token: 1 }],
+        ]); // シャンデリア
+        Q.bar("high");
+        P.item("?");
+        P.monsters(3);
+        Q.stairs(2.8, { rocks: [1.5, 2.4] });
+        P.flow(8, true);
+        P.kick(1.5);
+      },
+    },
+  ];
+  SCORE.forEach((s, i) => (s.no = i));
+  // 冒険の道具（景色・部品の絵）を、普通のスノーボードに貸す
+  const DRESS = SCORE.map((s) => {
+    const on = (f) =>
+      function (...a) {
+        S = s;
+        return f(...a);
+      };
+    const me = {
+      loaded: false,
+      load() {
+        return (me.job ??= loadArt(s).then(() => (me.loaded = true)));
+      },
+      say: s.say,
+      get course() {
+        const a = [0, 1, 2].map((i) => s.scenes[i]);
+        return { tod: a.map((c) => c.tod), storm: a.map((c) => c.storm || 0), zone: a.map((c) => c.name) };
+      },
+      layout: on((k) => {
+        k.open();
+        s.layout({ ...k, scene: scener(k), Q: parts(k) });
+        arena = k.X();
+      }),
+      // 道ばたの物を、景色に合わせる
+      ready: on(() => {
+        cur = 0;
+        boss = null;
+        hint = {};
+        foes = [];
+        snapped = null;
+        const { C } = K;
+        const at = (x) =>
+          s.scenes[
+            clamp(
+              C.zones.findLastIndex((z) => x >= z.x),
+              0,
+              2,
+            )
+          ];
+        C.deco = C.deco.filter((o) => {
+          if (K.isHole(o.x) || K.isHole(o.x - 50) || K.isHole(o.x + 50)) return false;
+          if (walls().some((w) => o.x > w.x0 - 60 && o.x < w.x1 + 60)) return /^(arrow|warn|sign)$/.test(o.t);
+          return !(at(o.x).bare && o.x < C.goal && /^(pine|ice|flag|lamp|house)/.test(o.t));
+        });
+      }),
+      step: on(() => {
+        const { r, C } = K;
+        const now = clamp(
+          C.zones.findLastIndex((z) => r.x >= z.x),
+          0,
+          2,
+        );
+        cur = now;
+        if (K.mode === "run") for (const o of K.near) extra(o, o.x - r.x);
+        for (const [t, say] of [
+          ["bar", W.swing],
+          ["fly", W.fly],
+        ])
+          if (!hint[t] && K.near.some((o) => o.t === t && o.x > r.x && o.x - r.x < V() * 1.8)) {
+            hint[t] = 1;
+            K.say(say);
+          }
+      }),
+      far: on((sky) => quest.far(sky)),
+      wall: on(paintWalls),
+      over: on(paintSnap),
+      thing: on(thing),
+      sign: on((o) => quest.sign(o)),
+      get tod() {
+        S = s;
+        return quest.tod;
+      },
+      get trees() {
+        S = s;
+        return quest.trees;
+      },
+      get plant() {
+        return s.scenes[cur]?.plant;
+      },
+      get inside() {
+        return s.scenes[cur]?.inside;
+      },
+      get bare() {
+        return s.scenes[cur]?.bare;
+      },
+    };
+    return me;
+  });
+
   const quest = {
     charge,
     thing,
@@ -3750,7 +4576,7 @@
       g.globalAlpha = 1;
     },
     get label() {
-      return "STAGE " + (S.no + 1);
+      return S.classic ? "COURSE " + (S.no - 99) : "STAGE " + (S.no + 1);
     },
     get scenes() {
       return S.scenes.length;
@@ -3769,26 +4595,7 @@
       const foe = (kind, h = 0, late = 0) => k.ob.push({ t: "foe", kind, h, x: k.X() + k.V() * (0.9 + late), y: 0 });
       CONF.gravity = G(0);
       const Q = parts(k);
-      const scene = (i, deep) => {
-        CONF.gravity = G(i);
-        if (deep) {
-          // 穴に落ちて、下の世界へ
-          const s = k.V();
-          k.run(s * 0.5, 0.2);
-          const x0 = k.X();
-          const y0 = k.at(x0);
-          k.cliff(deep);
-          k.zone(i);
-          for (let t = 0.15; t < 0.8; t += 0.1) k.ob.push({ t: "star", x: x0 + s * t, y: y0 - 40 + 750 * t * t });
-          k.run(s * 1.5, 0.4);
-          k.run(s * 0.9, 0.2);
-          return;
-        }
-        k.P.rest(0.45);
-        k.next(i);
-        const x = k.X() - k.V() * 0.9;
-        if (S.scenes[i].portal) k.ob.push({ t: "portal", kind: S.scenes[i].portal, x, y: k.at(x) });
-      };
+      const scene = scener(k);
       S.layout({ ...k, foe, scene, Q });
       // 使わない区切り。点の表示をこわさないように、場所だけ入れておく
       for (let i = S.scenes.length; i < 3; i++) k.next(i);
@@ -3843,7 +4650,7 @@
       const last = S.boss ? arena + 400 : C.goal;
       for (let x = 1500, i = 0; x < last; x += 620 + ((i * 137) % 260), i++) if (sc(x).house) C.deco.push({ t: "house" + ((i % 3) + 1), x, s: 0.86 });
       for (let x = 1700, i = 0; x < last; x += 700 + ((i * 211) % 420), i++) if (sc(x).grave && K.isHole(x) === false) C.deco.push({ t: "grave", x, s: 1 });
-      if (!S.boss) C.deco = C.deco.filter((o) => o.t !== "house1" || o.x < C.goal).concat({ t: "shop", x: C.goal + 560, s: 1 });
+      if (S.no === 7) C.deco = C.deco.filter((o) => o.t !== "house1" || o.x < C.goal).concat({ t: "shop", x: C.goal + 560, s: 1 });
       C.deco.sort((a, b) => a.x - b.x);
       C.deco = C.deco.filter((o) => !K.isHole(o.x) && !K.isHole(o.x - 50) && !K.isHole(o.x + 50));
       for (const w of walls()) C.deco = C.deco.filter((o) => o.x < w.x0 - 60 || o.x > w.x1 + 60);
@@ -4155,22 +4962,8 @@
                 setTimeout(() => K.mode === "run" && K.say(W.flagSay), 500);
               }
             }
-          } else if (o.t === "beam") {
-            // 上から下がった物。跳ぶと、ぶつかる
-            if (Math.abs(d) < 26 && r.y - 72 < o.y) harm();
-            if (!hint.beam && d > 0 && d < V() * 1.7) {
-              hint.beam = 1;
-              K.say(W.beam);
-            }
-          } else if (o.t === "ring" && !o.used && Math.abs(d) < 34 && Math.abs(o.y - r.y + 44) < 92) {
-            o.used = 1;
-            r.boost = Math.max(r.boost, 0.75);
-            K.chain();
-            K.gain(300, null);
-            K.burst(o.x, o.y, "#8ff3ff", 24);
-            K.pop(W.ring, r.x, r.y - 110, 1);
-            K.snd.play("spring");
-          } else if (o.t === "seal" && !o.used && down1 && boss?.at && Math.abs(d) < 82) {
+          } else if (extra(o, d)) continue;
+          else if (o.t === "seal" && !o.used && down1 && boss?.at && Math.abs(d) < 82) {
             o.used = 1;
             o.lit = K.clock;
             K.flash("#fff3c0", 0.7);
@@ -4387,13 +5180,14 @@
       let wear = null;
       if (goal) {
         const before = d.clear;
-        d.clear = Math.max(d.clear, no + 1);
+        if (!S.classic) d.clear = Math.max(d.clear, no + 1);
         d.star[no] = (d.star[no] || 0) | 1 | (K.st.hits || fromBoss ? 0 : 4);
         if (!fromBoss) d.best[no] = Math.min(d.best[no] || 9999, +t.toFixed(1));
         wear = K.WEAR.find((w) => w.stage > before && w.stage <= d.clear && w.need > (memory.dash.done || 0));
         persist();
       }
-      const last = no + 1 >= STAGES.length;
+      const last = !S.classic && no + 1 >= STAGES.length;
+      const end = S.classic && no - 99 >= CLASSIC.length; // 前のステージの、いちばん最後
       const here = !goal && (boss || flag >= 0);
       const star = d.star[no] || 0;
       ui.hidden = false;
@@ -4406,6 +5200,7 @@
               [2, W.koke],
               [4, W.noHit],
             ]
+              .filter(([b]) => b !== 2 || !S.classic)
               .map(([b, l]) => `<li class="${star & b ? "on" : ""}">${icon("star")}<span>${l}</span></li>`)
               .join("")}</ul><dl><div><dt>${W.time}</dt><dd>${t.toFixed(1)} s</dd></div><div><dt>${W.beat}</dt><dd>${beat}</dd></div></dl>` +
             (wear ? `<p class="q-wear"><i style="background-image:url(${BASE}game/riders-${wear.id}.webp)"></i>${W.wear.replace("@", T(wear.name))}</p>` : "")
@@ -4414,7 +5209,9 @@
         (goal
           ? last
             ? `<button class="big lime" data-q="ending" data-i="0">${W.end}</button>`
-            : `<button class="big lime" data-q="play" data-n="${no + 1}">${W.next}</button>`
+            : end
+              ? ""
+              : `<button class="big lime" data-q="play" data-n="${no + 1}">${W.next}</button>`
           : `<button class="big lime" data-q="${here ? "here" : "again"}">${here ? (boss ? W.boss : W.here) : W.again}</button>` +
             (here ? `<button class="choice" data-q="again">${W.first}</button>` : "")) +
         (goal && last ? "" : `<button class="choice" data-q="map">${W.map}</button>`) +
@@ -4907,7 +5704,8 @@
     ],
   };
   // そのステージで使う絵だけを読む
-  const loadArt = () => {
+  const loadArt = (S1 = S) => {
+    const S = S1;
     const boss = S.boss && [BOSS[S.boss].art].flat()[0];
     return Promise.all(
       ["qThrow", "qPart1", "qPart2", "qPart3", "qPart4", ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]), ...S.scenes.map((c) => c.bg), boss]
@@ -5619,33 +6417,39 @@
           [81, 70],
           [93.5, 40],
         ];
+  let page; // 地図のページ（0 旅の8ステージ・1 前のステージ）
   function map() {
     K.rest();
     CONF.gravity = 1500;
     hudOn(false);
     const { clear, best, star, seen } = q8();
     const pos = POS();
-    const at = clamp(clear, 0, STAGES.length - 1);
+    if (page === undefined) page = 0;
+    const list = page ? CLASSIC : STAGES;
+    const at = page ? clamp((S?.no ?? 100) - 100, 0, 7) : clamp(clear, 0, STAGES.length - 1);
     ui.hidden = false;
     ui.className = "q-map";
     ui.innerHTML =
-      `<h2>${W.title}</h2><div class="q-field"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pos.map((p) => p.join()).join(" ")}"/></svg>` +
-      STAGES.map((s, i) => {
-        const open = K.openAll || i <= clear;
-        const got = star[i] || 0;
-        const put = `left:${pos[i][0]}%;top:${pos[i][1]}%`;
-        return (
-          `<button style="${put}" class="stage${i < clear ? " done" : ""}${i === at ? " now" : ""}${s.boss ? " boss" : ""}" data-q="play" data-n="${i}"${open ? "" : " disabled"}><b>${open ? i + 1 : icon("lock")}</b><span>${s.name}</span>` +
-          (got || best[i] ? `<small class="st">${[1, 2, 4].map((b) => `<i class="${got & b ? "on" : ""}">★</i>`).join("")}</small>` : "") +
-          `</button>` +
-          (seen["t" + i] ? `<button style="${put}" class="re" data-q="talk" data-n="${i}" aria-label="${W.replay}">${icon("chat")}</button>` : "")
-        );
-      }).join("") +
+      `<h2>${W.title}</h2><div class="q-page" role="group">${[W.trip, W.classic].map((t, i) => `<button data-q="page" data-n="${i}" aria-pressed="${page === i}">${t}</button>`).join("")}</div><div class="q-field"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pos.map((p) => p.join()).join(" ")}"/></svg>` +
+      list
+        .map((s, i) => {
+          const n = s.no;
+          const open = page || K.openAll || i <= clear;
+          const got = star[n] || 0;
+          const put = `left:${pos[i][0]}%;top:${pos[i][1]}%`;
+          return (
+            `<button style="${put}" class="stage${(page ? got & 1 : i < clear) ? " done" : ""}${i === at ? " now" : ""}${s.boss ? " boss" : ""}" data-q="play" data-n="${n}"${open ? "" : " disabled"}><b>${open ? i + 1 : icon("lock")}</b><span>${s.name}</span>` +
+            (got || best[n] ? `<small class="st">${(page ? [1, 4] : [1, 2, 4]).map((b) => `<i class="${got & b ? "on" : ""}">★</i>`).join("")}</small>` : "") +
+            `</button>` +
+            (seen["t" + n] ? `<button style="${put}" class="re" data-q="talk" data-n="${n}" aria-label="${W.replay}">${icon("chat")}</button>` : "")
+          );
+        })
+        .join("") +
       `<img src="${art("c_ride")}" alt="" style="left:${pos[at][0]}%;top:${pos[at][1]}%"></div>` +
       `<div class="q-life" role="group" aria-label="${W.life}">${[0, 5, 3].map((n) => `<button data-q="life" data-n="${n}" aria-pressed="${(memory.dash.life ?? 5) === n}">${W["life" + n]}</button>`).join("")}</div>` +
       `<p>${matchMedia("(hover: hover) and (pointer: fine)").matches ? W.howPc : W.how}</p><div class="q-foot">` +
-      `<span class="koke">${W.koke} <b>${kokeN()} / ${STAGES.length}</b></span>` +
-      `<button class="choice" data-action="dash">${icon("cup")}${W.score}</button><button class="choice" data-wear="open">${icon("gift")}${T("着がえ")}</button></div>`;
+      (page ? "" : `<span class="koke">${W.koke} <b>${kokeN()} / ${STAGES.length}</b></span>`) +
+      `<button class="choice" data-action="dash">${icon("board")}${W.score}</button><button class="choice" data-wear="open">${icon("gift")}${T("着がえ")}</button></div>`;
   }
 
   /* 会話：[だれ, 文] を順に出す。スキップで、全部とばす */
@@ -5690,7 +6494,7 @@
   // ステージをえらぶ。前のコースの絵は、ここで止める
   function pick(n) {
     if (K.mode !== "title") K.mode = "off";
-    S = STAGES[n];
+    S = stageOf(n);
   }
   function talk(n) {
     pick(n);
@@ -5864,11 +6668,18 @@
     if (q === "skip") return endTalk();
     ui.style.backgroundImage = "";
     if (q === "ending") return ending();
-    if (q === "map") map();
+    if (q === "map") {
+      page = S?.classic ? 1 : 0;
+      map();
+    }
     if (q === "play") q8().seen["t" + n] ? play(n) : talk(n);
     if (q === "talk") talk(n);
     if (q === "again") play(S.no);
     if (q === "here") retry();
+    if (q === "page") {
+      page = n;
+      map();
+    }
     if (q === "life") {
       memory.dash.life = n;
       persist();
@@ -5882,7 +6693,7 @@
     play,
     // 確認用：すぐに始める
     play0(n, b = false) {
-      S = STAGES[n];
+      S = stageOf(n);
       quick = true;
       flag = -1;
       fromBoss = b;
@@ -5893,6 +6704,7 @@
     },
     STAGES,
     retry,
+    dress: (n) => DRESS[n - 3], // 0〜2 は、もとの3コース
     get now() {
       return { flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
     },

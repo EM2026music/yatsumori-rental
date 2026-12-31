@@ -126,6 +126,9 @@
     山頂コース: ["Summit Run", "山頂賽道"],
     ナイターコース: ["Night Run", "夜間賽道"],
     ふぶきコース: ["Blizzard Run", "暴風雪賽道"],
+    大がけコース: ["Big Cliff Run", "大懸崖賽道"],
+    夜の街コース: ["Night City Run", "夜之城市賽道"],
+    お城コース: ["Castle Run", "城堡賽道"],
     "挑戦 あと@つ": ["@ more to unlock", "再完成@個挑戰"],
     "「@」が、開いた": ["Unlocked: @", "「@」開放了"],
     ナイターゲレンデ: ["Floodlit Slope", "夜間雪場"],
@@ -226,6 +229,10 @@
     { name: "山頂コース", need: 0, zone: ["樹氷の尾根", "夕焼けの森", "夜の温泉街"], tod: [0, 1, 2], storm: [0, 0, 0], rank: 1 },
     { name: "ナイターコース", need: 3, zone: ["ナイターゲレンデ", "レールの森", "星空ジャンプ台"], tod: [2, 2, 2], storm: [0, 0, 0], rank: 1 },
     { name: "ふぶきコース", need: 8, zone: ["ふぶきの尾根", "まっしろな谷", "夕焼けの晴れ間"], tod: [0, 0, 1], storm: [0.7, 1, 0], rank: 1 },
+    // ここから下は、形と景色が yatsumorin-quest.js の SCORE にある
+    { name: "大がけコース", need: 4, zone: [], tod: [], storm: [], rank: 0.85 },
+    { name: "夜の街コース", need: 9, zone: [], tod: [], storm: [], rank: 0.75 },
+    { name: "お城コース", need: 14, zone: [], tod: [], storm: [], rank: 1 },
   ];
   /* 挑戦：[文, 数, いまの数の数え方]。上から順に出る。最後まで行ったら、LOOP 番目からくり返す */
   const GOALS = [
@@ -236,13 +243,13 @@
     ["モンスターを@体ふむ", 3, (t) => t.stomps],
     ["ピタッと着地を@回", 3, (t) => t.pita],
     ["フィーバーを@回", 1, (t) => t.fevers],
-    ["ナイターでゴール", 1, (t) => +(!!t.goal && course === 1)],
+    ["ナイターでゴール", 1, (t) => +(!!t.goal && course % 3 === 1)],
     ["追い風に@回乗る", 2, (t) => t.winds],
     ["2回転を@回", 1, (t) => t.spin2],
     ["アイテムを@こ取る", 4, (t) => t.items],
     ["レールか丸太に@回乗る", 4, (t) => t.grinds],
     ["ギリギリを@回", 3, (t) => t.nears],
-    ["ふぶきでゴール", 1, (t) => +(!!t.goal && course === 2)],
+    ["ふぶきでゴール", 1, (t) => +(!!t.goal && course % 3 === 2)],
     ["コンボを×@にする", 8, (t) => t.maxCombo],
     ["@点を取る", 50000, (t) => t.score],
     ["ピタッを@回つづける", 3, (t) => t.pitaBest],
@@ -276,11 +283,13 @@
   ];
   let wear = "";
   const maxFever = () => CONF.fever + (wear === "fire" ? 4 : 0);
-  // 冒険のハートの数。life：0＝しなない、5、3（地図でえらぶ）。得点アタックは、いつも3つ
+  // 冒険のハートの数。life：0＝しなない、5、3（地図でえらぶ）。普通のスノーボードは、いつも3つ
   const life = () => (quest ? (memory.dash.life ?? 5) : CONF.hearts);
   const maxHp = () => (life() || 5) + (wear === "bear" ? 1 : 0);
   let course = 0;
   let quest = null; // 冒険モード（yatsumorin-quest.js）で遊んでいるとき
+  let dress = null; // 普通のスノーボードのコース（形と景色は yatsumorin-quest.js の SCORE）
+  const kit = () => quest || dress;
   const START = 900; // 滑り始める場所
   const WIND = 0.42; // 追い風の中の重さ
 
@@ -638,7 +647,7 @@
         add("ballend", a + V() * 1.0 + 60);
       },
     };
-    const zone = (n) => zones.push({ x: X(), n, tod: (quest?.course || COURSE[no]).tod[n], storm: (quest?.course || COURSE[no]).storm[n] });
+    const zone = (n) => zones.push({ x: X(), n, tod: (kit()?.course || COURSE[no]).tod[n], storm: (kit()?.course || COURSE[no]).storm[n] });
 
     const shuffle = (a) => {
       for (let i = a.length - 1; i > 0; i--) {
@@ -737,7 +746,7 @@
         P.kick(1.5);
       },
     ];
-    quest ? quest.layout({ P, run, cliff, chasm, zone, open, next, add, star, X, V, at, ob, deco, R, pick, shuffle }) : LAY[no]();
+    kit() ? kit().layout({ P, run, cliff, chasm, zone, open, next, add, star, X, V, at, ob, deco, R, pick, shuffle }) : LAY[no]();
     const goal = X() + 60;
     run(260, 0.1);
     run(700, 0.02);
@@ -793,7 +802,9 @@
   let clock = 0;
 
   function reset(seed) {
+    dress = !quest && window.SnowQuest?.dress ? SnowQuest.dress(course) : null;
     C = build(seed ?? (Math.random() * 1e9) | 0);
+    dress?.ready();
     r = {
       x: START,
       y: 0,
@@ -1151,7 +1162,7 @@
   /* ── 1こま進める ── */
   function step(dt) {
     clock += dt;
-    if (quest) decks(dt);
+    if (kit()) decks(dt);
     const p = quest ? r.x / LENGTH : clamp(r.x / C.goal, 0, 1);
     let cruise = speedAt(p) * (r.boost > 0 ? 1.4 : r.fever > 0 ? 1.18 : 1);
     if (mode === "run") st.time += dt;
@@ -1179,7 +1190,7 @@
       snd.play("wind");
     }
     // 上昇風：おしている間、うかぶ
-    const lift = quest && mode === "run" && near.some((o) => o.t === "fly" && r.x > o.x && r.x < o.x2);
+    const lift = kit() && mode === "run" && near.some((o) => o.t === "fly" && r.x > o.x && r.x < o.x2);
     if (lift && !r.fly) {
       if (r.on) {
         if (r.on === "r") endGrind();
@@ -1257,7 +1268,7 @@
           puff(r.x, r.y, 16, 240);
           snd.play("jump");
           tip(2);
-        } else if (quest && isHole(nx) && (step1 = near.find((o) => o.t === "deck" && live2(o) && nx >= o.x - 12 && nx < o.x2 && Math.abs(o.y - r.y) < 16))) {
+        } else if (kit() && isHole(nx) && (step1 = near.find((o) => o.t === "deck" && live2(o) && nx >= o.x - 12 && nx < o.x2 && Math.abs(o.y - r.y) < 16))) {
           // 地面から、つながった橋へ
           r.x = nx;
           r.on = "r";
@@ -1304,7 +1315,12 @@
       let land = 1.2;
       for (let t = 0.05; t < 1.2; t += 0.05) {
         const fx = r.x + r.vx * t;
-        if (r.y + r.vy * t + 0.5 * G * t * t > ground(fx)) {
+        const fy = r.y + r.vy * t + 0.5 * G * t * t;
+        const step2 =
+          kit() &&
+          r.vy + G * t > 0 &&
+          near.find((o) => ((o.t === "deck" && live2(o)) || o.t === "rail") && fx > o.x && fx < o.x2 && Math.abs(fy - (o.y + (fx - o.x) * o.k)) < 30);
+        if (step2 || fy > ground(fx)) {
           land = t;
           break;
         }
@@ -1403,9 +1419,9 @@
     // 場所ごとの出来事
     const z = C.zones.findLastIndex((q) => r.x >= q.x);
     if (z > st.zone && mode === "run") enter(z);
-    if (!quest && tod !== todTo) tod = Math.min(todTo, tod + dt / 1.1);
+    if (!kit() && tod !== todTo) tod = Math.min(todTo, tod + dt / 1.1);
     if (r.x >= C.goal && mode === "run") goalIn();
-    quest?.step(dt);
+    quest ? quest.step(dt) : dress?.step(dt);
     const mark = trail[trail.length - 1];
     if (r.on === "g" && (!mark || r.x - mark[0] > 39)) trail.push([r.x - 26, ground(r.x - 26)]);
     else if (!r.on && mark) trail.push(null);
@@ -1554,7 +1570,7 @@
   }
   function fall() {
     // 割れ目に落ちた：雪ごとはね上げられて、向こう側へ
-    const again = quest && r.grace > clock; // 助けてもらった直後に、また落ちた
+    const again = kit() && r.grace > clock; // 助けてもらった直後に、また落ちた
     const saved = r.shield || safe() || again;
     r.inv = 0;
     if (safe() || again) snd.play("jump2");
@@ -1563,7 +1579,7 @@
     const g2 = near.find((o) => o.t === "gap" && r.x > o.x - 40 && r.x < o.x2 + 80);
     // 谷に足場があれば、つぎの足場の上へもどす
     const step2 =
-      quest &&
+      kit() &&
       near.find((o) => ((o.t === "deck" && !o.ahead && !(o.vy > 0)) || o.t === "rail") && o.x2 - o.x > 90 && o.x + Math.min(90, (o.x2 - o.x) / 2) > r.x + 170);
     const x2 = step2 && (!g2 || step2.x < g2.x2) ? step2.x + Math.min(110, (step2.x2 - step2.x) * 0.45) : (g2 ? g2.x2 : r.x) + 120;
     if (step2) step2.solid = 1;
@@ -1774,7 +1790,7 @@
       } else if (o.t === "ballstart" && dx < 0) {
         o.gone = 1;
         ball = { x: r.x - 620, d: 620, rot: 0, t: 0 };
-        call(quest ? quest.chaseName : T(C.no === 2 && IMG.chaser ? "うしろ！　樹氷モンスター！" : "うしろ！　大雪玉！"), "", "warn");
+        call(quest ? quest.chaseName : T(C.no % 3 === 2 && IMG.chaser ? "うしろ！　樹氷モンスター！" : "うしろ！　大雪玉！"), "", "warn");
         snd.play("warn");
         buzz(120);
       } else if (o.t === "lip" && dx < 120 && dx > -60) {
@@ -1889,13 +1905,15 @@
   function enter(z) {
     st.zone = z;
     todTo = C.zones[z].tod;
-    if (z && !quest) gust = 1;
+    if (z && !kit()) gust = 1;
     if (!z || !quest || z < quest.scenes) zoneName(z);
-    const t = [
-      ["ついてきて。", 0, "……街の灯り。もうすぐ。"],
-      ["夜の雪も、わるくないでしょ。", 0, 0],
-      ["……見えにくい。はなれないで。", 0, "……やんだ。ほら、見て。"],
-    ][C.no][z];
+    const t = dress
+      ? dress.say[z]
+      : [
+          ["ついてきて。", 0, "……街の灯り。もうすぐ。"],
+          ["夜の雪も、わるくないでしょ。", 0, 0],
+          ["……見えにくい。はなれないで。", 0, "……やんだ。ほら、見て。"],
+        ][C.no][z];
     if (t && !quest) z ? setTimeout(() => mode === "run" && say(t), 1500) : say(t);
     snd.zone(todTo);
   }
@@ -2053,7 +2071,7 @@
   let pal = {};
   let palAt = -1;
   function colors() {
-    if (quest) tod = quest.tod;
+    if (kit()) tod = kit().tod;
     const t = Math.round(tod * 40) / 40;
     if (t === palAt) return;
     palAt = t;
@@ -2075,8 +2093,8 @@
     { k: "night", hz: 1190, sky: [650, 1100], top: "#050d24", flip: 1 },
   ];
   function paintFar() {
-    if (!quest) return paintSky();
-    quest.far(paintSky); // paintSky＝いつもの雪山の絵
+    if (!kit()) return paintSky();
+    kit().far(paintSky); // paintSky＝いつもの雪山の絵
   }
   function paintSky() {
     layers((i, a) => {
@@ -2131,7 +2149,7 @@
     return v - Math.floor(v);
   };
   function hills() {
-    if (quest?.inside) return; // 建物の中
+    if (kit()?.inside) return; // 建物の中
     const lift = clamp((ground(r.x) - cam.y) * 0.05, -6, 26); // 高く飛ぶと、遠くの丘が下がる
     HILL.forEach((L, d) => {
       const off = r.x * L.p;
@@ -2144,19 +2162,19 @@
         if (h < 0.12) continue;
         const h2 = hash(n * 7 + d * 31);
         layers((t, a) => {
-          let kind = quest?.plant ? quest.plant : h2 < 0.4 ? "pineD" : h2 < 0.75 ? "pineE" : "pineA";
+          let kind = kit()?.plant ? kit().plant : h2 < 0.4 ? "pineD" : h2 < 0.75 ? "pineE" : "pineA";
           let s = lerp(L.s[0], L.s[1], hash(n * 13));
           if (t === 0 && h2 > 0.62) kind = "ice";
-          if (d === 1 && t === 2 && h > 0.55 && !quest) {
+          if (d === 1 && t === 2 && h > 0.55 && !kit()) {
             kind = h2 < 0.4 ? "house2" : h2 < 0.7 ? "house1" : "house3";
             s = 0.4 + h2 * 0.12;
           }
           if (kind === "pineA") s *= 0.7;
           const im = TINT[kind]?.[t][d];
-          if (!im || (quest && quest.trees < 0.01)) return;
+          if (!im || (kit() && kit().trees < 0.01)) return;
           const w = ATLAS[kind][4] * s;
           const q = ATLAS[kind][5] * s;
-          g.globalAlpha = quest ? a * quest.trees : a;
+          g.globalAlpha = kit() ? a * kit().trees : a;
           g.drawImage(im, sx - w / 2, top(sx) - q + 5 * s + 3, w, q);
         });
       }
@@ -2191,7 +2209,7 @@
     // うしろの飾り
     for (const o of C.deco) {
       if (o.t === "sign" || o.t === "grave" || o.t === "shop") {
-        if (Math.abs(o.x - r.x) < 1700) quest?.sign(o);
+        if (Math.abs(o.x - r.x) < 1700) kit()?.sign(o);
         continue;
       }
       if (o.x < x0 - 260) continue;
@@ -2241,7 +2259,7 @@
     const i1 = Math.min(C.gy.length - 1, Math.ceil(x1 / DX));
     for (const o of near) {
       if (o.t !== "gap") continue;
-      if (o.wide && quest) {
+      if (o.wide && kit()) {
         // 広い谷：うしろの景色が、下へいくほど、かすんで見える（坂のかたむきに合わせる）
         const a = ground(o.x);
         const k = (ground(o.x2) - a) / (o.x2 - o.x);
@@ -2408,7 +2426,7 @@
       g.fill();
       g.globalAlpha = 1;
       if (quest) quest.chase(ball);
-      else if (C.no === 2 && IMG.chaser) {
+      else if (C.no % 3 === 2 && IMG.chaser) {
         // ふぶきコースは、樹氷モンスターが走って追いかけてくる
         const im = IMG.chaser;
         const run = clock * 11;
@@ -2454,7 +2472,7 @@
       spr(k, o.x, o.y + bob, k === "goggles" ? 0.92 : 1, Math.sin(clock * 2 + 1) * 0.1, 0.5);
       spr("bubble", o.x, o.y + bob, 1 + Math.sin(clock * 4) * 0.025, 0, 0.5);
     } else if (o.t === "rail") rail(o);
-    else if (quest?.thing(o)) return;
+    else if (kit()?.thing(o)) return;
     else if (o.t === "lip") o.snow || board(o);
     else if (o.t === "monster") {
       // よたよた動く
@@ -2795,7 +2813,7 @@
   function front(dt) {
     const v = mode === "run" || mode === "goal" ? r.v : 60;
     g.fillStyle = "#fff";
-    for (const f of quest?.inside ? [] : flakes) {
+    for (const f of kit()?.inside ? [] : flakes) {
       const p = 0.35 + f.d * 1.5;
       f.x -= ((v * p * 0.9 + 30) * dt) / VW;
       f.y += ((46 + f.d * 90 - (r.vy && !r.on ? r.vy * 0.12 : 0)) * dt) / VH;
@@ -2887,9 +2905,9 @@
     const gap = soft() ? 1400 : 620; // 手前を速く通る木は、少なめに
     for (let n = Math.floor((off - 200) / gap); n <= Math.ceil((off + VW + 200) / gap); n++) {
       const h = hash(n * 5 + 3);
-      if (h < 0.3 || quest?.bare) continue;
+      if (h < 0.3 || kit()?.bare) continue;
       const sx = n * gap - off + (hash(n * 11) - 0.5) * 150;
-      const kind = quest?.plant ? quest.plant : h < 0.65 ? "pineD" : "pineE";
+      const kind = kit()?.plant ? kit().plant : h < 0.65 ? "pineD" : "pineE";
       const s2 = 0.75 + hash(n * 17) * 0.35;
       const w = ATLAS[kind][4] * s2;
       const q = ATLAS[kind][5] * s2;
@@ -2915,11 +2933,11 @@
     g.setTransform(S, 0, 0, S, 0, 0);
     paintFar();
     hills();
-    quest?.wall();
+    kit()?.wall();
     world();
     foreground();
     front(dt);
-    quest?.over();
+    kit()?.over();
   }
 
   /* ============================================================
@@ -3007,7 +3025,7 @@
   }
   function zoneName(z) {
     const e = $("sdZone");
-    e.innerHTML = "<small>" + (quest ? quest.label : "AREA " + (z + 1)) + "</small><b>" + T((quest?.course || COURSE[C.no]).zone[z]) + "</b>";
+    e.innerHTML = "<small>" + (quest ? quest.label : "AREA " + (z + 1)) + "</small><b>" + T((kit()?.course || COURSE[C.no]).zone[z]) + "</b>";
     e.hidden = false;
     e.classList.remove("go");
     void e.offsetWidth;
@@ -3195,6 +3213,7 @@
     $("pause").hidden = !on;
   };
   function title() {
+    window.SnowQuest?.dress?.(course)?.load();
     ui.hidden = false;
     ui.className = "sd-title";
     ui.innerHTML =
@@ -3205,7 +3224,7 @@
         : `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>`) +
       `<button class="big lime" data-action="run">${T("滑る")}</button>` +
       `<div class="sd-foot">${medals(memory.dash)}</div>` +
-      `<div class="sd-row"><button class="sd-sound" data-action="quest">${icon("board")}${T("地図")}</button><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button><button class="sd-sound" data-soft></button></div>`;
+      `<div class="sd-row"><button class="sd-sound" data-action="quest">${icon("sword")}${T("冒険")}</button><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button><button class="sd-sound" data-soft></button></div>`;
     soundLabel();
     live(false);
   }
@@ -3474,6 +3493,16 @@
   }
   function startRun(seed) {
     if (!IMG.atlas) return;
+    // 普通のスノーボード：そのコースの絵が、まだ読めていなければ、少しだけ待つ
+    const look = !quest && window.SnowQuest?.dress?.(course);
+    if (look && !look.loaded && !look.waited) {
+      look.waited = true;
+      ui.className = "sd-load";
+      ui.textContent = T("コースを読みこんでいます…");
+      const n = course;
+      Promise.race([look.load(), new Promise((ok) => setTimeout(ok, 6000))]).then(() => view === "dash" && !quest && course === n && startRun(seed));
+      return;
+    }
     fit();
     reset(typeof seed === "number" ? seed : undefined);
     cam.ax = VW * 0.25;

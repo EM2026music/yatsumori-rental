@@ -757,7 +757,8 @@ html[lang="en"] .sd-title .big {
 
 /* ── コースえらび ── */
 .sd-course {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
   max-width: 640px;
@@ -1824,5 +1825,34 @@ html[lang="en"] .sd-title .big {
   .sd-tip {
     max-width: 94vw;
     font-size: clamp(13px, 3.9vw, 18px) !important;
+  }
+}
+
+/* コースが6つになったので、横長のスマホでは、ほかを小さく */
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  .sd-title {
+    gap: 5px;
+    padding-top: 44px;
+  }
+  .sd-title .sd-logo {
+    font-size: 42px;
+    -webkit-text-stroke-width: 10px;
+  }
+  .sd-title .sd-logo span,
+  .sd-title .sd-how,
+  .sd-title .sd-foot {
+    display: none;
+  }
+  .sd-title .big {
+    min-height: 46px;
+  }
+}
+@media (orientation: portrait) {
+  .sd-title .sd-row {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .sd-title .sd-row button {
+    white-space: nowrap;
   }
 }

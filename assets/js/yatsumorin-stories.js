@@ -493,7 +493,9 @@ const YATSUMORI_STORIES = (L) => [
     ],
     finales: [
       {
-        pic: "dusk",
+        pic: "togatta",
+        album: "dusk",
+        stand: "stand",
         time: "17:10",
         place: L("帰り道の前", "Before heading home", "回家之前"),
         card: "l",
@@ -858,6 +860,7 @@ const YATSUMORI_STORIES = (L) => [
       },
       {
         pic: "mountain",
+        zoom: [98, 58, 1.5],
         time: "12:40",
         place: L("コースのとちゅう", "Halfway down", "雪道途中"),
         stand: "stand",
@@ -1025,7 +1028,9 @@ const YATSUMORI_STORIES = (L) => [
     ],
     finales: [
       {
-        pic: "dusk",
+        pic: "togatta",
+        album: "dusk",
+        stand: "stand",
         time: "17:00",
         place: L("帰り道の前", "Before heading home", "回家之前"),
         card: "l",
@@ -1498,7 +1503,9 @@ const YATSUMORI_STORIES = (L) => [
     ],
     finales: [
       {
-        pic: "dusk",
+        pic: "togatta",
+        album: "dusk",
+        stand: "stand",
         time: "17:00",
         place: L("帰り道の前", "Before heading home", "回家之前"),
         card: "l",
@@ -1654,8 +1661,8 @@ const YATSUMORI_STORIES = (L) => [
         ],
       },
       {
-        pic: "juhyo",
-        zoom: [4, 34, 1.3],
+        pic: "slope",
+        zoom: [12, 12, 1.25],
         time: "08:40",
         place: L("樹氷の原", "Snow monster field", "樹冰原"),
         cut: "ebi",
@@ -1772,8 +1779,8 @@ const YATSUMORI_STORIES = (L) => [
         ],
       },
       {
-        pic: "juhyo",
-        zoom: [70, 44, 1.35],
+        pic: "juhyo_fog",
+        album: "juhyo",
         time: "10:20",
         place: L("霧の中", "In the fog", "霧中"),
         stand: "stand",
@@ -1787,7 +1794,7 @@ const YATSUMORI_STORIES = (L) => [
         ],
         tap: "still",
         more: [
-          [L("……晴れた。", "…It cleared.", "……放晴了。"), { fx: "shine", se: "up" }],
+          [L("……晴れた。", "…It cleared.", "……放晴了。"), { pic: "juhyo", fx: "shine", se: "up" }],
           [
             L("見て、光ってる。\n……待ってて、よかったでしょ。", "Look, it's sparkling.\n…Glad we waited, right?", "你看，在發光。\n……有等真好吧。"),
             { face: "joy" },
@@ -1819,6 +1826,7 @@ const YATSUMORI_STORIES = (L) => [
       },
       {
         pic: "juhyo",
+        zoom: [52, 48, 1.5],
         front: "cover_f",
         time: "11:30",
         place: L("樹氷の道", "The snow monster trail", "樹冰小徑"),
@@ -1948,7 +1956,9 @@ const YATSUMORI_STORIES = (L) => [
     ],
     finales: [
       {
-        pic: "dusk",
+        pic: "togatta",
+        album: "dusk",
+        stand: "stand",
         time: "17:00",
         place: L("帰り道の前", "Before heading home", "回家之前"),
         card: "l",
@@ -1966,9 +1976,9 @@ const YATSUMORI_STORIES = (L) => [
         ],
       },
       {
-        pic: "juhyo",
+        pic: "juhyo_m",
+        album: "juhyo",
         front: "cover_f",
-        zoom: [10, 40, 1.35],
         time: "08:30",
         place: L("次の日の樹氷の原", "The field, next morning", "隔天早上的樹冰原"),
         card: "l",
@@ -2064,10 +2074,11 @@ const YATSUMORI_STORIES = (L) => [
         ],
       },
       {
-        pic: "onsen",
-        focus: 40,
+        pic: "togatta",
+        album: "onsen",
+        focus: 50,
         time: "17:50",
-        place: L("夜の温泉街", "The onsen town", "夜晚的溫泉街"),
+        place: L("夕ぐれの温泉街", "The onsen town", "傍晚的溫泉街"),
         also: ["rental_n"],
         say: [
           L("着いた。", "We're here.", "到了。"),
@@ -2286,7 +2297,8 @@ const YATSUMORI_STORIES = (L) => [
         ],
       },
       {
-        pic: "onsen",
+        pic: "togatta_n",
+        album: "onsen",
         front: "cover_n",
         time: "19:40",
         place: L("山の見える通り", "Street with a mountain view", "看得見山的街道"),
@@ -2397,9 +2409,10 @@ const YATSUMORI_STORIES = (L) => [
     ],
     finales: [
       {
-        pic: "onsen",
+        pic: "togatta_n",
+        album: "onsen",
         front: "cover_n",
-        zoom: [4, 30, 1.25],
+        zoom: [62, 60, 1.3],
         time: "20:40",
         place: L("宿の前", "In front of the inn", "旅館前"),
         card: "l",
