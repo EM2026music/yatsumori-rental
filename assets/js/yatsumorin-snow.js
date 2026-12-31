@@ -2621,7 +2621,7 @@
   let forced = null;
   function choosePose() {
     if (forced) return forced;
-    if (mode === "goal" || mode === "result") return "yay";
+    if (mode === "goal" || mode === "result" || (quest?.joy && r.on)) return "yay";
     if (r.on) {
       if (r.sit > 0) return "sit"; // 割れ目から放り出されて、しりもち
       if (r.oops > 0) return "wow";
@@ -2748,7 +2748,7 @@
       if (ghosts.length > 9) ghosts.shift();
       for (let i = 0; i < ghosts.length; i += 3) put(...ghosts[i], 0.12 + i * 0.022);
     } else ghosts.length = 0;
-    const blink = r.inv > 0 && mode === "run" && Math.floor(clock * 15) % 2;
+    const blink = r.inv > 0 && mode === "run" && !quest?.won && Math.floor(clock * 15) % 2;
     put(r.x, r.y + 2 - hop, r.ang + r.tip + wob - (r.grab && !r.spin ? Math.min(0.3, r.grab * 1.6) : 0), r.piv, blink ? 0.4 : 1);
     if (r.shield) {
       g.save();

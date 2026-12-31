@@ -4461,19 +4461,19 @@
   const shot0 = document.createElement("canvas");
   const shot1 = document.createElement("canvas");
   let snapped = null;
-  function snap(kind, x) {
+  function snap(kind, x, ms) {
     const c = g.canvas;
     if (!c.width) return;
     shot0.width = c.width;
     shot0.height = c.height;
     shot0.getContext("2d").drawImage(c, 0, 0);
-    snapped = { kind: calm ? "fade" : kind, x, t: performance.now() };
+    snapped = { kind: calm ? "fade" : kind, x, ms, t: performance.now() };
   }
   function paintSnap() {
     if (!snapped) return;
     const { VW, VH, AY } = K.size;
     const { cam, r } = K;
-    const T0 = snapped.kind === "ring" ? 780 : 520;
+    const T0 = snapped.ms || (snapped.kind === "ring" ? 780 : 520);
     const u = (performance.now() - snapped.t) / T0;
     if (u >= 1 || u < 0) return void (snapped = null);
     if (snapped.kind === "fade") {
@@ -5625,6 +5625,13 @@
       }
     },
     trip: travel,
+    // ボスに勝って、灯りを受けとったところ
+    get joy() {
+      return !!boss?.joy;
+    },
+    get won() {
+      return won;
+    },
     // マイクの子が歌っている間は、星が集まる
     get song() {
       return pal?.who === "mic" && pal.t > 1;
@@ -6161,9 +6168,9 @@
       bad = bad.filter((o) => !o.dead);
       gifts = gifts.filter((o) => !o.dead);
       // ボスとたたかっているあいだは、同じ場所をくり返す
-      if (boss && boss.hp > 0 && !boss.at && !boss.fly && r.on === "g" && r.x > arena + 1200 + PERIOD) {
+      if (boss && !boss.at && !boss.fly && r.on === "g" && r.x > arena + 1200 + PERIOD) {
         shift(-PERIOD);
-        for (const o of C.ob) if (o.x > arena) for (const q of ["gone", "used", "passed", "solid", "done", "wait", "vy", "sq"]) delete o[q];
+        for (const o of C.ob) if (o.x > arena && !won) for (const q of ["gone", "used", "passed", "solid", "done", "wait", "vy", "sq"]) delete o[q];
       }
     },
     draw() {
@@ -6171,6 +6178,7 @@
       for (const o of gifts) orb(o);
       palDraw();
       aura();
+      lightDraw();
       for (const o of foes) paint(o);
       if (boss) paintBoss();
       if (gun.hold && gun.ht > 0.18 && K.mode === "run" && !free()) {
@@ -6277,7 +6285,7 @@
       const set = (k, v, f) => {
         if (shown[k] !== v) f((shown[k] = v));
       };
-      set("boss", boss ? Math.ceil((clamp(boss.hp / boss.d.hp, 0, 1) || 0) * 100) : -1, (v) => {
+      set("boss", boss && !won ? Math.ceil((clamp(boss.hp / boss.d.hp, 0, 1) || 0) * 100) : -1, (v) => {
         $("qBoss").hidden = v < 0;
         if (v >= 0) $("qBossBar").style.transform = `scaleX(${v / 100})`;
       });
@@ -6617,7 +6625,7 @@
       b.vy = (b.vy ?? -420) + 900 * dt;
       b.y += b.vy * dt;
       b.rot = (b.rot || 0) + dt * 4;
-      return;
+      return winStep(dt);
     }
     if (b.fly) {
       // 技がきまって、ふきとんでいる
@@ -6739,15 +6747,116 @@
     K.snd.play("boom");
     K.snd.play("fever");
     K.r.inv = 9;
-    const defeated = boss;
-    setTimeout(function finishFight() {
-      if (K.quest !== quest || boss !== defeated) return;
-      if (K.mode === "paused") return setTimeout(finishFight, 100);
-      if (K.mode !== "run") return;
-      snap("fade");
-      shift(K.C.goal - 1500 - K.r.x);
+    gifts = [];
+    // ここから先は、何にもぶつからない。勝った場面（winStep）を、ゆっくり見せる
+    for (const o of K.C.ob) if (o.x > arena && !["star", "token", "deck", "rail", "gap"].includes(o.t)) o.gone = 1;
+    boss.out = 0;
+  }
+  /* ── ボスに勝ったあと ── たおした！ → 灯りのかけらが出てくる → やつもりんが受けとる → ゴールの手前へ
+     時間は、ゲームの中の秒（一時停止で止まる） */
+  const WIN = {
+    call: L("ボスに勝った！", "Boss beaten!", "打贏頭目了！"),
+    light: L("「8」の灯りのかけら", "A piece of the “8” light", "「8」之燈的碎片"),
+    say: [
+      L("……よし。とり返した。", "…Good. Got it back.", "……好。拿回來了。"),
+      L("……これ、店のだから。", "…This belongs to the shop.", "……這是店裡的。"),
+      L("……ん。あったかい。", "…Mm. It's warm.", "……嗯。好溫暖。"),
+    ],
+  };
+  function winStep(dt) {
+    const b = boss;
+    const { r } = K;
+    const was = b.out;
+    b.out += dt;
+    const at = (t) => was < t && b.out >= t;
+    r.inv = Math.max(r.inv, 2);
+    if (at(0.35)) K.call(WIN.call, b.d.name || "", "gold");
+    if (at(1.5)) {
+      b.light = { x: r.x + K.size.VW * (K.size.tall ? 0.34 : 0.42), y: r.y - 210, t: 0 };
+      b.light.dx = b.light.x - r.x;
+      K.burst(b.light.x, b.light.y, "#ffe27a", 26);
+      K.snd.play("star", 6);
+    }
+    const o = b.light;
+    if (o) {
+      o.t += dt;
+      const u = clamp((o.t - 0.5) / 1.1, 0, 1);
+      const e = u * u * (3 - 2 * u);
+      o.x = r.x + lerp(o.dx, -14, e);
+      o.y = lerp(r.y - 210 - Math.sin(o.t * 3) * 8, r.y - 156, e) - Math.sin(u * Math.PI) * 46;
+      if (Math.random() < dt * 24) {
+        const q = rnd(0, 6.28); // 「8」の字に重ならないように、まわりから出す
+        K.burst(o.x + Math.cos(q) * 52, o.y + Math.sin(q) * 52, "#fff3b0", 1);
+      }
+    }
+    if (at(3.15)) {
+      b.joy = 1;
+      K.call(WIN.light, S.classic ? "" : `${S.no + 1} / 8`, "gold");
+      K.burst(r.x - 14, r.y - 156, "#ffe27a", 34);
+      K.flash("#fff3b0", 0.35);
+      K.snd.play("item");
+    }
+    if (at(4.2)) K.say(WIN.say[S.no % 3]);
+    if (at(5.6)) {
+      snap("fade", 0, 900);
+      shift(K.C.goal - 1700 - r.x);
       boss = null;
-    }, 1500);
+    }
+  }
+  // 灯りのかけら（世界の座標）
+  function lightDraw() {
+    const o = boss?.light;
+    if (!o) return;
+    const k = clamp(o.t * 3, 0, 1) * (boss.joy ? 1.15 : 1);
+    K.glow(o.x, o.y, 150 * k, "255,222,110", 0.75);
+    g.save();
+    g.translate(o.x, o.y);
+    g.scale(k, k);
+    g.globalAlpha = 0.5;
+    g.fillStyle = "#fff3b0";
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4 + o.t * 0.5;
+      const l = 74 + Math.sin(o.t * 4 + i * 2) * 12;
+      g.beginPath();
+      g.moveTo(Math.cos(a - 0.09) * 26, Math.sin(a - 0.09) * 26);
+      g.lineTo(Math.cos(a) * l, Math.sin(a) * l);
+      g.lineTo(Math.cos(a + 0.09) * 26, Math.sin(a + 0.09) * 26);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    g.rotate(Math.sin(o.t * 2.2) * 0.12);
+    g.beginPath();
+    for (const [x, y] of [
+      [-4, -38],
+      [22, -24],
+      [30, 6],
+      [12, 34],
+      [-16, 32],
+      [-30, 8],
+      [-24, -20],
+    ])
+      g.lineTo(x, y);
+    g.closePath();
+    g.lineJoin = "round";
+    g.strokeStyle = INK;
+    g.lineWidth = 8;
+    g.stroke();
+    g.fillStyle = "#ffd84a";
+    g.fill();
+    g.fillStyle = "#fff6c4";
+    g.beginPath();
+    g.moveTo(-4, -34);
+    g.lineTo(18, -21);
+    g.lineTo(-6, -12);
+    g.lineTo(-21, -18);
+    g.fill();
+    g.fillStyle = INK;
+    g.font = "900 38px 'Kanit Snow', Arial, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("8", 0, 6);
+    g.textBaseline = "alphabetic";
+    g.restore();
   }
   // まわりのものごと、場所をうつす
   function shift(dx) {
