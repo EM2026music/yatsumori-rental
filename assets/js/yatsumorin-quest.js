@@ -4439,7 +4439,22 @@
       const kind = o.t === "portal" ? o.kind : o.t;
       const [W1, T1] = TRIP[kind];
       K.board();
-      trip = { kind, o, t: 0, W: W1, T: T1, x: r.x, y: r.y, to: nextZone(o.x), a: 0, spin: 0, p: 0, v: 0, n: 0, list: course8(kind, W1, T1) };
+      trip = {
+        kind,
+        o,
+        t: 0,
+        W: W1,
+        T: T1,
+        x: r.x,
+        y: r.y,
+        to: o.to ?? nextZone(o.x), // 門は行き先を持つ（画面の幅で、景色の境目が門より手前になることがある）
+        a: 0,
+        spin: 0,
+        p: 0,
+        v: 0,
+        n: 0,
+        list: course8(kind, W1, T1),
+      };
       foes = foes.filter((q) => q.x < r.x - 300);
       shots = [];
       bad = [];
@@ -4978,8 +4993,8 @@
       }
       k.P.rest(0.45);
       k.next(i);
-      const x = k.X() - k.V() * 0.9;
-      if (S.scenes[i].portal) k.ob.push({ t: "portal", kind: S.scenes[i].portal, x, y: k.at(x) });
+      const x = k.X() - k.V() * 0.9 - 20; // 景色の境目（10ごとに丸められる）より、必ず手前
+      if (S.scenes[i].portal) k.ob.push({ t: "portal", kind: S.scenes[i].portal, to: i, x, y: k.at(x) });
     };
   }
   // 下がった物と、加速の輪。冒険と普通のスノーボードの両方で使う
@@ -7500,7 +7515,7 @@
     const W = walls();
     const bad0 = (q) =>
       W.some((w) => q > w.x0 - 80 && q < w.x1 + 40) ||
-      K.C.ob.some((o) => RIDE.includes(o.t) && q > o.x - 700 && q < zoneX(nextZone(o.x)) + V() * 0.7) || // 乗り物で飛びこす所には、旗を立てない
+      K.C.ob.some((o) => RIDE.includes(o.t) && q > o.x - 700 && q < zoneX(o.to ?? nextZone(o.x)) + V() * 0.7) || // 乗り物で飛びこす所には、旗を立てない
       [-120, -60, 0, 60, 120, 200, 280, 360].some((d) => K.isHole(q + d)) ||
       Math.abs(slope(q)) > 0.45 ||
       K.C.ob.some((o) => !["star", "token", "item", "foe", "kokeshi", "egg", "cp", "portal", "lip"].includes(o.t) && o.x < q + 400 && (o.x2 ?? o.x) > q - 110);
