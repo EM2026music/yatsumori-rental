@@ -260,10 +260,10 @@
   /* ウェア：need＝もらえるまでに必要な挑戦の数。絵は game/riders-名前.webp（riders.webp と同じ6コマ） */
   const WEAR = [
     { id: "", name: "いつもの", note: "やつもりんの定番", need: 0 },
-    { id: "check", name: "チェック", note: "レールと丸太の点が2倍", need: 2 },
-    { id: "bear", name: "こぐま", note: "ハートが1つ多い", need: 5 },
-    { id: "star", name: "夜空", note: "星が集まりやすい", need: 10 },
-    { id: "fire", name: "炎", note: "フィーバーが長い。冒険では火の玉", need: 15 },
+    { id: "check", name: "チェック", note: "レールの点が2倍。冒険では雪玉が8発", need: 2, stage: 1 },
+    { id: "bear", name: "こぐま", note: "ハートが1つ多い", need: 5, stage: 2 },
+    { id: "star", name: "夜空", note: "星が集まりやすい", need: 10, stage: 3 },
+    { id: "fire", name: "炎", note: "フィーバーが長い。冒険では火の玉", need: 15, stage: 5 },
   ];
   let wear = "";
   const maxFever = () => CONF.fever + (wear === "fire" ? 4 : 0);
@@ -726,7 +726,13 @@
         x += 120;
         continue;
       }
-      const z = zones[x < zones[1].x ? 0 : x < zones[2].x ? 1 : 2].tod;
+      const z =
+        zones[
+          Math.max(
+            0,
+            zones.findLastIndex((q) => q.x <= x),
+          )
+        ].tod;
       if (R() < 0.72) tree(x, z === 0 && R() < 0.4 ? "ice" : null, 0.6 + R() * 0.5);
       if (z === 2 && R() < 0.5) deco.push({ t: "lamp", x: x + 90, s: 0.95 });
       if (z === 0 && R() < 0.35) deco.push({ t: pick(["flagR", "flagB"]), x: x + 120, s: 0.8 });
@@ -1330,7 +1336,7 @@
     // 場所ごとの出来事
     const z = C.zones.findLastIndex((q) => r.x >= q.x);
     if (z > st.zone && mode === "run") enter(z);
-    if (tod !== todTo) tod = Math.min(todTo, tod + dt / 1.1);
+    if (tod !== todTo) tod = quest ? todTo : Math.min(todTo, tod + dt / 1.1);
     if (r.x >= C.goal && mode === "run") goalIn();
     quest?.step(dt);
     const mark = trail[trail.length - 1];
@@ -1647,7 +1653,7 @@
           fxs.push({ k: "ring", x: o.x, y: o.y - 30, t: 0, life: 0.35, big: 1 });
           snd.play("spring");
         }
-      } else if (o.t === "cannon") {
+      } else if (o.t === "cannon" || o.t === "rocket") {
         o.sq = Math.max(0, (o.sq || 0) - dt * 1.6);
         if (Math.abs(dx) < 34 && r.y > o.y - 96 && !o.used && mode === "run") {
           o.used = 1;
@@ -1656,8 +1662,8 @@
           r.x = o.x + 40;
           r.y = o.y - 60;
           r.v = Math.max(r.v, speedAt(p0()));
-          r.vx = speedAt(p0()) * 1.5;
-          r.vy = -780;
+          r.vx = speedAt(p0()) * (o.t === "rocket" ? 1.15 : 1.5);
+          r.vy = o.t === "rocket" ? -1050 : -780;
           r.jumps = 1;
           r.inv = Math.max(r.inv, 0.5);
           o.sq = 1;
@@ -1814,7 +1820,7 @@
     st.zone = z;
     todTo = C.zones[z].tod;
     if (z && !quest) gust = 1;
-    if (!z || !quest) zoneName(z);
+    if (!z || !quest || z < quest.scenes) zoneName(z);
     const t = [
       ["ついてきて。", 0, "……街の灯り。もうすぐ。"],
       ["夜の雪も、わるくないでしょ。", 0, 0],
@@ -3004,7 +3010,8 @@
         : `<button disabled>${icon("lock")}<b>${T(c.name)}</b><small>${T("挑戦 あと@つ").replace("@", c.need - (memory.dash.done || 0))}</small></button>`,
     ).join("") +
     "</div>";
-  const wearOpen = (w) => (memory.dash.done || 0) >= w.need;
+  // ステージをクリアするともらえる（前の「挑戦」でもらった人も、そのまま使える）
+  const wearOpen = (w) => OPEN_ALL || !w.need || (memory.quest?.clear || 0) >= w.stage || (memory.dash.done || 0) >= w.need;
   const loadWear = (id) =>
     !id || IMG["riders-" + id]
       ? Promise.resolve()
@@ -3025,7 +3032,7 @@
       `<h2>${T("ウェアをえらぶ")}</h2><div class="sd-rack">` +
       WEAR.map((w) => {
         const on = wearOpen(w);
-        return `<button data-wear="${w.id}" aria-pressed="${w.id === wear}"${on ? "" : " disabled"}><i style="background-image:url(${BASE}game/riders${w.id && "-" + w.id}.webp)"></i><b>${T(w.name)}</b><small>${on ? T(w.note) : icon("lock") + T("挑戦 あと@つ").replace("@", w.need - (memory.dash.done || 0))}</small></button>`;
+        return `<button data-wear="${w.id}" aria-pressed="${w.id === wear}"${on ? "" : " disabled"}><i style="background-image:url(${BASE}game/riders${w.id && "-" + w.id}.webp)"></i><b>${T(w.name)}</b><small>${on ? T(w.note) : icon("lock") + T("ステージ@クリア").replace("@", w.stage)}</small></button>`;
       }).join("") +
       `</div><button class="big lime" data-wear="back">${T("もどる")}</button>`;
   }
@@ -3744,6 +3751,7 @@
   // 冒険モードが使う道具
   window.SnowKit = {
     openAll: OPEN_ALL,
+    WEAR,
     get r() {
       return r;
     },

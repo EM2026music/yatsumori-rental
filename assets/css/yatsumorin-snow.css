@@ -1807,3 +1807,9 @@ html[lang="en"] .sd-title .big {
     font-size: 12px;
   }
 }
+@media (orientation: portrait) {
+  .sd-tip {
+    max-width: 94vw;
+    font-size: clamp(13px, 3.9vw, 18px) !important;
+  }
+}
