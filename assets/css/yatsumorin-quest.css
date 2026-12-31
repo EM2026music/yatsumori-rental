@@ -32,6 +32,23 @@
   box-shadow: 0 0 0 2.5px #fff;
   overflow: hidden;
 }
+#qBoss i {
+  position: relative;
+}
+/* 3回で、たおせる */
+#qBoss i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent calc(33.33% - 2px),
+    #fff 0 calc(33.33% + 2px),
+    transparent 0 calc(66.66% - 2px),
+    #fff 0 calc(66.66% + 2px),
+    transparent 0
+  );
+}
 #qBoss u {
   display: block;
   height: 100%;

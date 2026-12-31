@@ -434,6 +434,20 @@
       k = to;
     };
     put();
+    // がけ：h だけ、まっすぐ落ちる
+    const cliff = (h) => {
+      const n = Math.max(2, Math.ceil(h / 44));
+      for (let i = 0; i < n; i++) ((y += h / n), put());
+      k = 0.5;
+    };
+    // f の中で作った地面を、まるごと谷にする
+    const chasm = (f) => {
+      const x1 = X();
+      f();
+      for (let i = Math.round(x1 / DX) + 1; i < gy.length - 1; i++) hole[i] = 1;
+      ob.push({ t: "gap", x: x1, x2: X(), y, wide: 1 });
+      return x1;
+    };
     const add = (t, x, h = 0, o = {}) => (ob.push({ t, x, y: at(x) - h, ...o }), ob[ob.length - 1]);
     const star = (x, h) => add("star", x, h);
     // ジャンプの通り道に、星を並べる
@@ -559,11 +573,11 @@
         arc(x1 - V() * 0.12, 590, 7, token);
       },
       // 深い谷（冒険モード）。上に、足場・レール・上昇風などを置く。戻り値＝谷の始まりの場所
-      pit(len, before = 0.9, after = 0.85, sign = true) {
+      pit(len, before = 0.9, after = 0.85, sign = true, tilt = 0.2) {
         if (sign) deco.push({ t: "warn", x: X() + V() * Math.max(0.1, before - 0.65), s: 0.9 });
         run(V() * before, 0.2);
         const x1 = X();
-        run(len, 0.2);
+        run(len, tilt);
         for (let i = Math.round(x1 / DX) + 1; i < gy.length - 1; i++) hole[i] = 1;
         ob.push({ t: "gap", x: x1, x2: X(), y, wide: len > 420 });
         run(V() * after, 0.2);
@@ -712,7 +726,7 @@
         P.kick(1.5);
       },
     ];
-    quest ? quest.layout({ P, run, open, next, add, star, X, V, at, ob, deco, R, pick, shuffle }) : LAY[no]();
+    quest ? quest.layout({ P, run, cliff, chasm, zone, open, next, add, star, X, V, at, ob, deco, R, pick, shuffle }) : LAY[no]();
     const goal = X() + 60;
     run(260, 0.1);
     run(700, 0.02);
@@ -1055,6 +1069,40 @@
     for (const o of near) {
       if (o.t !== "deck") continue;
       o.y0 ??= o.y;
+      const riding = r.on === "r" && r.rail === o;
+      if (o.cart) {
+        // トロッコ：乗ると、線路の上をいっしょに走る。跳んでも、下でついてくる
+        if (riding) o.go = 1;
+        if (o.go) {
+          o.x = clamp(r.x - 60, o.x, o.end);
+          o.x2 = o.x + 122;
+        }
+        o.k = slope(o.x + 61);
+        o.y = ground(o.x + 61) - 12 - 61 * o.k;
+        continue;
+      }
+      if (o.train) {
+        // 電車：乗ると、走り出す
+        if (riding) o.train.go = 1;
+        if (o.train.go && o.train.left > 0) {
+          const d = r.v * 0.4 * dt;
+          if (!o.n) o.train.left -= d;
+          o.x += d;
+          o.x2 += d;
+          o.y += d * o.k;
+        }
+        continue;
+      }
+      if (o.wheel) {
+        // 水車：円をえがいて回る
+        const a = clock * o.wheel.w + o.ph;
+        const x = o.wheel.x + Math.cos(a) * o.wheel.r - o.wheel.l / 2;
+        if (riding) r.x += x - o.x;
+        o.x = x;
+        o.x2 = x + o.wheel.l;
+        o.y = o.wheel.y + Math.sin(a) * o.wheel.r;
+        continue;
+      }
       if (o.amp && !o.vy) o.y = o.y0 + o.amp * Math.sin(clock * (o.w || 1.9) + (o.ph || 0));
       if (o.ghost && !o.solid && o.x - r.x < r.v * 1.15) {
         o.solid = 1;
@@ -1137,7 +1185,7 @@
       const c = Math.cos(th);
       const n = Math.sin(th);
       if (mode === "goal") r.v = Math.max(0, r.v - 250 * dt);
-      else r.v = clamp(r.v + ((cruise - r.v) * (r.v < 300 ? 2.4 : 1.25) + (rail ? 0 : (n - 0.19) * 460)) * dt, 40, 980);
+      else r.v = clamp(r.v + ((cruise - r.v) * (r.v < 300 ? 2.4 : 1.25) + (rail && !r.rail.cart ? 0 : (n - 0.19) * 460)) * dt, 40, 980);
       const nx = r.x + r.v * c * dt;
       if (rail) {
         r.x = nx;
@@ -1220,10 +1268,11 @@
       const up = hold && r.vy < 0 && r.holdT < 0.22;
       const G = CONF.gravity * (r.gust ? WIND : 1);
       if (r.fly) {
-        r.vy = clamp(r.vy + (hold ? -1500 : 950) * dt, -330, 290);
+        const tilt = (slope(r.x) - 0.2) * r.vx; // 上り坂・下り坂に合わせる
+        r.vy = clamp(r.vy + (hold ? -1500 : 950) * dt, -330 + tilt, 290 + tilt);
         const gy = ground(r.x);
-        if (r.y > gy - 26) r.vy = Math.min(r.vy, -150);
-        if (r.y < gy - 330) r.vy = Math.max(r.vy, 60);
+        if (r.y > gy - 26) r.vy = Math.min(r.vy, -150 + tilt);
+        if (r.y < gy - 330) r.vy = Math.max(r.vy, 60 + tilt);
         r.vx += (r.v - r.vx) * Math.min(1, dt * 3);
         if (Math.random() < dt * 26) puff(r.x - 10, r.y + 14, 1, 90);
       } else if (r.dive) {
@@ -1365,7 +1414,7 @@
     const zt = soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
     cam.z += (zt - cam.z) * Math.min(1, dt * 1.7);
     cam.lead += (clamp((r.v - 460) * 0.05, -10, 24) - cam.lead) * Math.min(1, dt * 2);
-    cam.ax += ((ball ? 0.36 : tall ? 0.21 : 0.25) * VW - cam.ax) * Math.min(1, dt * 1.8);
+    cam.ax += ((quest?.back ? (tall ? 0.45 : 0.42) : ball ? 0.36 : tall ? 0.21 : 0.25) * VW - cam.ax) * Math.min(1, dt * 1.8);
     cam.shake = Math.max(0, cam.shake - dt * 34);
     gust = Math.max(0, gust - dt * 0.9);
   }
@@ -2031,6 +2080,7 @@
     return v - Math.floor(v);
   };
   function hills() {
+    if (quest?.inside) return; // 建物の中
     const lift = clamp((ground(r.x) - cam.y) * 0.05, -6, 26); // 高く飛ぶと、遠くの丘が下がる
     HILL.forEach((L, d) => {
       const off = r.x * L.p;
@@ -2694,7 +2744,7 @@
   function front(dt) {
     const v = mode === "run" || mode === "goal" ? r.v : 60;
     g.fillStyle = "#fff";
-    for (const f of flakes) {
+    for (const f of quest?.inside ? [] : flakes) {
       const p = 0.35 + f.d * 1.5;
       f.x -= ((v * p * 0.9 + 30) * dt) / VW;
       f.y += ((46 + f.d * 90 - (r.vy && !r.on ? r.vy * 0.12 : 0)) * dt) / VH;
