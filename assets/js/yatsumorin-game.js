@@ -91,6 +91,12 @@ const TX = {
   ストーリーを始める: ["Start the story", "開始故事"],
   つづきから: ["Continue", "繼續故事"],
   スノーボード: ["Snowboard", "單板滑雪"],
+  冒険: ["Adventure", "冒險"],
+  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。押したままにすると、続けて投げます。敵は、上からふんづけてもOK。ステージは4つで、最後にボスがいます。ボスで負けても、ボスの前からやり直せます。":
+    [
+      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. Hold to keep throwing. You can stomp enemies from above, too. There are four stages, each with a boss at the end. If a boss beats you, you can restart right before the fight.",
+      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。按住就會連續丟。從上方踩敵人也可以。共有4關，最後都有頭目。輸給頭目的話，可以從頭目前重新開始。",
+    ],
   アルバム: ["Album", "相簿"],
   記録: ["Records", "紀錄"],
   "ほら、置いてくよ！": ["Come on, I'll leave without you!", "快點，不等你囉！"],
@@ -334,6 +340,7 @@ const icons = {
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
   eye: '<path d="M2 12q10-14 20 0-10 14-20 0Z"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
+  sword: '<path d="M20 3v4L9 18l-3-3L17 4Zm-15 11 5 5m-3-2-4 4"/>',
   heart: '<path fill="currentColor" d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/>',
   star: '<path fill="currentColor" d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5L6 21l1-7-5-5 7-1Z"/>',
   gift: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20v4H2ZM12 9v12M12 9C8 9 6 7 7 4.500 8 2.500 12 4 12 9ZM12 9c4 0 6-2 5-4.500-1-2-5-.5-5 4.500"/>',
@@ -777,6 +784,10 @@ function help() {
         "空中で長おしして、着地の瞬間に指をはなすと「ピタッ」。点が入って、少し速くなります。足もとの輪が重なったときが、合図。いつも3つ出ている挑戦をクリアすると、ナイターコースとふぶきコースが開きます。",
       ) +
       "</p>" +
+      sec(
+        "冒険",
+        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。押したままにすると、続けて投げます。敵は、上からふんづけてもOK。ステージは4つで、最後にボスがいます。ボスで負けても、ボスの前からやり直せます。",
+      ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +
       [
@@ -1901,7 +1912,12 @@ document.addEventListener("click", async (e) => {
     case "gift":
       gift(k, b.dataset.from);
       break;
+    case "quest":
+      window.openQuest = true;
+      show("dash");
+      break;
     case "dash":
+      window.openQuest = false;
       show("dash");
       break;
     case "sound":

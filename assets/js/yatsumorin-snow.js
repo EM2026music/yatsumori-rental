@@ -299,10 +299,14 @@
       Object.entries(FILE).map(
         ([k, f]) =>
           new Promise((ok) => {
-            const i = new Image();
-            i.onload = () => ok((IMG[k] = i));
-            i.onerror = () => ok();
-            i.src = BASE + f + ".webp" + (k === "riders" || k === "legs" ? "" : "?v=1");
+            // 電波が悪いときは、少し待って読み直す
+            const go = (n) => {
+              const i = new Image();
+              i.onload = () => ok((IMG[k] = i));
+              i.onerror = () => (n < 5 ? setTimeout(go, 400 + n * 800, n + 1) : ok());
+              i.src = BASE + f + ".webp" + (n ? "?r=" + n : k === "riders" || k === "legs" ? "" : "?v=1");
+            };
+            go(0);
           }),
       ),
     )
@@ -2111,14 +2115,19 @@
     return r.air > 0.07 && r.vy < 150 ? "grab" : "land";
   }
   function pose() {
-    const im = IMG["riders-" + wear] || IMG.riders;
+    let im = IMG["riders-" + wear] || IMG.riders;
     if (!im) return;
-    const k = choosePose();
+    let k = choosePose();
+    // 冒険モードで、雪玉を投げているとき（着がえているときは、いつもの絵の近いポーズで）
+    const th = quest && r.oops <= 0 ? quest.throwing : -1;
+    if (th >= 0 && (wear || !IMG.qThrow)) k = th === 2 ? "grab" : "land";
+    const own = th >= 0 && !wear && IMG.qThrow;
     if (k !== posed) {
       posed = k;
       r.crv += k === "tuck" ? 4 : 2; // 切りかわりを、体のばねでなじませる
     }
-    const [cx, cy] = POSE[k];
+    const [cx, cy] = own ? [th, 0] : POSE[k];
+    if (own) im = IMG.qThrow;
     rg.setTransform(1, 0, 0, 1, 0, 0);
     rg.clearRect(0, 0, rc.width, rc.height);
     rg.setTransform(RS, 0, 0, RS, 20 * RS, 34 * RS);
@@ -2412,7 +2421,7 @@
       const h = hash(n * 5 + 3);
       if (h < 0.3) continue;
       const sx = n * gap - off + (hash(n * 11) - 0.5) * 150;
-      const kind = h < 0.65 ? "pineD" : "pineE";
+      const kind = quest?.cave ? "ice" : h < 0.65 ? "pineD" : "pineE";
       const s2 = 0.75 + hash(n * 17) * 0.35;
       const w = ATLAS[kind][4] * s2;
       const q = ATLAS[kind][5] * s2;
@@ -2925,7 +2934,7 @@
       if (view !== "dash") return;
       if (!IMG.atlas || !IMG.riders) {
         ready = null;
-        ui.innerHTML = `<div><p>${T("うまく読みこめませんでした。")}</p><button class="big lime" data-action="dash">${T("もう一度ためす")}</button></div>`;
+        ui.innerHTML = `<div><p>${T("うまく読みこめませんでした。")}</p><button class="big lime" data-action="${window.openQuest ? "quest" : "dash"}">${T("もう一度ためす")}</button></div>`;
         return;
       }
       fit();
@@ -2934,8 +2943,9 @@
       reset();
       cam.ax = VW * 0.25;
       mode = "title";
-      title();
+      window.openQuest && window.SnowQuest ? SnowQuest.map() : title();
       last = performance.now();
+      cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
     });
   }

@@ -33,6 +33,9 @@
     how: L("左でジャンプ、右で雪玉", "Left: jump   Right: throw", "左邊跳躍，右邊丟雪球"),
     howPc: L("クリックかスペースでジャンプ、X か右クリックで雪玉", "Click or Space to jump, X or right-click to throw", "點擊或空白鍵跳躍，X或右鍵丟雪球"),
     warn: L("ボスがくる！", "BOSS!", "頭目來了！"),
+    end: L("つづき", "Continue", "繼續"),
+    fin: L("おしまい", "THE END", "全劇終"),
+    fin2: L("「8」の灯りが、もどってきた。", "The light of 8 is back.", "「8」的燈光回來了。"),
     lock: L("まだ行けない", "Locked", "還不能去"),
   };
 
@@ -77,6 +80,7 @@
       },
     },
     {
+      ridge: 0.48, // 景色の絵の、上から何割の高さを、遠くの丘に合わせるか
       name: L("おばけの森", "Haunted Forest", "幽靈森林"),
       tod: 2,
       storm: 0,
@@ -119,8 +123,9 @@
       },
     },
     {
+      ridge: 0.5,
       name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"),
-      tod: 2,
+      tod: 0,
       storm: 0,
       bg: "qCave",
       cave: 1,
@@ -165,8 +170,9 @@
       },
     },
     {
+      ridge: 0.44,
       name: L("雪の城", "Castle of Snow", "雪之城"),
-      tod: 2,
+      tod: 1,
       storm: 0.45,
       bg: "qCastle",
       boss: "count",
@@ -286,6 +292,7 @@
     },
     bat: {
       art: ["qFoe1", 4],
+      size: 1.7,
       w: 28,
       h: 44,
       hp: 1,
@@ -362,6 +369,7 @@
     },
     ghost: {
       art: ["qFoe2", 4],
+      size: 1.05,
       w: 28,
       h: 78,
       hp: 1,
@@ -396,9 +404,8 @@
   const BOSS = {
     king: {
       name: L("樹氷の王さま", "The Frost King", "樹冰之王"),
-      art: "chaser",
-      flip: 1,
-      size: 1.16,
+      art: "qKing",
+      size: 1.22,
       w: 74,
       h: 220,
       hp: 24,
@@ -409,7 +416,7 @@
     patch: {
       name: L("つぎはぎの大男", "The Patchwork Giant", "縫補巨人"),
       art: ["qFoe2", 2],
-      size: 1.9,
+      size: 1.3,
       w: 70,
       h: 190,
       hp: 32,
@@ -521,7 +528,7 @@
     if (K.mode !== "run" || gun.cd > 0) return;
     const r = K.r;
     gun.cd = 0.24;
-    gun.pose = 0.22;
+    gun.pose = gun.hold ? 0.15 : 0.24;
     const y = r.y - 58;
     const one = (vy, pow = 1, size = 11) =>
       shots.push({
@@ -564,6 +571,11 @@
     },
     get course() {
       return { tod: [S.tod, S.tod, S.tod], storm: [S.storm, S.storm, S.storm], zone: [S.name, S.name, S.name] };
+    },
+    // 投げているあいだのコマ（0 ふりかぶる・1 投げた・2 空中）
+    get throwing() {
+      if (!gun || K.mode !== "run") return -1;
+      return gun.pose > 0 ? (K.r.on ? 1 : 2) : gun.hold && K.r.on ? 0 : -1;
     },
     get cave() {
       return S.cave;
@@ -621,6 +633,8 @@
         ...C.deco.filter((o) => o.x < arena + 400 || o.x > C.goal - 1400),
         ...[0, 1, 2].flatMap((n) => base.map((o) => ({ ...o, x: o.x + n * PERIOD })).filter((o) => o.x < C.goal - 1400)),
       ].sort((a, b) => a.x - b.x);
+      if (S.no) C.deco = C.deco.filter((o) => !/^house/.test(o.t));
+      if (S.cave) C.deco = C.deco.map((o) => (/^pine/.test(o.t) ? { ...o, t: "ice" } : o));
       if (fromBoss) {
         K.r.x = arena - 500;
         K.r.y = ground(K.r.x);
@@ -769,11 +783,11 @@
       const im = S.bg && IMG[S.bg];
       if (!im) return false;
       const { VW, VH, HY } = K.size;
-      const k = Math.max((HY * 1.55) / im.height, (VW * 1.25) / im.width);
+      const k = Math.max((HY * 1.03) / (im.height * S.ridge), (VW * 1.14) / im.width);
       const pan = clamp((K.r.x - 900) / (arena - 900 || 1), 0, 1);
       g.fillStyle = "#0b1836";
       g.fillRect(0, 0, VW, VH);
-      g.drawImage(im, -(im.width * k - VW) * pan, HY - im.height * k * 0.66, im.width * k, im.height * k);
+      g.drawImage(im, -(im.width * k - VW) * pan, HY - im.height * k * S.ridge, im.width * k, im.height * k);
       return true;
     },
     hud() {
@@ -833,13 +847,14 @@
         (goal
           ? S.no + 1 < STAGES.length
             ? `<button class="big lime" data-q="play" data-n="${S.no + 1}">${W.next}</button>`
-            : `<button class="big lime" data-q="map">${W.map}</button>`
+            : `<button class="big lime" data-q="ending" data-i="0">${W.end}</button>`
           : `<button class="big lime" data-q="${canBoss ? "boss" : "again"}">${canBoss ? W.boss : W.again}</button>`) +
         (goal && S.no + 1 >= STAGES.length ? "" : `<button class="choice" data-q="map">${W.map}</button>`) +
         `</div></div>`;
       fromBoss = false;
     },
     leave() {
+      ui.style.backgroundImage = "";
       hudOn(false);
       gun && (gun.hold = 0);
     },
@@ -944,32 +959,49 @@
   /* ============================================================
      絵
      ============================================================ */
-  const ART = {
-    qFoe1: "quest/foe1",
-    qFoe2: "quest/foe2",
-    qKing: "quest/king",
-    qYuki: "quest/yuki",
-    qCount: "quest/count",
-    qForest: "quest/forest",
-    qCave: "quest/cave",
-    qCastle: "quest/castle",
-    qThrow: "quest/throw",
+  const ART = { chaser: "game/snow-chaser", qThrow: "quest/throw" };
+  for (const k of ["Foe1", "Foe2", "King", "Yuki", "Count", "Forest", "Cave", "Castle"]) ART["q" + k] = "quest/" + k.toLowerCase();
+  // 敵の絵の中の位置 [左, 上, 幅, 高さ]
+  const CUT = {
+    qFoe1: [
+      [0, 0, 266, 302],
+      [272, 0, 315, 271],
+      [593, 0, 239, 303],
+      [0, 309, 248, 309],
+      [254, 309, 361, 205],
+      [621, 309, 291, 274],
+    ],
+    qFoe2: [
+      [0, 0, 289, 262],
+      [295, 0, 297, 271],
+      [598, 0, 291, 318],
+      [0, 324, 212, 253],
+      [218, 324, 297, 216],
+      [521, 324, 313, 271],
+    ],
   };
-  let loaded = null;
-  const loadArt = () =>
-    (loaded ??= Promise.all(
-      Object.entries(window.QUEST_ART || {}).map(
-        ([k, v]) =>
-          new Promise((ok) => {
-            const i = new Image();
-            i.onload = () => ok((IMG[k] = i));
-            i.onerror = () => ok();
-            i.src = BASE + (v === 1 ? ART[k] : v) + ".webp";
-          }),
-      ),
-    ));
+  // そのステージで使う絵だけを読む
+  const loadArt = () => {
+    const boss = [BOSS[S.boss].art].flat()[0];
+    return Promise.all(
+      ["qThrow", "qFoe1", "qFoe2", S.bg, boss]
+        .filter((k) => k && !IMG[k])
+        .map(
+          (k) =>
+            new Promise((ok) => {
+              const go = (n) => {
+                const i = new Image();
+                i.onload = () => ok((IMG[k] = i));
+                i.onerror = () => (n < 4 ? setTimeout(go, 500 + n * 900, n + 1) : ok());
+                i.src = BASE + ART[k] + ".webp" + (n ? "?r=" + n : "");
+              };
+              go(0);
+            }),
+        ),
+    );
+  };
 
-  // 仮の絵：本番の絵がとどくまでの、色つきのかたまり
+  // 絵が読めなかったときの、色つきのかたまり
   function blob(w, h, c, flash) {
     g.fillStyle = flash > 0.3 ? "#ffffff" : c;
     g.strokeStyle = "#16304f";
@@ -988,14 +1020,20 @@
       g.fill();
     }
   }
-  function sprite(im, cell, w, h, flash) {
-    const [cx, cy, n, m] = cell === null ? [0, 0, 1, 1] : [cell % 3, Math.floor(cell / 3), 3, 2];
-    const sw = im.width / n;
-    const sh = im.height / m;
-    const k = (h * 1.12) / sh;
-    if (flash > 0.3) g.filter = "brightness(2.2)";
-    g.drawImage(im, cx * sw, cy * sh, sw, sh, (-sw * k) / 2, -sh * k * 0.97, sw * k, sh * k);
-    g.filter = "none";
+  function sprite(im, key, cell, h, flash) {
+    const [x, y, w0, h0] = CUT[key]?.[cell] || [0, 0, im.width, im.height];
+    const k = h / h0;
+    const put = () => g.drawImage(im, x, y, w0, h0, (-w0 * k) / 2, -h, w0 * k, h);
+    put();
+    if (flash > 0.3) {
+      // あたった瞬間、明るくする
+      const a = g.globalAlpha;
+      g.globalCompositeOperation = "lighter";
+      g.globalAlpha = 0.7 * a;
+      put();
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = a;
+    }
   }
   function paint(o) {
     const y = foot(o);
@@ -1020,7 +1058,7 @@
     g.scale(1 + (o.sq || 0), 1 - (o.sq || 0));
     g.translate(0, o.d.h / 2);
     const im = IMG[o.d.art[0]];
-    im ? sprite(im, o.d.art[1], o.d.w, o.d.h, o.flash) : blob(o.d.w, o.d.h, o.d.c, o.flash);
+    im ? sprite(im, ...o.d.art, o.d.h * (o.d.size || 1.18), o.flash) : blob(o.d.w, o.d.h, o.d.c, o.flash);
     g.restore();
   }
   function paintBoss() {
@@ -1036,8 +1074,7 @@
     g.translate(b.x, b.y - b.d.h / 2);
     g.rotate(b.rot || Math.sin(b.t * 2) * 0.03);
     g.translate(b.flash > 0.3 ? 6 : 0, b.d.h / 2);
-    if (b.d.flip) g.scale(-1, 1); // 右向きの絵を、左向きに
-    IMG[k] ? sprite(IMG[k], cell, b.d.w, b.d.h * (b.d.size || 1), b.flash) : blob(b.d.w, b.d.h, b.d.c, b.flash);
+    IMG[k] ? sprite(IMG[k], k, cell, b.d.h * (b.d.size || 1.2), b.flash) : blob(b.d.w, b.d.h, b.d.c, b.flash);
     g.restore();
   }
   function snowball(x, y, rad, rot = 0) {
@@ -1178,10 +1215,38 @@
     ui.className = "q-talk";
     ui.innerHTML = `<img src="${art("stand")}" alt=""><button class="q-line" data-q="talk" data-n="${n}" data-i="${i + 1}"><b>${T("やつもりん")}</b><span>${S.talk[i].replace(/\n/g, "<br>")}</span><i></i></button>`;
   }
+  // ぜんぶ終わったあとの、お店の場面
+  const ENDING = [
+    L("……ついた。\n「8」の灯り。", "…It's lit.\nThe light of 8.", "……亮了。\n「8」的燈。"),
+    L(
+      "伯爵、明日からうちで働くって。\n夜の、見はり番。",
+      "The Count starts working here tomorrow.\nNight watch.",
+      "伯爵說，明天開始來店裡工作。\n當夜間警衛。",
+    ),
+    L("さみしいなら、\nはじめから、そう言えばいいのに。", "If you're lonely,\njust say so from the start.", "寂寞的話，\n一開始就說不就好了。"),
+    L("……なに。その顔。\nわたしは、さみしくないし。", "…What's that look?\nI'm not lonely.", "……幹嘛，那什麼表情。\n我才不寂寞。"),
+    L("……きみが、いるから。", "…Because you're here.", "……因為有你在。"),
+  ];
+  function ending(i) {
+    ui.hidden = false;
+    if (i >= ENDING.length) {
+      ui.className = "q-fin";
+      ui.style.backgroundImage = `linear-gradient(#0b245059, #0b2450b3), url(${art("stove")})`;
+      ui.innerHTML = `<p>${W.fin2}</p><h2>${W.fin}</h2><button class="big lime" data-q="map">${W.map}</button>`;
+      return;
+    }
+    ui.className = "q-talk";
+    ui.style.backgroundImage = `url(${art("stove")})`;
+    ui.innerHTML = `<img class="bust" src="${art("in_" + ["joy", "joy", "pout", "pout", "tere"][i])}" alt=""><button class="q-line" data-q="ending" data-i="${i + 1}"><b>${T("やつもりん")}</b><span>${ENDING[i].replace(/\n/g, "<br>")}</span><i></i></button>`;
+  }
   function play(n, boss0 = false) {
     S = STAGES[n];
     fromBoss = boss0;
+    const at = S;
+    ui.className = "sd-load";
+    ui.textContent = T("コースを読みこんでいます…");
     loadArt().then(() => {
+      if (view !== "dash" || S !== at) return;
       K.quest = quest;
       K.begin();
       quest.ready();
@@ -1191,6 +1256,8 @@
     const b = e.target.closest("[data-q]");
     if (!b) return;
     const n = +b.dataset.n;
+    ui.style.backgroundImage = "";
+    if (b.dataset.q === "ending") return ending(+b.dataset.i);
     if (b.dataset.q === "map") map();
     if (b.dataset.q === "play") talk(n);
     if (b.dataset.q === "talk") talk(n, +b.dataset.i);
@@ -1199,6 +1266,8 @@
   });
   window.SnowQuest = {
     map,
+    ending,
+    loadArt,
     play,
     // 確認用：すぐに始める
     play0(n, b = false) {

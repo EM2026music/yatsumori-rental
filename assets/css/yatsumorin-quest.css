@@ -163,6 +163,8 @@
   pointer-events: none;
 }
 .q-talk {
+  background-size: cover !important;
+  background-position: 50% 30% !important;
   background: linear-gradient(#0b245033 30%, #0b2450e6);
   overflow: hidden;
 }
@@ -263,4 +265,34 @@
 }
 .q-btn {
   margin-top: 14px;
+}
+
+.q-fin {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  background-size: cover;
+  background-position: 50% 40%;
+  color: #fff;
+  text-align: center;
+  font-size: clamp(17px, 3vh, 24px);
+}
+.q-fin h2 {
+  font-size: clamp(40px, 9vh, 84px);
+  color: var(--green);
+}
+
+.q-talk > img.bust {
+  top: auto;
+  bottom: 0;
+  height: 97%;
+}
+@media (max-aspect-ratio: 4/5) {
+  .q-talk > img.bust {
+    height: auto;
+    width: min(112vw, 92vh);
+    max-width: none;
+    bottom: 0;
+  }
 }
