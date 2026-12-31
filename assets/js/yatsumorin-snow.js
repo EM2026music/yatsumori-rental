@@ -75,8 +75,27 @@
     冬の私服: ["Winter Casual", "冬日便服"],
     星の点が2倍: ["Double points for stars", "星星分數2倍"],
     "空中で、もう1回跳べる": ["One more jump in midair", "空中可以再跳一次"],
-    全ステージクリアのごほうび: ["For clearing every stage", "全關卡通關獎勵"],
-    "フィーバーが長い。冒険では火の玉": ["Longer FEVER, fireballs in Adventure", "FEVER更久，冒險中丟火球"],
+    フィーバーが長い: ["Longer FEVER", "FEVER更久"],
+    レールの点が2倍: ["Double rail points", "滑桿分數2倍"],
+    ピタッの点が2倍: ["Double points for perfect landings", "完美落地分數2倍"],
+    雪玉: ["Throw", "雪球"],
+    必殺: ["Special", "必殺"],
+    まっすぐ雪玉: ["Straight shot", "直球"],
+    "3連発": ["Triple burst", "3連發"],
+    ころがる雪玉: ["Rolling ball", "滾動雪球"],
+    ねらう星: ["Homing star", "追蹤之星"],
+    火の玉: ["Fireball", "火球"],
+    "3方向": ["Three-way shot", "3方向"],
+    はねる玉: ["Bouncing ball", "彈跳球"],
+    もどる雪玉: ["Boomerang ball", "迴旋雪球"],
+    大なだれ: ["Avalanche", "大雪崩"],
+    雪玉連射: ["Snowball Storm", "雪球連射"],
+    くまの大雪玉: ["Giant Bear Ball", "小熊大雪球"],
+    流れ星の雨: ["Meteor Shower", "流星雨"],
+    炎のダッシュ: ["Flame Dash", "火焰衝刺"],
+    金の大玉: ["Golden Giants", "黃金大雪球"],
+    にじの空: ["Rainbow Sky", "彩虹天空"],
+    ひと休み: ["Little Break", "小憩一下"],
     やつもりんの定番: ["Her usual look", "Yatsumorin 的招牌"],
     レールと丸太の点が2倍: ["Double points on rails and logs", "滑桿和圓木分數2倍"],
     ハートが1つ多い: ["One extra heart", "多1顆愛心"],
@@ -270,16 +289,16 @@
     ["ふわりを@回", 3, (t) => t.floats],
   ];
   const LOOP = 16;
-  /* ウェア：need＝もらえるまでに必要な挑戦の数。絵は game/riders-名前.webp（riders.webp と同じ6コマ） */
+  /* ウェア：note＝いつもの効果、ball・sp＝冒険の雪玉と必殺技（動きは yatsumorin-quest.js の THROW と BONUS）。need＝もらえるまでに必要な挑戦の数。絵は game/riders-名前.webp（riders.webp と同じ6コマ） */
   const WEAR = [
-    { id: "", name: "いつもの", note: "やつもりんの定番", need: 0 },
-    { id: "check", name: "チェック", note: "レールの点が2倍。冒険では雪玉が8発", need: 2, stage: 1 },
-    { id: "bear", name: "こぐま", note: "ハートが1つ多い", need: 5, stage: 2 },
-    { id: "star", name: "夜空", note: "星が集まりやすい", need: 10, stage: 3 },
-    { id: "fire", name: "炎", note: "フィーバーが長い。冒険では火の玉", need: 15, stage: 5 },
-    { id: "gold", name: "金", note: "星の点が2倍", need: 99, stage: 6 },
-    { id: "rainbow", name: "にじ", note: "空中で、もう1回跳べる", need: 99, stage: 7 },
-    { id: "plain", name: "冬の私服", note: "全ステージクリアのごほうび", need: 99, stage: 8 },
+    { id: "", name: "いつもの", note: "やつもりんの定番", ball: "まっすぐ雪玉", sp: "大なだれ", need: 0 },
+    { id: "check", name: "チェック", note: "レールの点が2倍", ball: "3連発", sp: "雪玉連射", need: 2, stage: 1 },
+    { id: "bear", name: "こぐま", note: "ハートが1つ多い", ball: "ころがる雪玉", sp: "くまの大雪玉", need: 5, stage: 2 },
+    { id: "star", name: "夜空", note: "星が集まりやすい", ball: "ねらう星", sp: "流れ星の雨", need: 10, stage: 3 },
+    { id: "fire", name: "炎", note: "フィーバーが長い", ball: "火の玉", sp: "炎のダッシュ", need: 15, stage: 5 },
+    { id: "gold", name: "金", note: "星の点が2倍", ball: "3方向", sp: "金の大玉", need: 99, stage: 6 },
+    { id: "rainbow", name: "にじ", note: "空中で、もう1回跳べる", ball: "はねる玉", sp: "にじの空", need: 99, stage: 7 },
+    { id: "plain", name: "冬の私服", note: "ピタッの点が2倍", ball: "もどる雪玉", sp: "ひと休み", need: 99, stage: 8 },
   ];
   let wear = "";
   const maxFever = () => CONF.fever + (wear === "fire" ? 4 : 0);
@@ -949,7 +968,7 @@
     st.pitaRow++;
     st.pitaBest = Math.max(st.pitaBest, st.pitaRow);
     chain(1);
-    const n = gain(POINT.pita[Math.min(5, st.pitaRow)], null);
+    const n = gain(POINT.pita[Math.min(5, st.pitaRow)] * (wear === "plain" ? 2 : 1), null);
     fxs.push({ k: "text", text: T("ピタッ") + (st.pitaRow > 1 ? " ×" + st.pitaRow : "!") + " +" + num(n), x: r.x + 6, y: r.y - 150, t: 0, life: 1.1, big: 2 });
     fxs.push({ k: "ring", x: r.x, y: r.y - 8, t: 0, life: 0.4, big: 1 }, { k: "pita", x: r.x, y: r.y - 2, t: 0, life: 0.36 });
     burst(r.x, r.y - 10, "#e6ff7c", 16);
@@ -3190,7 +3209,7 @@
       `<h2>${T("ウェアをえらぶ")}</h2><div class="sd-rack">` +
       WEAR.map((w) => {
         const on = wearOpen(w);
-        return `<button data-wear="${w.id}" aria-pressed="${w.id === wear}"${on ? "" : " disabled"}><i style="background-image:url(${BASE}game/riders${w.id && "-" + w.id}.webp)"></i><b>${T(w.name)}</b><small>${on ? T(w.note) : icon("lock") + T("ステージ@クリア").replace("@", w.stage)}</small></button>`;
+        return `<button data-wear="${w.id}" aria-pressed="${w.id === wear}"${on ? "" : " disabled"}><i style="background-image:url(${BASE}game/riders${w.id && "-" + w.id}.webp)"></i><b>${T(w.name)}</b>${on ? `<span class="sd-art"><em>${T("雪玉")}</em>${T(w.ball)}</span><span class="sd-art sp"><em>${T("必殺")}</em>${T(w.sp)}</span>` : ""}<small>${on ? T(w.note) : icon("lock") + T("ステージ@クリア").replace("@", w.stage)}</small></button>`;
       }).join("") +
       `</div><button class="big lime" data-wear="back">${T("もどる")}</button>`;
   }

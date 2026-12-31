@@ -88,7 +88,6 @@ const art = (k) => redo[BASE + FILES[k] + ".webp"] || BASE + FILES[k] + ".webp";
 /* ── 訳：日本語 → [英語, 繁体字]。セリフを直したら、左側も同じ文に直すこと ── */
 const TX = {
   "ステージ@クリア": ["Clear stage @", "通過第@關"],
-  "レールの点が2倍。冒険では雪玉が8発": ["Double rail points. 8 snowballs in the adventure", "滑桿分數2倍。冒險中雪球有8顆"],
   地図: ["Map", "地圖"],
   // スノーボードの技
   "グラブを@回": ["Do @ grabs", "抓板@次"],
@@ -125,10 +124,10 @@ const TX = {
   スノボモード: ["Snowboard", "單板模式"],
   敵とボスの旅: ["Foes and bosses", "打倒敵人和頭目"],
   技で点をねらう: ["Tricks for points", "用招式挑戰高分"],
-  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。":
+  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。":
     [
-      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). There are eight stages, plus eight classic courses on the second page of the map. Snowballs only make a boss flinch: land three snowboard moves to win, such as stomping its head or spinning into it off a ramp. One kokeshi doll is hidden in each stage. Choose how many hearts you have on the map. If you wipe out, you restart from the last flag.",
-      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。共有8關，在地圖選「之前的關卡」，還能再玩8條路線。雪球只能讓頭目畏縮，要用滑雪板的招式命中3次才能打倒，例如踩牠的頭、從跳台旋轉撞擊。每一關都藏著1個木芥子。愛心數量可以在地圖上選。輸了也可以從旗子重新開始。",
+      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). Your throw and special move change with your outfit. There are eight stages, plus eight classic courses on the second page of the map. Snowballs only make a boss flinch: land three snowboard moves to win, such as stomping its head or spinning into it off a ramp. One kokeshi doll is hidden in each stage. Choose how many hearts you have on the map. If you wipe out, you restart from the last flag.",
+      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。丟雪球的方式和必殺技，會隨服裝改變。共有8關，在地圖選「之前的關卡」，還能再玩8條路線。雪球只能讓頭目畏縮，要用滑雪板的招式命中3次才能打倒，例如踩牠的頭、從跳台旋轉撞擊。每一關都藏著1個木芥子。愛心數量可以在地圖上選。輸了也可以從旗子重新開始。",
     ],
   アルバム: ["Album", "相簿"],
   記録: ["Records", "紀錄"],
@@ -824,7 +823,7 @@ function help() {
       "</p>" +
       sec(
         "冒険モード",
-        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。",
+        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。",
       ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +

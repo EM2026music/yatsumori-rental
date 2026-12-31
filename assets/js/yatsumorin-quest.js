@@ -2201,7 +2201,7 @@
   }
   /* 雪玉を投げる。6発までで、滑っているともどる。長おししてはなすと、大玉（3発ぶん） */
   const AMMO = 6;
-  const full = () => (K.wear === "check" ? 8 : AMMO); // チェックのウェアは8発
+  const full = () => AMMO;
   const free = () => gun.big > 0 || gun.three > 0; // 強化中は、へらない
   function fire(big) {
     if (K.mode !== "run" || trip || (gun.cd > 0 && !big)) return;
@@ -2223,24 +2223,228 @@
     memory.dash.tossed = 1;
     gun.cd = 0.24;
     gun.pose = 0.24;
-    const y = r.y - 58;
-    const hot = K.wear === "fire";
-    const one = (vy, pow = 1, size = 11) =>
-      shots.push({
-        hot,
-        x: r.x + 26,
-        y,
-        vx: Math.max(r.on ? r.v : r.vx, 300) + 640,
-        vy: vy + (r.on ? r.v * slope(r.x) * 0.95 : r.vy * 0.25),
-        r: size,
-        pow,
-        t: 0,
-        hit: new Set(),
-      });
-    if (big || gun.big > 0) one(-40, 4, 24);
-    else if (gun.three > 0) (one(-150), one(-20), one(110));
-    else one(-20);
+    const T0 = THROW[K.wear] || THROW[""];
+    if (big || gun.big > 0) toss(-40, { pow: 4, r: 24 });
+    else if (gun.three > 0) for (const v of [-150, -20, 110]) toss(v);
+    else {
+      T0(r);
+      if (!gun.named && K.wear) {
+        // その回の1発目だけ、技の名前を出す
+        gun.named = 1;
+        K.pop(T(K.WEAR.find((w) => w.id === K.wear).ball) + "！", r.x + 40, r.y - 130, 1);
+      }
+    }
     K.snd.play(big ? "spring" : "throw");
+  }
+  // 雪玉を1つ出す。色（hot・tint）は、ウェアで決まる
+  const TINT = { gold: "#ffd23f", bear: "#f3e6d2" };
+  function toss(vy, o = {}) {
+    const { r } = K;
+    const s = {
+      hot: K.wear === "fire",
+      tint: TINT[K.wear],
+      x: r.x + 26,
+      y: r.y - 58,
+      vx: Math.max(r.on ? r.v : r.vx, 300) + 640,
+      vy: vy + (r.on ? r.v * slope(r.x) * 0.95 : r.vy * 0.25),
+      r: 11,
+      pow: 1,
+      g: 420,
+      life: 1.5,
+      t: 0,
+      hit: new Set(),
+      ...o,
+    };
+    shots.push(s);
+    return s;
+  }
+  /* ── ウェアごとの、雪玉の投げ方 ── 名前は yatsumorin-snow.js の WEAR の ball */
+  const THROW = {
+    "": () => toss(-20),
+    // 3連発：小さい玉が、つづけて3つ
+    check() {
+      toss(-20, { r: 9, pow: 0.6 });
+      gun.row = 2;
+      gun.rowT = 0.08;
+    },
+    // ころがる雪玉：地面をころがって、だんだん大きくなる。空の敵には当たらない
+    bear() {
+      toss(120, { roll: 1, r: 15, pow: 2, g: 1500, life: 2.3, vx: Math.max(K.r.v, 300) + 330 });
+      gun.cd = 0.5;
+    },
+    // ねらう星：いちばん近い敵へ、まがって飛ぶ
+    star: () => toss(-20, { home: 1, g: 90, r: 13, life: 1.7 }),
+    // 火の玉：たおした敵を、つきぬける
+    fire: () => toss(-20),
+    // 3方向
+    gold() {
+      for (const v of [-230, -20, 150]) toss(v, { r: 10 });
+      gun.cd = 0.34;
+    },
+    // はねる玉：地面や敵で、ぽんぽんはねる
+    rainbow: () => toss(40, { bounce: 4, g: 1500, r: 13, life: 2.6 }),
+    // もどる雪玉：行きも帰りも当たる。受けとると、1発もどる
+    plain() {
+      toss(0, { boom: 1, g: 0, r: 14, life: 2.6 });
+      gun.cd = 0.4;
+    },
+  };
+  // 雪玉の動き（ウェアごとのまがり方・はね方）
+  function flyShot(s, dt) {
+    const { r } = K;
+    s.t += dt;
+    if (s.home) {
+      let best = null;
+      let near = 760;
+      const see = (x, y) => {
+        const d = Math.hypot(x - s.x, y - s.y);
+        if (x > s.x - 20 && d < near) {
+          near = d;
+          best = [x, y];
+        }
+      };
+      for (const o of foes) if (!o.dead && !o.off && !s.hit.has(o)) see(o.x, foot(o) - o.d.h * 0.55);
+      for (const b of bad) if (b.k === "orb" && !b.back && !b.dead) see(b.x, b.y);
+      for (const o of K.near) if (o.t === "lever" && !o.on) see(o.x, o.y - 36);
+      if (boss && boss.hp > 0 && !s.hit.has(boss)) see(boss.x, boss.y - boss.d.h * 0.5);
+      if (best) {
+        const want = ((best[1] - s.y) / Math.max(40, best[0] - s.x)) * s.vx;
+        s.vy += (clamp(want, -1500, 1500) - s.vy) * Math.min(1, dt * 11);
+      } else s.vy += s.g * dt;
+    } else if (s.boom) {
+      // 行って、もどってくる（はやさは、滑るはやさに足す）
+      const v = r.on ? r.v : r.vx;
+      s.vx = v + 1200 - 1900 * s.t;
+      if (s.t > 0.63 && !s.turn) {
+        s.turn = 1;
+        s.hit = new Set();
+      }
+      const y = s.turn ? r.y - 56 : Math.min(r.y - 56 + (s.x - r.x) * 0.2, ground(s.x) - 30);
+      s.vy = 0;
+      s.y += (y - s.y) * Math.min(1, dt * 9);
+      if (s.turn && s.x < r.x + 24) {
+        s.dead = 1;
+        reload(1);
+        K.burst(r.x + 20, r.y - 56, "#ffffff", 7);
+        K.snd.play("star", 2);
+      }
+    } else s.vy += s.g * dt;
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+    const y = ground(s.x) - s.r;
+    if (s.y < y || K.isHole(s.x) || s.vy < 0) return;
+    if (s.roll) {
+      s.y = y;
+      s.vy = 0;
+      s.r = Math.min(s.big || 34, s.r + dt * 17);
+      s.pow = s.big ? 9 : s.r > 27 ? 3 : 2;
+      s.life = Math.max(s.life, s.big ? 4 : 0);
+      if (Math.random() < dt * 26) K.puff(s.x - s.r * 0.6, y + s.r, 1, 90);
+    } else if (s.bounce > 0) {
+      s.bounce--;
+      s.y = y;
+      s.vy = -430 + slope(s.x) * s.vx;
+      K.burst(s.x, y + s.r, HUES[s.bounce % 6], 5);
+      K.snd.play("land", 0.25);
+    }
+  }
+  const HUES = ["#ff5a5a", "#ffa63d", "#ffe14a", "#6fdc6a", "#5ab4ff", "#a07bff"];
+  /* ── ウェアごとの、必殺技のおまけ ── どれも、画面の敵をたおして、ボスに1回きめる。そのあとに起きること */
+  const BONUS = {
+    "": () => (gun.ammo = full()), // 大なだれ：雪玉が満タン
+    check: () => (gun.rush = 4), // 雪玉連射：4秒間、勝手に連射
+    bear() {
+      // くまの大雪玉：巨大な雪玉が、前をころがる。ハートも1つもどる
+      toss(60, { roll: 1, big: 64, r: 52, pow: 9, g: 1500, life: 4, vx: K.r.v + 190 });
+      heal(1);
+    },
+    star() {
+      gun.rain = 4; // 流れ星の雨：4秒間、星が敵にふる
+      K.r.mag = Math.max(K.r.mag, 8);
+    },
+    fire() {
+      gun.flame = 4; // 炎のダッシュ：4秒間、火をまとって無敵
+      if (boss) K.r.inv = Math.max(K.r.inv, 4);
+      else K.r.boost = Math.max(K.r.boost, 4);
+    },
+    gold: () => (gun.big = 5), // 金の大玉：5秒間、投げ放題の大玉
+    rainbow() {
+      gun.sky = 5; // にじの空：5秒間、何回でも跳べて、無敵
+      K.r.inv = Math.max(K.r.inv, 5);
+    },
+    plain() {
+      gun.rest = 3;
+      heal(9); // ひと休み：ハートが全部もどる
+      K.r.inv = Math.max(K.r.inv, 3);
+    },
+  };
+  const BONUS_TIP = {
+    "": L("雪玉が、満タン", "Snowballs refilled", "雪球補滿"),
+    check: L("4秒間、勝手に連射", "Auto-fire for 4 seconds", "自動連射4秒"),
+    bear: L("ハートも、1つもどる", "One heart back, too", "還會恢復1顆愛心"),
+    star: L("4秒間、敵に星がふる", "Stars rain on foes for 4 seconds", "4秒內，流星落向敵人"),
+    fire: L("4秒間、無敵", "Unstoppable for 4 seconds", "無敵4秒"),
+    gold: L("5秒間、大玉が投げ放題", "Unlimited giants for 5 seconds", "5秒內，大雪球丟不完"),
+    rainbow: L("5秒間、何回でも跳べる", "Endless jumps for 5 seconds", "5秒內，可以一直跳"),
+    plain: L("ハートが、全部もどる", "All hearts restored", "愛心全部恢復"),
+  };
+  // にじの空・ひと休みのあいだの、体のまわりの絵
+  function aura() {
+    const { r } = K;
+    if (gun.sky > 0) {
+      // 後ろにのびる、にじの帯
+      const a = clamp(gun.sky * 1.5, 0, 1);
+      if (sky6.length && Math.abs(sky6[sky6.length - 1][0] - r.x) > 300) sky6 = []; // ボスの場所でくり返したとき
+      sky6.push([r.x, r.y - 34]);
+      if (sky6.length > 26) sky6.shift();
+      g.lineCap = g.lineJoin = "round";
+      g.lineWidth = 8;
+      HUES.forEach((c, i) => {
+        g.strokeStyle = c;
+        g.globalAlpha = a * 0.85;
+        g.beginPath();
+        sky6.forEach(([x, y], n) => g.lineTo(x, y + (i - 2.5) * 7.4 * Math.min(1, n / 9)));
+        g.stroke();
+      });
+      g.globalAlpha = 1;
+    } else if (sky6.length) sky6 = [];
+    if (gun.rest > 0) K.glow(r.x, r.y - 44, 130, "255,190,130", 0.55 * clamp(gun.rest, 0, 1));
+  }
+  let sky6 = [];
+  function heal(n) {
+    K.r.hp = Math.min(K.maxHp(), K.r.hp + n);
+    K.hearts();
+    K.burst(K.r.x, K.r.y - 60, "#ff8fb0", 18);
+  }
+  function bonusStep(dt) {
+    const { r } = K;
+    if (gun.row > 0 && (gun.rowT -= dt) < 0) {
+      gun.row--;
+      gun.rowT = 0.08;
+      toss(-20, { r: 9, pow: 0.6 });
+      K.snd.play("throw");
+    }
+    const tick = (k, gap, f) => {
+      if (!(gun[k] > 0)) return;
+      gun[k] -= dt;
+      if ((gun.tick = (gun.tick || 0) - dt) < 0) {
+        gun.tick = gap;
+        f();
+      }
+    };
+    tick("rush", 0.1, () => {
+      gun.pose = 0.2;
+      toss(rnd(-170, 70), { r: 10 });
+      K.snd.play("throw");
+    });
+    tick("rain", 0.15, () => toss(0, { home: 1, g: 500, r: 16, pow: 2, x: r.x + rnd(80, K.size.VW * 0.6), y: r.y - 430, vx: r.v + 120, vy: 620, life: 1.6 }));
+    tick("flame", 0.04, () => K.burst(r.x - rnd(10, 40), r.y - rnd(8, 60), ["#ffe27a", "#ff9d2e", "#ff5a1f"][Math.floor(rnd(0, 3))], 3));
+    tick("rest", 0.22, () => K.fxs().push({ k: "text", text: "♥", x: r.x + rnd(-46, 46), y: r.y - rnd(50, 90), t: 0, life: 0.9, big: 1 }));
+    tick("sky", 0.05, () => {
+      if (ground(r.x) - r.y < 560) r.jumps = Math.min(r.jumps, 1); // 高くなりすぎない
+      r.third = 0;
+      K.burst(r.x - 30, r.y - rnd(6, 56), HUES[Math.floor(rnd(0, 6))], 2);
+    });
   }
   function throwBack(b) {
     b.back = 1;
@@ -2310,6 +2514,8 @@
       }
       gun.sp = K.r.tok = 0;
       K.gauge();
+      K.call(T(K.WEAR.find((w) => w.id === K.wear).sp), BONUS_TIP[K.wear], "gold");
+      BONUS[K.wear]();
     }, 1050);
   }
 
@@ -5556,6 +5762,7 @@
       const { r, C } = K;
       const playing = K.mode === "run";
       for (const k of ["cd", "pose", "three", "big", "use", "dry"]) gun[k] = Math.max(0, gun[k] - dt);
+      if (playing) bonusStep(dt);
       if (gun.hold && playing) {
         gun.ht += dt;
         if (free()) fire();
@@ -5633,10 +5840,7 @@
       }
       // 雪玉
       for (const s of shots) {
-        s.t += dt;
-        s.vy += 420 * dt;
-        s.x += s.vx * dt;
-        s.y += s.vy * dt;
+        flyShot(s, dt);
         for (const o of foes)
           if (!o.dead && !o.off && !s.hit.has(o) && Math.abs(o.x - s.x) < o.d.w + s.r && s.y > foot(o) - o.d.h - s.r && s.y < foot(o) + s.r) {
             s.hit.add(o);
@@ -5658,7 +5862,11 @@
             K.puff(s.x, s.y, 7, 180);
             if (o.hp <= 0) kill(o);
             else K.snd.play("land", 0.3);
-            if (s.pow < 3 && !(s.hot && o.hp <= 0)) s.dead = 1; // 火の玉は、たおした敵をつきぬける
+            // 火の玉・ころがる玉は、たおした敵をつきぬける。はねる玉は、敵でもはねる。もどる玉は、止まらない
+            if (s.bounce > 0 && o.hp <= 0) {
+              s.bounce--;
+              s.vy = -420;
+            } else if (s.pow < 3 && !s.boom && !((s.hot || s.roll) && o.hp <= 0)) s.dead = 1;
           }
         for (const b of bad)
           if (b.k === "orb" && !b.back && !b.dead && Math.hypot(b.x - s.x, b.y - s.y) < b.r + s.r + 14) {
@@ -5704,9 +5912,9 @@
           s.dead = s.pow < 3;
           K.puff(s.x, s.y, 9, 200);
           K.snd.play("guard");
-          daze(s.pow >= 3 ? 3 : 1);
+          daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
         }
-        if (s.t > 1.5 || s.y > ground(s.x)) {
+        if (s.t > s.life || s.y > ground(s.x) + (K.isHole(s.x) && (s.roll || s.bounce) ? 300 : 0)) {
           if (!s.dead && s.y > ground(s.x)) K.puff(s.x, ground(s.x), 5, 130);
           s.dead = 1;
         }
@@ -5896,6 +6104,7 @@
     draw() {
       for (const o of gifts) orb(o);
       palDraw();
+      aura();
       for (const o of foes) paint(o);
       if (boss) paintBoss();
       if (gun.hold && gun.ht > 0.18 && K.mode === "run" && !free()) {
@@ -5907,7 +6116,7 @@
         }
       }
       if (K.r.fly && S.kite) kite();
-      for (const s of shots) s.hot ? fireball(s) : snowball(s.x, s.y, s.r, s.t * 14);
+      for (const s of shots) s.hot ? fireball(s) : ball(s);
       for (const b of bad) paintBad(b);
     },
     // 遠くの景色。切りかわる所では、2つの景色を重ねる
@@ -6997,8 +7206,8 @@
     g.stroke();
     g.fill();
   }
-  function snowball(x, y, rad, rot = 0) {
-    g.fillStyle = "#fff";
+  function snowball(x, y, rad, rot = 0, tint = "#fff") {
+    g.fillStyle = tint;
     g.strokeStyle = "#2b66a8";
     g.lineWidth = 3;
     g.beginPath();
@@ -7009,6 +7218,82 @@
     g.beginPath();
     g.arc(x, y, rad * 0.55, rot, rot + 1.7);
     g.stroke();
+  }
+  // ウェアごとの、雪玉の見た目
+  function ball(s) {
+    if (s.home) {
+      // 星：尾をひいて飛ぶ
+      K.glow(s.x, s.y, s.r * 3.4, "255,226,122", 0.6);
+      g.strokeStyle = "#ffe27a";
+      g.lineCap = "round";
+      const l = Math.hypot(s.vx, s.vy) || 1;
+      for (const [k, a] of [
+        [58, 0.35],
+        [32, 0.7],
+      ]) {
+        g.globalAlpha = a;
+        g.lineWidth = s.r * 0.7;
+        g.beginPath();
+        g.moveTo(s.x, s.y);
+        g.lineTo(s.x - (s.vx / l) * k, s.y - (s.vy / l) * k);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      g.fillStyle = "#fff3b0";
+      g.strokeStyle = "#c98a00";
+      g.lineWidth = 3;
+      g.lineJoin = "round";
+      g.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = (i * Math.PI) / 5 + s.t * 9;
+        const q = s.r * (i % 2 ? 0.55 : 1.3);
+        g.lineTo(s.x + Math.cos(a) * q, s.y + Math.sin(a) * q);
+      }
+      g.closePath();
+      g.fill();
+      return g.stroke();
+    }
+    if (s.bounce !== undefined) {
+      // にじ色の尾
+      for (let i = 5; i >= 0; i--) {
+        g.globalAlpha = 0.75;
+        g.fillStyle = HUES[i];
+        g.beginPath();
+        g.arc(s.x - s.vx * 0.011 * (i + 1), s.y - s.vy * 0.011 * (i + 1), s.r * (1 - i * 0.11), 0, 7);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    if (s.boom) {
+      // まわりながら飛ぶ、風の輪
+      g.strokeStyle = "#cfeeff";
+      g.lineWidth = 4;
+      g.lineCap = "round";
+      for (const a of [0, Math.PI]) {
+        g.beginPath();
+        g.arc(s.x, s.y, s.r * 1.75, s.t * 16 + a, s.t * 16 + a + 1.7);
+        g.stroke();
+      }
+    }
+    snowball(s.x, s.y, s.r, s.t * 14, s.tint);
+    if (s.big) {
+      // くまの顔
+      g.save();
+      g.translate(s.x, s.y);
+      g.rotate(s.t * 5);
+      for (const x of [-0.62, 0.62]) snowball(x * s.r, -0.78 * s.r, s.r * 0.3, 0, s.tint);
+      g.fillStyle = "#4a3324";
+      for (const [x, y, q] of [
+        [-0.34, -0.12, 0.09],
+        [0.34, -0.12, 0.09],
+        [0, 0.12, 0.13],
+      ]) {
+        g.beginPath();
+        g.arc(x * s.r, y * s.r, q * s.r, 0, 7);
+        g.fill();
+      }
+      g.restore();
+    }
   }
   function fireball(o) {
     K.glow(o.x, o.y, o.r * 5, "255,150,40", 0.7);

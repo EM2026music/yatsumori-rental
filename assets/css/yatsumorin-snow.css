@@ -986,7 +986,7 @@ html[lang="en"] .sd-title .big {
 .sd-wear {
   display: grid;
   grid-template-rows: auto auto auto;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
   gap: clamp(8px, 2.4vh, 22px);
   padding: max(66px, 9vh) 16px max(14px, env(safe-area-inset-bottom));
@@ -1923,5 +1923,50 @@ html[lang="en"] .sd-title .big {
   #runOverlay .sd-mode button {
     min-height: 34px;
     font-size: 14px;
+  }
+}
+
+/* 着がえ：ウェアごとの、雪玉と必殺技 */
+.sd-art {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78em;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.sd-art em {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #2b7bd0;
+  color: #fff;
+  font-size: 0.82em;
+  font-style: normal;
+}
+.sd-art.sp em {
+  background: #e0577f;
+}
+@media (max-aspect-ratio: 19/20) {
+  .sd-wear {
+    gap: 8px;
+  }
+  .sd-rack i {
+    width: min(78%, 17vh);
+  }
+  #runOverlay .sd-rack button {
+    gap: 2px;
+    padding: 4px 4px 7px;
+  }
+  .sd-art {
+    gap: 4px;
+    font-size: 11px;
+    text-align: left;
+  }
+  .sd-art em {
+    padding: 0 5px;
+  }
+  .sd-rack small {
+    font-size: 10.5px;
   }
 }
