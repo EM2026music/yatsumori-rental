@@ -58,6 +58,21 @@
     バキッ: ["Smash", "撞碎！"],
     "にげきった！": ["You outran it!", "成功逃脫！"],
     "守った！": ["Protected!", "擋住了！"],
+    "うしろ！　樹氷モンスター！": ["Behind you! Frost Monster!", "後面！樹冰怪物！"],
+    着がえ: ["Outfits", "換裝"],
+    ウェアをえらぶ: ["Choose an outfit", "選擇服裝"],
+    着る: ["Wear", "穿上"],
+    "新しいウェア「@」": ["New outfit: @", "新服裝「@」"],
+    着てる: ["Wearing", "穿著中"],
+    もどる: ["Back", "返回"],
+    いつもの: ["Classic", "平常的"],
+    チェック: ["Checkered", "格紋"],
+    こぐま: ["Bear Cub", "小熊"],
+    夜空: ["Night Sky", "夜空"],
+    やつもりんの定番: ["Her usual look", "Yatsumorin 的招牌"],
+    レールと丸太の点が2倍: ["Double points on rails and logs", "滑桿和圓木分數2倍"],
+    ハートが1つ多い: ["One extra heart", "多1顆愛心"],
+    星が集まりやすい: ["Pulls stars closer", "星星更容易靠過來"],
     "うしろ！　大雪玉！": ["Behind you! Giant snowball!", "後面！大雪球！"],
     "あと @ m": ["@ m to go", "還有 @ m"],
     "ついてきて。": ["Follow me.", "跟我來。"],
@@ -122,8 +137,8 @@
     "フィーバーを@回": ["Get FEVER ×@", "進入FEVER @次"],
     "ギリギリを@回": ["@ close calls", "千鈞一髮@次"],
     "アイテムを@こ取る": ["Grab @ items", "拿到@個道具"],
-    "2回転を@回": ["Land @ double flips", "翻2圈@次"],
-    "3回転を@回": ["Land @ triple flips", "翻3圈@次"],
+    "2回転を@回": ["Double flips ×@", "翻2圈@次"],
+    "3回転を@回": ["Triple flips ×@", "翻3圈@次"],
     "レールか丸太に@回乗る": ["Grind @ rails or logs", "滑上滑桿或圓木@次"],
     "コンボを×@にする": ["Reach a ×@ combo", "連擊達到×@"],
     "@点を取る": ["Score @", "拿到@分"],
@@ -233,6 +248,15 @@
     ["@点を取る", 130000, (t) => t.score],
   ];
   const LOOP = 16;
+  /* ウェア：need＝もらえるまでに必要な挑戦の数。絵は game/riders-名前.webp（riders.webp と同じ6コマ） */
+  const WEAR = [
+    { id: "", name: "いつもの", note: "やつもりんの定番", need: 0 },
+    { id: "check", name: "チェック", note: "レールと丸太の点が2倍", need: 2 },
+    { id: "bear", name: "こぐま", note: "ハートが1つ多い", need: 5 },
+    { id: "star", name: "夜空", note: "星が集まりやすい", need: 10 },
+  ];
+  let wear = "";
+  const maxHp = () => CONF.hearts + (wear === "bear" ? 1 : 0);
   let course = 0;
   let quest = null; // 冒険モード（yatsumorin-quest.js）で遊んでいるとき
   const START = 900; // 滑り始める場所
@@ -267,6 +291,7 @@
     night: "game/snow-night",
     riders: "game/riders",
     legs: "chibi/legs-snow",
+    chaser: "game/snow-chaser",
   };
   let ready = null;
   const loadArt = () =>
@@ -723,7 +748,7 @@
       buf: 0,
       coy: 0,
       inv: 0,
-      hp: CONF.hearts,
+      hp: maxHp(),
       shield: 0,
       boost: 0,
       gog: 0,
@@ -931,7 +956,7 @@
         r.grindT += dt;
         if (r.grindT > 0.09) {
           r.grindT = 0;
-          r.grindS += gain(POINT.grind, null);
+          r.grindS += gain(POINT.grind * (wear === "check" ? 2 : 1), null);
           for (let i = 0; i < 3; i++)
             fxs.push({ k: "spark", x: r.x - 20 + rnd(-8, 8), y: r.y, vx: -rnd(60, 260), vy: -rnd(20, 200), t: 0, life: rnd(0.18, 0.4), c: "#ffe27a" });
         }
@@ -1259,7 +1284,7 @@
     for (const o of near) {
       const dx = o.x - r.x;
       if (o.t === "star" || o.t === "token") {
-        const reach = r.fever > 0 || r.mag > 0 ? 270 : 0;
+        const reach = r.fever > 0 || r.mag > 0 ? 270 : wear === "star" ? 135 : 0;
         const d = Math.hypot(dx, o.y - mid);
         if (reach && d < reach && dx > -120) {
           const k = Math.min(1, dt * (10 + (reach - d) * 0.05));
@@ -1339,7 +1364,7 @@
       } else if (o.t === "ballstart" && dx < 0) {
         o.gone = 1;
         ball = { x: r.x - 620, d: 620, rot: 0, t: 0 };
-        call(T("うしろ！　大雪玉！"), "", "warn");
+        call(T(C.no === 2 && IMG.chaser ? "うしろ！　樹氷モンスター！" : "うしろ！　大雪玉！"), "", "warn");
         snd.play("warn");
         buzz(120);
       } else if (o.t === "lip" && dx < 120 && dx > -60) {
@@ -1358,7 +1383,7 @@
     }
   }
   function choose() {
-    if (r.hp < CONF.hearts && Math.random() < 0.65) return "cocoa";
+    if (r.hp < maxHp() && Math.random() < 0.65) return "cocoa";
     const a = ["goggles", "wax", "magnet"];
     if (!r.shield) a.push("helmet");
     return a[Math.floor(Math.random() * a.length)];
@@ -1382,7 +1407,7 @@
     }
     if (o.kind === "magnet") r.mag = CONF.item;
     if (o.kind === "cocoa") {
-      if (r.hp < CONF.hearts) r.hp++;
+      if (r.hp < maxHp()) r.hp++;
       else {
         gain(500, null);
         note = "ハートは満タン。+500";
@@ -1920,7 +1945,19 @@
       g.ellipse(ball.x, ground(ball.x) + 6, 96, 13, Math.atan(slope(ball.x)), 0, 7);
       g.fill();
       g.globalAlpha = 1;
-      spr("ball", ball.x, ball.y, 0.95, ball.rot, 0.5);
+      if (C.no === 2 && IMG.chaser) {
+        // ふぶきコースは、樹氷モンスターが走って追いかけてくる
+        const im = IMG.chaser;
+        const run = clock * 11;
+        const h = 268;
+        const w = (h * im.width) / im.height;
+        g.save();
+        g.translate(ball.x, ball.y + 122 - Math.abs(Math.sin(run)) * 20);
+        g.rotate(Math.atan(slope(ball.x)) + Math.sin(run) * 0.07);
+        g.scale(1 + Math.sin(run * 2) * 0.025, 1 - Math.sin(run * 2) * 0.025);
+        g.drawImage(im, -w * 0.52, -h, w, h);
+        g.restore();
+      } else spr("ball", ball.x, ball.y, 0.95, ball.rot, 0.5);
     }
     if (mode !== "dead" && !(mode === "result" && !st.goal)) person();
     quest?.draw();
@@ -2074,7 +2111,7 @@
     return r.air > 0.07 && r.vy < 150 ? "grab" : "land";
   }
   function pose() {
-    const im = IMG.riders;
+    const im = IMG["riders-" + wear] || IMG.riders;
     if (!im) return;
     const k = choosePose();
     if (k !== posed) {
@@ -2424,7 +2461,7 @@
     return `<i class="sd-i" style="width:${(a[2] * s).toFixed(1)}px;height:${h}px;background-position:${(-a[0] * s).toFixed(1)}px ${(-a[1] * s).toFixed(1)}px;background-size:${(IMG.atlas.width * s).toFixed(1)}px auto"></i>`;
   };
   const hearts = () =>
-    setHtml("sdHearts", Array.from({ length: CONF.hearts }, (_, i) => `<span class="${i < r.hp ? "" : "off"}">${icon2("heart", 26)}</span>`).join(""));
+    setHtml("sdHearts", Array.from({ length: maxHp() }, (_, i) => `<span class="${i < r.hp ? "" : "off"}">${icon2("heart", 26)}</span>`).join(""));
   const gauge = () => setHtml("sdGauge", Array.from({ length: 8 }, (_, i) => `<i class="${r.fever > 0 || i < r.tok ? "on" : ""}"></i>`).join(""));
   let shown = 0;
   function updateHud(dt) {
@@ -2588,6 +2625,50 @@
         : `<button disabled>${icon("lock")}<b>${T(c.name)}</b><small>${T("挑戦 あと@つ").replace("@", c.need - (memory.dash.done || 0))}</small></button>`,
     ).join("") +
     "</div>";
+  const wearOpen = (w) => (memory.dash.done || 0) >= w.need;
+  const loadWear = (id) =>
+    !id || IMG["riders-" + id]
+      ? Promise.resolve()
+      : new Promise((ok) => {
+          const i = new Image();
+          i.onload = () => ok((IMG["riders-" + id] = i));
+          i.onerror = () => ok();
+          i.src = BASE + "game/riders-" + id + ".webp";
+        });
+  const pickWear = () => {
+    const w = WEAR.find((q) => q.id === memory.dash.wear);
+    wear = w && wearOpen(w) ? w.id : "";
+    return loadWear(wear);
+  };
+  function wardrobe() {
+    ui.className = "sd-wear";
+    ui.innerHTML =
+      `<h2>${T("ウェアをえらぶ")}</h2><div class="sd-rack">` +
+      WEAR.map((w) => {
+        const on = wearOpen(w);
+        return `<button data-wear="${w.id}" aria-pressed="${w.id === wear}"${on ? "" : " disabled"}><i style="background-image:url(${BASE}game/riders${w.id && "-" + w.id}.webp)"></i><b>${T(w.name)}</b><small>${on ? T(w.note) : icon("lock") + T("挑戦 あと@つ").replace("@", w.need - (memory.dash.done || 0))}</small></button>`;
+      }).join("") +
+      `</div><button class="big lime" data-wear="back">${T("もどる")}</button>`;
+  }
+  ui.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-wear]");
+    if (!b) return;
+    const id = b.dataset.wear;
+    if (id === "open") return wardrobe();
+    if (id !== "back") {
+      memory.dash.wear = id;
+      persist();
+      if (b.dataset.new) {
+        b.disabled = true;
+        b.lastChild.textContent = T("着てる");
+      }
+      pickWear().then(() => {
+        if (view === "dash" && mode === "title" && ui.className === "sd-wear") wardrobe();
+      });
+      return;
+    }
+    mode === "title" ? title() : setupRun();
+  });
   const bestOf = (n) => memory.dash.best?.[n] ?? (n ? 0 : (memory.runs?.find((q) => !q[3])?.[0] ?? 0));
   ui.addEventListener("click", (e) => {
     const b = e.target.closest("[data-course]");
@@ -2630,12 +2711,12 @@
         : `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>`) +
       `<button class="big lime" data-action="run">${T("滑る")}</button>` +
       `<div class="sd-foot">${medals(memory.dash)}</div>` +
-      `<button class="sd-sound" data-action="sound"></button>`;
+      `<div class="sd-row"><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button></div>`;
     soundLabel();
     live(false);
   }
   function soundLabel() {
-    const e = ui.querySelector(".sd-sound");
+    const e = ui.querySelector(".sd-sound:not(.dress)");
     if (e) e.innerHTML = icon(sound ? "audio" : "mute") + T(sound ? "音：オン" : "音を出して遊ぶ");
   }
   // 本体（yatsumorin-game.js）が音を切りかえたあとに呼ばれる
@@ -2670,9 +2751,11 @@
     d.best = { ...d.best, [course]: Math.max(old, score) };
     const was = goalNow().slice();
     const shut = COURSE.map((_, n) => !isOpen(n));
+    const kept = WEAR.filter((w) => !wearOpen(w));
     const goals = goalList(was);
     nextGoals();
     const newCourse = COURSE.findIndex((_, n) => shut[n] && isOpen(n));
+    const newWear = kept.filter(wearOpen).pop();
     memory.runs = [...(memory.runs || []), [score, new Date().toLocaleDateString("ja-JP"), goal ? rank : "–", course]].sort((a, b) => b[0] - a[0]).slice(0, 5);
     const pics = [];
     if (goal) pics.push("snowman");
@@ -2705,6 +2788,7 @@
           ["回転", st.flips],
           ["ピタッ", st.pita],
         ];
+    if (newWear) loadWear(newWear.id);
     ui.hidden = false;
     ui.className = "sd-result r" + rank[0] + (rank[1] ? " rSS" : "");
     ui.innerHTML =
@@ -2715,10 +2799,13 @@
       (newCourse > 0
         ? `<button class="sd-new course" data-course="${newCourse}">${icon("board")}${T("「@」が、開いた").replace("@", T(COURSE[newCourse].name))}</button>`
         : "") +
+      (newWear
+        ? `<button class="sd-new wear" data-wear="${newWear.id}" data-new="1"><i style="background-image:url(${BASE}game/riders-${newWear.id}.webp)"></i><span>${T("新しいウェア「@」").replace("@", T(newWear.name))}<small>${T(newWear.note)}</small></span><b>${T("着る")}</b></button>`
+        : "") +
       (fresh.length && MEDAL.every(([k]) => d["m_" + k])
         ? `<button class="sd-new" data-action="gift" data-key="dash">${icon("gift")}${T("ごほうびの壁紙をもらう")}</button>`
         : "") +
-      (opened.length && newCourse < 0
+      (opened.length && newCourse < 0 && !newWear
         ? `<button class="sd-new" data-action="photo" data-key="${opened[opened.length - 1]}">${icon("album")}${T("アルバムに、新しい絵が入りました")}</button>`
         : "") +
       `<div class="sd-btn"><button class="cta" data-action="run">${T("もう一度滑る")}</button><button class="choice" data-action="album">${T("アルバムを見る")}</button><button class="choice" data-action="home">${T("タイトルに戻る")}</button></div></div></div>`;
@@ -2843,6 +2930,7 @@
       }
       fit();
       pickCourse();
+      pickWear();
       reset();
       cam.ax = VW * 0.25;
       mode = "title";
@@ -3335,6 +3423,8 @@
     RANK,
     COURSE,
     GOALS,
+    WEAR,
+    wear: pickWear,
     set course(n) {
       course = n;
     },

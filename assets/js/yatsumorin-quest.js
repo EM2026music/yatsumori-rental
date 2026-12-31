@@ -396,7 +396,9 @@
   const BOSS = {
     king: {
       name: L("樹氷の王さま", "The Frost King", "樹冰之王"),
-      art: "qKing",
+      art: "chaser",
+      flip: 1,
+      size: 1.16,
       w: 74,
       h: 220,
       hp: 24,
@@ -1034,7 +1036,8 @@
     g.translate(b.x, b.y - b.d.h / 2);
     g.rotate(b.rot || Math.sin(b.t * 2) * 0.03);
     g.translate(b.flash > 0.3 ? 6 : 0, b.d.h / 2);
-    IMG[k] ? sprite(IMG[k], cell, b.d.w, b.d.h, b.flash) : blob(b.d.w, b.d.h, b.d.c, b.flash);
+    if (b.d.flip) g.scale(-1, 1); // 右向きの絵を、左向きに
+    IMG[k] ? sprite(IMG[k], cell, b.d.w, b.d.h * (b.d.size || 1), b.flash) : blob(b.d.w, b.d.h, b.d.c, b.flash);
     g.restore();
   }
   function snowball(x, y, rad, rot = 0) {
