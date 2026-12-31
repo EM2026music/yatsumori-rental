@@ -234,6 +234,7 @@
   ];
   const LOOP = 16;
   let course = 0;
+  let quest = null; // 冒険モード（yatsumorin-quest.js）で遊んでいるとき
   const START = 900; // 滑り始める場所
   const WIND = 0.42; // 追い風の中の重さ
 
@@ -351,7 +352,7 @@
      コース作り
      ============================================================ */
   let C = null;
-  const speedAt = (p) => lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
+  const speedAt = (p) => (quest ? 0.84 : 1) * lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
   const LENGTH = 27600; // だいたいの長さ。速さの上がり方に使う
 
   function build(seed, no = course) {
@@ -554,7 +555,7 @@
         add("ballend", a + V() * 1.0 + 60);
       },
     };
-    const zone = (n) => zones.push({ x: X(), n, tod: COURSE[no].tod[n], storm: COURSE[no].storm[n] });
+    const zone = (n) => zones.push({ x: X(), n, tod: (quest?.course || COURSE[no]).tod[n], storm: (quest?.course || COURSE[no]).storm[n] });
 
     const shuffle = (a) => {
       for (let i = a.length - 1; i > 0; i--) {
@@ -653,7 +654,7 @@
         P.kick(1.5);
       },
     ];
-    LAY[no]();
+    quest ? quest.layout({ P, run, open, next, add, star, X, V, at, ob, deco, R, pick, shuffle }) : LAY[no]();
     const goal = X() + 60;
     run(260, 0.1);
     run(700, 0.02);
@@ -1066,6 +1067,7 @@
     if (z > st.zone && mode === "run") enter(z);
     if (tod !== todTo) tod = Math.min(todTo, tod + dt / 1.1);
     if (r.x >= C.goal && mode === "run") goalIn();
+    quest?.step(dt);
     const mark = trail[trail.length - 1];
     if (r.on === "g" && (!mark || r.x - mark[0] > 39)) trail.push([r.x - 26, ground(r.x - 26)]);
     else if (!r.on && mark) trail.push(null);
@@ -1453,14 +1455,14 @@
   function enter(z) {
     st.zone = z;
     todTo = C.zones[z].tod;
-    if (z) gust = 1;
-    zoneName(z);
+    if (z && !quest) gust = 1;
+    if (!z || !quest) zoneName(z);
     const t = [
       ["ついてきて。", 0, "……街の灯り。もうすぐ。"],
       ["夜の雪も、わるくないでしょ。", 0, 0],
       ["……見えにくい。はなれないで。", 0, "……やんだ。ほら、見て。"],
     ][C.no][z];
-    if (t) z ? setTimeout(() => mode === "run" && say(t), 1500) : say(t);
+    if (t && !quest) z ? setTimeout(() => mode === "run" && say(t), 1500) : say(t);
     snd.zone(todTo);
   }
   function goalIn() {
@@ -1611,6 +1613,7 @@
     { k: "night", hz: 1190, sky: [650, 1100], top: "#050d24", flip: 1 },
   ];
   function paintFar() {
+    if (quest?.far()) return;
     layers((i, a) => {
       const P = PAINT[i];
       const im = IMG[P.k];
@@ -1675,10 +1678,10 @@
         if (h < 0.12) continue;
         const h2 = hash(n * 7 + d * 31);
         layers((t, a) => {
-          let kind = h2 < 0.4 ? "pineD" : h2 < 0.75 ? "pineE" : "pineA";
+          let kind = quest?.cave ? "ice" : h2 < 0.4 ? "pineD" : h2 < 0.75 ? "pineE" : "pineA";
           let s = lerp(L.s[0], L.s[1], hash(n * 13));
           if (t === 0 && h2 > 0.62) kind = "ice";
-          if (d === 1 && t === 2 && h > 0.55) {
+          if (d === 1 && t === 2 && h > 0.55 && !quest) {
             kind = h2 < 0.4 ? "house2" : h2 < 0.7 ? "house1" : "house3";
             s = 0.4 + h2 * 0.12;
           }
@@ -1920,6 +1923,7 @@
       spr("ball", ball.x, ball.y, 0.95, ball.rot, 0.5);
     }
     if (mode !== "dead" && !(mode === "result" && !st.goal)) person();
+    quest?.draw();
     effects();
     g.restore();
   }
@@ -2482,7 +2486,7 @@
   }
   function zoneName(z) {
     const e = $("sdZone");
-    e.innerHTML = "<small>AREA " + (z + 1) + "</small><b>" + T(COURSE[C.no].zone[z]) + "</b>";
+    e.innerHTML = "<small>" + (quest ? "STAGE " + quest.stageNo : "AREA " + (z + 1)) + "</small><b>" + T((quest?.course || COURSE[C.no]).zone[z]) + "</b>";
     e.hidden = false;
     e.classList.remove("go");
     void e.offsetWidth;
@@ -2643,6 +2647,11 @@
 
   /* ── 結果 ── */
   function result(goal) {
+    if (quest) {
+      mode = "result";
+      live(false);
+      return quest.end(goal);
+    }
     st.goal = goal;
     checkGoals();
     $("sdDoneGoal").hidden = true;
@@ -2798,7 +2807,7 @@
     draw(dt);
     if (mode === "run") {
       updateHud(dt);
-      checkGoals();
+      quest ? quest.hud() : checkGoals();
     }
     placeSay();
     snd.tick();
@@ -2884,6 +2893,8 @@
     snd.go();
   }
   function stopRun() {
+    quest?.leave();
+    quest = null;
     cancelAnimationFrame(raf);
     mode = "off";
     hold = false;
@@ -2898,13 +2909,14 @@
     if (e.button || e.target.closest("button,a")) return;
     if (mode === "run") {
       e.preventDefault();
-      press();
+      if (!quest?.touch(e)) press();
     }
   });
-  for (const n of ["pointerup", "pointercancel", "pointerleave"]) addEventListener(n, release);
+  for (const n of ["pointerup", "pointercancel", "pointerleave"]) addEventListener(n, (e) => quest?.up(e) || release());
   area.addEventListener("contextmenu", (e) => e.preventDefault());
   addEventListener("keydown", (e) => {
     if (view !== "dash" || modal.open) return;
+    if (quest?.key(e)) return;
     if (e.key === "Escape" || e.key === "p") {
       mode === "paused" ? resumeRun() : pauseRun();
       return;
@@ -2915,9 +2927,9 @@
     if (e.repeat) return;
     if (mode === "run") press();
     else if (mode === "paused") resumeRun();
-    else if (mode === "title" || (mode === "result" && $("sdPt")?.textContent === num(st.score))) startRun();
+    else if (mode === "title" || (!quest && mode === "result" && $("sdPt")?.textContent === num(st.score))) startRun();
   });
-  addEventListener("keyup", release);
+  addEventListener("keyup", (e) => quest?.up(e) || release());
   addEventListener("resize", () => {
     fit();
     if (cam && (mode === "paused" || mode === "title" || mode === "result")) draw(0);
@@ -3019,6 +3031,7 @@
       item: () => [0, 4, 7, 12, 16].forEach((k, i) => tone(N(69 + k), N(69 + k), 0.18, 0.09, "square", i * 0.055)),
       trick: (n) => [0, 7, 12, 19].slice(0, n + 1).forEach((k, i) => tone(N(74 + k), N(74 + k), 0.22, 0.08, "triangle", i * 0.07)),
       stomp: () => (tone(300, 760, 0.13, 0.15, "square"), hiss(900, 0.16, 0.16)),
+      throw: () => (tone(520, 260, 0.09, 0.06, "sine"), hiss(2600, 0.08, 0.07, "highpass")),
       rail: () => hiss(4200, 0.3, 0.1, "bandpass", 0, out, 5),
       guard: () => [0, 5].forEach((k, i) => tone(N(81 + k), N(81 + k), 0.3, 0.1, "sine", i * 0.06)),
       smash: () => (hiss(1100, 0.26, 0.24), tone(180, 70, 0.16, 0.12, "square")),
@@ -3192,6 +3205,93 @@
       },
     };
   })();
+
+  // 冒険モードが使う道具
+  window.SnowKit = {
+    get r() {
+      return r;
+    },
+    get st() {
+      return st;
+    },
+    get C() {
+      return C;
+    },
+    get cam() {
+      return cam;
+    },
+    get mode() {
+      return mode;
+    },
+    set mode(v) {
+      mode = v;
+    },
+    get clock() {
+      return clock;
+    },
+    get size() {
+      return { VW, VH, HY, AY: AY(), tall };
+    },
+    get near() {
+      return near;
+    },
+    set stop(v) {
+      stop = v;
+    },
+    set ts(v) {
+      ts = v;
+    },
+    set quest(v) {
+      quest = v;
+    },
+    get quest() {
+      return quest;
+    },
+    g,
+    ui,
+    IMG,
+    CONF,
+    ground,
+    slope,
+    isHole,
+    hurt,
+    gain,
+    pop,
+    puff,
+    burst,
+    smash,
+    flash,
+    buzz,
+    say,
+    call,
+    snd,
+    glow,
+    safe,
+    chain,
+    fxs: () => fxs,
+    clamp,
+    lerp,
+    rnd,
+    num,
+    begin() {
+      fit();
+      course = 0;
+      startRun((Math.random() * 1e9) | 0);
+    },
+    // 地図にもどる：うしろは、スタートの前の景色にしておく
+    rest() {
+      quest = null;
+      pickCourse();
+      reset();
+      cam.ax = VW * 0.25;
+      mode = "title";
+      hudOff();
+      live(false);
+      last = performance.now();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(frame);
+    },
+  };
 
   // 確認用（自動で滑らせて、むずかしさを調べるときに使う）
   window.SnowDash = {
