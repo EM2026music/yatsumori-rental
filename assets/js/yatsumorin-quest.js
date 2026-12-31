@@ -544,7 +544,6 @@
       roof: "edo",
       scenes: [
         { name: L("AIの街", "City of the Lonely AI", "AI之城"), tod: 2, bg: "qCity", ridge: 0.655, bare: 1 },
-        { name: L("時間のトンネル", "The Time Tunnel", "時光隧道"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "time" },
         {
           name: L("雪の江戸", "Snowy Edo", "雪之江戶"),
           tod: 0,
@@ -552,7 +551,7 @@
           ridge: 0.6145,
           near: 1,
           bare: 1,
-          portal: "worm",
+          portal: "time",
           say: L("……ほんとに、江戸だ。", "…It's really Edo.", "……真的是江戶。"),
         },
         {
@@ -588,9 +587,12 @@
         foe("robo");
         P.rest(1.6);
         P.rock();
-        scene(1); // タイムマシーンに乗って
-        Q.plunge(1.6, { tilt: 0.6, rings: [0.9, 1.8] }); // 時間のトンネル
-        scene(2);
+        P.rest(1.3);
+        foe("cam", 130);
+        P.rest(1.4);
+        scene(1); // タイムマシーンに乗って、江戸へ（ワープは1回だけ）
+        P.rest(0.8);
+        Q.plunge(1.6, { tilt: 0.6, rings: [0.9, 1.8] }); // 江戸の町へ、一気に下る
         foe("kappa");
         P.rest(1.6);
         Q.hop("arch", [
@@ -627,7 +629,7 @@
           ],
           { tilt: -0.45, foes: [["teru", 3.6, 60]] },
         ); // 大だこで、雲の上へ
-        scene(3);
+        scene(2);
         foe("cloud", 330);
         P.rest(1.7);
         Q.egg();
@@ -738,7 +740,6 @@
             "這裡還是江戶。\n搭時光機回去吧。",
           ),
         },
-        { name: L("ワームホール", "The Wormhole", "蟲洞"), tod: 2, bg: "qWorm", ridge: 0.645, bare: 1, portal: "time" },
         {
           name: L("今の遠刈田", "Togatta, Today", "現在的遠刈田"),
           tod: 1,
@@ -746,7 +747,7 @@
           ridge: 0.647,
           near: 1,
           bare: 1,
-          portal: "worm",
+          portal: "time",
           say: L("……みんな、いる。", "…Everyone's here.", "……大家都在。"),
         },
       ],
@@ -759,7 +760,7 @@
         "The eighth piece was in front of the shop.\n…It was right here all along.",
         "第八片就在店門口。\n……原來一直都在這裡。",
       ),
-      // 月の大ジャンプ台を、だんだん高く → 月から飛び出して、地球へ → 雲の上 → タイムマシーン → ワームホール → 今の遠刈田 → 店
+      // 月の大ジャンプ台を、だんだん高く → 月から飛び出して、地球へ → 雲の上 → タイムマシーン → 今の遠刈田 → 店
       layout({ P, Q, foe, scene }) {
         P.flow(4);
         Q.mega(860);
@@ -790,17 +791,16 @@
           { tilt: 0.4 },
         );
         P.rest(1.2);
-        scene(2); // タイムマシーンに、すいこまれる
         Q.fly(
           4.2,
           [
             [1.3, 130, 220],
             [2.7, 210, 220],
           ],
-          { tilt: 0.5, foes: [["octo", 3.5, 150]], kokeshi: [2, 290] },
-        );
+          { tilt: 0.5, foes: [["teru", 3.5, 150]], kokeshi: [2, 290] },
+        ); // 雲の間を、風にのって
         P.rest(0.8);
-        scene(3); // タイムマシーンで、今の遠刈田へ
+        scene(2); // タイムマシーンで、今の遠刈田へ（ワープは1回だけ）
         P.kick(0.6);
         Q.plunge(1);
         Q.cheer(["king", "yuki", "crown", "count", "patch", "mic", "ai", "thunder", "moon"]); // みんなが、手をふって待っている
@@ -6584,6 +6584,7 @@
         "qPart4",
         ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]),
         ...S.scenes.map((c) => c.bg),
+        S.scenes.some((c) => c.portal) && "qWorm", // ワープの、うずの中
         S.scenes.some((c) => c.bg === "qSpace") && "qSuit",
         S.pals && "qPal",
         boss,
