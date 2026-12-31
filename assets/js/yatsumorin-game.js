@@ -83,6 +83,8 @@ const redo = {}; // 読み直した絵の、いまの名前（下の retry）
 const art = (k) => redo[BASE + FILES[k] + ".webp"] || BASE + FILES[k] + ".webp";
 /* ── 訳：日本語 → [英語, 繁体字]。セリフを直したら、左側も同じ文に直すこと ── */
 const TX = {
+  地図: ["Map", "地圖"],
+  得点アタック: ["Score attack", "得分挑戰"],
   // スノーボードの技
   "グラブを@回": ["Do @ grabs", "抓板@次"],
   "急降下で@こ こわす": ["Smash @ things with a dive", "用急降撞碎@個"],
@@ -112,10 +114,10 @@ const TX = {
   つづきから: ["Continue", "繼續故事"],
   スノーボード: ["Snowboard", "單板滑雪"],
   冒険: ["Adventure", "冒險"],
-  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。コースは8つ。ぜんぶ終わると、もっと先へ行けるかも。負けても、途中からやり直せます。":
+  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。コースは5つ。ぜんぶ終わると、もっと先へ行けるかも。地図の「得点アタック」では、技と点数を競う3つのコースも滑れます。負けても、途中からやり直せます。":
     [
-      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). There are eight courses, and something more may wait beyond them. If you lose, you can restart partway.",
-      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。共有8條路線，全部通過後，也許還能去更遠的地方。輸了也可以從中途重新開始。",
+      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). There are five courses, and something more may wait beyond them. “Score attack” on the map has three more runs for tricks and high scores. If you lose, you can restart partway.",
+      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。共有5條路線，全部通過後，也許還能去更遠的地方。地圖上的「得分挑戰」還有3條路線，可以比技巧和分數。輸了也可以從中途重新開始。",
     ],
   アルバム: ["Album", "相簿"],
   記録: ["Records", "紀錄"],
@@ -810,7 +812,7 @@ function help() {
       "</p>" +
       sec(
         "冒険",
-        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。コースは8つ。ぜんぶ終わると、もっと先へ行けるかも。負けても、途中からやり直せます。",
+        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。コースは5つ。ぜんぶ終わると、もっと先へ行けるかも。地図の「得点アタック」では、技と点数を競う3つのコースも滑れます。負けても、途中からやり直せます。",
       ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +

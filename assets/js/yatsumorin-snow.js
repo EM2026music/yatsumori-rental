@@ -1239,7 +1239,7 @@
       r.land = land;
       const to = r.fly ? clamp(r.vy / 1500, -0.2, 0.2) : Math.atan(slope(r.x + r.vx * land));
       if (r.air > 0.3 && land > 0.5 && memory.dash.tip2 && mode === "run") tip(3);
-      if (memory.dash.tip3 && mode === "run" && !r.fly && !r.spin) {
+      if (memory.dash.tip1 && mode === "run" && !r.fly && !r.spin) {
         if (r.jumps === 1 && r.vy > -260 && r.vy < -90 && land > 0.35) tip(4);
         else if (r.jumps === 2 && r.vy > -40 && land > 0.4 && memory.dash.tip4) tip(5);
       }
@@ -1301,7 +1301,8 @@
       !quest &&
       r.on === "g" &&
       mode === "run" &&
-      memory.dash.tip5 &&
+      memory.dash.tip1 &&
+      st.time > 5 &&
       !memory.dash.tip6 &&
       !near.some((o) => o.x > r.x && o.x < r.x + 500 && !["star", "token"].includes(o.t))
     )
@@ -1645,6 +1646,32 @@
           puff(o.x, o.y, 12, 220);
           fxs.push({ k: "ring", x: o.x, y: o.y - 30, t: 0, life: 0.35, big: 1 });
           snd.play("spring");
+        }
+      } else if (o.t === "cannon") {
+        o.sq = Math.max(0, (o.sq || 0) - dt * 1.6);
+        if (Math.abs(dx) < 34 && r.y > o.y - 96 && !o.used && mode === "run") {
+          o.used = 1;
+          if (r.on === "r") endGrind();
+          takeoff();
+          r.x = o.x + 40;
+          r.y = o.y - 60;
+          r.v = Math.max(r.v, speedAt(p0()));
+          r.vx = speedAt(p0()) * 1.5;
+          r.vy = -780;
+          r.jumps = 1;
+          r.inv = Math.max(r.inv, 0.5);
+          o.sq = 1;
+          chain();
+          puff(o.x + 80, o.y - 70, 26, 420);
+          fxs.push({ k: "ring", x: o.x + 80, y: o.y - 70, t: 0, life: 0.4, big: 1 });
+          cam.shake = Math.max(cam.shake, 11);
+          snd.play("boom");
+        }
+      } else if (o.t === "door") {
+        if (o.open) o.open = Math.min(1, o.open + dt * 3);
+        else if (Math.abs(dx) < 36 && r.y > o.y - o.h + 8) {
+          smash(o, "");
+          if (!safe() && !r.dive) hurt(null);
         }
       } else if (o.t === "bar") {
         // 回る氷のぼう
@@ -2056,6 +2083,10 @@
 
     // うしろの飾り
     for (const o of C.deco) {
+      if (o.t === "sign") {
+        quest?.sign(o);
+        continue;
+      }
       if (o.x < x0 - 260) continue;
       if (o.x > x1 + 260) break;
       const y = ground(o.x) + 10;
@@ -2317,7 +2348,7 @@
       spr("bubble", o.x, o.y + bob, 1 + Math.sin(clock * 4) * 0.025, 0, 0.5);
     } else if (o.t === "rail") rail(o);
     else if (quest?.thing(o)) return;
-    else if (o.t === "lip") board(o);
+    else if (o.t === "lip") o.snow || board(o);
     else if (o.t === "monster") {
       // よたよた動く
       const q = Math.sin(clock * 6 + (o.ph || 0));
@@ -3015,6 +3046,7 @@
       });
       return;
     }
+    if (window.openQuest && window.SnowQuest) return SnowQuest.map();
     mode === "title" ? title() : setupRun();
   });
   const bestOf = (n) => memory.dash.best?.[n] ?? (n ? 0 : (memory.runs?.find((q) => !q[3])?.[0] ?? 0));
@@ -3059,7 +3091,7 @@
         : `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>`) +
       `<button class="big lime" data-action="run">${T("滑る")}</button>` +
       `<div class="sd-foot">${medals(memory.dash)}</div>` +
-      `<div class="sd-row"><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button><button class="sd-sound" data-soft></button></div>`;
+      `<div class="sd-row"><button class="sd-sound" data-action="quest">${icon("board")}${T("地図")}</button><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button><button class="sd-sound" data-soft></button></div>`;
     soundLabel();
     live(false);
   }
@@ -3076,7 +3108,7 @@
   });
   function soundLabel() {
     softLabel();
-    const e = ui.querySelector(".sd-sound[data-action]");
+    const e = ui.querySelector(".sd-sound[data-action=sound]");
     if (e) e.innerHTML = icon(sound ? "audio" : "mute") + T(sound ? "音：オン" : "音を出して遊ぶ");
   }
   // 本体（yatsumorin-game.js）が音を切りかえたあとに呼ばれる
@@ -3355,19 +3387,44 @@
 
   /* 操作：画面のどこを押してもよい */
   const area = $("dash");
-  area.addEventListener("pointerdown", (e) => {
+  // マウスは mousedown で受ける（左をおしたまま右をおすと、pointerdown は出ないため）
+  const down = (e) => {
     if (e.button === 1 || e.target.closest("button,a")) return;
     if (mode === "run") {
       e.preventDefault();
-      if (quest) quest.touch(e) || e.button || press();
+      if (quest) quest.touch(e) || e.button === 2 || press();
       else e.button === 2 ? alt() : press();
     }
+  };
+  const mouse = (e) => ({
+    pointerType: "mouse",
+    button: e.button,
+    type: e.type,
+    target: e.target,
+    clientX: e.clientX,
+    preventDefault: () => e.preventDefault(),
+  });
+  area.addEventListener("pointerdown", (e) => e.pointerType === "mouse" || down(e));
+  area.addEventListener("mousedown", (e) => touched > performance.now() - 900 || down(mouse(e)));
+  // 指で押したあとに、ブラウザーが出す「マウスのまね」は使わない
+  let touched = -1e9;
+  for (const n of ["pointerdown", "pointerup"]) addEventListener(n, (e) => e.pointerType !== "mouse" && (touched = performance.now()), true);
+  addEventListener("mouseup", (e) => {
+    if (touched > performance.now() - 900) return;
+    if (quest) return void (quest.up(mouse(e)) || (e.button === 0 && release()));
+    e.button === 2 ? altUp() : e.button === 0 && release();
+  });
+  addEventListener("blur", () => {
+    if (mode !== "run") return;
+    quest?.up({ pointerType: "mouse", button: 2, type: "mouseup" });
+    altUp();
+    release();
   });
   for (const n of ["pointerup", "pointercancel", "pointerleave"])
     addEventListener(n, (e) => {
+      if (e.pointerType === "mouse") return;
       if (quest) return quest.up(e) || release();
-      if (e.pointerType === "mouse") e.button === 2 ? altUp() : release();
-      else if (e.pointerId === trickId) ((trickId = -1), altUp());
+      if (e.pointerId === trickId) ((trickId = -1), altUp());
       else release();
     });
   // スマホの、もう1つのボタン
@@ -3380,7 +3437,7 @@
     trickId = e.pointerId;
     alt();
   });
-  area.addEventListener("contextmenu", (e) => e.preventDefault());
+  addEventListener("contextmenu", (e) => view === "dash" && e.preventDefault());
   addEventListener("keydown", (e) => {
     if (view !== "dash" || modal.open) return;
     if (quest?.key(e)) return;

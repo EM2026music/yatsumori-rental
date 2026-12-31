@@ -567,3 +567,39 @@
 .q-map.ura .q-field button span {
   background: #1a1250b8;
 }
+#runOverlay .q-foot button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  white-space: nowrap;
+}
+#runOverlay .q-foot svg {
+  width: 19px;
+}
+@media (orientation: portrait) {
+  .q-foot {
+    gap: 8px;
+  }
+  #runOverlay .q-foot button {
+    padding: 10px 13px;
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) {
+  .q-foot {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    width: 100%;
+  }
+  #runOverlay .q-foot button {
+    justify-content: center;
+    padding: 11px 4px;
+    font-size: clamp(11px, 3.3vw, 14px);
+    gap: 4px;
+  }
+  #runOverlay .q-foot svg {
+    width: 16px;
+  }
+}

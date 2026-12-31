@@ -5,7 +5,7 @@
    ・地図でステージをえらぶ → 敵をよけたり、雪玉でたおしたりして進む → ボス → ゴール
    ・ステージは STAGES。layout() の中の部品（P.～）と foe("敵の名前") を並べて作る
    ・敵の動きは FOE、ボスの動きは BOSS と ATTACK
-   ・記録は memory.quest = { clear: 進んだ数, best: {番号: 秒}, v: 2 }
+   ・記録は memory.quest = { clear: 進んだ数, best: {番号: 秒}, v: 3 }
    ============================================================ */
 (() => {
   "use strict";
@@ -13,12 +13,12 @@
   if (!K) return;
   const { g, ui, IMG, CONF, ground, slope, clamp, lerp, rnd, num } = K;
   const q8 = () => {
-    const d = (memory.quest ??= { clear: 0, best: {}, v: 2 });
-    if (!d.v) {
-      // 前は4ステージだった。進んだ所を、今の8コースに合わせる
-      d.clear = [0, 2, 4, 7, 8][d.clear] || 0;
+    const d = (memory.quest ??= { clear: 0, best: {}, v: 3 });
+    if (d.v !== 3) {
+      // コースの数が変わったので、進んだ所を合わせる（はじめは4つ、つぎは11、いまは8つ）
+      d.clear = (d.v === 2 ? [0, 1, 2, 2, 3, 3, 3, 4, 5, 6, 7, 8] : [0, 2, 3, 4, 5])[d.clear] || 0;
       d.best = {};
-      d.v = 2;
+      d.v = 3;
     }
     return d;
   };
@@ -32,9 +32,15 @@
     mid: L("途中から", "From halfway", "從中途開始"),
     map: L("地図にもどる", "Back to map", "回到地圖"),
     next: L("つぎのコースへ", "Next course", "前往下一條路線"),
+    score: L("得点アタック", "Score attack", "得分挑戰"),
     ura: L("裏の世界", "The Other Side", "裏世界"),
     omote: L("雪山の地図", "Mountain map", "雪山地圖"),
     fly: L("おしている間、うかぶよ。", "Hold to float.", "按住就會浮起來。"),
+    toss: L("右クリックで、雪玉。", "Right-click to throw a snowball.", "右鍵丟雪球。"),
+    tossTap: L("右をタップで、雪玉。", "Tap the right side to throw.", "點右邊丟雪球。"),
+    guard: L("たてだ。大玉か、ふんづけて。", "It has a shield. Giant snowball, or stomp it.", "有盾牌。用大雪球，或是踩它。"),
+    lever: L("レバー、雪玉でたおして。", "Hit the lever with a snowball.", "用雪球打倒拉桿。"),
+    open: L("ひらいた！", "Open!", "開了！"),
     swing: L("低いのは跳ぶ。高いのは、そのまま。", "Jump the low ones. Ride under the high ones.", "低的跳過去，高的直接滑過去。"),
     empty: L("雪玉、まってて。", "Out of snowballs. Hang on.", "雪球沒了，等一下。"),
     ball: L("雪玉", "Snowball", "雪球"),
@@ -81,32 +87,41 @@
         L("べつに、ひとりでも平気だけど。\n……来る？", "I'd be fine on my own.\n…Coming?", "我一個人也沒關係啦。\n……要來嗎？"),
       ],
       after: L("……肩ならし、おわり。\nここからが、本番だから。", "…Warm-up's over.\nThe real thing starts now.", "……熱身結束。\n接下來才是正式的。"),
-      layout({ P, foe }) {
+      layout({ P, Q, foe }) {
         P.flow(6);
         P.rock();
         P.rest(0.6);
         foe("zombie");
         P.rest(1.7);
         P.log(1);
+        Q.pipe(0); // ハーフパイプ
         P.item("helmet");
-        foe("zombie");
+        foe("mole");
         P.rest(1.6);
+        Q.spring(); // ばね：まず1回
         P.rocks();
         P.gap(180, true);
-        foe("hop");
-        P.rest(1.9);
-        P.rail(400);
-        P.monsters(2);
-        P.item("?");
         foe("zombie");
         foe("bat", 120, 0.8);
-        P.rest(2.1);
-        P.log(2);
-        P.gap(220, true);
-        foe("hop");
-        foe("zombie", 0, 0.9);
-        P.rest(2.2);
-        P.rocks();
+        P.rest(2);
+        Q.spring({ pit: 0 }); // 谷をこえる
+        P.item("?");
+        P.monsters(2);
+        Q.branch(
+          [
+            [1, 0.9],
+            [2.1, 0.8, 50],
+            [3.1, 1.1, 90],
+          ],
+          { kind: "cloud", spring: 1, rocks: [1.9], foes: [["zombie", 2.6]], prize: 1 },
+        ); // 雲の上の道
+        foe("mole");
+        foe("mole", 0, 0.9);
+        P.rest(2);
+        Q.pipe(1);
+        P.log(1);
+        Q.spring({ pit: 1 });
+        P.snowman();
         P.kick(1.2);
       },
     },
@@ -115,7 +130,7 @@
       tod: 0,
       fast: 0.98,
       boss: "king",
-      art: ["qFoe1", "gLime", "gTeal", "gCabin"],
+      art: ["qFoe1", "qFoe5", "gLime", "gTeal", "gCabin"],
       talk: [
         L("つぎは、ゴンドラの屋根の上。\n……ぴょん、って。", "Next, across the gondola roofs.\n…Just hop.", "接下來，從纜車的車頂上過去。\n……輕輕跳過去。"),
         L("ほんとは、ぜったいだめ。\nゲームの中だけ、だからね。", "Never do this for real.\nOnly in the game, okay?", "現實中絕對不行。\n只有遊戲裡可以喔。"),
@@ -131,7 +146,7 @@
           [0.46, 0.52],
         ]); // なれる
         P.item("?");
-        foe("throw");
+        foe("yeti");
         P.rest(1.6);
         Q.hop("gondola", [
           [0.42, 0.52],
@@ -159,44 +174,6 @@
           [0.46, 0.5, { token: 1 }],
         ]); // 大技
         P.item("?");
-      },
-    },
-    {
-      name: L("くずれる雪の橋", "Crumbling Bridge", "崩塌的雪橋"),
-      tod: 1,
-      fast: 1,
-      talk: [L("この橋、古いみたい。\n……止まったら、落ちるよ。", "This bridge looks old.\n…Stop and you'll fall.", "這座橋好像很舊。\n……停下來就會掉下去喔。")],
-      after: L(
-        "……落ちるかと思った。\nべつに、しがみついてないし。",
-        "…I thought we'd fall.\nI was NOT clinging to you.",
-        "……還以為要掉下去了。\n我才沒有緊緊抓住你。",
-      ),
-      layout({ P, Q, foe }) {
-        P.flow(6);
-        Q.bridge(7); // ためす：短い橋
-        foe("ski");
-        P.rest(1.6);
-        Q.bridge(13, { skip: [6, 7, 8] }); // なれる：1か所、あいている
-        P.item("?");
-        foe("zombie");
-        foe("bat", 110, 0.7);
-        P.rest(2);
-        Q.bridge(15, { foes: [["ski", 0.95]] }); // 橋の上に敵
-        P.rocks();
-        Q.bridge(16, { ahead: [8, 9, 10] }); // 目の前が、くずれる
-        P.item("?");
-        foe("throw");
-        foe("ski", 0, 0.9);
-        P.rest(2);
-        // 大技：うしろから雪崩
-        Q.start();
-        P.rest(0.8);
-        Q.bridge(12, { skip: [6, 7, 8] });
-        P.rock();
-        Q.bridge(19, { ahead: [6, 7, 8, 14, 15, 16] });
-        P.log(1);
-        Q.stop();
-        P.kick(1);
       },
     },
     {
@@ -228,6 +205,7 @@
         foe("ghost", 60);
         P.rest(1.7);
         P.item("?");
+        Q.door(70); // 雪玉でレバーをたおすと、門が開く
         foe("lamp", 130);
         foe("zombie", 0, 0.7);
         P.rest(2.1);
@@ -246,6 +224,7 @@
             spring: 1,
           },
         ); // なれる
+        Q.door(150);
         P.gap(220, true);
         foe("ghost", 50);
         foe("lamp", 130, 0.5);
@@ -271,8 +250,9 @@
         foe("lamp", 120);
         foe("ghost", 60, 0.6);
         foe("zombie", 0, 1.2);
-        foe("bat", 110, 1.7);
+        foe("witch", 150, 1.9);
         P.rest(2.9);
+        Q.door(190);
         P.tall();
         foe("hop");
         foe("ghost", 90, 0.8);
@@ -281,118 +261,17 @@
       },
     },
     {
-      name: L("ぽよんぽよん雪だるま", "Boing Boing Snowmen", "彈彈雪人"),
-      tod: 2,
-      fast: 1.02,
-      talk: [L("ばねが、うまってる。\n……だれが作ったの、これ。", "There are springs in the snow.\n…Who even made this?", "雪裡埋著彈簧。\n……這是誰做的啊。")],
-      after: L("……もう1回、はねたい。\nなに、笑ってるの。", "…I want to bounce again.\nWhat are you smiling at?", "……還想再彈一次。\n你在笑什麼啦。"),
-      layout({ P, Q, foe }) {
-        P.flow(6);
-        Q.spring(); // ためす
-        P.rock();
-        Q.spring({ pit: 0 }); // なれる：谷をこえる
-        P.item("?");
-        foe("hop");
-        foe("hop", 0, 0.9);
-        P.rest(2.1);
-        Q.spring({ pit: 1 }); // つづけて、ぽーん
-        P.snowman();
-        foe("bat", 130);
-        P.rest(1.5);
-        Q.branch(
-          [
-            [1, 0.9],
-            [2.1, 0.8, 50],
-            [3.1, 0.8, 90],
-            [4.1, 1.1, 60],
-          ],
-          { kind: "cloud", spring: 1, rocks: [1.9, 3], foes: [["zombie", 2.5]], prize: 1 },
-        ); // 雲の上の道
-        P.item("?");
-        P.monsters(3);
-        foe("throw");
-        P.rest(1.7);
-        Q.spring({
-          pit: 2,
-          foes: [
-            ["bat", 1.6, 150],
-            ["bat", 2.8, 170],
-          ],
-        }); // 大技
-        P.snowman();
-        P.monsters(2);
-        Q.spring();
-        P.kick(1.2);
-      },
-    },
-    {
       ridge: 0.5,
       trick: "drip",
-      name: L("氷のトロッコ道", "Ice Rail Cavern", "冰之軌道洞窟"),
+      name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"),
       tod: 0,
-      fast: 1.03,
+      fast: 1.02,
       bg: "qCave",
       plant: "ice",
-      talk: [
-        L("きれい……。\nって、見とれてる場合じゃないから。", "Beautiful…\nNo. No time for staring.", "好漂亮……。\n不對，現在不是看呆的時候。"),
-        L("レールは、上と下。\n……好きなほうで、いいよ。", "High rail or low rail.\n…Take whichever you like.", "軌道有上下兩條。\n……選你喜歡的就好。"),
-      ],
-      after: L("つらら、1本もって帰ろうかな。\n……冗談だってば。", "Maybe I'll take an icicle home.\n…I'm kidding.", "要不要帶一根冰柱回去呢。\n……開玩笑的啦。"),
-      layout({ P, Q, foe }) {
-        P.flow(6);
-        Q.rails([[0.12, 2]]); // ためす
-        foe("ski");
-        P.rest(1.6);
-        Q.rails([
-          [0.12, 1.3],
-          [0.4, 1.3],
-        ]); // なれる
-        P.item("?");
-        foe("kappa");
-        P.rest(1.7);
-        Q.rails([
-          [0.12, 1.1],
-          [0.35, 1.5, 0, { up: 1 }],
-          [0.4, 1.1],
-        ]); // 上と下
-        P.rock("rock2");
-        foe("throw");
-        foe("bat", 110, 0.8);
-        P.rest(2);
-        Q.rails([
-          [0.12, 1.2, 0, { rock: 0.75 }],
-          [0.4, 1.6, 0, { up: 1, rock: 0.8 }],
-          [0.4, 0.9],
-        ]); // 組み合わせ
-        P.item("?");
-        foe("ski");
-        foe("kappa", 0, 0.9);
-        P.rest(2.1);
-        Q.rails([
-          [0.12, 0.8],
-          [0.5, 0.5, 20],
-          [0.5, 0.5, 40],
-          [0.45, 0.6, 10, { foe: ["bat", 110] }],
-          [0.55, 0.45, 30],
-          [0.5, 0.9, 0, { token: 1 }],
-        ]); // 大技：とぎれたレール
-        P.log(1);
-        P.kick(1);
-      },
-    },
-    {
-      name: L("ふぶきの谷", "Blizzard Valley", "暴風雪山谷"),
-      tod: 0,
-      storm: 0.65,
-      fast: 1.03,
       boss: "yuki",
       talk: [
-        L(
-          "下から、風がふいてる。\n……おしてる間、うかぶみたい。",
-          "The wind's blowing up from below.\n…Hold, and you float.",
-          "風從下面吹上來。\n……按住的時候，好像會浮起來。",
-        ),
-        L("ふぶき、強いから。\n……はぐれないで。", "It's a real blizzard.\n…Don't get lost.", "暴風雪很強。\n……不要走散了。"),
+        L("きれい……。\nって、見とれてる場合じゃないから。", "Beautiful…\nNo. No time for staring.", "好漂亮……。\n不對，現在不是看呆的時候。"),
+        L("橋、古いみたい。\n……止まったら、落ちるよ。", "The bridges look old.\n…Stop and you'll fall.", "橋好像很舊。\n……停下來就會掉下去喔。"),
       ],
       after: L(
         "雪女、「また来てね」だって。\n……さみしかったのかな。",
@@ -401,40 +280,48 @@
       ),
       layout({ P, Q, foe }) {
         P.flow(6);
-        Q.fly(3, []); // ためす：何もない所で、うかぶ
+        Q.bridge(9); // くずれる橋
         foe("ski");
         P.rest(1.6);
-        Q.fly(3.6, [
-          [1.3, 130, 230],
-          [2.6, 200, 230],
-        ]); // なれる
+        Q.rails([
+          [0.12, 1.3],
+          [0.4, 1.3],
+        ]); // レール
         P.item("?");
-        foe("throw");
-        foe("ski", 0, 0.9);
-        P.rest(2);
-        P.rock("rock2");
-        Q.fly(
-          4.2,
-          [
-            [1.2, 200, 215],
-            [2.4, 110, 215],
-          ],
-          { foes: [["bat", 3.4, 150]] },
-        ); // 組み合わせ
         foe("kappa");
-        foe("ghost", 60, 0.8);
-        P.rest(2);
+        P.rest(1.7);
+        Q.bridge(14, { skip: [6, 7, 8] });
+        foe("knight");
+        foe("bat", 110, 1);
+        P.rest(2.2);
+        Q.rails([
+          [0.12, 1.1],
+          [0.35, 1.5, 0, { up: 1 }],
+          [0.4, 1.1],
+        ]); // 上のレールと、下のレール
         P.item("?");
+        foe("lump");
+        P.rest(1.9);
+        Q.fly(3.4, [
+          [1.2, 130, 225],
+          [2.4, 200, 225],
+        ]); // 下からの風：おしている間、うかぶ
+        foe("yeti");
+        foe("ski", 0, 1);
+        P.rest(2.1);
+        Q.bridge(16, { ahead: [8, 9, 10] }); // 目の前が、くずれる
+        P.item("?");
+        foe("witch", 150);
+        P.rest(1.8);
         Q.fly(
-          6,
+          4.8,
           [
             [1.2, 110, 205],
-            [2.3, 210, 205],
-            [3.4, 120, 200],
-            [4.6, 200, 200],
+            [2.4, 210, 205],
+            [3.6, 120, 205],
           ],
-          { foes: [["ghost", 4, 110]] },
-        ); // 大技
+          { foes: [["ghost", 4.3, 110]] },
+        );
         P.item("?");
       },
     },
@@ -467,9 +354,9 @@
         P.rest(1.8);
         Q.bar("low");
         Q.bar("high");
-        foe("oni");
-        P.rest(1.7);
-        P.gap(230, true);
+        foe("knight");
+        P.rest(1.8);
+        Q.cannon();
         Q.bar("low");
         P.item("?");
         foe("mummy");
@@ -481,8 +368,8 @@
         ]);
         Q.bar("high");
         Q.bar("low");
-        foe("wolf");
-        foe("ghost", 80, 0.9);
+        foe("lump");
+        foe("dragon", 130, 1);
         P.rest(2.2);
         P.item("?");
         Q.bridge(14, { skip: [6, 7, 8] });
@@ -709,7 +596,7 @@
       },
     },
   ];
-  const URA = 8; // ここから先は、裏の世界
+  const URA = 5; // ここから先は、裏の世界
   STAGES.forEach((s, i) => (s.no = i));
 
   /* ── 敵 ──
@@ -959,6 +846,110 @@
         o.rot = Math.sin(o.t * 3 + 1) * 0.1;
       },
     },
+    // 雪山の新入り
+    yeti: {
+      art: ["qFoe5", 0],
+      w: 58,
+      h: 84,
+      hp: 3,
+      pt: 400,
+      c: "#f2f6fb",
+      move(o, dt) {
+        // 雪玉を押してくる
+        o.x -= 120 * dt;
+        o.rot = Math.atan(slope(o.x)) + Math.sin(o.t * 9) * 0.03;
+        if (Math.random() < dt * 14) K.puff(o.x - 40, ground(o.x - 40), 1, 100);
+      },
+    },
+    dragon: {
+      art: ["qFoe5", 1],
+      fly: 1,
+      size: 1.35,
+      w: 42,
+      h: 64,
+      hp: 2,
+      pt: 400,
+      c: "#2aa7a5",
+      move(o, dt) {
+        o.x -= 70 * dt;
+        o.h0 = o.base + Math.sin(o.t * 2.4) * 40;
+        o.sq = Math.sin(o.t * 13) * 0.07;
+        o.cd = (o.cd ?? 0.9) - dt;
+        if (o.cd < 0 && !o.shot && o.x - K.r.x > 230) {
+          // 氷の息を、1回だけ
+          o.shot = 1;
+          bad.push({ k: "flake", x: o.x - 40, y: foot(o) - 40, vx: V() - 300, vy: V() * 0.2 + 26, g: 0, r: 14, t: 0 });
+          K.snd.play("throw");
+        }
+      },
+    },
+    knight: {
+      art: ["qFoe5", 2],
+      shield: 1, // ふつうの雪玉は、たてではね返す
+      w: 34,
+      h: 92,
+      hp: 2,
+      pt: 500,
+      c: "#8fc4ec",
+      move(o, dt) {
+        o.x -= 70 * dt;
+        o.rot = Math.sin(o.t * 7) * 0.05;
+        o.guard = Math.max(0, (o.guard || 0) - dt);
+      },
+    },
+    mole: {
+      art: ["qFoe5", 3],
+      size: 1.3,
+      w: 30,
+      h: 46,
+      hp: 1,
+      pt: 250,
+      c: "#a97b56",
+      move(o, dt) {
+        // 雪の中から、ひょこっと顔を出す
+        const near = o.x - K.r.x < V() * 1.5;
+        o.up = clamp((o.up ?? 0) + (near ? dt * 4 : 0), 0, 1);
+        o.off = o.up < 0.5;
+        o.sink = (1 - o.up) * 58;
+        if (near && o.up < 1) K.puff(o.x, ground(o.x), 1, 150);
+        o.rot = Math.atan(slope(o.x));
+      },
+    },
+    witch: {
+      art: ["qFoe5", 4],
+      fly: 1,
+      size: 1.3,
+      w: 42,
+      h: 84,
+      hp: 2,
+      pt: 450,
+      c: "#2c4aa8",
+      move(o, dt) {
+        o.h0 = o.base + Math.sin(o.t * 2) * 34;
+        o.rot = Math.sin(o.t * 2 + 1) * 0.08;
+        o.x += (o.x - K.r.x < 390 ? V() * 0.5 : 0) * dt;
+        o.cd = (o.cd ?? 0.9) - dt;
+        if (o.cd < 0 && o.x - K.r.x > 200 && (o.n = (o.n || 0) + 1) < 3) {
+          o.cd = 1.6;
+          lob(o.x - 20, foot(o) - 30, 1);
+        }
+      },
+    },
+    lump: {
+      art: ["qFoe5", 5],
+      size: 1.15,
+      w: 54,
+      h: 104,
+      hp: 5,
+      pt: 700,
+      c: "#9ed3f5",
+      move(o, dt) {
+        // どっしり。ゆっくり
+        o.x -= 26 * dt;
+        o.sq = Math.sin(o.t * 4) * 0.03;
+        o.rot = Math.sin(o.t * 2) * 0.03;
+      },
+    },
     // AIの街
     cam: {
       art: ["qFoe3", 4],
@@ -1148,7 +1139,7 @@
       art: "qCount",
       w: 58,
       h: 200,
-      hp: 26,
+      hp: 21,
       c: "#4a3a5e",
       set: ["bats", "spears", "swoop", "rain", "wave2"],
       high: 30,
@@ -1181,7 +1172,7 @@
       size: 1.36,
       w: 72,
       h: 210,
-      hp: 26,
+      hp: 22,
       c: "#ffffff",
       set: ["wave", "mochi", "meteors", "wave", "roll"],
       high: 0,
@@ -1313,6 +1304,7 @@
       gun.ammo -= big ? 2 : 1;
     }
     const r = K.r;
+    memory.dash.tossed = 1;
     gun.cd = 0.24;
     gun.pose = 0.24;
     const y = r.y - 58;
@@ -1535,6 +1527,7 @@
         const s = v();
         const end = Math.max(...list.map((q) => q[0] + q[1]));
         run(s * (end + 0.9), 0.2);
+        k.deco.push({ t: "sign", x: a + s * 0.12, s: 1 });
         if (spring) {
           put("spring", a + s * 0.45, 0, { pow: 800 });
           [0.12, 0.24, 0.36].forEach((t) => coin("star", a + s * (0.45 + t), at(a + s * 0.45) - 80 - 780 * t + 750 * t * t));
@@ -1577,6 +1570,55 @@
         ob.push({ t: "bar", x, y: at(x) - (low ? 20 : 212), n: 3, w: (low ? -1 : 1) * 2.3, ph: k.R() * 6, low });
         for (let i = -3; i <= 3; i++) coin("star", x + i * 46, at(x + i * 46) - (low ? 178 - i * i * 7 : 42));
       },
+      // 雪玉でレバーをたおすと開く門。開けられなくても、跳びこえられる
+      door(h) {
+        const a = X();
+        const s = v();
+        run(s * 2.7, 0.2);
+        const x = a + s * 2.15;
+        const door = put("door", x, 0, { h: 80 });
+        const lx = a + s * 1.45;
+        if (h > 90) deck("wood", lx - 52, 104, at(lx) - h + 34, {});
+        ob.push({ t: "lever", x: lx, y: at(lx) - h + 34, door });
+        for (let i = 1; i < 6; i++) coin(i === 5 ? "token" : "star", x + 20 + i * 44, at(x + 20 + i * 44) - 44);
+      },
+      // ハーフパイプ：くだって、のぼって、飛び出す
+      pipe(big) {
+        const s = v();
+        const a = X();
+        run(s * 0.5, 0.2);
+        run(s * 0.55, 0.62 + big * 0.06);
+        run(s * 0.5, 0.05);
+        const x0 = X();
+        run(s * 0.42, -0.5 - big * 0.05);
+        const lip = X();
+        const y0 = at(lip);
+        ob.push({ t: "lip", x: lip, x0, y: y0, big: 0.3 + big * 0.5, snow: 1 });
+        run(s * 0.34, 0.62);
+        run(s * 0.62, 0.3);
+        run(s * 0.7, 0.2);
+        for (let q = a + s * 0.45; q < lip - 30; q += s * 0.15) coin("star", q, at(q) - 44);
+        const vx = s * 0.95;
+        const vy = s * 0.42 + 190 + (0.3 + big * 0.5) * 90;
+        for (let i = 1; i < 8; i++) {
+          const t = i * 0.12;
+          const py = y0 - 46 - vy * t + 0.5 * CONF.gravity * t * t;
+          if (py < at(lip + vx * t) - 30) coin(i === 4 ? "token" : "star", lip + vx * t, py);
+        }
+      },
+      // 雪の大砲：入ると、谷の向こうまで飛ばしてくれる
+      cannon() {
+        const s = v();
+        run(s * 1.1, 0.2);
+        const x = X() - s * 0.2;
+        put("cannon", x);
+        const T = (2 * 780) / CONF.gravity;
+        P.pit(s * 1.5 * T - s * 0.42, 0.04, 1.1, false);
+        for (let i = 1; i < 10; i++) {
+          const t = (i * T) / 10;
+          coin(i === 5 ? "token" : "star", x + 40 + s * 1.5 * t, at(x) - 100 - 780 * t + 0.5 * CONF.gravity * t * t);
+        }
+      },
       start: () => put("ballstart", X() + 60),
       stop() {
         const a = X();
@@ -1591,6 +1633,14 @@
   function round(x, y, w, h, rad) {
     g.beginPath();
     g.roundRect ? g.roundRect(x, y, w, h, rad) : g.rect(x, y, w, h);
+  }
+  // 部品の絵を、上のはしを y に合わせて描く。読めていなければ false
+  function part(sheet, n, x, y, w, h) {
+    const im = IMG[sheet];
+    if (!im) return false;
+    const [a, b, c, d] = CUT[sheet][n];
+    g.drawImage(im, a, b, c, d, x, y, w, h ?? (w * d) / c);
+    return true;
   }
   const DECK = {
     gondola(o, w) {
@@ -1619,6 +1669,7 @@
       g.stroke();
     },
     plank(o, w) {
+      if (part("qPart1", o.ahead || o.wait > 0 || o.vy ? 1 : 0, -2, -3, w + 4, 30)) return;
       g.fillStyle = "#e6f3ff";
       g.strokeStyle = "#3d7fbd";
       g.lineWidth = 3.5;
@@ -1643,6 +1694,15 @@
       }
     },
     cloud(o, w) {
+      if (part("qPart1", 2, -10, -5, w + 20, 58)) {
+        if (!o.crumble) return;
+        // 乗ると落ちる雲は、うすむらさき
+        g.globalAlpha *= 0.3;
+        g.fillStyle = "#b45cd6";
+        round(0, 2, w, 18, 9);
+        g.fill();
+        return;
+      }
       g.fillStyle = "#ffffff";
       g.strokeStyle = o.crumble ? "#c58bd6" : "#7fa9de";
       g.lineWidth = 4;
@@ -1666,6 +1726,20 @@
       g.fill();
     },
     ice(o, w) {
+      const im = IMG.qPart1;
+      if (im) {
+        // くさりで、つり下がった氷
+        const [a, b, c, d] = CUT.qPart1[3];
+        const s = 0.62;
+        for (let y = -118 * s - 66 * s * 2; y < -118 * s + 4; y += 66 * s)
+          for (const [sx, x] of [
+            [12, 8],
+            [186, w - 26],
+          ])
+            g.drawImage(im, a + sx, b + 4, 30, 68, x, y, 30 * s, 68 * s);
+        g.drawImage(im, a, b, c, d, -4, -118 * s - 2, w + 8, d * s);
+        return;
+      }
       const l = g.createLinearGradient(0, 0, 0, 40);
       l.addColorStop(0, "#f4fcff");
       l.addColorStop(0.4, "#a9e4ff");
@@ -1802,6 +1876,19 @@
     }
     if (o.t === "spring") {
       // ばね雪だるま：ふまれると、つぶれて、のびる
+      if (IMG.qPart1) {
+        const hit = o.sq > 0.72;
+        const u = o.sq ? Math.sin(o.sq * 16) * o.sq * 0.22 : Math.sin(K.clock * 3 + o.x) * 0.02;
+        const [, , c, d] = CUT.qPart1[hit ? 5 : 4];
+        const k = 0.46;
+        g.save();
+        g.translate(o.x, o.y + 6);
+        g.rotate(Math.atan(slope(o.x)) * 0.5);
+        g.scale(1 - u * 0.5, 1 + u);
+        part("qPart1", hit ? 5 : 4, (-c * k) / 2 - 4, -d * k, c * k, d * k);
+        g.restore();
+        return true;
+      }
       const q = o.sq ? Math.sin(o.sq * 14) * o.sq * 0.5 : Math.sin(K.clock * 3 + o.x) * 0.03;
       g.save();
       g.translate(o.x, o.y + 6);
@@ -1877,6 +1964,16 @@
         g.fill();
         g.stroke();
         if (!i) continue;
+        if (i === o.n && !laser && IMG.qPart2) {
+          // 先に、とげの玉
+          const q = 27;
+          g.save();
+          g.translate(x, y);
+          g.rotate(a * 1.5);
+          part("qPart2", 1, -q, -q, q * 2, q * 2);
+          g.restore();
+          continue;
+        }
         g.fillStyle = "#ffffff";
         g.beginPath();
         g.arc(x - 4, y - 5, 4, 0, 7);
@@ -1910,9 +2007,73 @@
       }
       return true;
     }
+    if (o.t === "lever") {
+      const im = IMG.qPart2;
+      const [a, b, c, d] = CUT.qPart2[3];
+      if (!o.on) K.glow(o.x, o.y - 34, 74, "255,206,58", 0.5 + Math.sin(K.clock * 7) * 0.2);
+      g.save();
+      g.translate(o.x, o.y + 4);
+      if (o.on) g.scale(-1, 1); // たおれた
+      const k = 0.4;
+      if (im) g.drawImage(im, a, b, c, d, (-c * k) / 2, -d * k, c * k, d * k);
+      else {
+        g.fillStyle = "#e6293a";
+        g.beginPath();
+        g.arc(0, -50, 16, 0, 7);
+        g.fill();
+      }
+      g.restore();
+      return true;
+    }
+    if (o.t === "door") {
+      const up = o.open || 0;
+      const h = o.h;
+      const y = o.y + 4;
+      g.save();
+      g.beginPath();
+      g.rect(o.x - 60, y - h - 40, 120, h + 40);
+      g.clip();
+      g.translate(o.x, y + up * (h + 8));
+      g.lineJoin = "round";
+      g.lineWidth = 4;
+      g.strokeStyle = INK;
+      for (let i = 0; i < 3; i++) {
+        const l = g.createLinearGradient(-24, 0, 24, 0);
+        l.addColorStop(0, "#f2fbff");
+        l.addColorStop(0.5, "#a9e4ff");
+        l.addColorStop(1, "#4fa9ea");
+        g.fillStyle = l;
+        round(-24, -h + (i * h) / 3, 48, h / 3, 7);
+        g.fill();
+        g.stroke();
+      }
+      g.fillStyle = "#ffffff";
+      round(-29, -h - 9, 58, 17, 8);
+      g.fill();
+      g.stroke();
+      g.restore();
+      return true;
+    }
+    if (o.t === "cannon") {
+      const u = o.sq ? Math.sin(o.sq * 18) * o.sq * 0.12 : 0;
+      const w = 172;
+      const h = (w * 195) / 241;
+      g.save();
+      g.translate(o.x, o.y + 8);
+      g.rotate(Math.atan(slope(o.x)) - 0.16);
+      g.scale(1 - u, 1 + u);
+      if (!part("qPart2", 4, -w / 2, -h, w, h)) {
+        g.fillStyle = "#7cc4f0";
+        round(-70, -90, 150, 80, 34);
+        g.fill();
+      }
+      g.restore();
+      return true;
+    }
     if (o.t === "fly") {
       // 下から上へ流れる、風のしるし
       const y0 = (x) => ground(x);
+      for (let x = o.x + 190; x < o.x2 - 100; x += 330) if (Math.abs(x - K.r.x) < 1500) part("qPart2", 2, x - 62, ground(x) + 88, 124);
       g.lineCap = g.lineJoin = "round";
       for (let i = 0, x = o.x + 40; x < o.x2 - 20; x += 92, i++) {
         if (Math.abs(x - K.r.x) > 1500) continue;
@@ -1941,6 +2102,7 @@
   const quest = {
     charge,
     thing,
+    sign: (o) => part("qPart2", 5, o.x - 44, ground(o.x) - 106, 88),
     // 急降下の着地：まわりの敵をやっつける
     quake() {
       let n = 0;
@@ -2104,10 +2266,15 @@
         gun.re = 0;
         reload(1);
       }
+      if (playing && !hint.toss && !memory.dash.tossed && foes.some((o) => o.x - r.x < 620)) {
+        hint.toss = 1;
+        K.say(matchMedia("(hover: hover) and (pointer: fine)").matches ? W.toss : W.tossTap);
+      }
       if (playing)
         for (const [t, say] of [
           ["fly", W.fly],
           ["bar", W.swing],
+          ["lever", W.lever],
         ])
           if (!hint[t] && K.near.some((o) => o.t === t && o.x > r.x && o.x - r.x < V() * 1.8)) {
             hint[t] = 1;
@@ -2163,6 +2330,19 @@
         for (const o of foes)
           if (!o.dead && !o.off && !s.hit.has(o) && Math.abs(o.x - s.x) < o.d.w + s.r && s.y > foot(o) - o.d.h - s.r && s.y < foot(o) + s.r) {
             s.hit.add(o);
+            if (o.d.shield && s.pow < 3 && s.x < o.x) {
+              // カン！　はね返された
+              s.dead = 1;
+              o.guard = 0.2;
+              K.puff(s.x, s.y, 5, 150);
+              K.burst(s.x, s.y, "#ffffff", 6);
+              K.snd.play("guard");
+              if (!hint.guard) {
+                hint.guard = 1;
+                K.say(W.guard);
+              }
+              continue;
+            }
             o.hp -= s.pow + (s.hot ? 0.5 : 0);
             o.flash = 1;
             K.puff(s.x, s.y, 7, 180);
@@ -2185,6 +2365,16 @@
             K.smash(o, "");
             beat++;
             if (s.pow < 3) s.dead = 1;
+          }
+        for (const o of K.near)
+          if (o.t === "lever" && !o.on && Math.abs(o.x - s.x) < 40 + s.r && Math.abs(o.y - 36 - s.y) < 48 + s.r) {
+            o.on = 1;
+            if (s.pow < 3) s.dead = 1;
+            o.door.open = 0.001;
+            K.gain(200, null);
+            K.pop(W.open, o.x, o.y - 96, 1);
+            K.burst(o.x, o.y - 40, "#e6ff7c", 16);
+            K.snd.play("item");
           }
         if (boss && boss.hp > 0 && !s.hit.has(boss) && Math.abs(boss.x - s.x) < boss.d.w + s.r && s.y > boss.y - boss.d.h && s.y < boss.y + 10) {
           s.hit.add(boss);
@@ -2337,14 +2527,14 @@
       // マウスは、右クリックで雪玉。指は、画面の右半分で雪玉
       const right = e.pointerType === "mouse" ? e.button === 2 : e.clientX > innerWidth / 2;
       if (!right) return false;
-      gun.hold = e.pointerId;
+      gun.hold = e.pointerId || "mouse";
       gun.ht = 0;
       fire();
       return true;
     },
     up(e) {
       if (!gun?.hold) return false;
-      if (e.type === "keyup" ? /^Key[XK]$/.test(e.code) : e.pointerId === gun.hold && !(e.pointerType === "mouse" && e.button !== 2)) {
+      if (e.type === "keyup" ? /^Key[XK]$/.test(e.code) : e.pointerType === "mouse" ? e.button === 2 : e.pointerId === gun.hold) {
         letGo();
         return true;
       }
@@ -2506,7 +2696,27 @@
      ============================================================ */
   const ART = { chaser: "game/snow-chaser", qThrow: "quest/throw" };
   for (const k of ["Lime", "Teal", "Cabin"]) ART["g" + k] = "gondola-" + k.toLowerCase();
-  for (const k of ["Foe1", "Foe2", "Foe3", "Foe4", "King", "Yuki", "Count", "Thunder", "Ai", "Moon", "Forest", "Cave", "Castle", "Sky", "City", "Space"])
+  for (const k of [
+    "Foe1",
+    "Foe2",
+    "Foe3",
+    "Foe4",
+    "Foe5",
+    "Part1",
+    "Part2",
+    "King",
+    "Yuki",
+    "Count",
+    "Thunder",
+    "Ai",
+    "Moon",
+    "Forest",
+    "Cave",
+    "Castle",
+    "Sky",
+    "City",
+    "Space",
+  ])
     ART["q" + k] = "quest/" + k.toLowerCase();
   // 敵の絵の中の位置 [左, 上, 幅, 高さ]
   const CUT = {
@@ -2534,6 +2744,31 @@
       [290, 279, 307, 222],
       [603, 279, 277, 165],
     ],
+    qFoe5: [
+      [0, 0, 310, 253],
+      [316, 0, 318, 213],
+      [640, 0, 273, 273],
+      [0, 279, 185, 150],
+      [191, 279, 321, 287],
+      [518, 279, 297, 253],
+    ],
+    // 部品1：板・ひび割れた板・雲・ゆれる氷・ばね雪だるま・ふまれた所　部品2：つらら・とげの玉・送風機・レバー・大砲・看板
+    qPart1: [
+      [0, 0, 231, 82],
+      [237, 0, 231, 82],
+      [474, 0, 239, 60],
+      [0, 88, 227, 157],
+      [233, 88, 126, 223],
+      [365, 88, 127, 180],
+    ],
+    qPart2: [
+      [0, 0, 158, 231],
+      [164, 0, 228, 227],
+      [398, 0, 244, 152],
+      [0, 237, 194, 218],
+      [200, 237, 241, 195],
+      [447, 237, 190, 240],
+    ],
     qFoe4: [
       [0, 0, 273, 273],
       [279, 0, 298, 211],
@@ -2547,7 +2782,7 @@
   const loadArt = () => {
     const boss = S.boss && [BOSS[S.boss].art].flat()[0];
     return Promise.all(
-      ["qThrow", ...(S.art || ["qFoe1", "qFoe2"]), S.bg, boss]
+      ["qThrow", "qPart1", "qPart2", ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]), S.bg, boss]
         .filter((k) => k && !IMG[k])
         .map(
           (k) =>
@@ -2703,6 +2938,10 @@
         g.globalAlpha = 1;
       }
       g.translate(b.x + (b.wait > 0 ? rnd(-2, 2) : 0), b.y);
+      if (part("qPart2", 0, -30, -58, 60, 90)) {
+        g.restore();
+        return;
+      }
       g.lineJoin = "round";
       g.lineWidth = 4;
       g.strokeStyle = "#12386e";
@@ -2895,24 +3134,18 @@
     return {
       main: tall
         ? [
-            [17, 92],
-            [50, 94],
-            [82, 80],
-            [68, 60],
-            [31, 56],
-            [20, 33],
-            [52, 38],
-            [81, 22],
+            [20, 85],
+            [68, 74],
+            [46, 50],
+            [74, 36],
+            [42, 17],
           ]
         : [
-            [6, 78],
-            [18.5, 46],
-            [31, 76],
-            [43.5, 42],
-            [56, 74],
-            [68.5, 40],
-            [81, 70],
-            [93, 34],
+            [9, 78],
+            [29, 46],
+            [50, 74],
+            [70, 42],
+            [90, 62],
           ],
       ura: tall
         ? [
@@ -2950,7 +3183,9 @@
         })
         .join("") +
       `<img src="${art("c_ride")}" alt="" style="left:${pos[at][0]}%;top:${pos[at][1]}%"></div>` +
-      `<div class="q-foot"><p>${matchMedia("(hover: hover) and (pointer: fine)").matches ? W.howPc : W.how}</p>${far ? `<button class="choice" data-q="map" data-p="${page ? 0 : 1}">${page ? W.omote : W.ura}</button>` : ""}</div>`;
+      `<p>${matchMedia("(hover: hover) and (pointer: fine)").matches ? W.howPc : W.how}</p><div class="q-foot">` +
+      (far ? `<button class="choice far" data-q="map" data-p="${page ? 0 : 1}">${icon("spark")}${page ? W.omote : W.ura}</button>` : "") +
+      `<button class="choice" data-action="dash">${icon("cup")}${W.score}</button><button class="choice" data-wear="open">${icon("gift")}${T("着がえ")}</button></div>`;
   }
   // 始まる前の会話
   function talk(n, i = 0) {

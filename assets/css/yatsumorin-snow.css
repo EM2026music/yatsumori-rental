@@ -1798,3 +1798,12 @@ html[lang="en"] .sd-title .big {
     display: none;
   }
 }
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  .sd-title .sd-row {
+    gap: 4px;
+  }
+  .sd-title .sd-row .sd-sound {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+}
