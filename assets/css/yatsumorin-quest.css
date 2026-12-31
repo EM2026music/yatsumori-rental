@@ -1026,3 +1026,126 @@
     margin-top: 10px;
   }
 }
+
+/* 友だちの登場：ななめの帯と、大きい絵 */
+#palCut {
+  --h: min(46vh, 60vw);
+  --c: #cefb42;
+  --d: #0b2f6b;
+  position: absolute;
+  inset: 15vh 0 auto;
+  height: calc(var(--h) * 0.72);
+  z-index: 6;
+  pointer-events: none;
+}
+#palCut.crown {
+  --c: #9fe6ff;
+  --d: #1d3f9a;
+}
+#palCut .band {
+  position: absolute;
+  inset: 12% -6%;
+  border-block: 6px solid var(--c);
+  background: repeating-linear-gradient(105deg, #ffffff14 0 26px, transparent 26px 70px), linear-gradient(90deg, var(--d), #061a45 70%);
+  transform: skewY(-3deg) scaleX(0);
+  transform-origin: 0 50%;
+}
+#palCut i {
+  position: absolute;
+  left: 7vw;
+  bottom: 2%;
+  width: calc(var(--h) * var(--w) / 460);
+  height: var(--h);
+  background: url("../img/yatsumorin-profile/quest/pal.webp") calc(var(--h) * var(--x) / -460) 0 / calc(var(--h) * 780 / 460) var(--h) no-repeat;
+  filter: drop-shadow(0 6px 0 #0006);
+  transform: translateX(-60vw);
+}
+#palCut p {
+  position: absolute;
+  left: calc(9vw + var(--h) * 0.86);
+  right: 3vw;
+  top: calc(50% - 2.4vw);
+  margin: 0;
+  color: #fff;
+  font-weight: 900;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translate(60px, -50%) skewX(-6deg);
+}
+#palCut b {
+  display: block;
+  color: var(--c);
+  font-size: min(5.4vw, 8.4vh, 54px);
+  white-space: nowrap;
+}
+#palCut span {
+  font-size: min(2.4vw, 4.2vh, 24px);
+}
+@media (max-aspect-ratio: 19/20) {
+  #palCut i {
+    left: 1vw;
+  }
+  #palCut p {
+    left: calc(3vw + var(--h) * 0.86);
+    right: 1vw;
+    top: calc(50% - 3.6vw);
+  }
+  #palCut b {
+    font-size: 5.3vw;
+  }
+  #palCut span {
+    display: block;
+    font-size: 3.2vw;
+  }
+}
+#palCut.go .band {
+  animation: palBand 2.05s both;
+}
+#palCut.go i {
+  animation: palIn 2.05s both;
+}
+#palCut.go p {
+  animation: palText 2.05s both;
+}
+@keyframes palBand {
+  12%,
+  86% {
+    transform: skewY(-3deg) scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: skewY(-3deg) scaleX(1);
+    opacity: 0;
+  }
+}
+@keyframes palIn {
+  8% {
+    transform: translateX(-60vw);
+  }
+  22% {
+    transform: translateX(2vw);
+  }
+  84% {
+    transform: translateX(4vw);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(40vw);
+    opacity: 0;
+  }
+}
+@keyframes palText {
+  16% {
+    opacity: 0;
+    transform: translate(60px, -50%) skewX(-6deg);
+  }
+  28%,
+  84% {
+    opacity: 1;
+    transform: translate(0, -50%) skewX(-6deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -50%) skewX(-6deg);
+  }
+}

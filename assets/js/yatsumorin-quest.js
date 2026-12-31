@@ -335,7 +335,15 @@
         Q.door(70); // お城の門
         scene(2);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
-        Q.pal("crown"); // 氷の王冠の子が、とちゅうまで一緒にすべる
+        P.rest(1.4);
+        Q.pal("crown"); // 氷の王冠の子が、頭の上を飛びこえて合流。待ちぶせの敵を、まとめてこおらせる
+        P.rest(2.1);
+        foe("knight");
+        P.rest(0.3);
+        foe("wolf");
+        P.rest(0.3);
+        foe("knight");
+        P.rest(1.3);
         Q.bar("low"); // 低い → 跳ぶ
         foe("wolf");
         P.rest(1.5);
@@ -514,8 +522,11 @@
           [0.35, 1.4, 0, { up: 1 }],
           [0.4, 1],
         ]); // 光のレール
-        Q.pal("mic"); // だれもいない街に、歌が聞こえてくる
+        P.rest(1.6);
+        Q.pal("mic"); // だれもいない街に、歌が聞こえてくる。光のステージから、合流する
+        P.rest(2.6);
         P.item("?");
+        P.rest(1.2);
         foe("cam", 130);
         foe("plug", 0, 1);
         P.rest(2);
@@ -3569,6 +3580,15 @@
       g.rotate(Math.sin(q * 0.5) * 0.06);
       if (im) sprite(im, k, cell, d.h * (d.size || 1.2) * 0.72, 0);
       g.restore();
+      // 友だちは、歌と雪の結晶でむかえる
+      if (PAL[o.key])
+        for (let i = 0; i < 3; i++) {
+          const u = (K.clock * 0.55 + i / 3) % 1;
+          const x = o.x + Math.sin(u * 5 + i * 2) * 26 + (i - 1) * 30;
+          const y = ground(o.x) - d.h - u * 80;
+          if (o.key === "mic") note(x, y, i, 30, Math.min(u * 5, (1 - u) * 2.5));
+          else flake(x, y, 11 + i * 2, Math.min(u * 5, (1 - u) * 2.5), u * 3);
+        }
       if (!o.said && o.x - K.r.x < 330 && K.mode === "run") {
         o.said = 1;
         K.pop(o.i % 2 ? "♪" : W.home, o.x, ground(o.x) - d.h - 30, 1);
@@ -4513,39 +4533,105 @@
     g.globalAlpha = 1;
   }
 
-  /* ── 友だち ──（名前は未定なので、ゲームの中でも名前は出さない）
-     mic＝マイクの子（ソリ）：歌っている間、星が集まってくる
-     crown＝氷の王冠の子（スキー）：前の敵を、つぎつぎに こおらせる */
+  /* ── 友だち ──（名前は未定なので、ゲームの中でも名前は出さない。本人のセリフも作らない）
+     気配（omen）→ 登場（enter と、大きい絵の palCut）→ 一緒にすべる → お別れ、の順に見せる
+     mic＝マイクの子（ソリ）：光のステージで歌っていて、飛びおりてくる。歌がやつもりんに届くと、必殺技がたまる。星も集まる
+     crown＝氷の王冠の子（スキー）：頭の上を飛びこえて着地。氷の波で前の敵をまとめてこおらせ、そのあとも1体ずつこおらせる */
   const PAL = {
     mic: {
       n: 0,
       h: 98,
-      say: L("……歌、聞こえる。\n……なんで、いるの。", "…I hear singing.\n…What are you doing here?", "……聽到歌聲。\n……妳怎麼在這裡。"),
-      tip: L("歌で、星が集まる", "Her song draws in the stars", "歌聲會吸引星星"),
+      omen: L("……歌？", "…Singing?", "……歌聲？"),
+      say: L("……なんで、いるの。\nまあ、いいけど。", "…What are you doing here?\nI mean, fine.", "……妳怎麼在這裡。\n算了，沒關係。"),
+      bye: L("……いい歌、だった。\n本人には、言わないけど。", "…It was a nice song.\nNot that I'll tell her.", "……很好聽。\n不過我不會告訴她。"),
+      tip: L("歌が届くと、必殺技がたまる", "Her song charges your special", "歌聲會累積必殺技"),
     },
     crown: {
       n: 1,
       h: 116,
+      omen: L("……急に、寒い。", "…It just got cold.", "……突然好冷。"),
       say: L("……来てくれたの。\nべつに、たのんでないけど。", "…You came?\nNot that I asked you to.", "……妳來了啊。\n我又沒拜託妳。"),
+      bye: L("……あ。\nお礼、言いそびれた。", "…Oh.\nI never said thanks.", "……啊。\n忘了說謝謝。"),
       tip: L("前の敵を、こおらせる", "She freezes foes ahead", "會把前面的敵人凍住"),
     },
   };
   const PALCOME = L("友だちが来た！", "A friend joins in!", "朋友來了！");
   let pal = null;
+  let omen = null; // 来る前の気配
+  let iceWave = null; // 着地でひろがる氷
+  // 登場の、大きい絵。cell は pal.webp の中の場所
+  function palCut(who) {
+    const e = $("palCut");
+    const [x, , w] = CUT.qPal[PAL[who].n];
+    e.className = who;
+    e.innerHTML = `<div class="band"></div><i style="--x:${x};--w:${w}"></i><p><b>${PALCOME}</b><span>${PAL[who].tip}</span></p>`;
+    e.hidden = false;
+    void e.offsetWidth;
+    e.classList.add("go");
+    clearTimeout(palCut.t);
+    palCut.t = setTimeout(() => (e.hidden = true), 2100);
+  }
   function palStep(dt) {
     const { r } = K;
+    const { VW, tall } = K.size;
+    if (iceWave) {
+      const w = iceWave;
+      w.t += dt;
+      w.x1 = Math.min(w.x0 + 1000, w.x1 + 1250 * dt);
+      for (const o of foes)
+        if (!o.dead && !o.off && o.x > w.x0 - 30 && o.x < w.x1 + 20) {
+          K.burst(o.x, foot(o) - o.d.h / 2, "#bff1ff", 26);
+          K.snd.play("pita", 5);
+          kill(o);
+        }
+      if (w.t > 2.2) iceWave = null;
+    }
     if (!pal) {
-      const o = !boss && K.near.find((q) => q.t === "pal" && !q.used && r.x > q.x && r.x < q.x + 500);
-      if (!o) return;
+      const o = !boss && !trip && K.C.ob.find((q) => q.t === "pal" && !q.used && r.x > q.x - V() * 2 && r.x < q.x + 500);
+      if (!o) return void (omen = null);
+      const d = PAL[o.who];
+      if (!omen) {
+        omen = { t: 0, cd: 0, who: o.who, fx: [], at: o.x + V() * 1.5 };
+        K.say(d.omen);
+        if (o.who === "crown") K.snd.play("pita", 1);
+      }
+      // 気配：歌の音ぷが、前から流れてくる／雪の結晶が、ふってくる
+      omen.t += dt;
+      if ((omen.cd -= dt) < 0) {
+        omen.cd = o.who === "mic" ? 0.24 : 0.09;
+        omen.fx.push(
+          o.who === "mic"
+            ? { x: Math.min(omen.at, r.x + VW * 0.8), y: r.y - rnd(90, 210), vx: -90, vy: rnd(-26, 10), k: Math.floor(rnd(0, 3)), t: 0 }
+            : { x: r.x + rnd(-VW * 0.15, VW * 0.9), y: r.y - rnd(260, 380), vx: rnd(20, 70), vy: rnd(120, 210), k: rnd(7, 15), t: 0 },
+        );
+      }
+      for (const q of omen.fx) ((q.t += dt), (q.x += q.vx * dt), (q.y += q.vy * dt));
+      omen.fx = omen.fx.filter((q) => q.t < 2.4);
+      if (r.x < o.x) return;
       o.used = 1;
-      pal = { who: o.who, d: PAL[o.who], t: 0, x: r.x - K.size.VW * 0.4, y: ground(r.x), vy: 0, rx: r.x, path: [], cd: 0, ice: [] };
-      K.call(PALCOME, pal.d.tip, "gold");
-      K.snd.play("star", 5);
-      setTimeout(() => K.mode === "run" && K.say(PAL[o.who].say), 1300);
+      pal = { who: o.who, d, t: 0, vy: 0, rx: r.x, path: [], cd: 1, fx: [], enter: 1, k: 0 };
+      if (o.who === "mic") Object.assign(pal, { x: omen.at, y: ground(omen.at) - 62, stage: omen.at });
+      else Object.assign(pal, { x: r.x - VW * 0.42, y: r.y - 330 });
     }
     pal.t += dt;
+    for (const q of pal.fx) q.t += dt;
+    pal.fx = pal.fx.filter((q) => !q.end && q.t < 1.3);
+    if (pal.cut > 0) {
+      // 大きい絵が出ている間は、ゆっくり。あたらない
+      pal.cut -= dt;
+      K.ts = 0.36;
+      r.inv = Math.max(r.inv, 0.5);
+    }
+    if (pal.enter) return palEnter(dt);
     const bye = pal.t > 15 || boss || trip;
-    const tall = K.size.tall;
+    if (pal.t > 14.2 && !pal.byed && !bye) {
+      pal.byed = 1;
+      pal.vy = -430;
+    }
+    if (pal.t > 16.4 && pal.byed === 1 && !boss && !trip) {
+      pal.byed = 2;
+      K.say(pal.d.bye);
+    }
     const vx = dt > 0 ? (r.x - pal.rx) / dt : 0;
     pal.rx = r.x;
     pal.path.push([r.x, r.y]);
@@ -4577,82 +4663,262 @@
         pal.y = Math.min(gy, pal.y + pal.vy * dt);
       }
     }
-    if (!bye && pal.t > 1) {
-      if (pal.who === "mic") {
-        if ((pal.cd -= dt) < 0) {
-          pal.cd = 0.42;
-          pal.ice.push({ x: pal.x - 20, y: pal.y - 96, t: 0, k: Math.floor(Math.random() * 3) });
+    if (pal.x > r.x + VW && pal.t > 16.5) return void (pal = null);
+    if (Math.random() < dt * 22 && pal.y > ground(pal.x) - 6) K.puff(pal.x - 26, pal.y, 1, 80);
+    if (bye) return;
+    if (pal.who === "mic") {
+      // 歌：音ぷが、やつもりんの所へ飛んでいく。4つに1つは大きくて、必殺技がたまる
+      if ((pal.cd -= dt) < 0) {
+        pal.cd = 0.46;
+        pal.k++;
+        pal.fx.push({ k: pal.k % 3, big: pal.k % 4 === 0, x: pal.x - 26, y: pal.y - 84, t: 0 });
+      }
+      for (const q of pal.fx)
+        if (q.big && q.t > 0.85) {
+          q.end = 1;
+          charge(1);
+          K.burst(r.x, r.y - 50, "#cefb42", 12);
+          K.snd.play("token", pal.k % 8);
         }
-      } else if ((pal.cd -= dt) < 0) {
-        const o = foes.filter((q) => !q.dead && !q.off && q.x > r.x + 60 && q.x - r.x < K.size.VW * 0.62).sort((a, b) => a.x - b.x)[0];
-        if (o) {
-          pal.cd = 1.5;
-          pal.ice.push({ x: o.x, y: foot(o) - o.d.h / 2, t: 0, from: 1 });
-          K.burst(o.x, foot(o) - o.d.h / 2, "#bff1ff", 22);
-          K.snd.play("pita", 4);
-          kill(o);
-        }
+    } else if ((pal.cd -= dt) < 0) {
+      const o = foes.filter((q) => !q.dead && !q.off && q.x > r.x + 60 && q.x - r.x < VW * 0.62).sort((a, b) => a.x - b.x)[0];
+      if (o) {
+        pal.cd = 1.5;
+        pal.fx.push({ ray: 1, x: o.x, y: foot(o) - o.d.h / 2, t: 0 });
+        K.burst(o.x, foot(o) - o.d.h / 2, "#bff1ff", 22);
+        K.snd.play("pita", 4);
+        kill(o);
       }
     }
-    for (const q of pal.ice) q.t += dt;
-    pal.ice = pal.ice.filter((q) => q.t < 1.1);
-    if (pal.x > r.x + K.size.VW) pal = null;
+  }
+  // 登場
+  function palEnter(dt) {
+    const { r } = K;
+    const { tall } = K.size;
+    const come = () => {
+      pal.cut = 0.62;
+      palCut(pal.who);
+      K.snd.play("fever");
+      setTimeout(() => pal && K.mode === "run" && K.say(pal.d.say), 2300);
+    };
+    const land = () => {
+      pal.enter = 0;
+      pal.t = 1;
+      pal.vy = 0;
+      pal.rx = r.x;
+      K.puff(pal.x, pal.y, 22, 300);
+      K.snd.play("land", 0.9);
+    };
+    if (pal.who === "mic") {
+      if (pal.enter === 1) {
+        // ステージの上で、歌っている
+        pal.y = ground(pal.stage) - 62;
+        if ((pal.cd -= dt) < 0) {
+          pal.cd = 0.2;
+          pal.k++;
+          pal.fx.push({ k: pal.k % 3, x: pal.x + rnd(-40, 40), y: pal.y - 90, t: 0 });
+        }
+        if (r.x > pal.stage - V() * 0.42) {
+          pal.enter = 2;
+          pal.vy = -640;
+          for (let i = 0; i < 6; i++) K.burst(pal.x, pal.y - 60, ["#cefb42", "#8fe9ff", "#ffd45e"][i % 3], 12);
+          come();
+        }
+        return;
+      }
+      pal.x += (V() + 150) * dt;
+      pal.vy += 1300 * dt;
+      pal.y += pal.vy * dt;
+      if (pal.vy > 0 && pal.y >= ground(pal.x)) {
+        pal.y = ground(pal.x);
+        land();
+      }
+      return;
+    }
+    // 氷の王冠の子：うしろの上から、頭の上を飛びこえる
+    const T0 = 1.05;
+    const u = Math.min(1, pal.t / T0);
+    if (pal.enter === 1 && u > 0.3) {
+      pal.enter = 2;
+      come();
+    }
+    const to = r.x + (tall ? 120 : 240);
+    pal.x = lerp(r.x - K.size.VW * 0.42, to, u);
+    pal.y = lerp(r.y - 330, ground(to), u * u) - Math.sin(u * Math.PI) * 60;
+    pal.fx.push({ flake: 1, x: pal.x - 20 + rnd(-14, 14), y: pal.y - 40 + rnd(-24, 24), t: 0.2, s: rnd(6, 13) });
+    if (u >= 1) {
+      land();
+      iceWave = { x0: pal.x, x1: pal.x, t: 0 };
+      K.cam.shake = 9;
+      K.flash("#d9f7ff", 0.5);
+      K.snd.play("boom");
+    }
+  }
+  function note(x, y, k, size, a = 1) {
+    g.globalAlpha = clamp(a, 0, 1);
+    g.fillStyle = ["#cefb42", "#8fe9ff", "#ffd45e"][k];
+    g.strokeStyle = INK;
+    g.lineWidth = 6;
+    g.lineJoin = "round";
+    g.font = `900 ${size}px sans-serif`;
+    g.textAlign = "center";
+    g.strokeText(k ? "♪" : "♫", x, y);
+    g.fillText(k ? "♪" : "♫", x, y);
+    g.globalAlpha = 1;
+  }
+  // 雪の結晶。白い雪の上でも見えるように、青でふちどる
+  function flake(x, y, l, a, rot) {
+    g.globalAlpha = clamp(a, 0, 1);
+    g.lineCap = "round";
+    g.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const q = (i * Math.PI) / 3 + rot;
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(q) * l, y + Math.sin(q) * l);
+      for (const e of [-0.35, 0.35]) {
+        g.moveTo(x + Math.cos(q) * l * 0.6, y + Math.sin(q) * l * 0.6);
+        g.lineTo(x + Math.cos(q + e) * l * 0.95, y + Math.sin(q + e) * l * 0.95);
+      }
+    }
+    iceLine(Math.max(1.6, l * 0.12));
+    g.globalAlpha = 1;
+  }
+  function iceLine(w) {
+    for (const [c, k] of [
+      ["#3f9fdc", w * 1.2],
+      ["#e6fbff", 0],
+    ]) {
+      g.strokeStyle = c;
+      g.lineWidth = w + k;
+      g.stroke();
+    }
+  }
+  // 歌っていた、光のステージ
+  function stageDraw() {
+    const x = pal.stage;
+    const y = ground(x);
+    const c = K.clock;
+    const on = pal.enter === 1 ? 1 : 0.5;
+    g.save();
+    g.translate(x, y);
+    // 動くライト
+    g.globalCompositeOperation = "lighter";
+    [
+      [-120, "206,251,66", 0],
+      [120, "143,233,255", 2],
+      [0, "255,150,214", 4],
+    ].forEach(([px, col, ph]) => {
+      const a = Math.sin(c * 2.2 + ph) * 0.34;
+      const l = g.createLinearGradient(px, -70, px + Math.sin(a) * 360, -70 - Math.cos(a) * 360);
+      l.addColorStop(0, `rgba(${col},${0.6 * on})`);
+      l.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = l;
+      g.beginPath();
+      g.moveTo(px - 7, -66);
+      g.lineTo(px + Math.sin(a - 0.13) * 380, -66 - Math.cos(a - 0.13) * 380);
+      g.lineTo(px + Math.sin(a + 0.13) * 380, -66 - Math.cos(a + 0.13) * 380);
+      g.lineTo(px + 7, -66);
+      g.fill();
+    });
+    g.globalCompositeOperation = "source-over";
+    const box = (a, b, w, h, f) => {
+      g.fillStyle = f;
+      g.strokeStyle = INK;
+      g.lineWidth = 5;
+      g.beginPath();
+      g.roundRect(a, b, w, h, 7);
+      g.fill();
+      g.stroke();
+    };
+    box(-96, -58, 192, 84, "#22386f"); // 台
+    box(-104, -66, 208, 16, "#cefb42");
+    for (const px of [-140, 140]) {
+      // スピーカー。歌に合わせて、ふくらむ
+      box(px - 29, -112, 58, 136, "#16244d");
+      const q = 1 + Math.abs(Math.sin(c * 7)) * 0.14 * on;
+      for (const [cy, rad] of [
+        [-82, 12],
+        [-38, 20],
+      ]) {
+        g.fillStyle = "#8fe9ff";
+        g.beginPath();
+        g.arc(px, cy, rad * q, 0, 7);
+        g.fill();
+        g.fillStyle = INK;
+        g.beginPath();
+        g.arc(px, cy, rad * q * 0.55, 0, 7);
+        g.fill();
+      }
+    }
+    // 音の高さのランプ
+    for (let i = 0; i < 9; i++) {
+      const h = 6 + Math.abs(Math.sin(c * 6 + i * 1.7)) * 26 * on;
+      g.fillStyle = ["#cefb42", "#8fe9ff", "#ff96d6"][i % 3];
+      g.fillRect(-80 + i * 18.6, 16 - h, 11, h);
+    }
+    g.restore();
+  }
+  // 着地でひろがる、氷のとげ
+  function waveDraw() {
+    const w = iceWave;
+    g.save();
+    g.globalAlpha = clamp((2.2 - w.t) * 1.3, 0, 1);
+    g.lineJoin = "round";
+    for (let x = w.x0 + 20, i = 0; x < w.x1; x += 27, i++) {
+      if (K.isHole(x)) continue;
+      const up = clamp((w.x1 - x) / 90, 0, 1);
+      const h = (30 + ((i * 37) % 48)) * up;
+      const lean = 10 + ((i * 13) % 12);
+      const y = ground(x) + 4;
+      g.fillStyle = i % 2 ? "#dff8ff" : "#9fe3ff";
+      g.strokeStyle = "#2f86c9";
+      g.lineWidth = 3.5;
+      g.beginPath();
+      g.moveTo(x - 13, y - slope(x) * 13);
+      g.lineTo(x + lean, y - h);
+      g.lineTo(x + 14, y + slope(x) * 14);
+      g.closePath();
+      g.fill();
+      g.stroke();
+    }
+    g.restore();
   }
   function palDraw() {
+    if (iceWave) waveDraw();
+    if (omen && !pal)
+      for (const q of omen.fx)
+        if (omen.who === "mic") note(q.x, q.y + Math.sin(q.t * 4 + q.k) * 8, q.k, 30, Math.min(q.t * 3, (2.4 - q.t) * 1.4));
+        else flake(q.x, q.y, q.k, Math.min(q.t * 3, (2.4 - q.t) * 1.2), q.t);
     if (!pal) return;
     const s = slope(pal.x);
+    const air = pal.enter ? !(pal.who === "mic" && pal.enter === 1) : pal.y < ground(pal.x) - 6;
+    const beat = pal.who === "mic" ? Math.abs(Math.sin(K.clock * 7)) * 0.05 : 0; // 歌に合わせて、少しはずむ
+    if (pal.enter || pal.byed) K.glow(pal.x, pal.y - 50, 120, pal.who === "mic" ? "206,251,66" : "150,225,255", 0.5);
     g.save();
     g.translate(pal.x, pal.y + 5);
-    g.rotate(Math.atan(s) * (pal.y > ground(pal.x) - 6 ? 0.9 : 0.3));
+    g.rotate(pal.enter === 1 && pal.who === "mic" ? 0 : air ? (pal.who === "crown" && pal.enter ? -0.22 : Math.atan(s) * 0.3) : Math.atan(s) * 0.9);
+    g.scale(1 - beat * 0.4, 1 + beat);
     if (IMG.qPal) sprite(IMG.qPal, "qPal", pal.d.n, pal.d.h, 0);
     g.restore();
-    for (const q of pal.ice) {
-      if (q.from) {
+    for (const q of pal.fx) {
+      if (q.ray) {
         // 氷の光線と、結晶
         g.globalAlpha = clamp(1 - q.t * 3, 0, 1);
         g.lineCap = "round";
-        const two = (w) => {
-          // 白い雪の上でも見えるように、青でふちどる
-          for (const [c, k] of [
-            ["#3f9fdc", 7],
-            ["#e6fbff", 0],
-          ]) {
-            g.strokeStyle = c;
-            g.lineWidth = w + k;
-            g.stroke();
-          }
-        };
         g.beginPath();
         g.moveTo(pal.x + 34, pal.y - 50);
         g.lineTo(q.x, q.y);
-        two(6);
-        g.globalAlpha = clamp((1.1 - q.t) * 1.6, 0, 1);
-        g.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i * Math.PI) / 3 + q.t * 0.8;
-          const l = 34 + q.t * 34;
-          g.moveTo(q.x, q.y);
-          g.lineTo(q.x + Math.cos(a) * l, q.y + Math.sin(a) * l);
-          for (const e of [-0.5, 0.5]) {
-            g.moveTo(q.x + Math.cos(a) * l * 0.6, q.y + Math.sin(a) * l * 0.6);
-            g.lineTo(q.x + Math.cos(a + e * 0.7) * l * 0.95, q.y + Math.sin(a + e * 0.7) * l * 0.95);
-          }
-        }
-        two(5);
-      } else {
-        // 音ぷ
-        const y = q.y - q.t * 60;
-        const x = q.x + Math.sin(q.t * 5 + q.k) * 14 - q.t * 40;
-        g.globalAlpha = clamp((1.1 - q.t) * 2, 0, 1);
-        g.fillStyle = ["#cefb42", "#8fe9ff", "#ffd45e"][q.k];
-        g.strokeStyle = INK;
-        g.lineWidth = 6;
-        g.lineJoin = "round";
-        g.font = "900 32px sans-serif";
-        g.textAlign = "center";
-        g.strokeText(q.k ? "♪" : "♫", x, y);
-        g.fillText(q.k ? "♪" : "♫", x, y);
-      }
+        iceLine(6);
+        flake(q.x, q.y, 34 + q.t * 34, (1.1 - q.t) * 1.6, q.t * 0.8);
+      } else if (q.flake) flake(q.x, q.y + q.t * 16, q.s, 1.3 - q.t, q.t * 2);
+      else if (q.big) {
+        // 大きい音ぷは、やつもりんの所へ
+        const u = clamp(q.t / 0.85, 0, 1);
+        const x = lerp(q.x, K.r.x, u * u);
+        const y = lerp(q.y, K.r.y - 50, u) - Math.sin(u * Math.PI) * 60;
+        K.glow(x, y - 10, 46, "206,251,66", 0.7);
+        note(x, y, 0, 44);
+      } else note(q.x + Math.sin(q.t * 5 + q.k) * 14 - q.t * 40, q.y - q.t * 60, q.k, 30, (1.2 - q.t) * 2);
     }
     g.globalAlpha = 1;
   }
@@ -5268,6 +5534,7 @@
     const busy = k.ob.filter((o) => !soft.includes(o.t)).map((o) => [o.x, o.x2 ?? o.x]);
     for (const o of k.ob) if (RIDE.includes(o.t)) busy.push([o.x - v, (k.zones.find((z) => z.x > o.x + 40)?.x ?? o.x) + v * 1.2]); // 乗り物の前と、着地する所
     for (const z of k.zones) busy.push([z.x, z.x + v * 0.9]);
+    for (const o of k.ob) if (o.t === "pal") busy.push([o.x - v * 0.6, o.x + v * 2.6]); // 友だちの登場をじゃましない
     const end = Math.min(k.X() - v * 1.6, k.ob.find((o) => o.t === "cheer")?.x - v * 1.5 || Infinity);
     const zoneOf = (x) => k.zones.findLastIndex((z) => z.x <= x);
     const all = k.ob.filter((o) => o.t === "foe");
@@ -5634,7 +5901,7 @@
     },
     // マイクの子が歌っている間は、星が集まる
     get song() {
-      return pal?.who === "mic" && pal.t > 1;
+      return pal?.who === "mic" && !pal.enter && pal.t < 15;
     },
     get riding() {
       return !!trip;
@@ -5759,7 +6026,8 @@
     // 始めるとき
     ready() {
       trip = null;
-      pal = null;
+      pal = omen = iceWave = null;
+      $("palCut").hidden = true;
       foes = [];
       shots = [];
       bad = [];
@@ -5825,7 +6093,10 @@
       tripBook.setup(S, arena, fromBoss === "flag");
       hudOn(true);
     },
-    surface: tripBook.surface,
+    surface(line) {
+      if (pal?.stage && pal.stage > K.r.x - K.size.VW) stageDraw(); // やつもりんは、ステージの前を通る
+      return tripBook.surface(line);
+    },
     onJump() {
       tripBook.jump();
     },
@@ -7766,7 +8037,10 @@
     "beforebegin",
     `<div id="qHud" hidden><div id="trailTask" hidden></div><div id="trailHint" hidden></div><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><button id="qSp" hidden>${icon("spark")}<b>${W.sp}</b></button><div id="qAmmo" aria-hidden="true">${"<i></i>".repeat(8)}</div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
   );
-  $("sdCut").insertAdjacentHTML("afterend", `<div id="qCut" aria-hidden="true" hidden><div class="line"></div><img alt=""><b>${W.spName}</b></div>`);
+  $("sdCut").insertAdjacentHTML(
+    "afterend",
+    `<div id="qCut" aria-hidden="true" hidden><div class="line"></div><img alt=""><b>${W.spName}</b></div><div id="palCut" aria-hidden="true" hidden></div>`,
+  );
   $("qSp").addEventListener("pointerdown", (e) => {
     e.preventDefault();
     e.stopPropagation();
