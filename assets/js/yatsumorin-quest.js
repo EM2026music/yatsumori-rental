@@ -20,13 +20,23 @@
     go: L("出発", "Go", "出發"),
     again: L("もう一度", "Try again", "再試一次"),
     boss: L("ボスから", "From the boss", "從頭目開始"),
+    mid: L("途中から", "From halfway", "從中途開始"),
     map: L("地図にもどる", "Back to map", "回到地圖"),
     next: L("つぎのステージへ", "Next stage", "前往下一關"),
     ball: L("雪玉", "Snowball", "雪球"),
     jump: L("ジャンプ", "Jump", "跳躍"),
     clear: L("ステージクリア", "STAGE CLEAR", "過關"),
     lose: L("……まだ、やれる？", "…Still with me?", "……還行嗎？"),
+    sp: L("必殺技", "Special", "必殺技"),
+    spName: L("8つ森ブリザード", "Eight Forest Blizzard", "八森暴風雪"),
+    spHow: L("必殺技が使える！（Cキー）", "Special ready! (C key)", "可以使用必殺技了！（C鍵）"),
+    spTap: L("必殺技が使える！", "Special ready!", "可以使用必殺技了！"),
+    slide: L("うしろ！　雪崩！", "Behind you! Avalanche!", "後面！雪崩！"),
+    dark: L("まっくら……。はなれないで。", "It's pitch dark… Stay close.", "好暗……。別離開我。"),
+    drip: L("つらら、落ちてくるよ。", "Icicles! Watch out.", "冰柱要掉下來了。"),
+    bolt: L("光ったら、跳んで。", "Jump when it flashes.", "閃光時就跳。"),
     three: L("三つ玉", "Triple", "三連雪球"),
+    heart: L("ハート回復", "Heart restored", "恢復愛心"),
     big: L("大玉", "Giant", "大雪球"),
     time: L("タイム", "Time", "時間"),
     beat: L("たおした敵", "Enemies", "打倒的敵人"),
@@ -73,6 +83,7 @@
         foe("bat", 90);
         foe("bat", 170, 0.8);
         P.rest(1.9);
+        P.ball();
         P.monsters(2);
         foe("throw", 0);
         P.rest(1.9);
@@ -81,6 +92,7 @@
     },
     {
       ridge: 0.48, // 景色の絵の、上から何割の高さを、遠くの丘に合わせるか
+      trick: "dark",
       name: L("おばけの森", "Haunted Forest", "幽靈森林"),
       tod: 2,
       storm: 0,
@@ -124,6 +136,7 @@
     },
     {
       ridge: 0.5,
+      trick: "drip",
       name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"),
       tod: 0,
       storm: 0,
@@ -171,6 +184,7 @@
     },
     {
       ridge: 0.44,
+      trick: "bolt",
       name: L("雪の城", "Castle of Snow", "雪之城"),
       tod: 1,
       storm: 0.45,
@@ -459,9 +473,14 @@
   let arena = 0;
   let beat = 0;
   let fromBoss = false;
+  let half = false; // 真ん中より先まで来た
   let won = false; // ボスをたおした
   let shown = {};
+  let dark = 0; // まっくらの濃さ
+  let trickT = 0; // 次のつらら・雷まで
+  let told = false;
   const PERIOD = 4000; // ボスの場所は、この長さでくり返す
+  const night = document.createElement("canvas");
   const foot = (o) => ground(o.x) - (o.h0 || 0) + (o.sink || 0);
 
   const lob = (x, y, T = 1) => {
@@ -513,7 +532,7 @@
     wait(() => {
       wave(b.x - 70);
       K.puff(b.x, ground(b.x), 24, 330);
-      K.cam.shake = 9;
+      K.cam.shake = 13; // ボスが着地したとき
       K.snd.play("stomp");
     }, 0.45);
   }
@@ -530,8 +549,10 @@
     gun.cd = 0.24;
     gun.pose = gun.hold ? 0.15 : 0.24;
     const y = r.y - 58;
+    const hot = K.wear === "fire";
     const one = (vy, pow = 1, size = 11) =>
       shots.push({
+        hot,
         x: r.x + 26,
         y,
         vx: Math.max(r.on ? r.v : r.vx, 300) + 640,
@@ -547,6 +568,58 @@
     K.snd.play("throw");
   }
 
+  // 必殺技のゲージ：敵をたおす（半分）か、8のメダルを取る（1つ）と、たまる
+  function charge(n) {
+    const old = gun.sp;
+    gun.sp = Math.min(8, gun.sp + n);
+    K.r.tok = Math.floor(gun.sp);
+    K.gauge();
+    if (n >= 1) K.snd.play("token", K.r.tok);
+    if (gun.sp >= 8 && old < 8) {
+      K.call(matchMedia("(hover: hover) and (pointer: fine)").matches ? W.spHow : W.spTap, "", "gold");
+      K.snd.play("item");
+    }
+  }
+  function special() {
+    if (gun.sp < 8 || K.mode !== "run" || gun.use > 0) return;
+    gun.sp = K.r.tok = 0;
+    K.gauge();
+    gun.use = 1.5;
+    K.r.inv = Math.max(K.r.inv, 2.6);
+    K.ts = 0.05;
+    const e = $("qCut");
+    e.hidden = false;
+    e.classList.remove("go");
+    void e.offsetWidth;
+    e.classList.add("go");
+    K.snd.play("fever");
+    K.buzz(120);
+    setTimeout(() => (e.hidden = true), 1300);
+    setTimeout(() => {
+      if (K.mode !== "run" || K.quest !== quest) return;
+      K.ts = 0.6;
+      K.flash("#ffffff", 0.8);
+      K.cam.shake = 22;
+      K.snd.play("boom");
+      for (const o of foes) if (!o.dead) kill(o);
+      for (const b of bad) {
+        b.dead = 1;
+        K.puff(b.x, b.y, 8, 260);
+      }
+      const { VW } = K.size;
+      for (let i = 0; i < 9; i++) K.puff(K.r.x + i * VW * 0.09, ground(K.r.x + i * VW * 0.09), 9, 620);
+      for (const o of K.near) if ((o.t === "monster" || o.t === "snowman") && !o.gone) K.smash(o, "");
+      if (boss && boss.hp > 0) {
+        boss.hp -= 10;
+        boss.flash = 1;
+        K.gain(1000, null);
+        if (boss.hp <= 0) down();
+      }
+      gun.sp = K.r.tok = 0;
+      K.gauge();
+    }, 1050);
+  }
+
   function harm() {
     if (K.r.inv > 0 || K.safe()) return;
     K.hurt(null);
@@ -554,6 +627,7 @@
   function kill(o, how) {
     o.dead = 1;
     beat++;
+    charge(0.5);
     K.chain();
     K.gain(o.d.pt, null, o.x, foot(o) - o.d.h);
     K.pop("+" + num(o.d.pt), o.x, foot(o) - o.d.h - 20, how === "stomp");
@@ -562,10 +636,92 @@
     K.snd.play(how === "stomp" ? "stomp" : "smash");
     K.stop = 0.035;
     // ときどき、雪玉の強化を落とす
-    if (!boss && beat % 5 === 0) gifts.push({ k: beat % 10 ? "three" : "big", x: o.x, y: foot(o) - 60, t: 0 });
+    if (!boss && beat % 5 === 0) gifts.push({ k: beat % 10 ? (K.r.hp < 3 ? "heart" : "three") : K.r.hp < 2 ? "heart" : "big", x: o.x, y: foot(o) - 60, t: 0 });
+  }
+
+  /* ── しかけ ── */
+  function trick(dt, playing) {
+    const { r } = K;
+    const u = (r.x - 900) / (arena - 900);
+    const on = playing && !boss && !won;
+    const want = S.trick === "dark" && on && ((u > 0.3 && u < 0.58) || (u > 0.7 && u < 0.93)) ? 1 : 0;
+    dark = clamp(dark + (want ? dt : -dt) * 1.1, 0, 1);
+    const go = on && u > 0.22 && u < 0.95 && (S.trick === "drip" || S.trick === "bolt");
+    if ((want || go) && !told) {
+      told = true;
+      K.say(W[S.trick]);
+    }
+    if (!go || (trickT -= dt) > 0) return;
+    // どちらも、少し先の決まった場所に落ちて、しばらく残る。跳びこえるか、雪玉でこわす
+    const ice = S.trick === "drip";
+    const x = r.x + V() * (ice ? 1.75 : 1.4);
+    const busy =
+      K.near.some((o) => Math.abs(o.x - x) < 190 && !["star", "token", "foe", "item", "wind"].includes(o.t)) || foes.some((o) => o.x > x - 60 && o.x < x + 330);
+    if (busy || K.isHole(x) || K.isHole(x + 60) || K.isHole(x - 60)) return void (trickT = 0.25);
+    trickT = ice ? rnd(2.4, 4) : rnd(3.4, 5.2);
+    if (ice) bad.push({ k: "stal", x, y: ground(x) - 520, vx: 0, vy: 0, r: 20, t: 0, wait: 0.7 });
+    else bad.push({ k: "bolt", x, y: ground(x), vx: 0, vy: 0, r: 30, t: 0, wait: 0.85, floor: 1 });
   }
 
   const quest = {
+    charge,
+    chaseName: W.slide,
+    // 雪崩：雪けむりの大きなかべ
+    chase(b) {
+      const x = b.x + 40;
+      const y = ground(x) + 30;
+      const T0 = K.clock;
+      for (let i = 0; i < 34; i++) {
+        const a = i / 33;
+        const w = 1 + Math.sin(T0 * 7 + i * 2.3) * 0.12;
+        const px = x - 330 + ((i * 97) % 340) + Math.sin(T0 * 5 + i) * 14;
+        const py = y - ((i * 61) % 290) * (1 - ((px - x + 330) / 340) * 0.35) - 20;
+        g.fillStyle = ["#a9cdf0", "#cfe6fb", "#eaf4fe", "#ffffff"][Math.floor(a * 3.99)];
+        g.beginPath();
+        g.arc(px, py, (46 + ((i * 37) % 40)) * w, 0, 7);
+        g.fill();
+      }
+    },
+    // いちばん手前に重ねるもの：まっくら
+    over() {
+      if (dark < 0.01) return;
+      const { VW, VH, AY } = K.size;
+      const { cam, r } = K;
+      night.width = Math.ceil(VW / 3);
+      night.height = Math.ceil(VH / 3);
+      const n = night.getContext("2d");
+      n.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0);
+      n.fillStyle = `rgba(5,7,30,${0.93 * dark})`;
+      n.fillRect(0, 0, VW, VH);
+      n.globalCompositeOperation = "destination-out";
+      const at = (x, y) => [cam.ax + cam.lead + (x - r.x) * cam.z, AY + (y - cam.y) * cam.z];
+      const hole = (x, y, rad, a = 1) => {
+        const [sx, sy] = at(x, y);
+        const l = n.createRadialGradient(sx, sy, rad * 0.35, sx, sy, rad);
+        l.addColorStop(0, `rgba(0,0,0,${a})`);
+        l.addColorStop(1, "rgba(0,0,0,0)");
+        n.fillStyle = l;
+        n.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
+      };
+      hole(r.x + 90, r.y - 50, 300);
+      for (const o of foes) if (o.kind === "lamp") hole(o.x, foot(o) - 40, 170);
+      for (const o of shots) hole(o.x, o.y, o.hot ? 170 : 80, 0.8);
+      for (const o of K.near) if (o.t === "token" && !o.gone) hole(o.x, o.y, 70, 0.7);
+      g.drawImage(night, 0, 0, VW, VH);
+      // やみの中で光る目
+      for (const o of foes) {
+        if (o.kind === "lamp" || o.up < 0.5) continue;
+        const [sx, sy] = at(o.x, foot(o) - o.d.h * 0.68);
+        g.globalAlpha = dark * (Math.sin(o.t * 3 + o.seed) > -0.94 ? 1 : 0);
+        g.fillStyle = "#ffe14a";
+        for (const s of [-8, 6]) {
+          g.beginPath();
+          g.ellipse(sx + s, sy, 4.2, 5.4, 0, 0, 7);
+          g.fill();
+        }
+      }
+      g.globalAlpha = 1;
+    },
     get stageNo() {
       return S.no + 1;
     },
@@ -625,7 +781,10 @@
       won = false;
       beat = 0;
       shown = {};
-      gun = { cd: 0, pose: 0, three: 0, big: 0, hold: 0 };
+      gun = { cd: 0, pose: 0, three: 0, big: 0, hold: 0, sp: 0, use: 0 };
+      dark = 0;
+      trickT = 1;
+      told = false;
       const C = K.C;
       // ボスの場所の景色を、くり返しにする
       const base = C.deco.filter((o) => o.x >= arena + 400 && o.x < arena + 400 + PERIOD);
@@ -635,21 +794,32 @@
       ].sort((a, b) => a.x - b.x);
       if (S.no) C.deco = C.deco.filter((o) => !/^house/.test(o.t));
       if (S.cave) C.deco = C.deco.map((o) => (/^pine/.test(o.t) ? { ...o, t: "ice" } : o));
+      half = fromBoss === "mid";
       if (fromBoss) {
-        K.r.x = arena - 500;
+        let x = half ? 900 + (arena - 900) * 0.5 : arena - 500;
+        // 真ん中からのときは、じゃまな物のない所をさがす
+        while (
+          half &&
+          (K.isHole(x) || K.isHole(x + 200) || C.ob.some((o) => !["star", "token", "item", "foe"].includes(o.t) && o.x < x + 420 && (o.x2 ?? o.x) > x - 90))
+        )
+          x += 60;
+        K.r.x = x;
         K.r.y = ground(K.r.x);
         K.r.v = 380;
         K.cam.y = K.r.y;
-        K.st.zone = 2;
+        K.st.zone = half ? 0 : 2;
+        if (half) K.r.inv = 2;
       }
       hudOn(true);
     },
     step(dt) {
       const { r, C } = K;
       const playing = K.mode === "run";
-      for (const k of ["cd", "pose", "three", "big"]) gun[k] = Math.max(0, gun[k] - dt);
+      for (const k of ["cd", "pose", "three", "big", "use"]) gun[k] = Math.max(0, gun[k] - dt);
       if (gun.hold && playing) fire();
       const W0 = K.size.VW;
+      trick(dt, playing);
+      if (r.x > 900 + (arena - 900) * 0.52) half = true;
       // 敵を出す
       if (playing && !boss)
         for (const o of C.ob)
@@ -685,15 +855,15 @@
         for (const o of foes)
           if (!o.dead && !o.off && !s.hit.has(o) && Math.abs(o.x - s.x) < o.d.w + s.r && s.y > foot(o) - o.d.h - s.r && s.y < foot(o) + s.r) {
             s.hit.add(o);
-            o.hp -= s.pow;
+            o.hp -= s.pow + (s.hot ? 0.5 : 0);
             o.flash = 1;
             K.puff(s.x, s.y, 7, 180);
             if (o.hp <= 0) kill(o);
             else K.snd.play("land", 0.3);
-            if (s.pow < 3) s.dead = 1;
+            if (s.pow < 3 && !(s.hot && o.hp <= 0)) s.dead = 1; // 火の玉は、たおした敵をつきぬける
           }
         for (const b of bad)
-          if (!b.dead && b.k !== "wave" && !(b.wait > 0) && Math.hypot(b.x - s.x, b.y - s.y) < b.r + s.r + 6) {
+          if (!b.dead && b.k !== "wave" && b.k !== "bolt" && !(b.wait > 0) && Math.hypot(b.x - s.x, b.y - s.y) < b.r + s.r + 6) {
             if (b.hp && (b.hp -= s.pow) > 0) (K.puff(s.x, s.y, 6, 160), (s.dead = s.pow < 3));
             else {
               b.dead = 1;
@@ -711,7 +881,7 @@
         if (boss && boss.hp > 0 && !s.hit.has(boss) && Math.abs(boss.x - s.x) < boss.d.w + s.r && s.y > boss.y - boss.d.h && s.y < boss.y + 10) {
           s.hit.add(boss);
           s.dead = s.pow < 3;
-          boss.hp -= s.pow;
+          boss.hp -= s.pow + (s.hot ? 0.25 : 0);
           boss.flash = 1;
           K.gain(100, null);
           K.puff(s.x, s.y, 10, 240);
@@ -735,6 +905,40 @@
           b.vx ||= V() * 0.72;
           b.vy += 1500 * dt;
         }
+        if (b.k === "stal") {
+          if (b.wait > 0) b.wait -= dt;
+          else if (!b.set) {
+            b.vy += 2600 * dt;
+            b.y += b.vy * dt;
+            if (b.y > ground(b.x) - 24) {
+              b.set = 1;
+              b.y = ground(b.x) - 24;
+              K.puff(b.x, ground(b.x), 14, 260);
+              K.snd.play("smash");
+            }
+          }
+          if (playing && !(b.wait > 0) && Math.abs(b.x - r.x) < b.r + 12 && r.y > b.y - 12 && r.y - 80 < b.y + 24) {
+            harm();
+            b.dead = 1;
+            K.puff(b.x, b.y, 14, 260);
+          }
+          if (b.x < r.x - W0 * 0.45) b.dead = 1;
+          continue;
+        }
+        if (b.k === "bolt") {
+          b.y = ground(b.x);
+          if (b.wait > 0 && (b.wait -= dt) <= 0) {
+            K.flash("#e9e2ff", 0.45);
+            K.snd.play("bolt");
+            b.life = 1.1;
+          }
+          if (b.life) {
+            if ((b.life -= dt) <= 0) b.dead = 1;
+            else if (playing && Math.abs(b.x - r.x) < b.r + 10 && r.y > b.y - 16) harm();
+          }
+          if (b.x < r.x - W0 * 0.45) b.dead = 1;
+          continue;
+        }
         b.vy = (b.vy || 0) + (b.g || 0) * dt;
         b.x += b.vx * dt;
         b.y = b.floor ? ground(b.x) - b.r : b.y + b.vy * dt;
@@ -755,9 +959,15 @@
         o.y += (ground(o.x) - 66 + Math.sin(o.t * 4) * 8 - o.y) * Math.min(1, dt * 4);
         if (Math.abs(o.x - r.x) < 50 && Math.abs(o.y - r.y + 44) < 90) {
           o.dead = 1;
-          gun.three = gun.big = 0;
-          gun[o.k] = 12;
-          K.call(o.k === "three" ? W.three : W.big, "", "gold");
+          if (o.k === "heart") {
+            r.hp++;
+            K.hearts();
+            K.call(W.heart, "", "gold");
+          } else {
+            gun.three = gun.big = 0;
+            gun[o.k] = 12;
+            K.call(o.k === "three" ? W.three : W.big, "", "gold");
+          }
           K.burst(o.x, o.y, "#d8f55e", 20);
           K.snd.play("item");
         }
@@ -776,7 +986,7 @@
       for (const o of gifts) orb(o);
       for (const o of foes) paint(o);
       if (boss) paintBoss();
-      for (const s of shots) snowball(s.x, s.y, s.r, s.t * 14);
+      for (const s of shots) s.hot ? fireball(s) : snowball(s.x, s.y, s.r, s.t * 14);
       for (const b of bad) paintBad(b);
     },
     far() {
@@ -798,6 +1008,7 @@
         $("qBoss").hidden = v < 0;
         if (v >= 0) $("qBossBar").style.transform = `scaleX(${v / 100})`;
       });
+      set("sp", gun.sp >= 8 && gun.use <= 0, (v) => ($("qSp").hidden = !v));
       set("gun", gun.big > 0 ? "big" : gun.three > 0 ? "three" : "", (v) => ($("qThrow").dataset.gun = v));
     },
     touch(e) {
@@ -817,6 +1028,10 @@
       return e.type === "keyup" && !["Space", "ArrowUp", "KeyW"].includes(e.code);
     },
     key(e) {
+      if (/^Key[CL]$/.test(e.code) && K.mode === "run") {
+        special();
+        return true;
+      }
       if (!/^Key[XK]$/.test(e.code) || K.mode !== "run") return false;
       e.preventDefault();
       if (!e.repeat) {
@@ -835,7 +1050,8 @@
         d.best[S.no] = Math.min(d.best[S.no] || 9999, +t.toFixed(1));
         persist();
       }
-      const canBoss = !goal && (boss || fromBoss);
+      const canBoss = !goal && (boss || fromBoss === true);
+      const again = canBoss ? "boss" : half ? "mid" : "again";
       ui.hidden = false;
       ui.className = "q-end";
       ui.innerHTML =
@@ -848,7 +1064,7 @@
           ? S.no + 1 < STAGES.length
             ? `<button class="big lime" data-q="play" data-n="${S.no + 1}">${W.next}</button>`
             : `<button class="big lime" data-q="ending" data-i="0">${W.end}</button>`
-          : `<button class="big lime" data-q="${canBoss ? "boss" : "again"}">${canBoss ? W.boss : W.again}</button>`) +
+          : `<button class="big lime" data-q="${again}">${W[again]}</button>`) +
         (goal && S.no + 1 >= STAGES.length ? "" : `<button class="choice" data-q="map">${W.map}</button>`) +
         `</div></div>`;
       fromBoss = false;
@@ -1090,6 +1306,19 @@
     g.arc(x, y, rad * 0.55, rot, rot + 1.7);
     g.stroke();
   }
+  function fireball(o) {
+    K.glow(o.x, o.y, o.r * 5, "255,150,40", 0.7);
+    const n = calm ? 1 : 4;
+    for (let i = n; i >= 0; i--) {
+      const k = 1 - i / (n + 1.5);
+      g.globalAlpha = 0.35 + 0.65 * k;
+      g.fillStyle = ["#fff3a0", "#ffd22e", "#ff9d2e", "#ff6a1f", "#e6381c"][i];
+      g.beginPath();
+      g.arc(o.x - i * o.r * 0.85, o.y + Math.sin(o.t * 30 + i) * i * 1.6, o.r * (1.15 * k + 0.15), 0, 7);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
   function orb(o) {
     K.glow(o.x, o.y, 60, "226,255,110", 0.7);
     g.fillStyle = "#0f2a52";
@@ -1099,7 +1328,12 @@
     g.arc(o.x, o.y, 28, 0, 7);
     g.fill();
     g.stroke();
-    if (o.k === "big") snowball(o.x, o.y, 17);
+    if (o.k === "heart") {
+      g.fillStyle = "#ff5a7c";
+      g.font = "900 34px sans-serif";
+      g.textAlign = "center";
+      g.fillText("♥", o.x, o.y + 12);
+    } else if (o.k === "big") snowball(o.x, o.y, 17);
     else
       for (const [a, b] of [
         [-10, 6],
@@ -1110,6 +1344,89 @@
   }
   function paintBad(b) {
     if (b.k === "ball") return snowball(b.x, b.y, b.r, b.t * -9);
+    if (b.k === "stal") {
+      const y0 = ground(b.x);
+      g.save();
+      if (!b.set) {
+        g.globalAlpha = 0.4 + 0.4 * Math.abs(Math.sin(b.t * 12));
+        g.fillStyle = "#ff5a6e";
+        g.beginPath();
+        g.ellipse(b.x, y0 + 3, 30, 8, Math.atan(slope(b.x)), 0, 7);
+        g.fill();
+        g.globalAlpha = 1;
+      }
+      g.translate(b.x + (b.wait > 0 ? rnd(-2, 2) : 0), b.y);
+      g.lineJoin = "round";
+      g.lineWidth = 4;
+      g.strokeStyle = "#12386e";
+      const l = g.createLinearGradient(-20, 0, 20, 0);
+      l.addColorStop(0, "#f2fbff");
+      l.addColorStop(0.45, "#a9e4ff");
+      l.addColorStop(1, "#4fa9ea");
+      g.fillStyle = l;
+      g.beginPath();
+      g.moveTo(-21, -42);
+      g.lineTo(-7, -50);
+      g.lineTo(6, -43);
+      g.lineTo(21, -47);
+      g.lineTo(6, 26);
+      g.lineTo(-3, 30);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.strokeStyle = "#ffffffd9";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(-10, -36);
+      g.lineTo(-4, 6);
+      g.stroke();
+      g.restore();
+      return;
+    }
+    if (b.k === "bolt") {
+      const y0 = ground(b.x);
+      g.save();
+      g.lineCap = "round";
+      if (b.wait > 0) {
+        // 落ちる前の、しるし
+        g.globalAlpha = 0.35 + 0.45 * Math.abs(Math.sin(b.t * 14));
+        g.fillStyle = "#c9a6ff";
+        g.fillRect(b.x - 3, y0 - 700, 6, 700);
+        g.fillStyle = "#ffe14a";
+        g.beginPath();
+        g.ellipse(b.x, y0 + 2, b.r + 8, 9, Math.atan(slope(b.x)), 0, 7);
+        g.fill();
+      } else {
+        const zig = (x0, y1, y2, n, amp) => {
+          g.beginPath();
+          g.moveTo(x0, y1);
+          for (let i = 1; i <= n; i++) g.lineTo(x0 + (i === n ? 0 : rnd(-amp, amp)), lerp(y1, y2, i / n));
+        };
+        if (b.life > 0.88)
+          for (const [w, c] of [
+            [22, "#a77bff"],
+            [9, "#ffffff"],
+          ]) {
+            zig(b.x, y0 - 760, y0, 9, 34);
+            g.lineWidth = w;
+            g.strokeStyle = c;
+            g.stroke();
+          }
+        K.glow(b.x, y0 - 8, 80, "190,150,255", 0.8);
+        for (let i = 0; i < 5; i++) {
+          g.beginPath();
+          const x = b.x + rnd(-b.r, b.r);
+          g.moveTo(x, y0);
+          g.lineTo(x + rnd(-9, 9), y0 - rnd(8, 18));
+          g.lineTo(x + rnd(-9, 9), y0 - rnd(18, 36));
+          g.lineWidth = 3.5;
+          g.strokeStyle = i % 2 ? "#ffe14a" : "#ffffff";
+          g.stroke();
+        }
+      }
+      g.restore();
+      return;
+    }
     g.save();
     g.lineJoin = "round";
     g.strokeStyle = "#12386e";
@@ -1181,9 +1498,19 @@
      ============================================================ */
   $("runOverlay").insertAdjacentHTML(
     "beforebegin",
-    `<div id="qHud" hidden><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
+    `<div id="qHud" hidden><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><button id="qSp" hidden>${icon("spark")}<b>${W.sp}</b></button><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
   );
+  $("sdCut").insertAdjacentHTML("afterend", `<div id="qCut" aria-hidden="true" hidden><div class="line"></div><img alt=""><b>${W.spName}</b></div>`);
+  $("qSp").addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    special();
+  });
+  $("qSp").addEventListener("click", (e) => (e.stopPropagation(), special()));
   const hudOn = (on) => {
+    if (on) $("qCut").querySelector("img").src = BASE + "quest/cutin.webp";
+    $("qCut").hidden = true;
+    $("qSp").hidden = true;
     $("qHud").hidden = !on;
     $("dash").classList.toggle("quest", on);
   };
@@ -1263,6 +1590,7 @@
     if (b.dataset.q === "talk") talk(n, +b.dataset.i);
     if (b.dataset.q === "again") play(S.no);
     if (b.dataset.q === "boss") play(S.no, true);
+    if (b.dataset.q === "mid") play(S.no, "mid");
   });
   window.SnowQuest = {
     map,
@@ -1282,5 +1610,7 @@
       return { foes, shots, bad, boss, gun, beat, arena, S };
     },
     fire,
+    special,
+    charge,
   };
 })();

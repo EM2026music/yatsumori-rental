@@ -92,10 +92,10 @@ const TX = {
   つづきから: ["Continue", "繼續故事"],
   スノーボード: ["Snowboard", "單板滑雪"],
   冒険: ["Adventure", "冒險"],
-  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。押したままにすると、続けて投げます。敵は、上からふんづけてもOK。ステージは4つで、最後にボスがいます。ボスで負けても、ボスの前からやり直せます。":
+  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。押したままにすると、続けて投げます。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは4つで、最後にボスがいます。ボスで負けても、ボスの前からやり直せます。":
     [
-      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. Hold to keep throwing. You can stomp enemies from above, too. There are four stages, each with a boss at the end. If a boss beats you, you can restart right before the fight.",
-      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。按住就會連續丟。從上方踩敵人也可以。共有4關，最後都有頭目。輸給頭目的話，可以從頭目前重新開始。",
+      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. Hold to keep throwing. You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). There are four stages, each with a boss at the end. If a boss beats you, you can restart right before the fight.",
+      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。按住就會連續丟。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。共有4關，最後都有頭目。輸給頭目的話，可以從頭目前重新開始。",
     ],
   アルバム: ["Album", "相簿"],
   記録: ["Records", "紀錄"],
@@ -786,7 +786,7 @@ function help() {
       "</p>" +
       sec(
         "冒険",
-        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。押したままにすると、続けて投げます。敵は、上からふんづけてもOK。ステージは4つで、最後にボスがいます。ボスで負けても、ボスの前からやり直せます。",
+        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。押したままにすると、続けて投げます。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。ステージは4つで、最後にボスがいます。ボスで負けても、ボスの前からやり直せます。",
       ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +

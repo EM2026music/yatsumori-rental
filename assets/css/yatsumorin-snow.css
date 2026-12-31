@@ -931,6 +931,8 @@ html[lang="en"] .sd-title .big {
 /* ── 着がえ ── */
 .sd-row {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 8px;
 }
 .sd-row .dress i,
@@ -996,7 +998,7 @@ html[lang="en"] .sd-title .big {
 }
 .sd-rack {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   width: min(100%, 980px);
 }
@@ -1050,11 +1052,20 @@ html[lang="en"] .sd-title .big {
 }
 @media (max-aspect-ratio: 19/20) {
   .sd-rack {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-width: 480px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 560px;
   }
   .sd-rack i {
     width: min(100%, 23vh);
+  }
+  #runOverlay .sd-rack button {
+    padding: 6px 4px 10px;
+    font-size: 14px;
+  }
+  .sd-rack small {
+    font-size: 11.5px;
+    line-height: 1.4;
   }
 }
 @media (max-height: 480px) and (min-aspect-ratio: 19/20) {
@@ -1732,5 +1743,22 @@ html[lang="en"] .sd-title .big {
   }
   .sd-info .sd-goals {
     padding: 4px 10px;
+  }
+}
+#runOverlay [data-soft][aria-pressed="true"] {
+  background: #7fb51d;
+}
+@media (max-aspect-ratio: 19/20) {
+  #runOverlay .sd-row .sd-sound {
+    padding-inline: 10px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  #runOverlay .sd-row .dress {
+    padding-left: 4px;
+  }
+  .sd-row {
+    gap: 5px;
+    flex-wrap: nowrap;
   }
 }

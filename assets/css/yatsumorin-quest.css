@@ -296,3 +296,162 @@
     bottom: 0;
   }
 }
+
+/* 必殺技 */
+#qSp {
+  position: absolute;
+  right: 26px;
+  bottom: 84px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: radial-gradient(circle at 40% 30%, #f3ffb0, #cefb42 45%, #7fb51d);
+  color: #0b2450;
+  font-size: 15px;
+  font-weight: 900;
+  pointer-events: auto;
+  touch-action: none;
+  animation: q-sp 0.8s ease-in-out infinite;
+}
+#qSp[hidden],
+#qCut[hidden] {
+  display: none;
+}
+#qSp svg {
+  width: 32px;
+  height: 32px;
+}
+@keyframes q-sp {
+  50% {
+    scale: 1.09;
+    box-shadow: 0 0 30px 8px #e6ff7cb3;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  #qSp {
+    right: 20px;
+    bottom: 138px;
+  }
+}
+@media (max-height: 480px) {
+  #qSp {
+    width: 78px;
+    height: 78px;
+    bottom: 122px;
+    font-size: 13px;
+  }
+}
+#qCut {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b245099;
+}
+#qCut .line {
+  position: absolute;
+  inset: 12% -10%;
+  background: repeating-linear-gradient(100deg, #ffffff38 0 3px, transparent 3px 42px), linear-gradient(90deg, #0a57c9, #18b6e8 45%, #cefb42);
+  border-block: 7px solid #fff;
+  transform: skewY(-7deg);
+}
+#qCut img {
+  position: absolute;
+  right: -1%;
+  bottom: -4%;
+  height: 108%;
+  max-width: none;
+}
+#qCut b {
+  position: absolute;
+  left: 4%;
+  bottom: 7%;
+  rotate: -5deg;
+  color: #fff;
+  font-size: clamp(30px, 8.6vh, 84px);
+  line-height: 1;
+  white-space: nowrap;
+  paint-order: stroke fill;
+  -webkit-text-stroke: clamp(9px, 2vh, 18px) #0b2450;
+}
+#qCut.go .line {
+  animation: q-line 1.3s both;
+}
+#qCut.go img {
+  animation: q-hero 1.3s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+#qCut.go b {
+  animation: q-name 1.3s both;
+}
+@keyframes q-line {
+  0% {
+    clip-path: inset(50% 0);
+  }
+  14%,
+  88% {
+    clip-path: inset(0);
+  }
+  100% {
+    clip-path: inset(50% 0);
+  }
+}
+@keyframes q-hero {
+  0% {
+    transform: translate(60vw, 20vh) scale(0.7);
+  }
+  22% {
+    transform: none;
+  }
+  86% {
+    transform: translate(-2vw, -1vh) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-30vw, -12vh) scale(1.7);
+    opacity: 0;
+  }
+}
+@keyframes q-name {
+  0%,
+  16% {
+    transform: translateX(-120%);
+  }
+  30%,
+  88% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(30%);
+    opacity: 0;
+  }
+}
+@media (max-aspect-ratio: 19/20) {
+  #qCut .line {
+    inset: 22% -20%;
+  }
+  #qCut img {
+    height: auto;
+    width: 158vw;
+    right: -34vw;
+    bottom: 24%;
+  }
+  #qCut b {
+    bottom: 20%;
+    font-size: 10.6vw;
+    -webkit-text-stroke-width: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #qCut.go .line,
+  #qCut.go img,
+  #qCut.go b,
+  #qSp {
+    animation: none;
+  }
+}

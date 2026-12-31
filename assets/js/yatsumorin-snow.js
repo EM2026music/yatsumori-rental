@@ -69,6 +69,8 @@
     チェック: ["Checkered", "格紋"],
     こぐま: ["Bear Cub", "小熊"],
     夜空: ["Night Sky", "夜空"],
+    炎: ["Fire", "火焰"],
+    "フィーバーが長い。冒険では火の玉": ["Longer FEVER, fireballs in Adventure", "FEVER更久，冒險中丟火球"],
     やつもりんの定番: ["Her usual look", "Yatsumorin 的招牌"],
     レールと丸太の点が2倍: ["Double points on rails and logs", "滑桿和圓木分數2倍"],
     ハートが1つ多い: ["One extra heart", "多1顆愛心"],
@@ -104,6 +106,8 @@
     もう一度滑る: ["Ride again", "再滑一次"],
     "ちょっと、ひと休み。": ["Taking a little break.", "稍微休息一下。"],
     続ける: ["Resume", "繼續"],
+    酔いにくく: ["Reduce motion", "減少晃動"],
+    "酔いにくく：オン": ["Reduce motion: on", "減少晃動：開"],
     やめる: ["Quit", "結束"],
     ピタッ: ["Perfect", "完美落地"],
     はやい: ["Early", "太早"],
@@ -254,13 +258,21 @@
     { id: "check", name: "チェック", note: "レールと丸太の点が2倍", need: 2 },
     { id: "bear", name: "こぐま", note: "ハートが1つ多い", need: 5 },
     { id: "star", name: "夜空", note: "星が集まりやすい", need: 10 },
+    { id: "fire", name: "炎", note: "フィーバーが長い。冒険では火の玉", need: 15 },
   ];
   let wear = "";
+  const maxFever = () => CONF.fever + (wear === "fire" ? 4 : 0);
   const maxHp = () => CONF.hearts + (wear === "bear" ? 1 : 0);
   let course = 0;
   let quest = null; // 冒険モード（yatsumorin-quest.js）で遊んでいるとき
   const START = 900; // 滑り始める場所
   const WIND = 0.42; // 追い風の中の重さ
+
+  /* ── 酔わないための決まり ──
+     ・細かいゆれは出さない。大きな場面（ぶつかった・ボス・必殺技）だけ、ゆっくり上下にゆれる
+     ・ズームと上下の追いかけは、ゆっくり小さく。光は弱く。流れる線は少なく
+     ・「酔いにくく」をオンにすると、ゆれ・ズーム・光・線を全部なくして、少しゆっくり滑る */
+  const soft = () => calm || !!memory.dash.soft;
 
   /* ── 小さな道具 ── */
   $("sdTip").insertAdjacentHTML("afterend", '<div id="sdDoneGoal" aria-hidden="true" hidden></div>');
@@ -381,7 +393,7 @@
      コース作り
      ============================================================ */
   let C = null;
-  const speedAt = (p) => (quest ? 0.84 : 1) * lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
+  const speedAt = (p) => (quest ? 0.84 : 1) * (memory.dash.soft ? 0.92 : 1) * lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
   const LENGTH = 27600; // だいたいの長さ。速さの上がり方に使う
 
   function build(seed, no = course) {
@@ -1117,11 +1129,12 @@
 
     // カメラ
     const gr = ground(r.x);
-    const fy = r.on ? r.y : lerp(Math.min(gr, r.y + 420), r.y, 0.52);
-    cam.y += (fy - cam.y) * Math.min(1, dt * 8);
-    const zt = 1 - clamp((gr - r.y - 140) / 950, 0, 0.2) - clamp((r.v - 520) / 1700, 0, 0.09);
-    cam.z += (zt - cam.z) * Math.min(1, dt * 3.2);
-    cam.lead += (clamp((r.v - 460) * 0.09, -20, 46) - cam.lead) * Math.min(1, dt * 2);
+    const fy = r.on ? r.y : lerp(Math.min(gr, r.y + 420), r.y, 0.42);
+    cam.y += (fy - cam.y) * Math.min(1, dt * (r.on ? 8 : 5.5));
+    cam.y = Math.min(cam.y, r.y - 132 + (AY() - 14) / cam.z); // 高く跳んでも、画面の上に出ない
+    const zt = soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
+    cam.z += (zt - cam.z) * Math.min(1, dt * 1.7);
+    cam.lead += (clamp((r.v - 460) * 0.05, -10, 24) - cam.lead) * Math.min(1, dt * 2);
     cam.ax += ((ball ? 0.36 : tall ? 0.21 : 0.25) * VW - cam.ax) * Math.min(1, dt * 1.8);
     cam.shake = Math.max(0, cam.shake - dt * 34);
     gust = Math.max(0, gust - dt * 0.9);
@@ -1309,11 +1322,12 @@
             gain(POINT.token, null);
             burst(o.x, o.y, "#d8f55e", 12);
             if (r.fever <= 0) {
-              r.tok++;
-              if (r.tok >= 8) fever();
+              if (!quest) r.tok++;
+              if (quest) quest.charge(1);
+              else if (r.tok >= 8) fever();
               else snd.play("token", r.tok);
             } else {
-              r.fever = Math.min(CONF.fever, r.fever + 0.8);
+              r.fever = Math.min(maxFever(), r.fever + 0.8);
               snd.play("token", 8);
             }
             gauge();
@@ -1368,7 +1382,7 @@
       } else if (o.t === "ballstart" && dx < 0) {
         o.gone = 1;
         ball = { x: r.x - 620, d: 620, rot: 0, t: 0 };
-        call(T(C.no === 2 && IMG.chaser ? "うしろ！　樹氷モンスター！" : "うしろ！　大雪玉！"), "", "warn");
+        call(quest ? quest.chaseName : T(C.no === 2 && IMG.chaser ? "うしろ！　樹氷モンスター！" : "うしろ！　大雪玉！"), "", "warn");
         snd.play("warn");
         buzz(120);
       } else if (o.t === "lip" && dx < 120 && dx > -60) {
@@ -1427,7 +1441,7 @@
   function fever() {
     r.tok = 0;
     r.yay = 0.9;
-    r.fever = CONF.fever;
+    r.fever = maxFever();
     st.fevers++;
     chain(1);
     cutin();
@@ -1458,7 +1472,6 @@
         t: 0,
         life: rnd(0.4, 0.8),
       });
-    cam.shake = Math.max(cam.shake, 2.6);
     if (!ball.end && C.ob.some((o) => o.t === "ballend" && r.x > o.x + 190)) ball.end = ball.t;
     if (ball.end && isHole(ball.x)) {
       for (let i = 0; i < 46; i++)
@@ -1551,7 +1564,7 @@
   }
   let flashC = "";
   let flashA = 0;
-  const flash = (c, a) => ((flashC = c), (flashA = calm ? a * 0.3 : a));
+  const flash = (c, a) => ((flashC = c), (flashA = soft() ? a * 0.15 : a * 0.6));
   const buzz = (ms) => {
     try {
       navigator.vibrate?.(ms);
@@ -1576,7 +1589,7 @@
     }
     fxs.length = n;
     if (n > 420) fxs.splice(0, n - 420);
-    flashA = Math.max(0, flashA - dt * 1.9);
+    flashA = Math.max(0, flashA - dt * 1.4);
   }
 
   /* ============================================================
@@ -1739,9 +1752,10 @@
 
   function world() {
     const z = cam.z;
-    const sh = calm ? 0 : cam.shake;
-    const ax = cam.ax + cam.lead + rnd(-sh, sh) * 0.6;
-    const ay = AY() + rnd(-sh, sh) * 0.6;
+    // 小さいゆれは出さない。大きいときだけ、ゆっくり上下に
+    const sh = soft() ? 0 : Math.max(0, cam.shake - 7) * 0.62 * Math.sin(clock * 34);
+    const ax = cam.ax + cam.lead;
+    const ay = AY() + sh;
     const x0 = r.x - ax / z - 60;
     const x1 = r.x + (VW - ax) / z + 80;
     const bottom = cam.y + (VH - ay) / z + 30;
@@ -1949,7 +1963,8 @@
       g.ellipse(ball.x, ground(ball.x) + 6, 96, 13, Math.atan(slope(ball.x)), 0, 7);
       g.fill();
       g.globalAlpha = 1;
-      if (C.no === 2 && IMG.chaser) {
+      if (quest) quest.chase(ball);
+      else if (C.no === 2 && IMG.chaser) {
         // ふぶきコースは、樹氷モンスターが走って追いかけてくる
         const im = IMG.chaser;
         const run = clock * 11;
@@ -2350,10 +2365,10 @@
       l.addColorStop(1, `rgba(236,245,252,${0.86 * storm})`);
       g.fillStyle = l;
       g.fillRect(0, 0, VW, VH);
-      if (!calm) {
+      if (!soft()) {
         g.strokeStyle = "#fff";
         g.lineCap = "round";
-        for (let i = 0; i < 46; i++) {
+        for (let i = 0; i < 26; i++) {
           const sp = 0.9 + hash(i * 3) * 1.3;
           const x = (1.2 - ((hash(i * 7) + clock * sp) % 1.4)) * VW;
           const y = ((hash(i * 13) + clock * 0.16 * sp) % 1) * VH;
@@ -2378,13 +2393,13 @@
       g.fillRect(0, 0, VW, VH);
     }
     const fast = Math.max(r.boost > 0 ? 1 : 0, r.fever > 0 ? 0.7 : 0);
-    if (fast && !calm) {
+    if (fast && !soft()) {
       g.strokeStyle = r.fever > 0 ? "#f1ffb4" : "#ffffff";
-      for (let i = 0; i < 15; i++) {
-        const y = hash(i * 7 + Math.floor(clock * 13)) * VH;
-        const x = hash(i * 3 + Math.floor(clock * 13) * 5) * VW;
+      for (let i = 0; i < 9; i++) {
+        const y = hash(i * 7) * VH;
+        const x = (1.15 - ((hash(i * 3) + clock * (0.7 + hash(i) * 0.5)) % 1.4)) * VW;
         const edge = Math.abs(y / VH - 0.5) * 2;
-        g.globalAlpha = 0.42 * fast * edge;
+        g.globalAlpha = 0.26 * fast * edge;
         g.lineWidth = 2 + edge * 3;
         g.beginPath();
         g.moveTo(x, y);
@@ -2416,7 +2431,7 @@
     if (!tall) return;
     const off = r.x * 1.32;
     const top = (sx) => VH - 128 + Math.sin((sx + off) * 0.0046) * 24 + Math.sin((sx + off) * 0.0113 + 1) * 11 + clamp((ground(r.x) - cam.y) * 0.3, -20, 150);
-    const gap = 330;
+    const gap = soft() ? 1400 : 620; // 手前を速く通る木は、少なめに
     for (let n = Math.floor((off - 200) / gap); n <= Math.ceil((off + VW + 200) / gap); n++) {
       const h = hash(n * 5 + 3);
       if (h < 0.3) continue;
@@ -2450,6 +2465,7 @@
     world();
     foreground();
     front(dt);
+    quest?.over();
   }
 
   /* ============================================================
@@ -2494,7 +2510,7 @@
     setHtml("sdItems", on.map(([k]) => `<span>${icon2(k, k === "goggles" ? 17 : 26)}<b></b></span>`).join(""));
     on.forEach(([, v], i) => ($("sdItems").children[i].lastChild.style.transform = "scaleX(" + v.toFixed(3) + ")"));
     hud.classList.toggle("fever", r.fever > 0);
-    if (r.fever > 0) $("sdFeverBar").style.transform = "scaleX(" + (r.fever / CONF.fever).toFixed(3) + ")";
+    if (r.fever > 0) $("sdFeverBar").style.transform = "scaleX(" + (r.fever / maxFever()).toFixed(3) + ")";
     if (r.fever <= 0 && hud.dataset.f === "1") gauge();
     hud.dataset.f = r.fever > 0 ? "1" : "0";
   }
@@ -2720,12 +2736,24 @@
         : `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>`) +
       `<button class="big lime" data-action="run">${T("滑る")}</button>` +
       `<div class="sd-foot">${medals(memory.dash)}</div>` +
-      `<div class="sd-row"><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button></div>`;
+      `<div class="sd-row"><button class="sd-sound dress" data-wear="open"><i style="background-image:url(${BASE}game/riders${wear && "-" + wear}.webp)"></i>${T("着がえ")}</button><button class="sd-sound" data-action="sound"></button><button class="sd-sound" data-soft></button></div>`;
     soundLabel();
     live(false);
   }
+  function softLabel() {
+    const e = ui.querySelector("[data-soft]");
+    if (e) e.innerHTML = icon("eye") + T(memory.dash.soft ? "酔いにくく：オン" : "酔いにくく");
+    if (e) e.setAttribute("aria-pressed", !!memory.dash.soft);
+  }
+  ui.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-soft]")) return;
+    memory.dash.soft = memory.dash.soft ? 0 : 1;
+    persist();
+    softLabel();
+  });
   function soundLabel() {
-    const e = ui.querySelector(".sd-sound:not(.dress)");
+    softLabel();
+    const e = ui.querySelector(".sd-sound[data-action]");
     if (e) e.innerHTML = icon(sound ? "audio" : "mute") + T(sound ? "音：オン" : "音を出して遊ぶ");
   }
   // 本体（yatsumorin-game.js）が音を切りかえたあとに呼ばれる
@@ -2891,7 +2919,7 @@
       clock += sim;
       cam.shake = Math.max(0, cam.shake - sim * 30);
       cam.y += (r.y - cam.y) * Math.min(1, sim * 6);
-      cam.z += (1.35 - cam.z) * Math.min(1, sim * 4);
+      cam.z += ((soft() ? 1 : 1.16) - cam.z) * Math.min(1, sim * 4);
       if (st.deadT > 1.5) result(false);
     }
     if (mode === "goal") {
@@ -2979,7 +3007,8 @@
     snd.hush();
     ui.hidden = false;
     ui.className = "sd-pause";
-    ui.innerHTML = `<img class="nap" src="${art("c_nap")}" alt=""><h2>PAUSE</h2><p>${T("ちょっと、ひと休み。")}</p><button class="big lime" data-action="resume">${T("続ける")}</button><button class="sd-quit" data-action="home">${T("やめる")}</button>`;
+    ui.innerHTML = `<img class="nap" src="${art("c_nap")}" alt=""><h2>PAUSE</h2><p>${T("ちょっと、ひと休み。")}</p><button class="big lime" data-action="resume">${T("続ける")}</button><button class="sd-sound" data-soft></button><button class="sd-quit" data-action="home">${T("やめる")}</button>`;
+    softLabel();
     live(false);
   }
   function resumeRun() {
@@ -3129,6 +3158,7 @@
       item: () => [0, 4, 7, 12, 16].forEach((k, i) => tone(N(69 + k), N(69 + k), 0.18, 0.09, "square", i * 0.055)),
       trick: (n) => [0, 7, 12, 19].slice(0, n + 1).forEach((k, i) => tone(N(74 + k), N(74 + k), 0.22, 0.08, "triangle", i * 0.07)),
       stomp: () => (tone(300, 760, 0.13, 0.15, "square"), hiss(900, 0.16, 0.16)),
+      bolt: () => (hiss(3200, 0.5, 0.3, "highpass"), hiss(300, 0.9, 0.4), tone(90, 40, 0.6, 0.25, "sawtooth")),
       throw: () => (tone(520, 260, 0.09, 0.06, "sine"), hiss(2600, 0.08, 0.07, "highpass")),
       rail: () => hiss(4200, 0.3, 0.1, "bandpass", 0, out, 5),
       guard: () => [0, 5].forEach((k, i) => tone(N(81 + k), N(81 + k), 0.3, 0.1, "sine", i * 0.06)),
@@ -3333,6 +3363,11 @@
     get near() {
       return near;
     },
+    get wear() {
+      return wear;
+    },
+    gauge,
+    hearts,
     set stop(v) {
       stop = v;
     },
