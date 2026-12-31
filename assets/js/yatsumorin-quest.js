@@ -98,8 +98,16 @@
     lift: L("発射！", "LIFT-OFF!", "發射！"),
     leap: L("月から、大ジャンプ！", "MOON LEAP!", "從月球大跳躍！"),
     warp: L("すいこまれる！", "PULLED IN!", "被吸進去了！"),
-    turn: L("長おしで回転", "Hold to spin", "長按旋轉"),
-    flip: L("宇宙回転", "Space spin", "宇宙旋轉"),
+    early: L("はやい", "Early", "太早"),
+    good: L("いいね！", "GOOD!", "不錯！"),
+    great: L("ベスト！", "PERFECT!", "完美！"),
+    pad: L("光る板の先で、押して！", "Press at the tip of the glowing pad!", "在發光板的前端按下！"),
+    // 移動のミニゲーム
+    gRocket: L("おすと上、はなすと下", "Hold: up. Let go: down", "按住往上，放開往下"),
+    gLeap: L("おすと右、はなすと左", "Hold: right. Let go: left", "按住往右，放開往左"),
+    gWorm: L("おすと右回り、はなすと左回り", "Hold: spin right. Let go: left", "按住順時針，放開逆時針"),
+    all8: L("8こ、ぜんぶ！", "ALL 8!", "8個全拿到！"),
+    got8: L("@こ とれた！", "Got @!", "拿到@個！"),
     end: L("つづき", "Continue", "繼續"),
     fin: L("おしまい", "THE END", "全劇終"),
     fin2: L("「8」の灯りが、もどってきた。", "The light of 8 is back.", "「8」的燈光回來了。"),
@@ -636,7 +644,7 @@
           ridge: 0.645,
           bare: 1,
           grav: 0.74,
-          say: L("……ふわふわする。", "…I feel all floaty.", "……輕飄飄的。"),
+          say: L("……宇宙服、もこもこ。\nでも、ふわふわする。", "…This suit is so puffy.\nBut I feel all floaty.", "……太空衣好蓬。\n不過輕飄飄的。"),
         },
         {
           name: L("月のうら側", "Far Side of the Moon", "月球背面"),
@@ -2191,7 +2199,7 @@
   const full = () => (K.wear === "check" ? 8 : AMMO); // チェックのウェアは8発
   const free = () => gun.big > 0 || gun.three > 0; // 強化中は、へらない
   function fire(big) {
-    if (K.mode !== "run" || (gun.cd > 0 && !big)) return;
+    if (K.mode !== "run" || trip || (gun.cd > 0 && !big)) return;
     if (!free()) {
       if (gun.ammo < 1 || (big && gun.ammo < 2)) {
         if (big) return;
@@ -3679,7 +3687,7 @@
       g.lineWidth = 5;
       g.lineCap = "round";
       for (let i = 0; i < 4; i++) {
-        g.strokeStyle = (K.clock * 7 - i) % 4 < 1.4 ? "#ffffff" : "#6fe3ff";
+        g.strokeStyle = o.hit > 1 ? "#e6ff7c" : (K.clock * 7 - i) % 4 < 1.4 ? "#ffffff" : "#6fe3ff";
         g.beginPath();
         g.moveTo(-98 + i * 27, 8);
         g.lineTo(-86 + i * 27, 1);
@@ -3687,6 +3695,23 @@
         g.stroke();
       }
       g.restore();
+      // ちぢむ輪が、板の先で重なったときが、押す合図
+      const d = (o.x - K.r.x) / V();
+      if (!o.used && !o.hit && d > 0 && d < 1.1) {
+        g.lineWidth = 7;
+        g.strokeStyle = d < 0.27 ? "#e6ff7c" : "#ffffff";
+        g.beginPath();
+        g.arc(o.x, o.y - 34, 26 + Math.max(0, d - 0.06) * 150, 0, 7);
+        g.stroke();
+        g.fillStyle = d < 0.27 ? "#e6ff7c" : "rgba(255,255,255,.5)";
+        g.beginPath();
+        g.arc(o.x, o.y - 34, 15, 0, 7);
+        g.fill();
+      }
+      if (!hint.pad && o.x - K.r.x < V() * 2.6 && o.x > K.r.x && K.mode === "run") {
+        hint.pad = 1;
+        K.say(W.pad);
+      }
       return true;
     }
     if (o.t === "spring") {
@@ -4236,7 +4261,7 @@
      rocket＝ロケットで空へ → 月、leap＝月から大ジャンプ → 地球の雲、worm・time＝すいこまれて、うずの中を回りながら進む
      W＝コースの上で見せる秒、T＝全部の秒。終わると、次の景色の始まりに、上からおりてくる */
   const RIDE = ["rocket", "leap", "portal"];
-  const TRIP = { rocket: [1.75, 6.2], leap: [0.55, 5.6], worm: [0.6, 3.9], time: [0.6, 3.9] };
+  const TRIP = { rocket: [1.75, 10.2], leap: [0.55, 9.6], worm: [0.6, 7.4], time: [0.6, 7.4] };
   let trip = null;
   const nextZone = (x) => {
     const i = K.C.zones.findIndex((z) => z.x > x);
@@ -4252,22 +4277,22 @@
       const kind = o.t === "portal" ? o.kind : o.t;
       const [W1, T1] = TRIP[kind];
       K.board();
-      trip = { kind, o, t: 0, W: W1, T: T1, x: r.x, y: r.y, to: nextZone(o.x), a: 0, w: 0, turns: 0, d: 0 };
+      trip = { kind, o, t: 0, W: W1, T: T1, x: r.x, y: r.y, to: nextZone(o.x), a: 0, spin: 0, p: 0, v: 0, n: 0, list: course8(kind, W1, T1) };
       foes = foes.filter((q) => q.x < r.x - 300);
       shots = [];
       bad = [];
       r.spin = 0;
       r.boost = 0;
       if (kind === "leap") {
-        r.vy = -1300;
+        r.vy = -1300 * (o.hit === 3 ? 1.15 : 1);
         r.vx = V() * 1.1;
         r.jumps = 2;
-        K.call(W.leap, W.turn, "gold");
+        K.call(W.leap, "", "gold");
         K.snd.play("boom");
         K.puff(o.x, o.y, 26, 420);
         K.fxs().push({ k: "ring", x: o.x, y: o.y - 40, t: 0, life: 0.5, big: 1 });
       } else if (kind !== "rocket") {
-        K.call(W.warp, W.turn, "gold");
+        K.call(W.warp, "", "gold");
         K.snd.play("wind");
       }
     }
@@ -4317,23 +4342,7 @@
       snap(kind === "worm" || kind === "time" ? "ring" : "fade", o.x);
       K.snd.play("lift");
     }
-    // 長おしで回る。はなすと、まっすぐにもどる
-    if (kind !== "rocket") {
-      const turn = Math.PI * 2;
-      if (K.hold && t < trip.T - 0.7) trip.w += (9.5 - trip.w) * Math.min(1, dt * 6);
-      else {
-        const left = Math.ceil(trip.a / turn - 0.02) * turn - trip.a;
-        trip.w = left > 0.02 ? clamp(left * 6, 1.5, 9.5) : 0;
-      }
-      trip.a += trip.w * dt;
-      const n = Math.floor(trip.a / turn + 0.02);
-      if (n > trip.turns) {
-        trip.turns = n;
-        K.gain(250, null);
-        K.snd.play("trick", Math.min(4, n));
-        trip.pop = t;
-      }
-    }
+    mini(dt);
     if (t < trip.T) return true;
     // 着いた：次の景色の始まりに、上からおりてくる
     snap("fade");
@@ -4349,9 +4358,104 @@
     cam.y = ground(x) - 190;
     cam.z = 1;
     K.gather();
+    const got = trip.n;
     trip = null;
     K.snd.play("spring");
+    if (got > 7) {
+      K.gain(1500, null);
+      if (r.hp < K.maxHp()) r.hp++;
+      K.hearts();
+      setTimeout(() => K.mode === "run" && K.call(W.all8, "+1500 ♥", "gold"), 2100);
+    } else if (got) setTimeout(() => K.mode === "run" && K.call(W.got8.replace("@", got), "", "gold"), 2100);
     return true;
+  }
+  /* ミニゲーム：おす・はなすだけで動いて、「8」を8こ集める。隕石に当たると、1こ落とす（ハートは減らない）
+     at＝自分の所に来る時刻、p＝場所（-1〜1。うずの中では角度） */
+  function course8(kind, W1, T1) {
+    const list = [];
+    const spin = kind === "worm" || kind === "time";
+    const [a, b] = [W1 + 2.1, T1 - (kind === "leap" ? 1.7 : 1.3)];
+    let p = 0;
+    for (let i = 0; i < 8; i++) {
+      p = spin ? p + (Math.random() < 0.5 ? -1 : 1) * rnd(0.5, 1.1) : clamp(p + (p > 0 ? -1 : 1) * rnd(0.35, 1.05), -0.85, 0.85);
+      const at = lerp(a, b, i / 7);
+      list.push({ at, p });
+      // 「8」の、反対がわに隕石
+      if (!spin && i % 2) list.push({ at: at + 0.05, p: p > 0 ? p - rnd(0.9, 1.2) : p + rnd(0.9, 1.2), bad: 1 });
+    }
+    return list;
+  }
+  function mini(dt) {
+    const { kind, t } = trip;
+    const spin = kind === "worm" || kind === "time";
+    const on = K.hold || !!gun.hold;
+    if (t > trip.T - 1)
+      trip.v *= 1 - Math.min(1, dt * 6); // 終わりは、まっすぐに
+    else trip.v = clamp(trip.v + (on ? 1 : -1) * (spin ? 9 : 7) * dt, spin ? -2.5 : -1.75, spin ? 2.5 : 1.75);
+    trip.p += trip.v * dt;
+    if (!spin && Math.abs(trip.p) > 1) {
+      trip.p = Math.sign(trip.p);
+      trip.v = 0;
+    }
+    trip.hurt = Math.max(0, (trip.hurt || 0) - dt);
+    for (const o of trip.list) {
+      if (o.done || t < o.at - 0.05) continue;
+      if (t > o.at + 0.12) {
+        o.done = 1;
+        continue;
+      }
+      if (Math.abs(o.p - trip.p) > (o.bad ? 0.24 : spin ? 0.5 : 0.36)) continue;
+      o.done = o.got = 1;
+      if (o.bad) {
+        trip.hurt = 0.7;
+        if (trip.n) trip.n--;
+        K.snd.play("guard");
+        K.flash("#ff8a5c", 0.25);
+      } else {
+        trip.n++;
+        trip.spin += Math.PI * 2; // とれたら、くるっと
+        trip.pop = t;
+        K.gain(200, null);
+        K.snd.play("trick", Math.min(4, trip.n));
+      }
+    }
+    trip.a += (trip.spin - trip.a) * Math.min(1, dt * 7);
+  }
+  // 集めた数と、遊び方
+  function paintMini(U) {
+    const { VW, VH } = K.size;
+    const t = trip.t - trip.W;
+    const h = 46 * U;
+    const w = 8 * 34 * U + 30 * U;
+    const y = K.size.tall ? VH * 0.158 : Math.max(74 * U, VH * 0.115);
+    g.fillStyle = "rgba(11,36,80,.78)";
+    g.beginPath();
+    g.roundRect((VW - w) / 2, y, w, h, h / 2);
+    g.fill();
+    for (let i = 0; i < 8; i++) {
+      const got = i < trip.n;
+      const pop = got && i === trip.n - 1 && trip.pop ? Math.max(0, 1 - (trip.t - trip.pop) * 3) : 0;
+      g.globalAlpha = got ? 1 : 0.28;
+      K.spr("token", VW / 2 + (i - 3.5) * 34 * U, y + h / 2, (0.62 + pop * 0.5) * U, 0, 0.5);
+    }
+    g.globalAlpha = clamp(3.4 - t, 0, 1) * clamp(t * 4, 0, 1);
+    if (g.globalAlpha > 0) {
+      const text = trip.kind === "rocket" ? W.gRocket : trip.kind === "leap" ? W.gLeap : W.gWorm;
+      let q = 34 * U;
+      const font = () => (g.font = `900 ${q}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", Meiryo, sans-serif`);
+      font();
+      const wide = g.measureText(text).width;
+      if (wide > VW * 0.9) q *= (VW * 0.9) / wide;
+      font();
+      g.textAlign = "center";
+      g.lineJoin = "round";
+      g.lineWidth = q * 0.26;
+      g.strokeStyle = "#0b2450";
+      g.fillStyle = "#ffffff";
+      g.strokeText(text, VW / 2, y + h + q * 1.5);
+      g.fillText(text, VW / 2, y + h + q * 1.5);
+    }
+    g.globalAlpha = 1;
   }
   const SKYDOT = Array.from({ length: 110 }, (_, i) => [noise(i + 2), noise(i + 300), 0.35 + noise(i + 600) * 0.65]);
   function paintTrip() {
@@ -4483,10 +4587,11 @@
       moon(VW * lerp(0.8, 0.7, s(0.5, 1)), VH * lerp(0.16, 0.2, s(0.5, 1)), lerp(10, 330, s(0.42, 1) ** 2.4) * U, s(0.38, 0.5));
       puffs(0.08, 0.42, 1, 13);
       // ロケット。板で、上に乗っている
-      const h = lerp(0.25, 1, s(0, 0.24));
+      const h = lerp(0.25, 1.12, s(0, 0.2)) - trip.v * 0.16;
       const x = VW * (K.size.tall ? 0.53 : lerp(0.42, 0.45, u)) + Math.sin(t * 2.1) * 7 * U;
-      const y = VH * lerp(0.62, 0.56, u) + Math.sin(t * 2.9) * 6 * U;
-      const H = 300 * U;
+      const lane = (p) => VH * 0.59 - p * VH * 0.21;
+      const y = lane(trip.p) + Math.sin(t * 2.9) * 6 * U;
+      const H = (K.size.tall ? 230 : 250) * U;
       g.save();
       g.translate(x, y);
       g.rotate(h);
@@ -4513,9 +4618,10 @@
         x + up[0] * H * 0.185 + along[0] * H * 0.02,
         y + up[1] * H * 0.185 + along[1] * H * 0.02,
         n,
-        1.55 * U,
-        u < 0.2 ? "tuck" : u > 0.86 ? "yay" : "land",
+        1.3 * U,
+        trip.hurt > 0 ? "wow" : u < 0.12 ? "tuck" : u > 0.9 ? "yay" : "land",
       );
+      things((o, q) => [lerp(VW * 1.12, x + 40 * U, q), lane(o.p) - 60 * U - (1 - q) * VH * 0.16]);
     } else if (kind === "leap") {
       const air = s(0.5, 0.74);
       sky(rgb(rgbs(3, 4, 18), rgbs(86, 160, 236), air), rgb(rgbs(8, 12, 46), rgbs(255, 214, 232), air));
@@ -4525,8 +4631,9 @@
       const R = lerp(70 * U, Math.max(VW, VH) * 1.6, e ** 2);
       earth(VW * lerp(0.7, 0.5, e), lerp(VH * 0.74, VH * 0.5 + R, e), R, 1 - s(0.58, 0.72));
       puffs(0.7, 1.02, -1, 16);
-      const x = VW * 0.46 + Math.sin(t * 1.7) * 14 * U;
-      const y = VH * lerp(0.4, 0.5, s(0.2, 0.7)) + Math.sin(t * 2.6) * 9 * U;
+      const lane = (p) => VW * 0.5 + p * Math.min(VW * 0.34, 430 * U);
+      const x = lane(trip.p);
+      const y = VH * lerp(0.42, 0.5, s(0.2, 0.7)) + Math.sin(t * 2.6) * 9 * U;
       const heat = s(0.44, 0.54) * (1 - s(0.66, 0.76));
       // 風の線
       g.strokeStyle = "#ffffff";
@@ -4557,9 +4664,10 @@
         }
         g.globalAlpha = 1;
       }
-      K.rider(x, y + 40 * U, 0.12 + trip.a, 2 * U, trip.w > 1 ? "tuck" : u > 0.8 ? "yay" : "grab");
+      things((o, q) => [lane(o.p), lerp(VH * 1.14, y - 40 * U, q)]);
+      K.rider(x, y + 40 * U, 0.12 + trip.v * 0.14 + trip.a, 1.8 * U, trip.hurt > 0 ? "wow" : trip.spin - trip.a > 1 ? "tuck" : u > 0.88 ? "yay" : "grab");
       // 最後は、雲の中へ
-      const c = s(0.88, 1);
+      const c = s(0.93, 1);
       if (c > 0) {
         g.fillStyle = "#ffffff";
         g.beginPath();
@@ -4644,19 +4752,17 @@
         }
       g.globalAlpha = 1;
       K.glow(cx, cy, (90 + s(0.7, 1) * 900) * U, time ? "255,240,190" : "190,240,255", 0.9);
-      // うずまきの線にそって、中心へ → 最後に、手前へ飛び出す
-      const a = 2.6 + t * (calmer ? 1.3 : 2.3);
-      const q = 1 - s(0, 0.72);
-      const out = s(0.8, 1);
-      const x = cx + Math.cos(a) * VW * 0.3 * (0.22 + q * 0.78) * (1 - out);
-      const y = cy + Math.sin(a) * VH * 0.27 * (0.25 + q * 0.75) * (1 - out);
-      K.rider(
-        x,
-        y + 40 * U,
-        Math.sin(t * 2) * 0.35 + trip.a,
-        (lerp(0.75, 2, q) + out * 2.2) * U,
-        trip.w > 1 ? "tuck" : out > 0.2 ? "yay" : u < 0.3 ? "wow" : "grab",
-      );
+      // うずの内がわを回りながら進む → 最後に、手前へ飛び出す
+      const out = s(0.88, 1);
+      const inn = 1 - s(0, 0.1);
+      const spot = (p, k) => [
+        cx + Math.cos(Math.PI / 2 - p) * Math.min(VW * 0.3, VH * 0.5) * k,
+        cy + Math.sin(Math.PI / 2 - p) * Math.min(VH * 0.29, VW * 0.42) * k,
+      ];
+      things((o, q) => spot(o.p, q ** 2.2), 1);
+      const [x, y] = spot(trip.p, (1 - out) * (1 + inn * 0.4));
+      const p0 = trip.spin - trip.a > 1 ? "tuck" : out > 0.2 ? "yay" : inn > 0.3 ? "wow" : "grab";
+      K.rider(x, y + 40 * U, Math.sin(trip.p) * 0.35 * (1 - out) + trip.a, (1.45 + inn * 0.8 + out * 2.2) * U, p0);
       if (out > 0.55) {
         g.globalAlpha = (out - 0.55) / 0.45;
         g.fillStyle = time ? "#fff8e4" : "#effbff";
@@ -4664,20 +4770,29 @@
         g.globalAlpha = 1;
       }
     }
-    // くるっと回れたら
-    if (trip.pop && trip.t - trip.pop < 0.8) {
-      const q = (trip.t - trip.pop) / 0.8;
-      g.globalAlpha = 1 - q * q;
-      g.font = `900 ${Math.round(30 * U)}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", Meiryo, sans-serif`;
-      g.textAlign = "center";
-      g.lineJoin = "round";
-      g.lineWidth = 8 * U;
-      g.strokeStyle = "#0b2450";
-      g.fillStyle = "#cefb42";
-      const text = `${W.flip} ×${trip.turns}`;
-      g.strokeText(text, VW * 0.5, VH * (0.24 - q * 0.04));
-      g.fillText(text, VW * 0.5, VH * (0.24 - q * 0.04));
-      g.globalAlpha = 1;
+    if (u < 0.93) paintMini(U);
+    // 飛んでくる物。at の時刻に、ちょうど自分の所へ来る
+    function things(pos, deep) {
+      for (const o of trip.list) {
+        if (o.got) continue;
+        const q = 1 - (o.at - trip.t) / 1.7;
+        if (q <= 0 || q > 1.35) continue;
+        const [x, y] = pos(o, q);
+        const a = clamp(q * 6, 0, 1) * clamp((1.35 - q) * 5, 0, 1);
+        g.save();
+        g.globalAlpha = a;
+        if (o.bad) {
+          g.translate(x, y);
+          g.scale(U, U);
+          g.rotate(kind === "rocket" ? Math.PI : -Math.PI / 2);
+          fireball({ x: 0, y: 0, r: 26, t: trip.t });
+        } else {
+          K.glow(x, y, 60 * U, "216,245,94", 0.6 * a);
+          g.globalAlpha = a;
+          K.spr("token", x, y, (deep ? lerp(0.25, 1.35, clamp(q, 0, 1)) : 1.35) * U, 0, 0.5);
+        }
+        g.restore();
+      }
     }
   }
   const rgbs = (...a) => a;
@@ -5071,6 +5186,35 @@
       }
     },
     trip: travel,
+    get riding() {
+      return !!trip;
+    },
+    // 宇宙服：ロケットに乗ったら着て、地球の雲に入ったらぬぐ
+    get suit() {
+      if (!S || !gun) return false;
+      if (trip?.kind === "rocket") return trip.t > 0.62;
+      if (trip?.kind === "leap") return trip.t < trip.T - 1.1;
+      return SC()?.bg === "qSpace";
+    },
+    // 大ジャンプ台：光る板の上で押すと、もっと高く。先に近いほど、いい
+    ramp() {
+      const { r } = K;
+      if (r.on !== "g") return false;
+      const o = K.near.find((q) => ((q.t === "spring" && q.ramp) || q.t === "leap") && !q.used && q.x > r.x && q.x - r.x < V() * 0.62);
+      if (!o) return false;
+      if (o.hit) return true;
+      const d = (o.x - r.x) / V();
+      o.hit = d < 0.13 ? 3 : d < 0.27 ? 2 : 1;
+      K.snd.play(o.hit === 3 ? "pita" : o.hit === 2 ? "star" : "guard", 3);
+      K.pop([W.early, W.good, W.great][o.hit - 1], r.x + 10, r.y - 120, o.hit > 1);
+      if (o.hit > 1) K.burst(r.x + 20, r.y - 20, o.hit === 3 ? "#e6ff7c" : "#8ff3ff", 18);
+      if (o.hit === 3) K.gain(500, null);
+      return true;
+    },
+    power(o) {
+      if (o.hit === 3) K.flash("#f1ffb4", 0.25);
+      return [1, 1, 1.12, 1.26][o.hit || 0];
+    },
     get away() {
       return trip && trip.t > trip.W;
     },
@@ -5687,6 +5831,7 @@
     },
     touch(e) {
       // マウスは、右クリックで雪玉。指は、画面の右半分で雪玉
+      if (trip) return false; // 移動中は、どこを押しても同じ
       const right = e.pointerType === "mouse" ? e.button === 2 : e.clientX > innerWidth / 2;
       if (!right) return false;
       gun.hold = e.pointerId || "mouse";
@@ -6130,7 +6275,7 @@
   /* ============================================================
      絵
      ============================================================ */
-  const ART = { chaser: "game/snow-chaser", qThrow: "quest/throw" };
+  const ART = { chaser: "game/snow-chaser", qThrow: "quest/throw", qSuit: "game/riders-space" };
   for (const k of ["Lime", "Teal", "Cabin"]) ART["g" + k] = "gondola-" + k.toLowerCase();
   for (const k of [
     "Foe1",
@@ -6253,7 +6398,17 @@
     const S = S1;
     const boss = S.boss && [BOSS[S.boss].art].flat()[0];
     return Promise.all(
-      ["qThrow", "qPart1", "qPart2", "qPart3", "qPart4", ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]), ...S.scenes.map((c) => c.bg), boss]
+      [
+        "qThrow",
+        "qPart1",
+        "qPart2",
+        "qPart3",
+        "qPart4",
+        ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]),
+        ...S.scenes.map((c) => c.bg),
+        S.scenes.some((c) => c.bg === "qSpace") && "qSuit",
+        boss,
+      ]
         .filter((k, i, a) => k && ART[k] && !IMG[k] && a.indexOf(k) === i)
         .map(
           (k) =>
@@ -7020,7 +7175,7 @@
     ui.hidden = false;
     ui.className = "q-talk" + (dlg.cls || "");
     ui.style.backgroundImage = dlg.bg ? `url(${dlg.bg})` : "";
-    const src = b ? face(S.boss) : pic || art("stand");
+    const src = b ? face(S.boss) : pic || (S.boss === "moon" && dlg.cls === " mid" ? BASE + "story/stand_space.webp" : art("stand"));
     ui.innerHTML =
       (src ? `<img class="${b ? "foe" : pic ? "bust" : ""}" src="${src}" alt="">` : "") +
       `<div class="q-box"><button class="q-skip" data-q="skip">${W.skip}</button><button class="q-line" data-q="line"><b>${b ? BOSS[S.boss].name : T("やつもりん")}</b><span>${text.replace(/\n/g, "<br>")}</span><i></i></button></div>`;
@@ -7249,7 +7404,7 @@
     retry,
     dress: (n) => DRESS[n - 3], // 0〜2 は、もとの3コース
     get now() {
-      return { flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
+      return { trip, flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
     },
     fire,
     special,

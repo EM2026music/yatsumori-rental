@@ -917,6 +917,7 @@
     if (mode !== "run") return;
     hold = true;
     r.holdT = 0;
+    if (quest?.riding || quest?.ramp()) return; // 移動のミニゲーム中と、大ジャンプ台の「光る板」
     if (r.fly) return void (r.vy > -120 && snd.play("lift"));
     if (r.on || r.coy > 0) jump();
     else if (r.lipT > 0) bigAir();
@@ -1737,7 +1738,7 @@
           r.vx = r.v;
           takeoff();
           r.y = Math.min(r.y, o.y - 40);
-          r.vy = -(o.pow || 930);
+          r.vy = -(o.pow || 930) * (o.ramp ? quest.power(o) : 1);
           r.jumps = 1;
           r.crv = -6;
           r.v = Math.max(r.v, speedAt(p0()) * 0.96);
@@ -2615,8 +2616,13 @@
       posed = k;
       r.crv += k === "tuck" ? 4 : 2; // 切りかわりを、体のばねでなじませる
     }
-    const [cx, cy] = own ? [th, 0] : POSE[k];
+    let [cx, cy] = own ? [th, 0] : POSE[k];
     if (own) im = IMG.qThrow;
+    if (quest?.suit && IMG.qSuit) {
+      // 月と宇宙では、宇宙服
+      im = IMG.qSuit;
+      [cx, cy] = POSE[k];
+    }
     rg.setTransform(1, 0, 0, 1, 0, 0);
     rg.clearRect(0, 0, rc.width, rc.height);
     rg.setTransform(RS, 0, 0, RS, 20 * RS, 34 * RS);
@@ -3998,6 +4004,7 @@
     CONF,
     modes,
     rider,
+    spr,
     soft,
     gather,
     speed: () => speedAt(r.x / LENGTH),
