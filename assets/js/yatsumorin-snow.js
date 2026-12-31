@@ -336,6 +336,7 @@
       Object.entries(FILE).map(
         ([k, f]) =>
           new Promise((ok) => {
+            setTimeout(ok, 20000); // 返事が来ないときは、あきらめて「もう一度ためす」を出す
             // 電波が悪いときは、少し待って読み直す
             const go = (n) => {
               const i = new Image();

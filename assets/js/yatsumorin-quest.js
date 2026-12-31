@@ -6608,6 +6608,7 @@
         .map(
           (k) =>
             new Promise((ok) => {
+              setTimeout(ok, 10000); // 返事が来ないときは、待たずに始める（届いたら、その時から出る）
               const go = (n) => {
                 const i = new Image();
                 i.onload = () => ok((IMG[k] = i));
@@ -7522,6 +7523,7 @@
     for (let i = 0; i < 90 && bad0(x) && x > min; i++) x += dir * 50;
     return Math.max(min, x);
   }
+  let job = null; // いちばん新しい「読みこみ」。あとから別のステージを選んだら、前のは捨てる
   function play(n, boss0 = false) {
     pick(n);
     quick = false;
@@ -7529,10 +7531,12 @@
     flag = -1;
     seed = (Math.random() * 1e9) | 0;
     const at = S;
+    const mine = (job = {});
     ui.className = "sd-load";
     ui.textContent = T("コースを読みこんでいます…");
     loadArt().then(() => {
-      if (view !== "dash" || S !== at) return;
+      if (view !== "dash" || job !== mine) return;
+      S = at; // 待っている間に、うしろのスノボの景色（DRESS）が S をかえることがある
       K.quest = quest;
       CONF.gravity = G(0);
       K.begin(seed);
