@@ -174,7 +174,7 @@
     clean: 2000,
     pita: [0, 100, 130, 160, 190, 220],
   };
-  const PITA = { before: 0.17, after: 0.11, hold: 0.22, air: 0.42 }; // 着地の何秒前から何秒あとまでに、はなせばよいか
+  const PITA = { before: 0.15, after: 0.095, hold: 0.22, air: 0.42 }; // 着地の何秒前から何秒あとまでに、はなせばよいか
   const RANK = [
     ["SS", 280000],
     ["S", 130000],
@@ -251,6 +251,10 @@
     ["ピタッを@回つづける", 6, (t) => t.pitaBest],
     ["2回転を@回", 4, (t) => t.spin2],
     ["@点を取る", 130000, (t) => t.score],
+    ["グラブを@回", 3, (t) => t.grabs],
+    ["急降下で@こ こわす", 3, (t) => t.dives],
+    ["ためジャンプを@回", 3, (t) => t.bigs],
+    ["ふわりを@回", 3, (t) => t.floats],
   ];
   const LOOP = 16;
   /* ウェア：need＝もらえるまでに必要な挑戦の数。絵は game/riders-名前.webp（riders.webp と同じ6コマ） */
@@ -394,7 +398,8 @@
      コース作り
      ============================================================ */
   let C = null;
-  const speedAt = (p) => (quest ? 0.84 : 1) * (memory.dash.soft ? 0.92 : 1) * lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
+  const speedAt = (p) =>
+    (quest ? 0.84 * quest.fast : 1) * (memory.dash.soft ? 0.92 : 1) * lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
   const LENGTH = 27600; // だいたいの長さ。速さの上がり方に使う
 
   function build(seed, no = course) {
@@ -552,6 +557,17 @@
         ob.push({ t: "gap", x: x1, x2: X(), y });
         run(V() * 0.85, 0.2);
         arc(x1 - V() * 0.12, 590, 7, token);
+      },
+      // 深い谷（冒険モード）。上に、足場・レール・上昇風などを置く。戻り値＝谷の始まりの場所
+      pit(len, before = 0.9, after = 0.85, sign = true) {
+        if (sign) deco.push({ t: "warn", x: X() + V() * Math.max(0.1, before - 0.65), s: 0.9 });
+        run(V() * before, 0.2);
+        const x1 = X();
+        run(len, 0.2);
+        for (let i = Math.round(x1 / DX) + 1; i < gy.length - 1; i++) hole[i] = 1;
+        ob.push({ t: "gap", x: x1, x2: X(), y, wide: len > 420 });
+        run(V() * after, 0.2);
+        return x1;
       },
       // 追い風：この中で跳ぶと、ふわっと長く飛べる
       wind(len = 900, token = true) {
@@ -819,6 +835,10 @@
       grinds: 0,
       nears: 0,
       winds: 0,
+      grabs: 0,
+      dives: 0,
+      bigs: 0,
+      floats: 0,
       hint: 0,
       done: [],
     };
@@ -855,9 +875,11 @@
     if (mode !== "run") return;
     hold = true;
     r.holdT = 0;
+    if (r.fly) return void (r.vy > -120 && snd.play("lift"));
     if (r.on || r.coy > 0) jump();
     else if (r.lipT > 0) bigAir();
     else if (r.jumps < 2) jump2();
+    else if (r.land > 0.17 && !r.spin && !r.dive) dive();
     else r.buf = 0.14;
     tipDone(1);
   }
@@ -912,8 +934,91 @@
     gain(POINT.lip, T("ナイスジャンプ"), r.x, r.y - 110, 1);
     snd.play("jump2");
   }
+  // 急降下：岩も敵も、上からこわせる
+  function dive() {
+    r.dive = 1;
+    r.grab = 0;
+    r.vy = Math.max(r.vy, 380);
+    r.crv = 5;
+    fxs.push({ k: "ring", x: r.x, y: r.y - 40, t: 0, life: 0.3 });
+    snd.play("dive");
+    tipDone(5);
+  }
+  function thud() {
+    r.dive = 0;
+    let n = 0;
+    for (const o of near)
+      if (BOX[o.t] && !o.gone && o.x - r.x < 175 && o.x - r.x > -70 && Math.abs(o.y - r.y) < 120) {
+        smash(o, "");
+        n++;
+      }
+    n += quest?.quake?.() || 0;
+    puff(r.x + 40, r.y, 22, 420);
+    fxs.push({ k: "ring", x: r.x, y: r.y - 6, t: 0, life: 0.4, big: 1 });
+    cam.shake = Math.max(cam.shake, n ? 12 : 9);
+    r.v = Math.min(r.v + 40, 900);
+    snd.play("stomp");
+    if (n) {
+      st.dives += n;
+      chain();
+      gain(150 * n, T("ドスン"), r.x, r.y - 110, 1);
+    }
+  }
+  /* もう1つのボタン（スノーボードだけ。右クリック・Xキー・スマホは右下のボタン）
+     地面：ためて、はなすと大ジャンプ　空中：グラブ。着地の前にはなす */
+  function alt() {
+    if (mode !== "run" || quest || r.alt) return;
+    r.alt = 1;
+    r.on ? (r.charge = 0.001) : !r.dive && (r.grab = 0.001);
+    if (r.grab) snd.play("lift");
+  }
+  function altUp() {
+    if (!r?.alt) return;
+    r.alt = 0;
+    const c = r.charge;
+    r.charge = 0;
+    if (mode !== "run") return void (r.grab = 0);
+    if (r.on && c) {
+      const k = clamp((c - 0.1) / 0.5, 0, 1);
+      jump();
+      if (k > 0.3) {
+        r.vy -= 235 * k;
+        r.crv = -7;
+        st.bigs++;
+        chain();
+        gain(Math.round(k * 3) * 50, T("ためジャンプ"), r.x, r.y - 110, 1);
+        puff(r.x, r.y, 16, 260);
+        fxs.push({ k: "ring", x: r.x, y: r.y - 6, t: 0, life: 0.4, big: 1 });
+        snd.play("spring");
+      }
+      tipDone(6);
+    } else if (r.grab > 0.18) {
+      st.grabs++;
+      chain();
+      r.trick = 0;
+      gain(Math.min(20, Math.round(r.grab * 10)) * 40, T("グラブ"), r.x, r.y - 110, 1);
+      burst(r.x, r.y - 40, "#e6ff7c", 10);
+      snd.play("trick", 1);
+      tipDone(6);
+    }
+    r.grab = 0;
+  }
   function jump2() {
     r.jumps = 2;
+    if (Math.abs(r.vy) < 170 && !r.gust) {
+      // いちばん高い所でおすと、もっと高く「ふわり」
+      r.vy = -CONF.jump2 * 1.16;
+      r.crv = -5;
+      r.twist = 0.46;
+      st.floats++;
+      chain();
+      gain(100, T("ふわり"), r.x, r.y - 110, 1);
+      burst(r.x, r.y - 30, "#bfe9ff", 14);
+      fxs.push({ k: "ring", x: r.x, y: r.y - 6, t: 0, life: 0.4, big: 1 });
+      snd.play("float");
+      tipDone(4);
+      return;
+    }
     r.vy = Math.min(r.vy, 0) * 0.3 - CONF.jump2;
     r.crv = -4.2;
     fxs.push({ k: "ring", x: r.x, y: r.y - 6, t: 0, life: 0.34 });
@@ -929,13 +1034,53 @@
     r.w = 0;
     r.spin = 0;
     r.late = 0;
+    r.dive = 0;
+    r.twist = 0;
+    if (r.charge && r.alt) r.grab = 0.001; // ためたまま飛び出したら、グラブになる
+    r.charge = 0;
     st.maxH = 0;
   }
+
+  /* ── 動く足場（冒険モード） ──
+     deck：上にだけ乗れる。amp・w・ph＝上下に動く大きさ・速さ・ずれ、crumble＝乗ってから落ちるまでの秒、
+           ahead＝乗る前に落ちる（この時間だけ手前で）、ghost＝近づくと、固まって乗れるようになる */
+  const live2 = (o) => !o.gone && !(o.vy > 0) && !(o.ghost && !o.solid);
+  function decks(dt) {
+    for (const o of near) {
+      if (o.t !== "deck") continue;
+      o.y0 ??= o.y;
+      if (o.amp && !o.vy) o.y = o.y0 + o.amp * Math.sin(clock * (o.w || 1.9) + (o.ph || 0));
+      if (o.ghost && !o.solid && o.x - r.x < r.v * 1.15) {
+        o.solid = 1;
+        snd.play("star", 2);
+      }
+      const on = r.on === "r" && r.rail === o;
+      if (o.crumble && on) o.wait ??= o.crumble;
+      if (o.ahead && o.x - r.x < r.v * o.ahead) o.wait ??= 0.4;
+      if (o.wait > 0 && (o.wait -= dt) <= 0) {
+        o.vy = 30;
+        puff((o.x + o.x2) / 2, o.y + 10, 5, 120);
+      }
+      if (o.vy) {
+        o.vy += 1300 * dt;
+        o.y += o.vy * dt;
+        if (o.y > o.y0 + 900) o.gone = 1;
+        if (on) {
+          r.vx = r.v;
+          r.vy = 0;
+          takeoff();
+          r.coy = 0.14;
+        }
+      }
+    }
+  }
+  const grinding = () => r.on === "r" && !r.rail.deck; // 足場ではなく、レールの上
 
   /* ── 1こま進める ── */
   function step(dt) {
     clock += dt;
-    const p = clamp(r.x / C.goal, 0, 1);
+    if (quest) decks(dt);
+    const p = quest ? r.x / LENGTH : clamp(r.x / C.goal, 0, 1);
     let cruise = speedAt(p) * (r.boost > 0 ? 1.4 : r.fever > 0 ? 1.18 : 1);
     if (mode === "run") st.time += dt;
     if (mode === "goal") cruise = 0;
@@ -946,6 +1091,12 @@
     if (st.starT > 0 && (st.starT -= dt) <= 0) st.starRow = 0;
     r.holdT += dt;
     r.rel += dt;
+    if (r.twist > 0) r.twist = Math.max(0, r.twist - dt);
+    if (r.charge) r.charge += dt;
+    if (r.grab) {
+      r.grab += dt;
+      if (Math.random() < dt * 40) burst(r.x - 20, r.y - 30, "#e6ff7c", 1);
+    }
     if (r.late > 0 && (r.late -= dt) <= 0) missPita("おそい");
     r.gust = near.some((o) => o.t === "wind" && r.x > o.x && r.x < o.x2) ? 1 : 0;
     const wind = near.find((o) => o.t === "wind" && !o.used && r.x > o.x && r.x < o.x2 - 120);
@@ -955,6 +1106,21 @@
       pop(T("追い風"), r.x, r.y - 110, 1);
       snd.play("wind");
     }
+    // 上昇風：おしている間、うかぶ
+    const lift = quest && mode === "run" && near.some((o) => o.t === "fly" && r.x > o.x && r.x < o.x2);
+    if (lift && !r.fly) {
+      if (r.on) {
+        if (r.on === "r") endGrind();
+        r.vx = r.v;
+        r.vy = -330;
+        takeoff();
+        puff(r.x, r.y, 18, 260);
+      }
+      r.jumps = 1;
+      snd.play("wind");
+    }
+    if (!lift && r.fly) r.jumps = 1;
+    r.fly = lift ? 1 : 0;
     storm += clamp(C.zones[Math.max(0, st.zone)].storm - storm, -dt * 0.55, dt * 0.55);
     for (const k of ["oops", "yay", "sit"]) if (r[k] > 0 && (k !== "sit" || r.on)) r[k] = Math.max(0, r[k] - dt);
     r.tip += ((r.on || r.spin ? 0 : clamp(r.vy / 1000, -0.34, 0.04)) - r.tip) * Math.min(1, dt * 9); // 空中で、板の先を上げる
@@ -971,21 +1137,40 @@
         r.x = nx;
         r.y = r.rail.y + (nx - r.rail.x) * r.rail.k;
         r.grindT += dt;
-        if (r.grindT > 0.09) {
+        if (r.rail.deck) {
+          if (r.grindT > 0.05) {
+            r.grindT = 0;
+            puff(r.x - 24, r.y, 1, 90);
+          }
+        } else if (r.grindT > 0.09) {
           r.grindT = 0;
           r.grindS += gain(POINT.grind * (wear === "check" ? 2 : 1), null);
           for (let i = 0; i < 3; i++)
             fxs.push({ k: "spark", x: r.x - 20 + rnd(-8, 8), y: r.y, vx: -rnd(60, 260), vy: -rnd(20, 200), t: 0, life: rnd(0.18, 0.4), c: "#ffe27a" });
         }
         if (nx > r.rail.x2) {
-          endGrind();
-          r.vx = r.v * c;
-          r.vy = -170;
-          takeoff();
+          const old = r.rail;
+          // となりに、つながった足場があれば、そのまま進む
+          const next = old.deck && near.find((o) => o.t === "deck" && o !== old && live2(o) && Math.abs(o.x - old.x2) < 6 && Math.abs(o.y - r.y) < 12);
+          if (next) {
+            r.rail = next;
+            r.y = next.y;
+          } else if (old.deck && !isHole(nx) && Math.abs(ground(nx) - r.y) < 16) {
+            r.on = "g";
+            r.rail = null;
+            r.y = ground(nx);
+          } else {
+            endGrind();
+            r.vx = r.v * c;
+            r.vy = old.deck ? 0 : -170;
+            takeoff();
+            if (old.deck) r.coy = 0.12;
+          }
         }
       } else {
         const vy = r.v * n;
         const look = 0.12;
+        let step1;
         const lip = C.lip && nx >= C.lip.x && r.x < C.lip.x + 40;
         const over = ground(nx + r.v * c * look) - (r.y + vy * look + 0.5 * CONF.gravity * look * look);
         if (lip) {
@@ -1000,6 +1185,12 @@
           puff(r.x, r.y, 16, 240);
           snd.play("jump");
           tip(2);
+        } else if (quest && isHole(nx) && (step1 = near.find((o) => o.t === "deck" && live2(o) && nx >= o.x - 12 && nx < o.x2 && Math.abs(o.y - r.y) < 16))) {
+          // 地面から、つながった橋へ
+          r.x = nx;
+          r.on = "r";
+          r.rail = step1;
+          r.y = step1.y;
         } else if (isHole(nx) || (over > 11 && !C.lip)) {
           r.x = nx;
           r.y += vy * dt;
@@ -1022,7 +1213,17 @@
       r.air += dt;
       const up = hold && r.vy < 0 && r.holdT < 0.22;
       const G = CONF.gravity * (r.gust ? WIND : 1);
-      r.vy += G * (up && !r.gust ? 0.48 : 1) * dt;
+      if (r.fly) {
+        r.vy = clamp(r.vy + (hold ? -1500 : 950) * dt, -330, 290);
+        const gy = ground(r.x);
+        if (r.y > gy - 26) r.vy = Math.min(r.vy, -150);
+        if (r.y < gy - 330) r.vy = Math.max(r.vy, 60);
+        r.vx += (r.v - r.vx) * Math.min(1, dt * 3);
+        if (Math.random() < dt * 26) puff(r.x - 10, r.y + 14, 1, 90);
+      } else if (r.dive) {
+        r.vy = Math.min(r.vy + 5200 * dt, 1080);
+        if (Math.random() < dt * 60) puff(r.x - 12, r.y - 70, 1, 60);
+      } else r.vy += G * (up && !r.gust ? 0.48 : 1) * dt;
       if (mode === "goal") r.vx *= 1 - 0.5 * dt;
       r.x += r.vx * dt;
       r.y += r.vy * dt;
@@ -1036,10 +1237,14 @@
         }
       }
       r.land = land;
-      const to = Math.atan(slope(r.x + r.vx * land));
+      const to = r.fly ? clamp(r.vy / 1500, -0.2, 0.2) : Math.atan(slope(r.x + r.vx * land));
       if (r.air > 0.3 && land > 0.5 && memory.dash.tip2 && mode === "run") tip(3);
+      if (memory.dash.tip3 && mode === "run" && !r.fly && !r.spin) {
+        if (r.jumps === 1 && r.vy > -260 && r.vy < -90 && land > 0.35) tip(4);
+        else if (r.jumps === 2 && r.vy > -40 && land > 0.4 && memory.dash.tip4) tip(5);
+      }
       // 長おしで回る。回り始めたら、着地までに必ず1周する（間に合わないときは、回り始めない）
-      if (hold && r.holdT > 0.19 && !r.spin && land > 0.5 && mode === "run") {
+      if (hold && r.holdT > 0.19 && !r.spin && !r.fly && !r.dive && land > 0.5 && mode === "run") {
         r.spin = 1;
         snd.play("spin");
         tipDone(2);
@@ -1059,18 +1264,18 @@
       // レールに乗る
       if (r.vy > 0 && mode === "run")
         for (const o of near) {
-          if ((o.t !== "rail" && o.t !== "log") || r.x < (o.x1 ?? o.x) - 6 || r.x > o.x2) continue;
+          if ((o.t !== "rail" && o.t !== "log" && !(o.t === "deck" && live2(o))) || r.x < (o.x1 ?? o.x) - 6 || r.x > o.x2) continue;
           const ry = o.y + (r.x - (o.x1 ?? o.x)) * o.k;
-          if (r.y >= ry - 2 && r.y - r.vy * dt <= ry + 14 && Math.abs(wrap(r.ang - Math.atan(o.k))) < 1.25) {
+          if (r.y >= ry - 2 && r.y - r.vy * dt <= ry + 14 && (o.deck || Math.abs(wrap(r.ang - Math.atan(o.k))) < 1.25)) {
             landing(Math.atan(o.k));
             r.on = "r";
             r.v += r.kick;
             r.kick = 0;
-            st.grinds++;
-            r.rail = o.t === "rail" ? o : { x: o.x1, x2: o.x2, y: o.y, k: o.k, log: 1 };
+            if (!o.deck) st.grinds++;
+            r.rail = o.t !== "log" ? o : { x: o.x1, x2: o.x2, y: o.y, k: o.k, log: 1 };
             r.y = ry;
             r.grindS = 0;
-            snd.play("rail");
+            if (!o.deck) snd.play("rail");
             break;
           }
         }
@@ -1092,11 +1297,28 @@
     if (mode === "dead") return;
     r.piv += ((r.on ? 0 : 1) - r.piv) * Math.min(1, dt * 14);
 
+    if (
+      !quest &&
+      r.on === "g" &&
+      mode === "run" &&
+      memory.dash.tip5 &&
+      !memory.dash.tip6 &&
+      !near.some((o) => o.x > r.x && o.x < r.x + 500 && !["star", "token"].includes(o.t))
+    )
+      tip(6);
     objects(dt);
     if (ball) rollBall(dt);
 
     // 体のばね（しゃがみ・しなり・よろけ）
-    const sit = r.on === "r" ? 0.34 : r.on ? 0.1 + clamp((r.v - 380) / 900, 0, 0.2) + Math.sin(clock * 11) * 0.02 : r.vy < 0 ? -0.04 : 0.24;
+    const sit = r.charge
+      ? 0.3 + clamp(r.charge / 0.6, 0, 1) * 0.4
+      : grinding()
+        ? 0.34
+        : r.on
+          ? 0.1 + clamp((r.v - 380) / 900, 0, 0.2) + Math.sin(clock * 11) * 0.02
+          : r.vy < 0
+            ? -0.04
+            : 0.24;
     r.crv += ((sit - r.cr) * 190 - r.crv * 17) * dt;
     r.cr = clamp(r.cr + r.crv * dt, -0.32, 0.8);
     const lean = r.on ? clamp((r.v - 430) / 520, -0.3, 0.5) : clamp(-r.vy / 900, -0.6, 0.6);
@@ -1128,9 +1350,9 @@
         c: Math.random() < 0.5 ? "#d8f55e" : "#fff",
       });
 
-    // カメラ
+    // カメラ（足場の上下の動きには、ついていかない）
     const gr = ground(r.x);
-    const fy = r.on ? r.y : lerp(Math.min(gr, r.y + 420), r.y, 0.42);
+    const fy = r.fly ? lerp(gr - 60, r.y, 0.45) : r.on === "r" && r.rail.deck ? lerp(gr, r.y, 0.55) : r.on ? r.y : lerp(Math.min(gr, r.y + 420), r.y, 0.42);
     cam.y += (fy - cam.y) * Math.min(1, dt * (r.on ? 8 : 5.5));
     cam.y = Math.min(cam.y, r.y - 132 + (AY() - 14) / cam.z); // 高く跳んでも、画面の上に出ない
     const zt = soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
@@ -1173,6 +1395,16 @@
       r.on = "g";
       return mode === "run";
     }
+    if (r.dive) thud();
+    if (r.grab > 0.12 && mode === "run") {
+      // 着地の前にはなせなかった
+      pop(T("はなすのが、おそい"), r.x, r.y - 100);
+      r.v *= 0.8;
+      r.wob = 0.7;
+      r.oops = 0.5;
+    }
+    r.grab = 0;
+    if (r.alt && !quest && r.on !== "r") r.charge = 0.001;
     if (flips > 0) {
       const f = Math.min(flips, 4);
       st.flips += flips;
@@ -1248,13 +1480,19 @@
   }
   function fall() {
     // 割れ目に落ちた：雪ごとはね上げられて、向こう側へ
-    const saved = r.shield || safe();
+    const again = quest && r.grace > clock; // 助けてもらった直後に、また落ちた
+    const saved = r.shield || safe() || again;
     r.inv = 0;
-    if (safe()) snd.play("jump2");
+    if (safe() || again) snd.play("jump2");
     else hurt(null);
     if (mode !== "run") return;
     const g2 = near.find((o) => o.t === "gap" && r.x > o.x - 40 && r.x < o.x2 + 80);
-    const x2 = (g2 ? g2.x2 : r.x) + 120;
+    // 谷に足場があれば、つぎの足場の上へもどす
+    const step2 =
+      quest &&
+      near.find((o) => ((o.t === "deck" && !o.ahead && !(o.vy > 0)) || o.t === "rail") && o.x2 - o.x > 90 && o.x + Math.min(90, (o.x2 - o.x) / 2) > r.x + 170);
+    const x2 = step2 && (!g2 || step2.x < g2.x2) ? step2.x + Math.min(110, (step2.x2 - step2.x) * 0.45) : (g2 ? g2.x2 : r.x) + 120;
+    if (step2) step2.solid = 1;
     r.vy = -900;
     r.vx = Math.max(260, (x2 - r.x) / 1.05);
     r.base = r.ang;
@@ -1265,6 +1503,7 @@
       r.oops = 1.2;
       r.sit = 0.75;
     }
+    r.grace = clock + 2;
   }
   function smash(o, label = "バキッ") {
     o.gone = 1;
@@ -1290,6 +1529,7 @@
 
   /* ── 物とのあたり ── */
   let near = [];
+  const p0 = () => r.x / LENGTH;
   const BOX = { rock1: [33, 46], rock2: [22, 74], snowman: [23, 92], monster: [27, 98], log: [70, 46] };
   function objects(dt) {
     near = [];
@@ -1339,6 +1579,13 @@
         if (Math.abs(dx) < 58 && Math.abs(o.y - mid) < 84) take(o);
       } else if (BOX[o.t]) {
         const lo = o.low ? 0.72 : 1;
+        if (r.dive && Math.abs(dx) < BOX[o.t][0] + 24 && r.y > o.y - BOX[o.t][1] - 10) {
+          smash(o, "");
+          st.dives++;
+          chain();
+          gain(150, null);
+          continue;
+        }
         const w = BOX[o.t][0] * lo;
         const h = BOX[o.t][1] * lo;
         if (o.t === "log") {
@@ -1379,6 +1626,47 @@
             chain();
             gain(POINT.near, T("ギリギリ"), o.x, top - 50);
           }
+        }
+      } else if (o.t === "spring") {
+        // ばね：乗っても、上から落ちても、高くはねる
+        o.sq = Math.max(0, (o.sq || 0) - dt * 2.2);
+        if (Math.abs(dx) < 44 && r.y > o.y - 52 && (r.on || r.vy > 0) && mode === "run") {
+          if (r.on === "r") endGrind();
+          r.vx = r.v;
+          takeoff();
+          r.y = Math.min(r.y, o.y - 40);
+          r.vy = -(o.pow || 930);
+          r.jumps = 1;
+          r.crv = -6;
+          r.v = Math.max(r.v, speedAt(p0()) * 0.96);
+          r.vx = Math.max(r.vx, r.v);
+          o.sq = 1;
+          chain();
+          puff(o.x, o.y, 12, 220);
+          fxs.push({ k: "ring", x: o.x, y: o.y - 30, t: 0, life: 0.35, big: 1 });
+          snd.play("spring");
+        }
+      } else if (o.t === "bar") {
+        // 回る氷のぼう
+        const a = clock * o.w + o.ph;
+        for (let i = 1; i <= o.n; i++) {
+          const bx = o.x + Math.cos(a) * i * 27;
+          const by = o.y + Math.sin(a) * i * 27;
+          if (Math.abs(bx - r.x) < 26 && by > r.y - 88 && by < r.y + 6) {
+            if (!safe()) hurt(null);
+            break;
+          }
+        }
+      } else if (o.t === "gate") {
+        // 上と下の氷の柱。すき間を通る
+        if (Math.abs(dx) < 30 && (r.y - 74 < o.y - o.h / 2 || r.y > o.y + o.h / 2)) {
+          if (safe()) o.gone = 1;
+          else hurt(null);
+        } else if (!o.passed && dx < -30) {
+          o.passed = 1;
+          chain();
+          gain(POINT.near, null);
+          snd.play("star", 4);
         }
       } else if (o.t === "ballstart" && dx < 0) {
         o.gone = 1;
@@ -1529,7 +1817,8 @@
     st.deadT = 0;
     ts = 0.5;
     r.y = ground(r.x);
-    if (isHole(r.x)) r.x = (near.find((o) => o.t === "gap")?.x2 ?? r.x) + 60;
+    const pit = isHole(r.x) && near.find((o) => o.t === "gap" && r.x > o.x - 40 && r.x < o.x2 + 80);
+    if (pit) r.x = r.x - pit.x < pit.x2 - r.x ? pit.x - 60 : pit.x2 + 60;
     for (const o of near) if (BOX[o.t] && Math.abs(o.x - r.x) < 130) r.x = Math.min(r.x, o.x - 95);
     r.y = ground(r.x);
     puff(r.x, r.y, 40, 380);
@@ -1721,7 +2010,7 @@
         if (h < 0.12) continue;
         const h2 = hash(n * 7 + d * 31);
         layers((t, a) => {
-          let kind = quest?.cave ? "ice" : h2 < 0.4 ? "pineD" : h2 < 0.75 ? "pineE" : "pineA";
+          let kind = quest?.plant ? quest.plant : h2 < 0.4 ? "pineD" : h2 < 0.75 ? "pineE" : "pineA";
           let s = lerp(L.s[0], L.s[1], hash(n * 13));
           if (t === 0 && h2 > 0.62) kind = "ice";
           if (d === 1 && t === 2 && h > 0.55 && !quest) {
@@ -1730,7 +2019,7 @@
           }
           if (kind === "pineA") s *= 0.7;
           const im = TINT[kind]?.[t][d];
-          if (!im) return;
+          if (!im || quest?.bare) return;
           const w = ATLAS[kind][4] * s;
           const q = ATLAS[kind][5] * s;
           g.globalAlpha = a;
@@ -1814,6 +2103,22 @@
     const i1 = Math.min(C.gy.length - 1, Math.ceil(x1 / DX));
     for (const o of near) {
       if (o.t !== "gap") continue;
+      if (o.wide && quest) {
+        // 広い谷：うしろの景色が、下へいくほど、かすんで見える（坂のかたむきに合わせる）
+        const a = ground(o.x);
+        const k = (ground(o.x2) - a) / (o.x2 - o.x);
+        const f = g.createLinearGradient(0, 14, 0, 420);
+        const c = pal.ice.replace("rgb", "rgba");
+        f.addColorStop(0, c.replace(")", ",0)"));
+        f.addColorStop(0.45, c.replace(")", ",.5)"));
+        f.addColorStop(1, c.replace(")", ",.92)"));
+        g.save();
+        g.transform(1, k, 0, 1, o.x, a);
+        g.fillStyle = f;
+        g.fillRect(-10, 14, o.x2 - o.x + 20, 1400);
+        g.restore();
+        continue;
+      }
       const a = ground(o.x);
       const b = ground(o.x2);
       const f = g.createLinearGradient(0, a, 0, a + 300);
@@ -2011,6 +2316,7 @@
       spr(k, o.x, o.y + bob, k === "goggles" ? 0.92 : 1, Math.sin(clock * 2 + 1) * 0.1, 0.5);
       spr("bubble", o.x, o.y + bob, 1 + Math.sin(clock * 4) * 0.025, 0, 0.5);
     } else if (o.t === "rail") rail(o);
+    else if (quest?.thing(o)) return;
     else if (o.t === "lip") board(o);
     else if (o.t === "monster") {
       // よたよた動く
@@ -2051,7 +2357,7 @@
         const y = o.y + (x - o.x) * o.k;
         g.beginPath();
         g.moveTo(x, y);
-        g.lineTo(x, ground(x) + 6);
+        g.lineTo(x, ground(x) + (isHole(x) ? 700 : 6));
         g.stroke();
       }
     }
@@ -2127,7 +2433,7 @@
       return r.on === "g" && (r.boost > 0 || r.fever > 0) ? "grab" : "land";
     }
     if (r.oops > 0) return "wow";
-    if (r.spin) return "tuck";
+    if (r.spin || r.grab || r.dive) return "tuck";
     return r.air > 0.07 && r.vy < 150 ? "grab" : "land";
   }
   function pose() {
@@ -2179,6 +2485,13 @@
       const k = r.fever < 1.5 ? (Math.sin(clock * 24) > 0 ? 1 : 0.4) : 1;
       glow(r.x, r.y - 50, 150 + Math.sin(clock * 9) * 12, "226,255,110", 0.75 * k);
     }
+    if (r.charge > 0.1) {
+      // ためた分だけ、足もとが光る
+      const k = clamp((r.charge - 0.1) / 0.5, 0, 1);
+      glow(r.x, r.y - 14, 60 + 70 * k, "216,245,94", 0.35 + 0.45 * k + (k === 1 ? Math.sin(clock * 22) * 0.15 : 0));
+      if (k === 1 && r.full !== 1) snd.play("star", 5);
+      r.full = k === 1 ? 1 : 0;
+    } else r.full = 0;
     if (r.boost > 0) glow(r.x - 20, r.y - 40, 120, "255,255,255", 0.5);
     // 着地の場所に、ちぢむ輪。重なったときが、はなす合図
     if (!r.on && hold && r.land < 0.55 && r.holdT > 0.15 && mode === "run" && !isHole(r.x + r.vx * r.land)) {
@@ -2212,6 +2525,7 @@
       g.globalAlpha = a;
       g.translate(x, y - 46 * piv);
       g.rotate(ang);
+      if (r.twist > 0) g.scale(Math.cos((1 - r.twist / 0.46) * Math.PI * 2), 1);
       g.translate(0, 46 * piv);
       g.drawImage(rc, -250 * RU - 20, -450 * RU - 34, rc.width / RS, rc.height / RS);
       g.restore();
@@ -2222,7 +2536,7 @@
       for (let i = 0; i < ghosts.length; i += 3) put(...ghosts[i], 0.12 + i * 0.022);
     } else ghosts.length = 0;
     const blink = r.inv > 0 && mode === "run" && Math.floor(clock * 15) % 2;
-    put(r.x, r.y + 2 - hop, r.ang + r.tip + wob, r.piv, blink ? 0.4 : 1);
+    put(r.x, r.y + 2 - hop, r.ang + r.tip + wob - (r.grab && !r.spin ? Math.min(0.3, r.grab * 1.6) : 0), r.piv, blink ? 0.4 : 1);
     if (r.shield) {
       g.save();
       g.translate(r.x, r.y - 48);
@@ -2435,9 +2749,9 @@
     const gap = soft() ? 1400 : 620; // 手前を速く通る木は、少なめに
     for (let n = Math.floor((off - 200) / gap); n <= Math.ceil((off + VW + 200) / gap); n++) {
       const h = hash(n * 5 + 3);
-      if (h < 0.3) continue;
+      if (h < 0.3 || quest?.bare) continue;
       const sx = n * gap - off + (hash(n * 11) - 0.5) * 150;
-      const kind = quest?.cave ? "ice" : h < 0.65 ? "pineD" : "pineE";
+      const kind = quest?.plant ? quest.plant : h < 0.65 ? "pineD" : "pineE";
       const s2 = 0.75 + hash(n * 17) * 0.35;
       const w = ATLAS[kind][4] * s2;
       const q = ATLAS[kind][5] * s2;
@@ -2549,7 +2863,7 @@
   }
   function zoneName(z) {
     const e = $("sdZone");
-    e.innerHTML = "<small>" + (quest ? "STAGE " + quest.stageNo : "AREA " + (z + 1)) + "</small><b>" + T((quest?.course || COURSE[C.no]).zone[z]) + "</b>";
+    e.innerHTML = "<small>" + (quest ? quest.label : "AREA " + (z + 1)) + "</small><b>" + T((quest?.course || COURSE[C.no]).zone[z]) + "</b>";
     e.hidden = false;
     e.classList.remove("go");
     void e.offsetWidth;
@@ -2572,13 +2886,21 @@
     : innerWidth < 900
       ? "クリックでジャンプ"
       : "クリックか、スペースキーでジャンプ";
+  const HOW2 = matchMedia("(hover: hover) and (pointer: fine)").matches ? "右クリックを長おし、はなすと大ジャンプ" : "右下のボタンを長おし、はなすと大ジャンプ";
   let tipNow = 0;
   function tip(n) {
     const d = memory.dash;
     if (d["tip" + n] || tipNow === n) return;
+    if (n > 3) {
+      if (tipNow) return;
+      d.seen ??= {};
+      if ((d.seen[n] = (d.seen[n] || 0) + 1) > 4) d["tip" + n] = 1; // 何回か出したら、もう出さない
+    }
     tipNow = n;
     const e = $("sdTip");
-    e.innerHTML = "<i></i>" + T([0, HOW, "空中で長おし、くるっと回る", "着地の瞬間にはなすと、ピタッ"][n]);
+    e.innerHTML =
+      "<i></i>" +
+      T([0, HOW, "空中で長おし、くるっと回る", "着地の瞬間にはなすと、ピタッ", "いちばん高い所でもう1回、ふわり", "さらに1回おすと、急降下", HOW2][n]);
     e.className = "sd-tip t" + n;
     e.hidden = false;
     if (n > 1) setTimeout(() => tipNow === n && ((e.hidden = true), (tipNow = 0)), 2200);
@@ -3034,13 +3356,30 @@
   /* 操作：画面のどこを押してもよい */
   const area = $("dash");
   area.addEventListener("pointerdown", (e) => {
-    if (e.button || e.target.closest("button,a")) return;
+    if (e.button === 1 || e.target.closest("button,a")) return;
     if (mode === "run") {
       e.preventDefault();
-      if (!quest?.touch(e)) press();
+      if (quest) quest.touch(e) || e.button || press();
+      else e.button === 2 ? alt() : press();
     }
   });
-  for (const n of ["pointerup", "pointercancel", "pointerleave"]) addEventListener(n, (e) => quest?.up(e) || release());
+  for (const n of ["pointerup", "pointercancel", "pointerleave"])
+    addEventListener(n, (e) => {
+      if (quest) return quest.up(e) || release();
+      if (e.pointerType === "mouse") e.button === 2 ? altUp() : release();
+      else if (e.pointerId === trickId) ((trickId = -1), altUp());
+      else release();
+    });
+  // スマホの、もう1つのボタン
+  let trickId = -1;
+  $("sdHud").insertAdjacentHTML("afterend", `<div id="sdTrick" aria-hidden="true"><i></i><b>${T("ため")}</b><b>${T("グラブ")}</b></div>`);
+  $("sdTrick").addEventListener("pointerdown", (e) => {
+    if (mode !== "run" || quest) return;
+    e.preventDefault();
+    e.stopPropagation();
+    trickId = e.pointerId;
+    alt();
+  });
   area.addEventListener("contextmenu", (e) => e.preventDefault());
   addEventListener("keydown", (e) => {
     if (view !== "dash" || modal.open) return;
@@ -3049,6 +3388,11 @@
       mode === "paused" ? resumeRun() : pauseRun();
       return;
     }
+    if (mode === "run" && !e.repeat && (e.code === "ArrowDown" || e.code === "KeyS")) {
+      if (!r.on && !r.dive && !r.spin && !r.fly) dive();
+      return e.preventDefault();
+    }
+    if (mode === "run" && !quest && /^(Key[XK]|Shift(Left|Right))$/.test(e.code)) return e.repeat || alt();
     if (e.code !== "Space" && e.code !== "ArrowUp" && e.code !== "KeyW") return;
     if (e.target.closest?.("button") && mode !== "run") return;
     e.preventDefault();
@@ -3057,7 +3401,7 @@
     else if (mode === "paused") resumeRun();
     else if (mode === "title" || (!quest && mode === "result" && $("sdPt")?.textContent === num(st.score))) startRun();
   });
-  addEventListener("keyup", (e) => quest?.up(e) || release());
+  addEventListener("keyup", (e) => (quest ? quest.up(e) || release() : /^(Key[XK]|Shift(Left|Right))$/.test(e.code) ? altUp() : release()));
   addEventListener("resize", () => {
     fit();
     if (cam && (mode === "paused" || mode === "title" || mode === "result")) draw(0);
@@ -3166,6 +3510,11 @@
       smash: () => (hiss(1100, 0.26, 0.24), tone(180, 70, 0.16, 0.12, "square")),
       hit: () => (tone(210, 60, 0.3, 0.22, "sawtooth"), hiss(500, 0.34, 0.3)),
       pita: (n) => [0, 7, 12].forEach((k, i) => tone(N(79 + k + Math.min(5, n)), N(79 + k + Math.min(5, n)), 0.26, 0.1, "triangle", i * 0.035)),
+      dry: () => tone(300, 200, 0.07, 0.05, "square"),
+      dive: () => tone(900, 160, 0.2, 0.1, "triangle"),
+      float: () => (tone(520, 1040, 0.3, 0.09, "sine"), tone(780, 1560, 0.34, 0.05, "sine", 0.05)),
+      spring: () => (tone(180, 900, 0.26, 0.13, "sine"), tone(240, 1250, 0.3, 0.05, "triangle", 0.03)),
+      lift: () => hiss(1300, 0.22, 0.05, "bandpass", 0, out, 1.4),
       wind: () => (hiss(900, 0.7, 0.16, "bandpass", 0, out, 1.2), tone(330, 880, 0.5, 0.05, "sine")),
       done: () => [0, 4, 7, 12].forEach((k, i) => tone(N(76 + k), N(76 + k), 0.26, 0.09, "square", i * 0.07)),
       warn: () => [0, 1, 2].forEach((i) => tone(660, 520, 0.16, 0.12, "square", i * 0.2)),
@@ -3324,8 +3673,8 @@
         const t = ac.currentTime;
         music.gain.setTargetAtTime(mode === "run" ? 0.66 : mode === "dead" ? 0.06 : 0.3, t, 0.12);
         const slide = r.on && (mode === "run" || mode === "goal") ? clamp(r.v / 900, 0, 0.9) : 0;
-        windG.gain.setTargetAtTime(slide * (r.on === "r" ? 0.03 : 0.05), t, 0.05);
-        wind.f.frequency.setTargetAtTime(r.on === "r" ? 3600 : 500 + r.v * 1.1, t, 0.05);
+        windG.gain.setTargetAtTime(slide * (grinding() ? 0.03 : 0.05), t, 0.05);
+        wind.f.frequency.setTargetAtTime(grinding() ? 3600 : 500 + r.v * 1.1, t, 0.05);
         if (!next || next < t - 0.2) next = t + 0.05;
         while (next < t + 0.12) {
           seq(beat++, next);
@@ -3460,6 +3809,8 @@
     snd,
     press,
     release,
+    alt,
+    altUp,
     step,
     reset,
     ground,

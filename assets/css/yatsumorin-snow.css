@@ -1762,3 +1762,39 @@ html[lang="en"] .sd-title .big {
     flex-wrap: nowrap;
   }
 }
+
+/* スマホの、もう1つのボタン（ため・グラブ） */
+#sdTrick {
+  position: absolute;
+  right: 20px;
+  bottom: calc(max(26px, env(safe-area-inset-bottom)) + 34px);
+  z-index: 6;
+  display: none;
+  place-content: center;
+  justify-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 3px solid #ffffffd9;
+  background: #0b245073;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.3;
+  touch-action: none;
+}
+#sdTrick i {
+  width: 22px;
+  height: 13px;
+  margin-bottom: 4px;
+  background: #d8f55e;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+@media (hover: none), (pointer: coarse) {
+  #sdHud:not(.out) + #sdTrick {
+    display: grid;
+  }
+  #dash.quest #sdTrick {
+    display: none;
+  }
+}

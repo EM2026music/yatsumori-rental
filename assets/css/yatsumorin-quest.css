@@ -455,3 +455,115 @@
     animation: none;
   }
 }
+
+/* 雪玉の残り */
+#qAmmo {
+  position: absolute;
+  right: 28px;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 6px;
+  padding: 8px 11px;
+  border-radius: 99px;
+  background: #0b245099;
+}
+#qAmmo i {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #ffffff80;
+}
+#qAmmo i.on {
+  border-color: #fff;
+  background: radial-gradient(circle at 35% 32%, #fff 45%, #b9dbf5);
+}
+#qAmmo.free i {
+  border-color: var(--green);
+}
+#qAmmo.dry {
+  background: #c8324ecc;
+}
+@media (hover: none), (pointer: coarse) {
+  #qAmmo {
+    right: 14px;
+    bottom: calc(max(26px, env(safe-area-inset-bottom)) + 100px);
+    gap: 4px;
+    padding: 5px 8px;
+  }
+  #qAmmo i {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* 地図：8コースと、裏の世界 */
+.q-field button.boss b {
+  outline: 4px solid #ffce3a;
+  outline-offset: 2px;
+}
+.q-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 18px;
+}
+#runOverlay .q-foot button {
+  padding: 9px 20px;
+  font-size: 15px;
+}
+.q-map.ura {
+  background:
+    linear-gradient(#0a0a2ecc, #1a1250b3),
+    url(../img/yatsumorin-profile/quest/space.webp) 30% 50% / cover;
+}
+.q-map.ura h2 {
+  color: #c9b6ff;
+}
+.q-map.ura .q-field button b {
+  background: #6a4fd0;
+}
+.q-map.ura .q-field .now b {
+  background: #f4557d;
+}
+.q-map.ura .q-field .done b {
+  background: #7fb51d;
+}
+.q-map.ura .q-field button:disabled b {
+  background: #51678c;
+}
+@media (orientation: portrait) {
+  .q-field img {
+    height: 84px;
+  }
+  .q-field button b {
+    width: 58px;
+    height: 58px;
+    font-size: 24px;
+  }
+  #runOverlay .q-field button {
+    translate: -50% -29px;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  .q-field button b {
+    width: 50px;
+    height: 50px;
+    font-size: 21px;
+  }
+  #runOverlay .q-field button {
+    translate: -50% -25px;
+    font-size: 11px;
+  }
+  .q-field img {
+    height: 58px;
+  }
+}
+.q-field button span {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #0b2450b8;
+}
+.q-map.ura .q-field button span {
+  background: #1a1250b8;
+}
