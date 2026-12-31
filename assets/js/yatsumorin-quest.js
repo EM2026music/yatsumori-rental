@@ -1529,7 +1529,7 @@
     ui.innerHTML =
       `<h2>${W.title}</h2><div class="q-field"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${POS.map((p) => p.join()).join(" ")}"/></svg>` +
       STAGES.map((s, i) => {
-        const open = i <= q8().clear;
+        const open = K.openAll || i <= q8().clear;
         return `<button style="left:${POS[i][0]}%;top:${POS[i][1]}%" class="${i < q8().clear ? "done" : ""}${i === at ? " now" : ""}" data-q="play" data-n="${i}"${open ? "" : " disabled"}><b>${open ? i + 1 : icon("lock")}</b><span>${s.name}</span>${q8().best[i] ? `<small>${q8().best[i]} s</small>` : ""}</button>`;
       }).join("") +
       `<img src="${art("c_ride")}" alt="" style="left:${POS[at][0]}%;top:${POS[at][1]}%"></div><p>${matchMedia("(hover: hover) and (pointer: fine)").matches ? W.howPc : W.how}</p>`;

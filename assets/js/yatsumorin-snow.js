@@ -214,6 +214,7 @@
     goggles: [219, 1953, 178, 74, 74, 31],
   };
   const DX = 10;
+  const OPEN_ALL = true; // おためし中：全コース・全ステージを開けておく。ふつうに戻すときは false にする
   /* コース：need＝開くまでに必要な挑戦の数、tod＝景色（0 朝・1 夕・2 夜）、storm＝ふぶきの強さ、rank＝ランクの線の倍率 */
   const COURSE = [
     { name: "山頂コース", need: 0, zone: ["樹氷の尾根", "夕焼けの森", "夜の温泉街"], tod: [0, 1, 2], storm: [0, 0, 0], rank: 1 },
@@ -2640,7 +2641,7 @@
       })
       .join("") +
     "</ul></div>";
-  const isOpen = (n) => (memory.dash.done || 0) >= COURSE[n].need;
+  const isOpen = (n) => OPEN_ALL || (memory.dash.done || 0) >= COURSE[n].need;
   const pickCourse = () => (course = isOpen(memory.dash.course || 0) ? memory.dash.course || 0 : 0);
   const courseList = () =>
     `<div class="sd-course">` +
@@ -3336,6 +3337,7 @@
 
   // 冒険モードが使う道具
   window.SnowKit = {
+    openAll: OPEN_ALL,
     get r() {
       return r;
     },
