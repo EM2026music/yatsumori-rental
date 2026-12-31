@@ -6547,7 +6547,7 @@
       "joy",
       L("……いちばん、きれいだった。\n月より、上かも。", "…It was the prettiest one.\nMaybe even better than the moon.", "……是最漂亮的。\n搞不好贏過月亮。"),
     ],
-    ["pout", L("……自分の店、ほめすぎた。\nいまの、なし。", "…Too much praise for my own shop.\nForget I said that.", "……把自己的店誇過頭了。\n剛剛的不算。")],
+    ["pout", L("……きみも、いたし。\n……いまの、なし。", "…And you were there, too.\n…Forget I said that.", "……你也在嘛。\n……剛剛的不算。")],
   ];
   function ending() {
     speak(

@@ -9,8 +9,9 @@
            focus＝スマホで絵のどこを見せるか（左0〜右100）、zoom＝[横%, たて%, 倍率] で寄る
    ・本音：セリフに in: L(…) を付けると、「本音をのぞく」で見られる心の声になる（1話に3回まで。見たものは記録に残る）。
            how: "pout"＝すねた顔、"joy"＝うれしいのをかくす顔、書かなければ照れた顔
-   ・甘くしすぎない：やつもりんは、恋人ではなく「口のわるい、店の子」。すぐに照れたり、「きみと一緒がいい」と言ったりしない。
-     心の声は、雪・道具・食べもの・見栄のおかしな本音を中心に。あたたかい一言は、1話に1か所くらい（いちばん良い結末）。
+   ・甘さの決まり：やつもりんは、かわいいツンデレ。メロメロにはならないけれど、「実は好きかも」が、ちらっと見える。
+     口では認めない（「べつに」「なんとなく」「……なんでもない」）。心の声で少しもれる。「好き」とは言わない。
+     1話の心の声11個のうち、甘いのは4〜5個。のこりは、雪・道具・食べもの・見栄のおかしな本音。全部の返事を甘くしない。
    ・返事：[ 文, 絆がふえる数, [反応のセリフ], 反応の絵や おぼえておく言葉 ]
    ・セリフ：文だけ、または [文, { pic, front, stand, cg, fx, se, item, album, shake, focus, face, near }]
      ＝そのセリフのときに、絵や音をかえる。{name} は、返事で決まった名前に入れかわる。
@@ -52,12 +53,11 @@ const YATSUMORI_STORIES = (L) => [
             ),
             {
               in: L(
-                "4時に、目がさめた。\n新雪の日は、いつもこう。",
-                "I woke up at 4.\nI always do when there's fresh snow.",
-                "4點就醒了。\n下新雪的日子總是這樣。",
+                "4時に、目がさめた。\n……雪のせい。きみのせいじゃない。",
+                "I woke up at 4.\n…Because of the snow. Not because of you.",
+                "4點就醒了。\n……是因為雪。才不是因為你。",
               ),
-              how: "joy",
-              face: "nico",
+              face: "tere",
               near: 1,
             },
           ],
@@ -181,13 +181,8 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("昨日の夜、みがいといた。\n……きみの分も。", "I polished it last night.\n…Yours, too.", "昨天晚上保養好了。\n……你的也是。"),
             {
-              in: L(
-                "きみのほうが、ぴかぴかになった。\n……ちょっと、くやしい。",
-                "Yours came out shinier.\n…That's a little annoying.",
-                "你那塊擦得比較亮。\n……有點不甘心。",
-              ),
-              how: "pout",
-              face: "nico",
+              in: L("きみのほうを、先にみがいた。\n……なんとなく。", "I did yours first.\n…No reason.", "先擦了你的那塊。\n……沒什麼理由。"),
+              face: "tere",
             },
           ],
           L(
@@ -324,9 +319,8 @@ const YATSUMORI_STORIES = (L) => [
               [
                 L("べつに、うれしくないけど。", "Not that I'm happy about it.", "我才沒有很開心。"),
                 {
-                  in: L("……わたし、教えるの、\n天才かもしれない。", "…I might be\na genius teacher.", "……我搞不好是\n教學天才。"),
-                  how: "joy",
-                  face: "joy",
+                  in: L("覚えてた……。\nにやけるな、わたし。", "You remembered…\nStop smiling, me.", "竟然記得……\n我啊，不准偷笑。"),
+                  face: "tere",
                   near: 1,
                 },
               ],
@@ -375,7 +369,10 @@ const YATSUMORI_STORIES = (L) => [
             L("最初だけ、手を貸して", "Give me a hand to start", "一開始扶我一下"),
             1,
             [
-              [L("しょうがないな。\n……最初だけ、だからね。", "Fine.\n…Just to start, okay?", "真拿你沒辦法。\n……只有一開始喔。"), { face: "nico", near: 1 }],
+              [
+                L("し、しょうがないな。\n……最初だけ、だからね。", "F-fine.\n…Just to start, okay?", "真、真拿你沒辦法。\n……只有一開始喔。"),
+                { face: "tere", near: 1 },
+              ],
               [
                 L("……ほら。もう、離してるよ。\n気づかなかった？", "…See? I already let go.\nDidn't you notice?", "……你看。我早就放手了。\n你沒發現嗎？"),
                 { face: "joy", near: 1 },
@@ -495,8 +492,12 @@ const YATSUMORI_STORIES = (L) => [
             [
               [L("……三つ。\nちゃんと三つ、のってる。", "…Three.\nThere really are three.", "……三顆。\n真的有三顆。"), { face: "wow", near: 1 }],
               [
-                L("朝の話、ちゃんと聞いてたんだ。\n……合格。", "So you were listening this morning.\n…You pass.", "早上說的話，你有好好聽嘛。\n……合格。"),
-                { face: "nico", near: 1 },
+                L(
+                  "朝の話、ちゃんと聞いてたんだ。\n……ふーん。……ふーん。",
+                  "You really were listening this morning.\n…Huh. …Huh.",
+                  "早上說的話，你真的有在聽。\n……哦。……哦。",
+                ),
+                { face: "tere", near: 1 },
               ],
             ],
             { pic: "sunset" },
@@ -528,7 +529,7 @@ const YATSUMORI_STORIES = (L) => [
             { face: "sad", near: 1 },
           ],
           [
-            L("じゃ、また明日。\n寝坊、しないで。", "See you tomorrow, then.\nDon't oversleep.", "那就明天見。\n別睡過頭喔。"),
+            L("また明日。\n……べつに、待ってないけど。", "See you tomorrow.\n…Not that I'll be waiting.", "明天見。\n……我才不會等你呢。"),
             {
               in: L(
                 "明日は、5分前でいいや。\n……たぶん、30分前に来る。",
@@ -553,11 +554,10 @@ const YATSUMORI_STORIES = (L) => [
             L("朝は、ばらばらだったのにね。", "They were all over the place this morning.", "早上明明還各走各的。"),
             {
               in: L(
-                "わたしの足あとのほうが、まっすぐ。\n……ここ、大事。",
-                "My footprints are straighter.\n…That's important.",
-                "我的腳印比較直。\n……這點很重要。",
+                "速さ、合わせてくれてた。\n……気づいてないふり、しとこ。",
+                "You slowed down to match me.\n…I'll pretend I didn't notice.",
+                "你一直配合我的速度。\n……我就裝作沒發現吧。",
               ),
-              how: "joy",
             },
           ],
           L("来年は、もっと長いの、\n並べに来よ。", "Let's come back next year\nand make a longer line.", "明年再來，\n排一條更長的吧。"),
@@ -581,12 +581,7 @@ const YATSUMORI_STORIES = (L) => [
               "……說出來就不會實現了，對吧。\n那你忘掉吧。",
             ),
             {
-              in: L(
-                "雪だけは、ほんとに降って。\n……お店も、こまる。",
-                "But please, really do snow.\n…The shop needs it.",
-                "雪真的要下啊。\n……不然店裡也很傷腦筋。",
-              ),
-              how: "pout",
+              in: L("……「きみと」って、入れといた。\nないしょ。", "…I put “with you” in there, too.\nIt's a secret.", "……我偷偷加了「和你一起」。\n這是祕密。"),
             },
           ],
           L("……やっぱり、きみも\nお願いしといて。", "…Actually, you wish\nfor it, too.", "……還是你也\n一起許願好了。"),
@@ -606,12 +601,7 @@ const YATSUMORI_STORIES = (L) => [
               "……說出來就不會實現了，對吧。\n那你忘掉吧。",
             ),
             {
-              in: L(
-                "雪だけは、ほんとに降って。\n……お店も、こまる。",
-                "But please, really do snow.\n…The shop needs it.",
-                "雪真的要下啊。\n……不然店裡也很傷腦筋。",
-              ),
-              how: "pout",
+              in: L("……「きみと」って、入れといた。\nないしょ。", "…I put “with you” in there, too.\nIt's a secret.", "……我偷偷加了「和你一起」。\n這是祕密。"),
             },
           ],
           L("……やっぱり、きみも\nお願いしといて。", "…Actually, you wish\nfor it, too.", "……還是你也\n一起許願好了。"),
@@ -802,7 +792,14 @@ const YATSUMORI_STORIES = (L) => [
             1,
             [
               [L("……うん。", "…Yeah.", "……嗯。"), { face: "nico" }],
-              [L("話したら、ちょっと\n落ちついた。", "I feel a bit calmer\nnow that I've said it.", "說出來之後，\n稍微冷靜一點了。"), { face: "nico" }],
+              [
+                L(
+                  "……きみに話すと、落ちつく。\nちょっとだけ、ね。",
+                  "…Talking to you calms me down.\nJust a little, okay?",
+                  "……跟你說說話會冷靜下來。\n只有一點點喔。",
+                ),
+                { face: "tere" },
+              ],
             ],
           ],
           [
@@ -945,8 +942,7 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("自分じゃ、見えないの。\n……はらってくれる？", "I can't see it myself.\n…Could you brush it off?", "我自己看不到。\n……可以幫我撥掉嗎？"),
             {
-              in: L("はらうの、強い。\n……ポンポン、とれる。", "You're brushing too hard.\n…My pom-pom's coming off.", "拍太大力了。\n……毛球要掉了。"),
-              how: "pout",
+              in: L("……ち、近い。\n帽子だけ見て。帽子だけ。", "…C-close.\nJust look at the hat. Only the hat.", "……好、好近。\n只准看帽子。只看帽子。"),
             },
           ],
         ],
@@ -1026,8 +1022,11 @@ const YATSUMORI_STORIES = (L) => [
             L("宝さがしみたいで、楽しかった", "It was fun, like a treasure hunt", "像尋寶一樣，很好玩"),
             1,
             [
-              [L("……ふーん。\nわたしは、もう、こりごり。", "…Huh.\nWell, I've had enough of it.", "……哦。\n我可是受夠了。"), { face: "nico", near: 1 }],
-              [L("もう、ぜったい、なくさない。", "I'm never losing it again.", "我絕對不會再弄丟了。"), { face: "joy", near: 1 }],
+              [
+                L("……ふーん。\nじゃあ、また、なくそうかな。", "…Huh.\nMaybe I'll lose it again, then.", "……哦。\n那我再弄丟一次好了。"),
+                { face: "nico", near: 1 },
+              ],
+              [L("うそ。もう、なくさない。", "Kidding. I won't lose it again.", "騙你的。不會再弄丟了。"), { face: "joy", near: 1 }],
             ],
           ],
           [
@@ -1067,8 +1066,7 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("次は、ふつうに滑ろ。\n……さがし物、なしで。", "Next time, let's just ride.\n…No searching.", "下次我們好好滑雪吧。\n……不找東西。"),
             {
-              in: L("よく考えたら、今日、\n二本しか滑ってない。", "Come to think of it,\nI only did two runs today.", "仔細想想，\n今天只滑了兩趟。"),
-              how: "pout",
+              in: L("次の約束、できた。\n……ふつうの顔、ふつうの顔。", "We made plans again.\n…Act normal. Act normal.", "約好下次了。\n……表情要正常，要正常。"),
             },
           ],
           [L("だから、また来てよね。", "So come again, okay?", "所以，要再來喔。"), { face: "nico", near: 1 }],
@@ -1084,7 +1082,7 @@ const YATSUMORI_STORIES = (L) => [
           L("ファスナーに、つけたの。\n歩くと、鳴る。", "I put it on my zipper.\nIt jingles when I walk.", "我把它掛在拉鍊上了。\n走路就會響。"),
           [
             L("これなら、落としても、\n音で、すぐ気づく。", "Now if I drop it,\nI'll hear it right away.", "這樣就算掉了，\n聽聲音馬上就會發現。"),
-            { in: L("……静かなお店だと、\nけっこう、うるさい。", "…It's pretty loud\nin a quiet shop.", "……在安靜的店裡，\n其實滿吵的。"), how: "pout" },
+            { in: L("……これが鳴ったら、\nきみも、気づくかな。", "…If it jingles,\nmaybe you'll notice me, too.", "……它響起來的話，\n你也會發現我嗎。") },
           ],
         ],
       },
@@ -1136,13 +1134,8 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("せっかく来たのに。\n……ついてないね、きみ。", "And you came all this way.\n…Bad luck, huh?", "你難得來一趟。\n……運氣真差耶。"),
             {
-              in: L(
-                "わたしも、ついてない。\n新しいワックス、ためしたかった。",
-                "I'm out of luck, too.\nI wanted to try my new wax.",
-                "我也很倒楣。\n本來想試試新的蠟。",
-              ),
-              how: "pout",
-              face: "sad",
+              in: L("……まあ、わたしは、\nついてなくも、ない。", "…Well, I wouldn't say\nI'm out of luck.", "……嗯，我倒是\n不算倒楣啦。"),
+              face: "tere",
               near: 1,
             },
           ],
@@ -1291,8 +1284,8 @@ const YATSUMORI_STORIES = (L) => [
             [
               [L("……うん。知ってる。", "…Yeah. I know.", "……嗯。我知道。"), { face: "nico", near: 1 }],
               [
-                L("でも、ずっと静かだと、\nちょっと、あせる。", "But when it's quiet that long,\nI get a little nervous.", "不過一直沒聲音，\n我會有點慌。"),
-                { face: "joy", near: 1 },
+                L("……声、聞こえると、\nまあ、ちょっとは、落ちつく。", "…Hearing your voice helps.\nA little, I guess.", "……聽到你的聲音，\n是會安心一點啦。"),
+                { face: "tere", near: 1 },
               ],
             ],
           ],
@@ -1348,7 +1341,7 @@ const YATSUMORI_STORIES = (L) => [
             1,
             [
               L("……ふーん。", "…Huh.", "……哼嗯。"),
-              L("……ありがと。\nちょっと、ちくちくするけど。", "…Thanks.\nIt's a little itchy, though.", "……謝謝。\n不過有點刺刺的。"),
+              L("……ありがと。\nべつに、うれしくないけど。", "…Thanks.\nNot that I'm happy about it.", "……謝謝。\n我才沒有很高興。"),
             ],
           ],
           [
@@ -1391,12 +1384,7 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("だから……ふぶきの日も、\nほんとは、きらいじゃない。", "So… honestly,\nI don't hate snowstorm days.", "所以……暴風雪的日子，\n其實我並不討厭。"),
             {
-              in: L(
-                "明日のいちばんのりは、わたし。\n……もう、決めてる。",
-                "I'm getting first tracks tomorrow.\n…I've already decided.",
-                "明天第一個滑的是我。\n……我已經決定了。",
-              ),
-              how: "joy",
+              in: L("ふぶきの日なんて、\nたいくつなはず、なのに。", "Blizzard days\nare supposed to be boring.", "暴風雪的日子，\n明明應該很無聊的。"),
             },
           ],
           L(
@@ -1560,8 +1548,7 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("バイトさんの席、\nあけておくから。", "I'll keep your spot\nat the shop open.", "工讀生的位子，\n我會幫你留著。"),
             {
-              in: L("時給は、ココア一杯のまま。\n……二杯は、むり。", "The pay's still one cocoa.\n…Two is too much.", "時薪還是一杯熱可可。\n……兩杯不行。"),
-              how: "joy",
+              in: L("……この席、名前、\n書いとこうかな。", "…Maybe I should write\na name on this seat.", "……要不要在這個位子\n寫上名字呢。"),
               face: "nico",
               near: 1,
             },
@@ -1608,11 +1595,10 @@ const YATSUMORI_STORIES = (L) => [
             ),
             {
               in: L(
-                "さっきの8、ちょっと、ゆがんでた。\n……次は、もっときれいに描く。",
-                "That 8 was a little crooked.\n…I'll draw a better one next time.",
-                "剛才的8有點歪。\n……下次要畫得更漂亮。",
+                "……遠まわしすぎたかな。\n気づかなくて、いいけど。",
+                "…Was that too roundabout?\nIt's fine if you didn't get it.",
+                "……太拐彎抹角了嗎。\n沒聽懂也沒關係啦。",
               ),
-              how: "pout",
             },
           ],
         ],
@@ -1843,7 +1829,13 @@ const YATSUMORI_STORIES = (L) => [
           L("動かないで。\nこういうときは、止まって待つの。", "Don't move.\nWhen this happens, we stop and wait.", "不要動。\n這種時候，要停下來等。"),
           [
             L("8つ、数えるよ。\n……画面にも、さわらないで。", "I'll count to eight.\n…Don't touch the screen, either.", "我數到八。\n……也不要碰螢幕喔。"),
-            { in: L("……いま、いくつだっけ。\n数えるの、わすれてた。", "…What number was I on?\nI forgot to count.", "……現在數到幾了？\n我忘了數。") },
+            {
+              in: L(
+                "……手、つめたくないかな。\n聞けばよかった。",
+                "…I wonder if your hands are cold.\nI should've asked.",
+                "……你的手會不會冷。\n剛剛應該問的。",
+              ),
+            },
           ],
         ],
         tap: "still",
@@ -1964,7 +1956,7 @@ const YATSUMORI_STORIES = (L) => [
               "我每年都幫他們取名字，\n每年都要說再見。",
             ),
             {
-              in: L("この話をすると、いつも、\n鼻が、つんとする。", "My nose always stings\nwhen I talk about this.", "每次說到這個，\n鼻子就酸酸的。"),
+              in: L("今年は、あんまり、さみしくない。\n……なんでだろ。", "I'm not so sad this year.\n…I wonder why.", "今年沒那麼寂寞。\n……為什麼呢。"),
               face: "sad",
               near: 1,
             },
@@ -2050,8 +2042,11 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("行こ。\n向かい風のほうに。", "Let's go.\nInto the wind.", "走吧。\n迎著風。"),
             {
-              in: L("向かい風、ほんとは寒い。\n……言わないけど。", "The headwind is freezing.\n…I won't say it, though.", "迎風其實好冷。\n……不過我不說。"),
-              how: "pout",
+              in: L(
+                "向かい風、ほんとは寒い。\n……となりにいると、少しまし。",
+                "The headwind is freezing.\n…It's a bit better next to you.",
+                "迎風其實好冷。\n……在你旁邊稍微好一點。",
+              ),
             },
           ],
         ],
@@ -2077,12 +2072,8 @@ const YATSUMORI_STORIES = (L) => [
               "……欸。你也會來吧？\n約好了。……我們三個。",
             ),
             {
-              in: L(
-                "三人めは、雪の子。\n……ちゃんと、数に入れてるの。",
-                "The third one is the snow kid.\n…They count, too.",
-                "第三個是雪孩子。\n……有好好算進去喔。",
-              ),
-              how: "joy",
+              in: L("……「行く」って言うまで、\n待ってるんだけど。", "…I'm waiting here\nuntil you say yes.", "……在你說「會來」之前，\n我會一直等喔。"),
+              how: "pout",
             },
           ],
         ],
@@ -2268,8 +2259,7 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("……ねえ。右の子。\nわたしに、似てない？", "…Hey. The one on the right.\nDoesn't it look like me?", "……欸。右邊那個。\n不覺得很像我嗎？"),
             {
-              in: L("この子、わたしより、\n笑うの、うまい。", "This one's better\nat smiling than I am.", "這孩子比我\n還會笑。"),
-              how: "pout",
+              in: L("「きみのほうが」……\n……なんでもない。", "“You're the cuter”…\n…Never mind.", "「妳比較……」\n……沒事。"),
             },
           ],
           L(
@@ -2307,7 +2297,7 @@ const YATSUMORI_STORIES = (L) => [
                 L("あ、にてる。\nこの、眉毛のあたり。", "Oh, it does look like you.\nAround the eyebrows.", "啊，很像。\n這個眉毛的地方。"),
                 { face: "joy", near: 1 },
               ],
-              [L("じゃあ、お店の棚に、\nかざっとくね。", "Then I'll put it\non the shop shelf.", "那我把它\n擺在店裡的架子上。"), { face: "nico", near: 1 }],
+              [L("じゃあ、わたしの子の、\nとなりに置こ。", "Then let's put it\nnext to mine.", "那就放在\n我的娃娃旁邊吧。"), { face: "nico", near: 1 }],
             ],
           ],
           [
@@ -2346,12 +2336,8 @@ const YATSUMORI_STORIES = (L) => [
             [
               [L("……ほんとに？", "…Are you sure?", "……真的嗎？"), { face: "wow", near: 1 }],
               [
-                L(
-                  "……やっぱり、半分。\n見られてると、食べにくい。",
-                  "…No, half for you.\nIt's hard to eat with you watching.",
-                  "……還是一人一半。\n被盯著看很難吃耶。",
-                ),
-                { face: "sad", near: 1 },
+                L("……やっぱり、半分。\nひとりで食べても、つまんないし。", "…No, half for you.\nEating alone's no fun.", "……還是一人一半。\n一個人吃好無聊。"),
+                { face: "tere", near: 1 },
               ],
             ],
           ],
@@ -2442,12 +2428,7 @@ const YATSUMORI_STORIES = (L) => [
               "明天會是新雪喔。\n……今天真是美好的一天。",
             ),
             {
-              in: L(
-                "新雪の日は、4時に目がさめる。\n……今日は、早く寝よ。",
-                "I wake up at 4 on fresh-snow days.\n…Early to bed tonight.",
-                "下新雪的日子我4點就會醒。\n……今天早點睡吧。",
-              ),
-              how: "joy",
+              in: L("明日も、来るよね。\n……聞けない。", "You're coming tomorrow, too, right?\n…I can't ask.", "你明天也會來吧。\n……問不出口。"),
             },
           ],
         ],
@@ -2501,9 +2482,8 @@ const YATSUMORI_STORIES = (L) => [
           [
             L("……あ、今日は、ありがと。\n楽しかった。", "…Oh, and thanks for today.\nIt was fun.", "……啊，今天謝謝你。\n我很開心。"),
             {
-              in: L("……寒い。\nもう一回、足湯、入って帰ろ。", "…It's cold.\nOne more footbath, then home.", "……好冷。\n再泡一次足湯再回家吧。"),
-              how: "joy",
-              face: "nico",
+              in: L("……ふりかえった。\n見てたの、ばれた。", "…You looked back.\nNow you know I was watching.", "……你回頭了。\n被發現我在看了。"),
+              face: "tere",
               near: 1,
             },
           ],
