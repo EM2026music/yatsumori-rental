@@ -2427,7 +2427,9 @@
     g.globalAlpha = 1;
 
     // 物
-    for (const o of near) if (!o.gone) thing(o);
+    // 建物は、道の上の物より先にかく
+    for (const o of near) if (o.kind === "roof" && !o.gone) thing(o);
+    for (const o of near) if (o.kind !== "roof" && !o.gone) thing(o);
     if (ball) {
       g.globalAlpha = 0.3;
       g.fillStyle = pal.ice;

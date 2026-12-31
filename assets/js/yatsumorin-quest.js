@@ -3445,7 +3445,17 @@
     if (o.t === "deck") {
       g.save();
       g.translate(o.x + (o.wait > 0 && !o.vy ? rnd(-1.6, 1.6) : 0), o.y);
-      g.rotate(Math.atan(o.k));
+      if (o.kind === "roof") {
+        // 建物は、道のうしろに立つ。地面から下は かかない（下の道が かくれるため）。谷の上では、下までのびる
+        const w = o.x2 - o.x;
+        g.beginPath();
+        g.moveTo(w + 30, -80);
+        g.lineTo(-30, -80);
+        for (let x = -30; x <= w + 30; x += 15) g.lineTo(x, K.isHole(o.x + x) ? 1100 : ground(o.x + x) - o.y - 1);
+        g.lineTo(w + 30, -80);
+        g.clip();
+        g.transform(1, o.k, 0, 1, 0, 0); // かべは、まっすぐ立てる
+      } else g.rotate(Math.atan(o.k));
       DECK[o.kind](o, o.x2 - o.x);
       g.restore();
       return true;
