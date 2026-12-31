@@ -6543,14 +6543,10 @@
       ),
     ],
     [
-      "tere",
-      L(
-        "……いちばん、きれいだった。\nきみと、見たから……かも。",
-        "…It was the prettiest one.\nMaybe… because I saw it with you.",
-        "……是最漂亮的。\n也許……是因為跟你一起看。",
-      ),
+      "joy",
+      L("……いちばん、きれいだった。\n月より、上かも。", "…It was the prettiest one.\nMaybe even better than the moon.", "……是最漂亮的。\n搞不好贏過月亮。"),
     ],
-    ["pout", L("いまの、なし。\n……なしだから。", "Forget I said that.\n…Forget it.", "剛剛的不算。\n……不算啦。")],
+    ["pout", L("……自分の店、ほめすぎた。\nいまの、なし。", "…Too much praise for my own shop.\nForget I said that.", "……把自己的店誇過頭了。\n剛剛的不算。")],
   ];
   function ending() {
     speak(
