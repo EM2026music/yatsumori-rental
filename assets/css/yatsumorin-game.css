@@ -1600,3 +1600,171 @@ th {
 #inside p {
   text-wrap: pretty;
 }
+
+/* ── 本音をのぞく ── */
+.peek {
+  position: absolute;
+  z-index: 2;
+  right: clamp(12px, 2vw, 26px);
+  bottom: calc(100% + 32px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 16px 6px 12px;
+  border-radius: 99px;
+  border: 2.5px solid #fff;
+  background: linear-gradient(#ff8fae, #f4557d);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #a92a50;
+  animation: peek-in 0.4s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+.peek[hidden] {
+  display: none;
+}
+.peek svg {
+  width: 21px;
+  height: 21px;
+}
+.peek i {
+  display: flex;
+  gap: 1px;
+}
+.peek i svg {
+  width: 14px;
+  height: 14px;
+}
+.peek .off {
+  opacity: 0.35;
+}
+.peek.known {
+  background: #fff;
+  color: #d43f68;
+  border-color: #ffb3c6;
+  box-shadow: 0 3px 0 #e58aa4;
+}
+.peek:disabled {
+  background: #6d7f99;
+  box-shadow: 0 3px 0 #44546b;
+  opacity: 0.85;
+}
+@keyframes peek-in {
+  from {
+    transform: translateY(14px) scale(0.7);
+    opacity: 0;
+  }
+}
+/* のぞいているあいだは、まわりが桃色にかすむ */
+#world::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 38%, #ff9dbd00 34%, #ff8fb0a6 78%, #f4557dcc);
+  transition: opacity 0.3s;
+}
+#world.peeking::after {
+  opacity: 1;
+}
+#world.peeking .paper {
+  background: #fff4f8;
+  border-color: #ffb3c6;
+  box-shadow:
+    0 5px 0 #d8557b,
+    0 12px 50px #7a1d3f4d;
+}
+#world.peeking .tag {
+  background: #f4557d;
+}
+#world.peeking #words {
+  color: #c02d58;
+}
+#world.peeking .next {
+  color: #c02d58;
+}
+.cta.honne {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px auto 0;
+}
+.cta.honne svg {
+  width: 22px;
+  height: 22px;
+}
+.tales em {
+  font-style: normal;
+  font-size: 13px;
+  color: #d43f68;
+  white-space: nowrap;
+}
+ul.note {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+ul.note li {
+  display: grid;
+  gap: 3px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff1f5;
+  font-size: 15px;
+  line-height: 1.55;
+}
+ul.note li span {
+  color: #5b7090;
+  font-size: 0.9em;
+}
+ul.note li b {
+  display: flex;
+  gap: 6px;
+  color: #c02d58;
+}
+ul.note li b svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 0.3em;
+}
+ul.note li.yet {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #eaf1f8;
+  color: #6f86a3;
+}
+ul.note li.yet svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .peek {
+    min-height: 36px;
+    font-size: 13px;
+    bottom: calc(100% + 22px);
+  }
+}
+@media (max-aspect-ratio: 4/5) {
+  .peek {
+    font-size: 14px;
+    bottom: calc(100% + 28px);
+  }
+}
+/* 小さいスマホの結末カード：英語は長いので、本音の数は「記録」で見る */
+@media (max-width: 380px) and (orientation: portrait) {
+  html[lang="en"] .count span:last-child {
+    display: none;
+  }
+  html[lang="en"] .recap {
+    padding-block: 6px;
+  }
+}

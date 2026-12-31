@@ -617,12 +617,12 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: clamp(10px, 2.6vh, 24px);
-  padding: max(76px, 11vh) 3vw 4vh 47vw;
+  gap: clamp(8px, 1.9vh, 20px);
+  padding: max(66px, 9vh) 3vw 2.5vh 47vw;
   background: linear-gradient(100deg, #0b245000 34%, #0b24508c 62%);
 }
 .sd-logo {
-  font: 800 clamp(60px, min(18vh, 12vw), 190px)/0.8 var(--num);
+  font: 800 clamp(60px, min(15.5vh, 12vw), 180px)/0.8 var(--num);
   -webkit-text-stroke-width: clamp(13px, 2.6vh, 24px);
   text-align: center;
   rotate: -5deg;
@@ -755,6 +755,179 @@ html[lang="en"] .sd-title .big {
   font-size: 14px;
 }
 
+/* ── コースえらび ── */
+.sd-course {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+}
+#runOverlay .sd-course button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-height: 52px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: #0b2450e6;
+  box-shadow: inset 0 0 0 1.5px #ffffff66;
+  color: #fff;
+  font-size: clamp(12px, 2vh, 16px);
+  line-height: 1.3;
+}
+#runOverlay .sd-course button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 3px var(--green),
+    0 3px 0 #0b245066;
+}
+#runOverlay .sd-course button:disabled {
+  grid-template-columns: auto auto;
+  gap: 1px 5px;
+  align-items: center;
+  color: #b9cdea;
+  background: #1d3866e6;
+  box-shadow: inset 0 0 0 1.5px #ffffff2e;
+}
+.sd-course svg {
+  width: 14px;
+  height: 14px;
+}
+.sd-course small {
+  grid-column: 1 / -1;
+  font-size: 0.78em;
+  white-space: nowrap;
+}
+/* ── 挑戦 ── */
+.sd-goals {
+  width: 100%;
+  max-width: 640px;
+  padding: 9px 14px 10px;
+  border-radius: 16px;
+  background: #0b2450d9;
+  box-shadow: inset 0 0 0 1.5px #ffffff4d;
+}
+.sd-goals h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 3px;
+  font-size: clamp(13px, 2.1vh, 16px);
+  color: var(--green);
+}
+.sd-goals small {
+  font-size: 0.85em;
+  color: #cfe0f5;
+}
+.sd-goals li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: clamp(13px, 2.3vh, 17px);
+  line-height: 1.4;
+}
+.sd-goals li span {
+  flex: 1;
+  min-width: 0;
+}
+.sd-goals li b {
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.sd-goals svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #5d78a5;
+}
+.sd-goals .new {
+  animation: sd-in 0.45s cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
+.sd-info .sd-goals {
+  padding: 8px 12px;
+  background: #eef5fb;
+  box-shadow: none;
+}
+.sd-info .sd-goals h3 {
+  color: #0a6fae;
+}
+.sd-info .sd-goals small {
+  color: #5b7595;
+}
+.sd-info .sd-goals li {
+  font-size: clamp(12.5px, 2vh, 15px);
+  padding: 1px 0;
+}
+.sd-info .sd-goals svg {
+  color: #b6c6d9;
+}
+.sd-info .sd-goals .ok svg {
+  color: #f5b400;
+}
+.sd-info .sd-goals .ok b {
+  padding: 1px 9px;
+  border-radius: 99px;
+  background: #ff5a7c;
+  color: #fff;
+}
+.sd-new.course {
+  background: #0b2450;
+  color: #d8f55e !important;
+}
+/* 滑っているときの「できた！」 */
+#sdDoneGoal {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  top: 25%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: 74vw;
+  padding: 8px 18px 8px 14px;
+  border-radius: 16px 0 0 16px;
+  background: var(--navy);
+  box-shadow: 0 0 0 2.5px var(--green);
+  color: #fff;
+  font-size: clamp(13px, 2.2vh, 17px);
+  line-height: 1.35;
+  pointer-events: none;
+}
+#sdDoneGoal[hidden] {
+  display: none;
+}
+#sdDoneGoal b,
+#sdDoneGoal span {
+  display: block;
+}
+#sdDoneGoal b {
+  color: var(--green);
+}
+#sdDoneGoal svg {
+  width: 27px;
+  height: 27px;
+  flex: none;
+  color: #ffd22e;
+}
+#sdDoneGoal.go {
+  animation: sd-goal 2.4s both;
+}
+@keyframes sd-goal {
+  0%,
+  100% {
+    transform: translateX(105%);
+  }
+  12%,
+  86% {
+    transform: none;
+  }
+}
+
 /* ── 一時停止 ── */
 .sd-pause {
   display: grid;
@@ -867,6 +1040,10 @@ html[lang="en"] .sd-title .big {
 }
 .rS .sd-rank {
   color: #ffd22e;
+}
+.rSS .sd-rank {
+  letter-spacing: -0.12em;
+  color: #ff9df0;
 }
 .rA .sd-rank {
   color: #ff7d9b;
@@ -1083,7 +1260,7 @@ html[lang="en"] .sd-title .big {
     gap: 10px;
   }
   .sd-logo {
-    font-size: min(24vw, 13vh);
+    font-size: min(22vw, 11.5vh);
     margin-bottom: auto;
   }
   .sd-logo span {
@@ -1147,7 +1324,7 @@ html[lang="en"] .sd-title .big {
     gap: 8px;
   }
   .sd-logo {
-    font-size: min(22vw, 11.5vh);
+    font-size: min(20vw, 10.5vh);
   }
   .sd-logo span {
     font-size: 13px;
@@ -1212,6 +1389,48 @@ html[lang="en"] .sd-title .big {
     flex-wrap: wrap;
   }
 }
+@media (max-aspect-ratio: 19/20) {
+  .sd-course,
+  .sd-goals {
+    max-width: 520px;
+  }
+  .sd-course {
+    gap: 6px;
+  }
+  #runOverlay .sd-course button {
+    min-height: 48px;
+    font-size: clamp(11px, 3.1vw, 15px);
+  }
+  #sdDoneGoal {
+    top: 21%;
+  }
+  /* 結果の数字は、3つずつ2段に */
+  .sd-info dl {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px 14px;
+  }
+  .sd-info dl div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 1px 0;
+    font-size: 12px;
+  }
+  .sd-board {
+    grid-template-rows: minmax(150px, 1fr) auto;
+  }
+}
+@media (max-aspect-ratio: 19/20) and (max-height: 690px) {
+  .sd-info:has(.sd-new) .sd-medals {
+    display: none;
+  }
+  .sd-board {
+    grid-template-rows: minmax(118px, 1fr) auto;
+  }
+  .sd-pt b {
+    font-size: 38px;
+  }
+}
 /* ── スマホの横 ── */
 @media (max-height: 480px) and (min-aspect-ratio: 19/20) {
   .sd-road {
@@ -1227,11 +1446,11 @@ html[lang="en"] .sd-title .big {
     top: 20%;
   }
   .sd-title {
-    padding: 50px 3vw 10px 40vw;
-    gap: 8px;
+    padding: 44px 3vw 8px 40vw;
+    gap: 6px;
   }
   .sd-logo {
-    font-size: 17.5vh;
+    font-size: 16vh;
     -webkit-text-stroke-width: 11px;
   }
   .sd-logo span {
@@ -1340,5 +1559,27 @@ html[lang="en"] .sd-title .big {
   }
   .sd-pause .nap {
     height: 25vh;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 19/20) {
+  #runOverlay .sd-course button {
+    min-height: 38px;
+    padding: 3px 4px;
+    font-size: 11.5px;
+  }
+  .sd-goals {
+    padding: 5px 12px 6px;
+  }
+  .sd-goals li,
+  .sd-info .sd-goals li {
+    padding: 0;
+    font-size: 12px;
+  }
+  .sd-goals h3 {
+    margin: 0;
+    font-size: 12px;
+  }
+  .sd-info .sd-goals {
+    padding: 4px 10px;
   }
 }

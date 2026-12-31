@@ -3,7 +3,9 @@
    （yatsumorin-game.html の「スノーボード」。yatsumorin-game.js のあとに読みこむ）
    ------------------------------------------------------------
    ・山頂 → 夕焼けの森 → 夜の温泉街 を、約1分で滑りおりる
-   ・コースは build() の中の「部品」を並べて作る。並べ方は毎回少し変わる
+   ・コースは3つ（COURSE）。build() の中の「部品」を並べて作る。並べ方は毎回少し変わる
+   ・挑戦（いつも3つ出ている目標）は GOALS。できると次が出て、できた数でコースが開く
+   ・着地「ピタッ」は pita()。空中で長おしして、着地の瞬間にはなすと成功
    ・点の付け方は POINT、ランクの線は RANK、速さや重さは CONF
    ・絵は assets/img/yatsumorin-profile/game/snow-*.webp。位置の表が ATLAS
    ・記録は localStorage の snowDays1（memory.runs と memory.dash）
@@ -88,6 +90,52 @@
     "ちょっと、ひと休み。": ["Taking a little break.", "稍微休息一下。"],
     続ける: ["Resume", "繼續"],
     やめる: ["Quit", "結束"],
+    ピタッ: ["Perfect", "完美落地"],
+    はやい: ["Early", "太早"],
+    おそい: ["Late", "太晚"],
+    "着地の瞬間にはなすと、ピタッ": ["Let go as you land", "落地瞬間放開"],
+    追い風: ["Tailwind", "順風"],
+    挑戦: ["Challenges", "挑戰"],
+    "クリア @": ["Cleared: @", "已完成 @"],
+    "できた！": ["Done!", "完成！"],
+    山頂コース: ["Summit Run", "山頂賽道"],
+    ナイターコース: ["Night Run", "夜間賽道"],
+    ふぶきコース: ["Blizzard Run", "暴風雪賽道"],
+    "挑戦 あと@つ": ["@ more to unlock", "再完成@個挑戰"],
+    "「@」が、開いた": ["Unlocked: @", "「@」開放了"],
+    ナイターゲレンデ: ["Floodlit Slope", "夜間雪場"],
+    レールの森: ["Rail Forest", "滑桿森林"],
+    星空ジャンプ台: ["Starlight Jumps", "星空跳台"],
+    ふぶきの尾根: ["Blizzard Ridge", "暴風雪稜線"],
+    まっしろな谷: ["Whiteout Valley", "白茫山谷"],
+    夕焼けの晴れ間: ["Clear Sunset", "放晴的夕陽"],
+    "……今の、きれい。": ["…That was clean.", "……剛剛的，好漂亮。"],
+    "……どうやったの、それ。": ["…How did you do that?", "……你怎麼做到的。"],
+    "夜の雪も、わるくないでしょ。": ["Night snow isn't bad, right?", "晚上的雪也不錯吧。"],
+    "……見えにくい。はなれないで。": ["…Hard to see. Stay close.", "……看不清楚。別離開我。"],
+    "……やんだ。ほら、見て。": ["…It stopped. Look.", "……停了。你看。"],
+    "ピタッと着地を@回": ["Land perfectly ×@", "完美落地@次"],
+    "回転を@回": ["Do @ flips", "翻轉@圈"],
+    "星を@こ取る": ["Collect @ stars", "收集@顆星星"],
+    ゴールまで滑る: ["Reach the goal", "滑到終點"],
+    "モンスターを@体ふむ": ["Stomp @ monsters", "踩扁@隻怪物"],
+    "フィーバーを@回": ["Get FEVER ×@", "進入FEVER @次"],
+    "ギリギリを@回": ["@ close calls", "千鈞一髮@次"],
+    "アイテムを@こ取る": ["Grab @ items", "拿到@個道具"],
+    "2回転を@回": ["Land @ double flips", "翻2圈@次"],
+    "3回転を@回": ["Land @ triple flips", "翻3圈@次"],
+    "レールか丸太に@回乗る": ["Grind @ rails or logs", "滑上滑桿或圓木@次"],
+    "コンボを×@にする": ["Reach a ×@ combo", "連擊達到×@"],
+    "@点を取る": ["Score @", "拿到@分"],
+    "追い風に@回乗る": ["Ride the tailwind ×@", "乘上順風@次"],
+    "ピタッを@回つづける": ["@ perfects in a row", "連續完美落地@次"],
+    ぶつからずにゴール: ["Finish with no damage", "零碰撞抵達終點"],
+    "「…………。わたしより、うまいじゃん。……もう一回、見せて。」": [
+      "“……You're better than me. …Show me one more time.”",
+      "「…………。你滑得比我還好嘛。……再讓我看一次。」",
+    ],
+    ナイターでゴール: ["Finish the Night Run", "滑完夜間賽道"],
+    ふぶきでゴール: ["Finish the Blizzard Run", "滑完暴風雪賽道"],
   });
 
   /* ── 数字の決まり ── */
@@ -105,8 +153,11 @@
     ball: 1000,
     heart: 1000,
     clean: 2000,
+    pita: [0, 100, 130, 160, 190, 220],
   };
+  const PITA = { before: 0.17, after: 0.11, hold: 0.22, air: 0.42 }; // 着地の何秒前から何秒あとまでに、はなせばよいか
   const RANK = [
+    ["SS", 280000],
     ["S", 130000],
     ["A", 85000],
     ["B", 45000],
@@ -144,9 +195,50 @@
     goggles: [219, 1953, 178, 74, 74, 31],
   };
   const DX = 10;
+  /* コース：need＝開くまでに必要な挑戦の数、tod＝景色（0 朝・1 夕・2 夜）、storm＝ふぶきの強さ、rank＝ランクの線の倍率 */
+  const COURSE = [
+    { name: "山頂コース", need: 0, zone: ["樹氷の尾根", "夕焼けの森", "夜の温泉街"], tod: [0, 1, 2], storm: [0, 0, 0], rank: 1 },
+    { name: "ナイターコース", need: 3, zone: ["ナイターゲレンデ", "レールの森", "星空ジャンプ台"], tod: [2, 2, 2], storm: [0, 0, 0], rank: 1 },
+    { name: "ふぶきコース", need: 8, zone: ["ふぶきの尾根", "まっしろな谷", "夕焼けの晴れ間"], tod: [0, 0, 1], storm: [0.7, 1, 0], rank: 1 },
+  ];
+  /* 挑戦：[文, 数, いまの数の数え方]。上から順に出る。最後まで行ったら、LOOP 番目からくり返す */
+  const GOALS = [
+    ["ピタッと着地を@回", 1, (t) => t.pita],
+    ["回転を@回", 3, (t) => t.flips],
+    ["星を@こ取る", 60, (t) => t.stars],
+    ["ゴールまで滑る", 1, (t) => +!!t.goal],
+    ["モンスターを@体ふむ", 3, (t) => t.stomps],
+    ["ピタッと着地を@回", 3, (t) => t.pita],
+    ["フィーバーを@回", 1, (t) => t.fevers],
+    ["ナイターでゴール", 1, (t) => +(!!t.goal && course === 1)],
+    ["追い風に@回乗る", 2, (t) => t.winds],
+    ["2回転を@回", 1, (t) => t.spin2],
+    ["アイテムを@こ取る", 4, (t) => t.items],
+    ["レールか丸太に@回乗る", 4, (t) => t.grinds],
+    ["ギリギリを@回", 3, (t) => t.nears],
+    ["ふぶきでゴール", 1, (t) => +(!!t.goal && course === 2)],
+    ["コンボを×@にする", 8, (t) => t.maxCombo],
+    ["@点を取る", 50000, (t) => t.score],
+    ["ピタッを@回つづける", 3, (t) => t.pitaBest],
+    ["回転を@回", 10, (t) => t.flips],
+    ["ぶつからずにゴール", 1, (t) => +(!!t.goal && !t.hits)],
+    ["モンスターを@体ふむ", 7, (t) => t.stomps],
+    ["ピタッと着地を@回", 8, (t) => t.pita],
+    ["フィーバーを@回", 2, (t) => t.fevers],
+    ["3回転を@回", 1, (t) => t.spin3],
+    ["星を@こ取る", 120, (t) => t.stars],
+    ["@点を取る", 90000, (t) => t.score],
+    ["ピタッを@回つづける", 6, (t) => t.pitaBest],
+    ["2回転を@回", 4, (t) => t.spin2],
+    ["@点を取る", 130000, (t) => t.score],
+  ];
+  const LOOP = 16;
+  let course = 0;
   const START = 900; // 滑り始める場所
+  const WIND = 0.42; // 追い風の中の重さ
 
   /* ── 小さな道具 ── */
+  $("sdTip").insertAdjacentHTML("afterend", '<div id="sdDoneGoal" aria-hidden="true" hidden></div>');
   const cv = $("course");
   const g = cv.getContext("2d");
   const ui = $("runOverlay");
@@ -262,7 +354,7 @@
   const speedAt = (p) => lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
   const LENGTH = 27600; // だいたいの長さ。速さの上がり方に使う
 
-  function build(seed) {
+  function build(seed, no = course) {
     let s = seed >>> 0;
     const R = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
     const pick = (a) => a[Math.floor(R() * a.length)];
@@ -418,6 +510,30 @@
         run(V() * 0.85, 0.2);
         arc(x1 - V() * 0.12, 590, 7, token);
       },
+      // 追い風：この中で跳ぶと、ふわっと長く飛べる
+      wind(len = 900, token = true) {
+        const a = X();
+        deco.push({ t: "flagB", x: a + V() * 0.7, s: 1 });
+        run(V() * 0.95 + len + V() * 0.75, 0.2, 0.04, 2);
+        const x1 = a + V() * 0.8;
+        const x2 = x1 + len;
+        ob.push({ t: "wind", x: x1, x2, y: at(x1) });
+        const v = V();
+        const x0 = x1 + 70;
+        const y0 = at(x0) - 46;
+        const G = CONF.gravity * WIND;
+        const T = Math.min((2 * CONF.jump) / G, (len - 40) / v);
+        const n = Math.round(T / 0.13);
+        for (let i = 0; i <= n; i++) {
+          const t = (T * i) / n;
+          const px = x0 + v * t;
+          ob.push({
+            t: token && (i === Math.round(n / 2) || i === n) ? "token" : "star",
+            x: px,
+            y: Math.min(y0 - CONF.jump * t + 0.5 * G * t * t, at(px) - 40),
+          });
+        }
+      },
       item(kind) {
         const a = X();
         run(V() * 1.6, 0.2, 0.09);
@@ -438,7 +554,7 @@
         add("ballend", a + V() * 1.0 + 60);
       },
     };
-    const zone = (n) => zones.push({ x: X(), n });
+    const zone = (n) => zones.push({ x: X(), n, tod: COURSE[no].tod[n], storm: COURSE[no].storm[n] });
 
     const shuffle = (a) => {
       for (let i = a.length - 1; i > 0; i--) {
@@ -448,42 +564,96 @@
       a.forEach((f) => f());
     };
 
-    /* 並べる：1 樹氷の尾根（やさしい） */
-    run(START + 270, 0.16);
-    run(V() * 1.1, 0.2);
-    zone(0);
-    P.flow(6, true);
-    P.rock();
-    P.item("helmet");
-    P.kick();
-    pick([P.snowman, P.rock])();
-    P.flow(8, true);
-    pick([P.rocks, () => (P.snowman(), P.rock("rock1", true))])();
-    P.rail(430);
-    P.item("?");
-    /* 2 夕焼けの森（モンスターと、大雪玉） */
-    P.rest(0.4);
-    zone(1);
-    P.rest(0.9);
-    shuffle([() => P.log(1), () => P.monsters(2), () => P.gap(210, true)]);
-    P.kick(0);
-    P.item("?");
-    P.ball();
-    P.rail(520, true);
-    P.kick(1);
-    /* 3 夜の温泉街（むずかしい） */
-    P.rest(0.4);
-    zone(2);
-    P.rest(0.9);
-    P.monsters(3);
-    P.item("?");
-    shuffle([P.tall, () => P.gap(250, true), () => P.log(2)]);
-    P.kick(0);
-    P.rail(640, true);
-    P.item("?");
-    P.monsters(2);
-    P.flow(8, true);
-    P.kick(1.5);
+    const open = () => (run(START + 270, 0.16), run(V() * 1.1, 0.2), zone(0));
+    const next = (n) => (P.rest(0.4), zone(n), P.rest(0.9));
+    const LAY = [
+      /* 山頂コース */
+      () => {
+        // 1 樹氷の尾根（やさしい）
+        open();
+        P.flow(6, true);
+        P.rock();
+        P.item("helmet");
+        P.kick();
+        shuffle([() => pick([P.snowman, P.rock])(), () => P.flow(8, true), () => pick([P.rocks, () => (P.snowman(), P.rock("rock1", true))])()]);
+        P.rail(430);
+        P.item("?");
+        // 2 夕焼けの森（モンスターと、大雪玉）
+        next(1);
+        shuffle([() => P.log(1), () => P.monsters(2), () => P.gap(210, true), () => P.wind(900)]);
+        P.kick(0);
+        P.item("?");
+        P.ball();
+        P.rail(520, true);
+        P.kick(1);
+        // 3 夜の温泉街（むずかしい）
+        next(2);
+        P.monsters(3);
+        P.item("?");
+        shuffle([P.tall, () => P.gap(250, true), () => P.log(2)]);
+        P.kick(0);
+        P.rail(640, true);
+        P.item("?");
+        P.monsters(2);
+        P.flow(8, true);
+        P.kick(1.5);
+      },
+      /* ナイターコース：レールとジャンプ台 */
+      () => {
+        open();
+        P.flow(6, true);
+        P.rock();
+        P.item("helmet");
+        P.rail(400);
+        P.kick();
+        shuffle([() => P.wind(900), () => P.log(2), P.rocks]);
+        P.item("?");
+        next(1);
+        P.rail(460);
+        P.rail(560, true);
+        shuffle([() => P.kick(1), () => P.gap(230, true), () => P.log(2)]);
+        P.item("?");
+        P.monsters(2);
+        P.rail(620, true);
+        P.wind(1000);
+        P.item("?");
+        next(2);
+        P.kick(1);
+        shuffle([P.tall, () => P.rail(520, true), () => P.monsters(2)]);
+        P.item("?");
+        P.wind(1050);
+        P.kick(1);
+        P.rail(700, true);
+        P.flow(8, true);
+        P.kick(1.5);
+      },
+      /* ふぶきコース：モンスターが多くて、見えにくい。最後に晴れる */
+      () => {
+        open();
+        P.flow(6, true);
+        P.snowman();
+        P.item("helmet");
+        P.monsters(2);
+        shuffle([() => P.wind(900), () => P.rock("rock1", true), () => P.gap(200, true)]);
+        P.monsters(3);
+        P.item("?");
+        next(1);
+        shuffle([() => P.monsters(3), () => P.gap(230, true), () => P.log(1), P.snowman]);
+        P.item("?");
+        P.ball();
+        P.monsters(4);
+        P.item("?");
+        next(2);
+        P.wind(1100);
+        P.kick(1);
+        shuffle([() => P.monsters(3), () => P.rail(520, true), P.tall]);
+        P.item("?");
+        P.monsters(3);
+        P.flow(8, true);
+        P.kick(1.5);
+      },
+    ];
+    LAY[no]();
     const goal = X() + 60;
     run(260, 0.1);
     run(700, 0.02);
@@ -497,7 +667,7 @@
         x += 120;
         continue;
       }
-      const z = x < zones[1].x ? 0 : x < zones[2].x ? 1 : 2;
+      const z = zones[x < zones[1].x ? 0 : x < zones[2].x ? 1 : 2].tod;
       if (R() < 0.72) tree(x, z === 0 && R() < 0.4 ? "ice" : null, 0.6 + R() * 0.5);
       if (z === 2 && R() < 0.5) deco.push({ t: "lamp", x: x + 90, s: 0.95 });
       if (z === 0 && R() < 0.35) deco.push({ t: pick(["flagR", "flagB"]), x: x + 120, s: 0.8 });
@@ -507,7 +677,7 @@
     deco.push({ t: "house1", x: goal + 620, s: 1 }, { t: "house3", x: goal + 1010, s: 0.95 }, { t: "house2", x: goal + 1400, s: 1.05 });
     ob.sort((a, b) => a.x - b.x);
     deco.sort((a, b) => a.x - b.x);
-    return { gy, hole, ob, deco, zones, goal, end: X(), at };
+    return { gy, hole, ob, deco, zones, goal, end: X(), at, no };
   }
   const ground = (x) => C.at(x);
   const slope = (x) => (C.at(x + 9) - C.at(x - 9)) / 18;
@@ -529,6 +699,7 @@
   let tod = 0; // 0 朝 1 夕 2 夜
   let todTo = 0;
   let gust = 0;
+  let storm = 0; // ふぶきの強さ
   let clock = 0;
 
   function reset(seed) {
@@ -575,14 +746,46 @@
       lipT: 0,
       trick: 0,
       same: 0,
+      len: 0, // 最後に押していた長さ
+      rel: 9, // はなしてからの時間
+      late: 0, // 着地のあと、はなすのを待つ時間
+      land: 9, // あと何秒で着地か
+      gust: 0, // 追い風の中
+      pita: 0,
+      kick: 0, // ピタッの加速
     };
     r.y = ground(r.x);
-    st = { score: 0, stars: 0, flips: 0, maxCombo: 1, hits: 0, fevers: 0, time: 0, zone: -1, stomps: 0, starRow: 0, starT: 0, items: 0 };
+    st = {
+      score: 0,
+      stars: 0,
+      flips: 0,
+      maxCombo: 1,
+      hits: 0,
+      fevers: 0,
+      time: 0,
+      zone: -1,
+      stomps: 0,
+      starRow: 0,
+      starT: 0,
+      items: 0,
+      pita: 0,
+      pitaRow: 0,
+      pitaBest: 0,
+      spin2: 0,
+      spin3: 0,
+      grinds: 0,
+      nears: 0,
+      winds: 0,
+      hint: 0,
+      done: [],
+    };
     cam = { y: r.y, z: 1, ax: 0, shake: 0, lead: 0 };
     fxs = [];
     trail = [];
     ball = null;
-    tod = todTo = gust = 0;
+    tod = todTo = C.zones[0].tod;
+    gust = 0;
+    storm = C.zones[0].storm;
     ts = 1;
     stop = 0;
     hold = false;
@@ -615,7 +818,38 @@
     else r.buf = 0.14;
     tipDone(1);
   }
-  const release = () => (hold = false);
+  function release() {
+    if (hold && r) {
+      r.len = r.holdT;
+      r.rel = 0;
+      if (r.late > 0 && r.on && mode === "run") pita();
+      r.late = 0;
+    }
+    hold = false;
+  }
+  // 着地の瞬間に、指をはなせた
+  function pita() {
+    st.pita++;
+    st.pitaRow++;
+    st.pitaBest = Math.max(st.pitaBest, st.pitaRow);
+    chain(1);
+    const n = gain(POINT.pita[Math.min(5, st.pitaRow)], null);
+    fxs.push({ k: "text", text: T("ピタッ") + (st.pitaRow > 1 ? " ×" + st.pitaRow : "!") + " +" + num(n), x: r.x + 6, y: r.y - 150, t: 0, life: 1.1, big: 2 });
+    fxs.push({ k: "ring", x: r.x, y: r.y - 8, t: 0, life: 0.4, big: 1 }, { k: "pita", x: r.x, y: r.y - 2, t: 0, life: 0.36 });
+    burst(r.x, r.y - 10, "#e6ff7c", 16);
+    if (r.pita)
+      r.kick = 95; // 着地の計算がすんでから足す
+    else r.v = Math.min(r.v + 95, 900);
+    r.crv = 3;
+    r.late = 0;
+    stop = 0.05;
+    flash("#f1ffb4", 0.2);
+    snd.play("pita", st.pitaRow);
+    buzz(18);
+    tipDone(3);
+    const t = st.pita === 1 ? "……今の、きれい。" : st.pitaRow === 4 ? "……どうやったの、それ。" : "";
+    if (t) setTimeout(() => mode === "run" && say(t), 950); // 「ピタッ」の文字が消えてから
+  }
   function jump() {
     const th = Math.atan(r.on === "r" ? r.rail.k : slope(r.x));
     if (r.on === "r") endGrind();
@@ -651,6 +885,7 @@
     r.base = r.ang;
     r.w = 0;
     r.spin = 0;
+    r.late = 0;
     st.maxH = 0;
   }
 
@@ -667,6 +902,17 @@
     if (r.comboT > 0 && (r.comboT -= dt) <= 0) r.combo = 1;
     if (st.starT > 0 && (st.starT -= dt) <= 0) st.starRow = 0;
     r.holdT += dt;
+    r.rel += dt;
+    if (r.late > 0 && (r.late -= dt) <= 0) missPita("おそい");
+    r.gust = near.some((o) => o.t === "wind" && r.x > o.x && r.x < o.x2) ? 1 : 0;
+    const wind = near.find((o) => o.t === "wind" && !o.used && r.x > o.x && r.x < o.x2 - 120);
+    if (wind && !r.on && r.vy < -200) {
+      wind.used = 1;
+      st.winds++;
+      pop(T("追い風"), r.x, r.y - 110, 1);
+      snd.play("wind");
+    }
+    storm += clamp(C.zones[Math.max(0, st.zone)].storm - storm, -dt * 0.55, dt * 0.55);
     for (const k of ["oops", "yay", "sit"]) if (r[k] > 0 && (k !== "sit" || r.on)) r[k] = Math.max(0, r[k] - dt);
     r.tip += ((r.on || r.spin ? 0 : clamp(r.vy / 1000, -0.34, 0.04)) - r.tip) * Math.min(1, dt * 9); // 空中で、板の先を上げる
 
@@ -732,7 +978,8 @@
       // 空中
       r.air += dt;
       const up = hold && r.vy < 0 && r.holdT < 0.22;
-      r.vy += CONF.gravity * (up ? 0.48 : 1) * dt;
+      const G = CONF.gravity * (r.gust ? WIND : 1);
+      r.vy += G * (up && !r.gust ? 0.48 : 1) * dt;
       if (mode === "goal") r.vx *= 1 - 0.5 * dt;
       r.x += r.vx * dt;
       r.y += r.vy * dt;
@@ -740,12 +987,14 @@
       let land = 1.2;
       for (let t = 0.05; t < 1.2; t += 0.05) {
         const fx = r.x + r.vx * t;
-        if (r.y + r.vy * t + 0.5 * CONF.gravity * t * t > ground(fx)) {
+        if (r.y + r.vy * t + 0.5 * G * t * t > ground(fx)) {
           land = t;
           break;
         }
       }
+      r.land = land;
       const to = Math.atan(slope(r.x + r.vx * land));
+      if (r.air > 0.3 && land > 0.5 && memory.dash.tip2 && mode === "run") tip(3);
       // 長おしで回る。回り始めたら、着地までに必ず1周する（間に合わないときは、回り始めない）
       if (hold && r.holdT > 0.19 && !r.spin && land > 0.5 && mode === "run") {
         r.spin = 1;
@@ -772,6 +1021,9 @@
           if (r.y >= ry - 2 && r.y - r.vy * dt <= ry + 14 && Math.abs(wrap(r.ang - Math.atan(o.k))) < 1.25) {
             landing(Math.atan(o.k));
             r.on = "r";
+            r.v += r.kick;
+            r.kick = 0;
+            st.grinds++;
             r.rail = o.t === "rail" ? o : { x: o.x1, x2: o.x2, y: o.y, k: o.k, log: 1 };
             r.y = ry;
             r.grindS = 0;
@@ -787,7 +1039,8 @@
           r.y = ground(r.x);
           const th = Math.atan(slope(r.x));
           if (landing(th)) {
-            r.v = Math.max(200, r.vx * Math.cos(th) + r.vy * Math.sin(th) * 0.55);
+            r.v = Math.max(200, r.vx * Math.cos(th) + r.vy * Math.sin(th) * 0.55) + r.kick;
+            r.kick = 0;
             r.on = "g";
           }
         }
@@ -864,6 +1117,11 @@
     puff(r.x, r.y, 5 + hard * 16, 120 + hard * 170);
     snd.play("land", hard);
     if (mode !== "run") return true;
+    // ピタッ：長おししていた指を、着地の瞬間にはなしたか
+    if (off <= 0.75 && r.air > PITA.air) {
+      if (hold && r.holdT > PITA.hold) r.late = PITA.after;
+      else if (!hold && r.len > PITA.hold && r.rel < 0.36) r.rel < PITA.before ? (r.pita = 1) : missPita("はやい");
+    }
     if (off > 1.5) {
       hurt(null);
       r.v = 230;
@@ -873,6 +1131,8 @@
     if (flips > 0) {
       const f = Math.min(flips, 4);
       st.flips += flips;
+      if (flips > 1) st.spin2++;
+      if (flips > 2) st.spin3++;
       chain(f);
       r.same = r.trick === f ? Math.min(3, r.same + 1) : 0;
       r.trick = f;
@@ -891,8 +1151,17 @@
       r.wob = 0.7;
       r.oops = 0.5;
       r.combo = 1;
+      st.pitaRow = 0;
+    }
+    if (r.pita) {
+      pita();
+      r.pita = 0;
     }
     return true;
+  }
+  function missPita(t) {
+    st.pitaRow = 0;
+    if (st.hint++ < 4) pop(T(t), r.x, r.y - 100);
   }
 
   /* ── ぶつかった ── */
@@ -910,6 +1179,7 @@
     }
     r.hp--;
     st.hits++;
+    st.pitaRow = 0;
     r.inv = 1.9;
     r.combo = 1;
     r.comboT = 0;
@@ -1058,6 +1328,7 @@
             } else if (r.y > top + 14) hitOn(o);
           } else if (!o.passed && r.y > top - 26 && dx < 8) {
             o.passed = 1;
+            st.nears++;
             r.trick = 0;
             chain();
             gain(POINT.near, T("ギリギリ"), o.x, top - 50);
@@ -1181,12 +1452,16 @@
   }
   function enter(z) {
     st.zone = z;
-    todTo = z;
+    todTo = C.zones[z].tod;
     if (z) gust = 1;
     zoneName(z);
-    if (z === 0) say("ついてきて。");
-    if (z === 2) setTimeout(() => mode === "run" && say("……街の灯り。もうすぐ。"), 1500);
-    snd.zone(z);
+    const t = [
+      ["ついてきて。", 0, "……街の灯り。もうすぐ。"],
+      ["夜の雪も、わるくないでしょ。", 0, 0],
+      ["……見えにくい。はなれないで。", 0, "……やんだ。ほら、見て。"],
+    ][C.no][z];
+    if (t) z ? setTimeout(() => mode === "run" && say(t), 1500) : say(t);
+    snd.zone(todTo);
   }
   function goalIn() {
     mode = "goal";
@@ -1297,7 +1572,7 @@
     if (cam) cam.ax ||= VW * 0.25;
     $("dash").style.setProperty("--u", css + "px");
   }
-  const AY = () => VH * (tall ? (mode === "title" ? 0.57 : 0.63) : 0.62);
+  const AY = () => VH * (tall ? (mode === "title" ? 0.5 : 0.63) : 0.62);
 
   const PAL = {
     haze: ["#d9edfd", "#f0a58f", "#2b5a92"],
@@ -1350,8 +1625,8 @@
       const w = im.width * k;
       const h = im.height * k;
       const y = HY - P.hz * k;
-      const z0 = C.zones[i]?.x ?? 0;
-      const z1 = C.zones[i + 1]?.x ?? C.goal + 1500;
+      const z0 = C.zones.find((q) => q.tod === i)?.x ?? 0;
+      const z1 = C.zones.find((q) => q.tod > i)?.x ?? C.goal + 1500;
       const pan = clamp((r.x - z0) / (z1 - z0), 0, 1);
       const x = -(w * (P.flip ? 2 : 1) - VW) * (P.flip ? pan * 0.45 : 0.1 + pan * 0.6);
       g.globalAlpha = a;
@@ -1463,6 +1738,29 @@
       }
     }
     if (mode === "dead" || (mode === "result" && !st.goal)) stuck();
+    // 追い風：流れる線
+    for (const o of near) {
+      if (o.t !== "wind") continue;
+      g.lineCap = "round";
+      for (let i = 0; i < 26; i++) {
+        const sp = calm ? 0 : 420 + hash(i * 5) * 380;
+        const L = o.x2 - o.x + 200;
+        const u = (hash(i * 3 + 1) * L + clock * sp) % L;
+        const x = o.x - 60 + u;
+        const h = 24 + hash(i * 11) * 290;
+        const len = 60 + hash(i * 7) * 110;
+        const fade = Math.sin(clamp(u / L, 0, 1) * Math.PI);
+        g.globalAlpha = 0.85 * fade;
+        g.strokeStyle = i % 4 ? (tod < 0.6 ? "#4aa3ea" : "#ffffff") : "#d8f55e";
+        g.lineWidth = i % 4 ? 3 : 5;
+        const y = ground(x) - h;
+        g.beginPath();
+        g.moveTo(x - len, y + len * -0.12);
+        g.quadraticCurveTo(x - len * 0.4, y - 12 - len * 0.05, x, y);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    }
 
     // 割れ目の中
     const i0 = Math.max(0, Math.floor(x0 / DX));
@@ -1816,6 +2114,30 @@
       glow(r.x, r.y - 50, 150 + Math.sin(clock * 9) * 12, "226,255,110", 0.75 * k);
     }
     if (r.boost > 0) glow(r.x - 20, r.y - 40, 120, "255,255,255", 0.5);
+    // 着地の場所に、ちぢむ輪。重なったときが、はなす合図
+    if (!r.on && hold && r.land < 0.55 && r.holdT > 0.15 && mode === "run" && !isHole(r.x + r.vx * r.land)) {
+      const lx = r.x + r.vx * r.land;
+      const ly = ground(lx) + 2;
+      const now2 = r.land < PITA.before;
+      const w = 46 + Math.max(0, r.land - 0.06) * 210;
+      g.save();
+      g.translate(lx, ly);
+      g.rotate(Math.atan(slope(lx)));
+      g.lineWidth = 9;
+      g.strokeStyle = "#0f2a5266";
+      g.beginPath();
+      g.ellipse(0, 0, w, w * 0.3, 0, 0, 7);
+      g.stroke();
+      g.lineWidth = now2 ? 7 : 4.5;
+      g.strokeStyle = now2 ? "#e6ff7c" : "#ffffff";
+      g.stroke();
+      g.globalAlpha = 0.75;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.ellipse(0, 0, 46, 14, 0, 0, 7);
+      g.stroke();
+      g.restore();
+    }
     pose();
     const wob = joy ? Math.sin(clock * 5) * 0.05 : Math.sin(clock * 26) * r.wob * 0.42;
     const hop = joy ? Math.abs(Math.sin(clock * 5)) * 16 : 0; // ゴールしたら、はねてよろこぶ
@@ -1886,6 +2208,21 @@
         g.moveTo(f.x, f.y);
         g.lineTo(f.x - f.vx * 0.045, f.y - f.vy * 0.045);
         g.stroke();
+      } else if (f.k === "pita") {
+        // 足もとから、光の線がひろがる
+        g.globalAlpha = 1 - q;
+        g.strokeStyle = "#f1ffb4";
+        g.lineCap = "round";
+        for (let i = 0; i < 9; i++) {
+          const a = -Math.PI * (0.04 + 0.115 * i);
+          const d0 = 34 + smooth(q) * 70;
+          const d1 = d0 + (i % 2 ? 26 : 44) * (1 - q);
+          g.lineWidth = 6 * (1 - q) + 1;
+          g.beginPath();
+          g.moveTo(f.x + Math.cos(a) * d0 * 1.25, f.y + Math.sin(a) * d0);
+          g.lineTo(f.x + Math.cos(a) * d1 * 1.25, f.y + Math.sin(a) * d1);
+          g.stroke();
+        }
       } else if (f.k === "ring") {
         g.globalAlpha = 1 - q;
         g.lineWidth = 6 * (1 - q);
@@ -1918,7 +2255,7 @@
         g.globalAlpha = q > 0.65 ? (1 - q) / 0.35 : 1;
         g.save();
         g.translate(f.x, f.y - 34 * smooth(q));
-        const k = (0.6 + 0.4 * u + Math.sin(u * 3.14) * 0.22) * (f.big ? 1.12 : 1);
+        const k = (0.6 + 0.4 * u + Math.sin(u * 3.14) * 0.22) * (f.big === 2 ? 1.4 : f.big ? 1.12 : 1);
         g.scale(k, k);
         g.font = "900 23px " + FONT;
         g.textAlign = "center";
@@ -1954,6 +2291,32 @@
       g.fill();
     }
     g.globalAlpha = 1;
+    if (storm > 0.01) {
+      // ふぶき：先のほうが、白くかすむ
+      const l = g.createLinearGradient(0, 0, VW, 0);
+      l.addColorStop(0, `rgba(214,229,243,${0.3 * storm})`);
+      l.addColorStop(tall ? 0.45 : 0.36, `rgba(222,235,247,${0.16 * storm})`);
+      l.addColorStop(tall ? 0.8 : 0.68, `rgba(228,240,250,${0.62 * storm})`);
+      l.addColorStop(1, `rgba(236,245,252,${0.86 * storm})`);
+      g.fillStyle = l;
+      g.fillRect(0, 0, VW, VH);
+      if (!calm) {
+        g.strokeStyle = "#fff";
+        g.lineCap = "round";
+        for (let i = 0; i < 46; i++) {
+          const sp = 0.9 + hash(i * 3) * 1.3;
+          const x = (1.2 - ((hash(i * 7) + clock * sp) % 1.4)) * VW;
+          const y = ((hash(i * 13) + clock * 0.16 * sp) % 1) * VH;
+          g.globalAlpha = storm * (0.35 + hash(i) * 0.5);
+          g.lineWidth = 1.5 + hash(i * 5) * 3;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + 26 + hash(i * 9) * 60, y - 9);
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+    }
     if (gust > 0) {
       // 地ふぶき：景色の変わり目をかくす
       const a = Math.sin(clamp(gust, 0, 1) * Math.PI) ** 0.8;
@@ -2119,7 +2482,7 @@
   }
   function zoneName(z) {
     const e = $("sdZone");
-    e.innerHTML = "<small>AREA " + (z + 1) + "</small><b>" + T(["樹氷の尾根", "夕焼けの森", "夜の温泉街"][z]) + "</b>";
+    e.innerHTML = "<small>AREA " + (z + 1) + "</small><b>" + T(COURSE[C.no].zone[z]) + "</b>";
     e.hidden = false;
     e.classList.remove("go");
     void e.offsetWidth;
@@ -2148,10 +2511,10 @@
     if (d["tip" + n] || tipNow === n) return;
     tipNow = n;
     const e = $("sdTip");
-    e.innerHTML = "<i></i>" + T(n === 1 ? HOW : "空中で長おし、くるっと回る");
+    e.innerHTML = "<i></i>" + T([0, HOW, "空中で長おし、くるっと回る", "着地の瞬間にはなすと、ピタッ"][n]);
     e.className = "sd-tip t" + n;
     e.hidden = false;
-    if (n === 2) setTimeout(() => tipNow === 2 && ((e.hidden = true), (tipNow = 0)), 2200);
+    if (n > 1) setTimeout(() => tipNow === n && ((e.hidden = true), (tipNow = 0)), 2200);
   }
   function tipDone(n) {
     if (tipNow !== n) return;
@@ -2160,6 +2523,82 @@
     tipNow = 0;
     $("sdTip").hidden = true;
   }
+
+  /* ── 挑戦：いつも3つ ── */
+  const goalNow = () => {
+    const d = memory.dash;
+    if (!Array.isArray(d.goals) || d.goals.length !== 3 || d.goals.some((i) => !GOALS[i])) {
+      d.goals = [0, 1, 2];
+      d.goalNext = 3;
+    }
+    d.done ||= 0;
+    return d.goals;
+  };
+  const goalText = (i) => T(GOALS[i][0]).replace("@", num(GOALS[i][1]));
+  const goalGot = (i) => clamp(Math.floor(GOALS[i][2](st)), 0, GOALS[i][1]);
+  function checkGoals() {
+    for (const i of goalNow())
+      if (!st.done.includes(i) && goalGot(i) >= GOALS[i][1]) {
+        st.done.push(i);
+        const e = $("sdDoneGoal");
+        e.innerHTML = icon("star") + `<div><b>${T("できた！")}</b><span>${goalText(i)}</span></div>`;
+        e.hidden = false;
+        e.classList.remove("go");
+        void e.offsetWidth;
+        e.classList.add("go");
+        clearTimeout(checkGoals.t);
+        checkGoals.t = setTimeout(() => (e.hidden = true), 2400);
+        snd.play("done");
+      }
+  }
+  // できた挑戦を、次のものと入れかえる
+  function nextGoals() {
+    const d = memory.dash;
+    d.goals = goalNow().map((i) => {
+      if (!st.done.includes(i)) return i;
+      d.done++;
+      let n = d.goalNext ?? 3;
+      while (n >= GOALS.length || d.goals.includes(n)) n = n >= GOALS.length ? LOOP : n + 1;
+      d.goalNext = n + 1;
+      return n;
+    });
+  }
+  const goalList = (list, old) =>
+    `<div class="sd-goals"><h3>${T("挑戦")}<small>${T("クリア @").replace("@", memory.dash.done)}</small></h3><ul>` +
+    list
+      .map((i, k) => {
+        const ok = !old && st.done.includes(i) && mode === "result";
+        const n = GOALS[i][1];
+        const got = mode === "result" && (!old || old[k] === i) ? goalGot(i) : 0;
+        return `<li class="${ok ? "ok" : ""}${old && old[k] !== i ? " new" : ""}">${icon("star")}<span>${goalText(i)}</span><b>${ok ? T("できた！") : n > 1 && got ? num(got) + " / " + num(n) : ""}</b></li>`;
+      })
+      .join("") +
+    "</ul></div>";
+  const isOpen = (n) => (memory.dash.done || 0) >= COURSE[n].need;
+  const pickCourse = () => (course = isOpen(memory.dash.course || 0) ? memory.dash.course || 0 : 0);
+  const courseList = () =>
+    `<div class="sd-course">` +
+    COURSE.map((c, n) =>
+      isOpen(n)
+        ? `<button data-course="${n}" aria-pressed="${n === course}"><b>${T(c.name)}</b><small>${bestOf(n) ? T("ベスト") + " " + num(bestOf(n)) : "NEW"}</small></button>`
+        : `<button disabled>${icon("lock")}<b>${T(c.name)}</b><small>${T("挑戦 あと@つ").replace("@", c.need - (memory.dash.done || 0))}</small></button>`,
+    ).join("") +
+    "</div>";
+  const bestOf = (n) => memory.dash.best?.[n] ?? (n ? 0 : (memory.runs?.find((q) => !q[3])?.[0] ?? 0));
+  ui.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-course]");
+    if (!b) return;
+    memory.dash.course = +b.dataset.course;
+    pickCourse();
+    persist();
+    reset();
+    cam.ax = VW * 0.25;
+    mode = "title";
+    title();
+    last = performance.now();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  });
 
   /* ── はじめの画面 ── */
   const MEDAL = [
@@ -2171,21 +2610,22 @@
     '<ul class="sd-medals">' +
     MEDAL.map(([k, n]) => `<li class="${d["m_" + k] ? "on" : ""}${fresh.includes(k) ? " new" : ""}">${icon("star")}${T(n)}</li>`).join("") +
     "</ul>";
-  const bestRun = () => memory.runs?.[0];
   const live = (on) => {
     $("world").classList.toggle("sd-on", on);
     $("world").classList.toggle("sd-end", mode === "result");
     $("pause").hidden = !on;
   };
   function title() {
-    const b = bestRun();
     ui.hidden = false;
     ui.className = "sd-title";
     ui.innerHTML =
       `<div class="sd-logo"><b>SNOW</b><b>DASH</b><span>${T("山頂から、温泉街まで。")}</span></div>` +
-      `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>` +
+      courseList() +
+      (memory.runs?.length
+        ? goalList(goalNow())
+        : `<ul class="sd-how"><li><i class="h1"></i>${T(HOW)}</li><li><i class="h2"></i>${T("空中で長おし、くるっと回る")}</li><li><i class="h3">${icon2("token", 34)}</i>${T("「8」を8つで、フィーバー")}</li></ul>`) +
       `<button class="big lime" data-action="run">${T("滑る")}</button>` +
-      `<div class="sd-foot">${b ? `<p>${T("ベスト")} <b>${num(b[0])}</b><em>${b[2]}</em></p>` : ""}${medals(memory.dash)}</div>` +
+      `<div class="sd-foot">${medals(memory.dash)}</div>` +
       `<button class="sd-sound" data-action="sound"></button>`;
     soundLabel();
     live(false);
@@ -2204,9 +2644,11 @@
   /* ── 結果 ── */
   function result(goal) {
     st.goal = goal;
+    checkGoals();
+    $("sdDoneGoal").hidden = true;
     mode = "result";
     const score = Math.round(st.score);
-    const rank = goal ? RANK.find(([, n]) => score >= n)[0] : "D";
+    const rank = goal ? RANK.find(([, n]) => score >= n * COURSE[course].rank)[0] : "D";
     const d = memory.dash;
     const fresh = [];
     const got = { goal, fever: st.fevers >= 2, clean: goal && !st.hits };
@@ -2215,17 +2657,24 @@
         d["m_" + k] = 1;
         fresh.push(k);
       }
-    const old = bestRun()?.[0] ?? 0;
-    memory.runs = [...(memory.runs || []), [score, new Date().toLocaleDateString("ja-JP"), goal ? rank : "–"]].sort((a, b) => b[0] - a[0]).slice(0, 5);
+    const old = bestOf(course);
+    d.best = { ...d.best, [course]: Math.max(old, score) };
+    const was = goalNow().slice();
+    const shut = COURSE.map((_, n) => !isOpen(n));
+    const goals = goalList(was);
+    nextGoals();
+    const newCourse = COURSE.findIndex((_, n) => shut[n] && isOpen(n));
+    memory.runs = [...(memory.runs || []), [score, new Date().toLocaleDateString("ja-JP"), goal ? rank : "–", course]].sort((a, b) => b[0] - a[0]).slice(0, 5);
     const pics = [];
     if (goal) pics.push("snowman");
-    if (rank === "A" || rank === "S") pics.push("hanami");
-    if (rank === "S") pics.push("tanabata");
+    if (rank === "A" || rank[0] === "S") pics.push("hanami");
+    if (rank[0] === "S") pics.push("tanabata");
     const opened = pics.filter((k) => unlock(k));
     persist();
     const m = Math.round((r.x - START) / 10);
-    const face = { S: "sunset", A: "dusk", B: "kv", C: "rental", D: "lodge" }[rank];
+    const face = { SS: "night", S: "sunset", A: "dusk", B: "kv", C: "rental", D: "lodge" }[rank];
     const line = {
+      SS: "「…………。わたしより、うまいじゃん。……もう一回、見せて。」",
       S: "「……すご。ちょっと、くやしい。」",
       A: "「やるじゃん。……となり、座っていいよ。」",
       B: "「いい感じ。次は、もっと回ってみて。」",
@@ -2237,32 +2686,43 @@
           ["タイム", st.time.toFixed(1) + " s"],
           ["星", st.stars],
           ["回転", st.flips],
+          ["ピタッ", st.pita],
           ["モンスター", st.stomps],
           ["最大コンボ", "×" + st.maxCombo],
-          ["ハート", "♥".repeat(r.hp)],
         ]
       : [
           ["距離", m + " m"],
           ["星", st.stars],
           ["回転", st.flips],
-          ["最大コンボ", "×" + st.maxCombo],
+          ["ピタッ", st.pita],
         ];
     ui.hidden = false;
-    ui.className = "sd-result r" + rank;
+    ui.className = "sd-result r" + rank[0] + (rank[1] ? " rSS" : "");
     ui.innerHTML =
       `<div class="sd-board"><div class="sd-face" style="background-image:url(${art(face)})">${goal ? `<b class="sd-rank">${rank}</b>` : ""}<p>${T(line)}</p></div>` +
       `<div class="sd-info"><p class="sd-head">${T(goal ? "ゴール！" : "リタイア")}${goal ? "" : `<small>${T("あと @ m").replace("@", Math.max(1, Math.round((C.goal - r.x) / 10)))}</small>`}${score > old && old ? `<em>${T("自己ベスト！")}</em>` : ""}</p>` +
       `<p class="sd-pt"><b id="sdPt">0</b>pt</p>` +
-      `<dl>${rows.map(([a, b]) => `<div><dt>${T(a)}</dt><dd${/♥/.test(b) ? ' class="h"' : ""}>${b}</dd></div>`).join("")}</dl>${medals(d, fresh)}` +
+      `<dl>${rows.map(([a, b]) => `<div><dt>${T(a)}</dt><dd${/♥/.test(b) ? ' class="h"' : ""}>${b}</dd></div>`).join("")}</dl>${fresh.length ? medals(d, fresh) : ""}${goals}` +
+      (newCourse > 0
+        ? `<button class="sd-new course" data-course="${newCourse}">${icon("board")}${T("「@」が、開いた").replace("@", T(COURSE[newCourse].name))}</button>`
+        : "") +
       (fresh.length && MEDAL.every(([k]) => d["m_" + k])
         ? `<button class="sd-new" data-action="gift" data-key="dash">${icon("gift")}${T("ごほうびの壁紙をもらう")}</button>`
         : "") +
-      (opened.length
+      (opened.length && newCourse < 0
         ? `<button class="sd-new" data-action="photo" data-key="${opened[opened.length - 1]}">${icon("album")}${T("アルバムに、新しい絵が入りました")}</button>`
         : "") +
       `<div class="sd-btn"><button class="cta" data-action="run">${T("もう一度滑る")}</button><button class="choice" data-action="album">${T("アルバムを見る")}</button><button class="choice" data-action="home">${T("タイトルに戻る")}</button></div></div></div>`;
     ui.scrollTop = 0;
     live(false);
+    // できた挑戦は、少し見せてから、次の挑戦に入れかえる
+    if (st.done.length) {
+      const now = st;
+      setTimeout(() => {
+        const e = ui.querySelector(".sd-goals");
+        if (e && mode === "result" && now === st) e.outerHTML = goalList(d.goals, was);
+      }, 3200);
+    }
     const t0 = performance.now();
     const roll = (now) => {
       const e = $("sdPt");
@@ -2336,7 +2796,10 @@
     }
     if (mode === "result" && st.goal && Math.random() < dt * 1.5) firework();
     draw(dt);
-    if (mode === "run") updateHud(dt);
+    if (mode === "run") {
+      updateHud(dt);
+      checkGoals();
+    }
     placeSay();
     snd.tick();
   }
@@ -2361,7 +2824,7 @@
     hud.classList.add("out");
     live(false);
     $("sdCut").querySelector("img").src = art("cover");
-    for (const i of ["sdCall", "sdSay", "sdZone", "sdCut", "sdTip"]) $(i).hidden = true;
+    for (const i of ["sdCall", "sdSay", "sdZone", "sdCut", "sdTip", "sdDoneGoal"]) $(i).hidden = true;
     loadArt().then(() => {
       if (view !== "dash") return;
       if (!IMG.atlas || !IMG.riders) {
@@ -2370,6 +2833,7 @@
         return;
       }
       fit();
+      pickCourse();
       reset();
       cam.ax = VW * 0.25;
       mode = "title";
@@ -2559,6 +3023,9 @@
       guard: () => [0, 5].forEach((k, i) => tone(N(81 + k), N(81 + k), 0.3, 0.1, "sine", i * 0.06)),
       smash: () => (hiss(1100, 0.26, 0.24), tone(180, 70, 0.16, 0.12, "square")),
       hit: () => (tone(210, 60, 0.3, 0.22, "sawtooth"), hiss(500, 0.34, 0.3)),
+      pita: (n) => [0, 7, 12].forEach((k, i) => tone(N(79 + k + Math.min(5, n)), N(79 + k + Math.min(5, n)), 0.26, 0.1, "triangle", i * 0.035)),
+      wind: () => (hiss(900, 0.7, 0.16, "bandpass", 0, out, 1.2), tone(330, 880, 0.5, 0.05, "sine")),
+      done: () => [0, 4, 7, 12].forEach((k, i) => tone(N(76 + k), N(76 + k), 0.26, 0.09, "square", i * 0.07)),
       warn: () => [0, 1, 2].forEach((i) => tone(660, 520, 0.16, 0.12, "square", i * 0.2)),
       boom: () => (tone(110, 34, 0.7, 0.34, "sine"), hiss(420, 0.9, 0.42)),
       fever: () => [0, 4, 7, 11, 14, 19].forEach((k, i) => tone(N(69 + k), N(69 + k), 0.5, 0.085, "sawtooth", i * 0.045)),
@@ -2766,5 +3233,13 @@
     objects,
     result,
     RANK,
+    COURSE,
+    GOALS,
+    set course(n) {
+      course = n;
+    },
+    get storm() {
+      return storm;
+    },
   };
 })();

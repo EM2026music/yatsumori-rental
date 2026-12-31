@@ -133,6 +133,22 @@ const TX = {
   スノーボードでAランク: ["Get grade A in snowboard", "在單板滑雪拿到A"],
   仙台七夕まつり: ["Sendai Tanabata Festival", "仙台七夕祭"],
   スノーボードでSランク: ["Get grade S in snowboard", "在單板滑雪拿到S"],
+  // 本音をのぞく
+  本音をのぞく: ["Peek inside", "偷看真心話"],
+  本音: ["True feelings", "真心話"],
+  "……さっきから、\nなに、のぞいてるの。": ["…Hey.\nWhat are you peeking at?", "……你從剛剛開始，\n就在偷看什麼。"],
+  "本音　@": ["Feelings  @", "真心話　@"],
+  やつもりんの本音ノート: ["Yatsumorin's true feelings", "Yatsumorin 的真心話筆記"],
+  "まだ、のぞいていない本音": ["Not seen yet", "還沒偷看到的真心話"],
+  "お話の中で「本音をのぞく」が光ったら、押してみて。心の声が聞こえます。1話につき、新しい本音は3つまで。一度見た本音は、何回でも見られます。": [
+    "When “Peek inside” lights up in a story, press it to hear what she's really thinking. You can uncover three new ones per playthrough. Ones you've already seen can be viewed as often as you like.",
+    "故事中「偷看真心話」亮起時，按下去就能聽到她的心聲。每看一次故事，最多可以發現3句新的真心話。看過的可以重複看。",
+  ],
+  "空中で長おしして、着地の瞬間に指をはなすと「ピタッ」。点が入って、少し速くなります。足もとの輪が重なったときが、合図。いつも3つ出ている挑戦をクリアすると、ナイターコースとふぶきコースが開きます。":
+    [
+      "Hold in the air and let go the moment you land for a Perfect: you get points and a burst of speed. Let go when the rings on the snow line up. There are always three challenges to try, and clearing them unlocks the Night Run and the Blizzard Run.",
+      "在空中長按，落地瞬間放開，就是「完美落地」。可以得分，還會稍微加速。雪地上的圓圈重疊時，就是放開的時機。隨時都有3個挑戰，完成後會開放夜間賽道和暴風雪賽道。",
+    ],
   // 記録
   雪山の記録: ["Mountain records", "雪山紀錄"],
   "スノーボード　ベスト 5": ["Snowboard: top 5", "單板滑雪　前5名"],
@@ -314,6 +330,7 @@ const icons = {
   chat: '<path d="M3 17a10 9 0 1 1 5 3l-6 1Z"/><path d="M8 12h.1m4 0h.1m4 0h.1"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>',
   pause: '<path stroke-width="4" d="M8 5v14m8-14v14"/>',
+  eye: '<path d="M2 12q10-14 20 0-10 14-20 0Z"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>',
   heart: '<path fill="currentColor" d="M12 21 3 12C-2 5 7 0 12 6 17 0 26 5 21 12Z"/>',
   star: '<path fill="currentColor" d="m12 2 3 6.5 7 1-5 5 1 7-6-3.5L6 21l1-7-5-5 7-1Z"/>',
   gift: '<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20v4H2ZM12 9v12M12 9C8 9 6 7 7 4.500 8 2.500 12 4 12 9ZM12 9c4 0 6-2 5-4.500-1-2-5-.5-5 4.500"/>',
@@ -330,14 +347,14 @@ document.querySelectorAll("[data-icon]").forEach((n) => (n.innerHTML = icon(n.da
 $("caught").innerHTML = icon("star");
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // runs＝スノーボードの記録 [点, 日付, ランク]、dash＝スノーボードのメダルと案内の表示ずみ、
-// clear＝見た結末 {話: [0,1,2]}、bag＝これから出る話の順番、last＝最後に出た話、got＝ひらいた壁紙
-let memory = { pictures: [], runs: [], dash: {}, clear: {}, bag: [], last: "", got: [], save: null };
+// honne＝のぞいた本音 {話: [番号]}、clear＝見た結末 {話: [0,1,2]}、bag＝これから出る話の順番、last＝最後に出た話、got＝ひらいた壁紙
+let memory = { pictures: [], runs: [], dash: {}, clear: {}, bag: [], last: "", got: [], honne: {}, save: null };
 try {
   Object.assign(memory, JSON.parse(localStorage.getItem("snowDays1")));
 } catch {}
 // こわれた記録があっても、止まらないように
 for (const k of ["pictures", "runs", "bag", "got"]) if (!Array.isArray(memory[k])) memory[k] = [];
-for (const k of ["dash", "clear"]) if (typeof memory[k] !== "object" || !memory[k]) memory[k] = {};
+for (const k of ["dash", "clear", "honne"]) if (typeof memory[k] !== "object" || !memory[k]) memory[k] = {};
 if (memory.ends?.length) memory.clear.first = [...new Set([...(memory.clear.first || []), ...memory.ends])]; // 話が1つだったころの記録
 delete memory.ends;
 if (memory.save?.v === 2) memory.save = { ...memory.save, v: 3, id: "first", vars: {} };
@@ -681,7 +698,9 @@ function scores() {
               s.title +
               "</b><span>" +
               s.endings.map((n, i) => (e.includes(i) ? "<i>" + n + "</i>" : "<u>？？？</u>")).join("") +
-              '</span><button class="choice" data-action="replay" data-key="' +
+              "</span><em>" +
+              T("本音　@").replace("@", peeked(s).length + " / " + honneOf(s).length) +
+              '</em><button class="choice" data-action="replay" data-key="' +
               s.id +
               '">' +
               icon("again") +
@@ -691,7 +710,39 @@ function scores() {
       }).join("") +
       "</ul><p>" +
       T("ストーリーを始めると、ランダムで出てきます。") +
-      "</p>",
+      '</p><button class="cta honne" data-action="honne">' +
+      icon("eye") +
+      T("やつもりんの本音ノート") +
+      "</button>",
+  );
+}
+// のぞいた本音を、読み返す
+function honneNote() {
+  popup(
+    T("やつもりんの本音ノート"),
+    "<p>" +
+      T("お話の中で「本音をのぞく」が光ったら、押してみて。心の声が聞こえます。1話につき、新しい本音は3つまで。一度見た本音は、何回でも見られます。") +
+      "</p>" +
+      STORIES.map((s) => {
+        const all = honneOf(s),
+          got = peeked(s);
+        return (
+          "<h3>" +
+          (memory.clear[s.id]?.length || got.length ? s.title : "？？？") +
+          "　" +
+          got.length +
+          " / " +
+          all.length +
+          '</h3><ul class="note">' +
+          all
+            .map(([said, inner], i) => (got.includes(i) ? "<li><span>" + flat(said) + "</span><b>" + icon("heart") + flat(inner) + "</b></li>" : ""))
+            .join("") +
+          (got.length < all.length ? '<li class="yet">' + icon("lock") + T("まだ、のぞいていない本音") + " × " + (all.length - got.length) + "</li>" : "") +
+          "</ul>"
+        );
+      }).join(""),
+    "note",
+    "scores",
   );
 }
 function help() {
@@ -703,6 +754,10 @@ function help() {
       "やつもりんと過ごす雪山の一日。お話は5つあって、始めるたびにランダムで変わります。画面を押すと、セリフが進みます。返事を選ぶと、その場で反応が返ってきます。やつもりんの話を覚えていると、いいことがあるかも。結末は、それぞれ3つ。途中でやめても、その場面の最初から続けられます。",
     ) +
       sec(
+        "本音をのぞく",
+        "お話の中で「本音をのぞく」が光ったら、押してみて。心の声が聞こえます。1話につき、新しい本音は3つまで。一度見た本音は、何回でも見られます。",
+      ) +
+      sec(
         "ごほうびの壁紙",
         "お話を最後まで見ると、スマホの壁紙が1枚もらえます。5つ全部見ると、特別な1枚。スノーボードのメダルを3つ集めると、ホーム画面用の1枚がもらえます。",
       ) +
@@ -713,6 +768,10 @@ function help() {
       "<p>" +
       T(
         "アイテム：ヘルメット（1回守ってくれる）、ゴーグル（点が2倍）、ワックス（スピードアップ。ぶつかっても平気）、じしゃく（星が集まる）、ココア（ハートが1つ回復）。",
+      ) +
+      "</p><p>" +
+      T(
+        "空中で長おしして、着地の瞬間に指をはなすと「ピタッ」。点が入って、少し速くなります。足もとの輪が重なったときが、合図。いつも3つ出ている挑戦をクリアすると、ナイターコースとふぶきコースが開きます。",
       ) +
       "</p>" +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
@@ -742,6 +801,23 @@ let story = STORIES[0], // いまの話
   tapGame = null,
   run = 0,
   stopTap = null;
+// 本音：話ごとに [元のセリフ, 本音] を集めておく。番号は、出てくる順
+const honneOf = (s) =>
+  (s.honne ??= (() => {
+    const o = new Map();
+    const walk = (x) => {
+      if (Array.isArray(x)) {
+        if (typeof x[0] === "string" && x[1]?.in) o.has(x[1].in) || o.set(x[1].in, x[0]);
+        else x.forEach(walk);
+      } else if (x && typeof x === "object") Object.values(x).forEach(walk);
+    };
+    walk([s.scenes, s.finales]);
+    return [...o].map(([i, t]) => [t, i]);
+  })());
+const peeked = (s) => (Array.isArray(memory.honne[s.id]) ? memory.honne[s.id] : []);
+const flat = (t) => t.replace(/\{\w+\}/g, "……").replace(/\n/g, LANG === "en" ? " " : "");
+const PEEK = 3; // 1話で、新しくのぞける数
+let inner = null; // いまのセリフの本音
 const PLAY = {}; // 話の中の小さなゲーム（中身は yatsumorin-play.js）
 // つぎに出る話。全部出るまで、同じ話は出ない
 function upNext() {
@@ -833,7 +909,7 @@ function openScene(first = false) {
         T("やつもりん") +
         '</span></div><div class="bond">' +
         hearts() +
-        '</div></div><p id="words" aria-live="polite"></p><div class="choices"></div><button class="next" data-next aria-label="' +
+        '</div></div><button class="peek" hidden></button><p id="words" aria-live="polite"></p><div class="choices"></div><button class="next" data-next aria-label="' +
         T("つぎへ") +
         '">' +
         T("つぎへ") +
@@ -1091,6 +1167,7 @@ function speak(lines, then) {
 function nextLine() {
   clearInterval(typing);
   typing = 0;
+  unpeek();
   if (!queue.length) {
     const f = after;
     after = null;
@@ -1099,7 +1176,79 @@ function nextLine() {
   }
   const one = queue.shift();
   Array.isArray(one) ? stage(one[1]) : waiting ? waiting.push(() => mood()) : mood();
-  typed = fill(Array.isArray(one) ? one[0] : one);
+  offer(Array.isArray(one) ? one[1] : {});
+  type(fill(Array.isArray(one) ? one[0] : one));
+}
+// このセリフに本音があれば、「本音をのぞく」を光らせる
+let own = {};
+function offer(c) {
+  const b = document.querySelector(".peek");
+  own = c;
+  inner = c.in || null;
+  if (!b) return;
+  b.hidden = !inner;
+  if (!inner) return;
+  const known = peeked(story).includes(honneOf(story).findIndex(([, t]) => t === inner)),
+    left = PEEK - (vars.peek || 0);
+  b.disabled = !known && left < 1;
+  b.className = "peek" + (known ? " known" : "");
+  b.innerHTML =
+    icon("eye") +
+    "<span>" +
+    T("本音をのぞく") +
+    "</span>" +
+    (known
+      ? ""
+      : "<i>" +
+        icon("heart").repeat(Math.max(0, left)) +
+        icon("heart")
+          .repeat(PEEK - Math.max(0, left))
+          .replace(/<svg/g, '<svg class="off"') +
+        "</i>");
+  b.onclick = (e) => {
+    e.stopPropagation();
+    peek();
+  };
+}
+function peek() {
+  if (!inner || tapGame || waiting) return;
+  const n = honneOf(story).findIndex(([, t]) => t === inner),
+    got = (memory.honne[story.id] = peeked(story)),
+    t = inner;
+  let last = false;
+  if (!got.includes(n)) {
+    if ((vars.peek || 0) >= PEEK) return;
+    vars.peek = (vars.peek || 0) + 1;
+    last = vars.peek === PEEK;
+    got.push(n);
+    persist();
+  }
+  inner = null;
+  document.querySelector(".peek").hidden = true;
+  $("world").classList.add("peeking");
+  $("who").textContent = T("本音");
+  mood({ near: 1, face: own.face === "sad" ? "sad" : "tere" });
+  fx(620, 1240, 0.3);
+  setTimeout(() => fx(930, 1860, 0.35), 90);
+  const o = $("world").getBoundingClientRect(),
+    q = document.querySelector(".paper").getBoundingClientRect();
+  burst("", q.left - o.left + q.width * 0.5, q.top - o.top, 9, 0, true);
+  if (last) queue.unshift([T("……さっきから、\nなに、のぞいてるの。"), { face: "sad", near: 1 }]);
+  type((LANG === "en" ? "(" : "（") + fill(t) + (LANG === "en" ? ")" : "）"));
+}
+function unpeek() {
+  const b = document.querySelector(".peek");
+  inner = null;
+  if (b) b.hidden = true;
+  if (!$("world").classList.contains("peeking")) return;
+  $("world").classList.remove("peeking");
+  if ($("who")) $("who").textContent = T("やつもりん");
+  if (!queue.length) mood(own);
+}
+function type(text) {
+  clearInterval(typing);
+  typing = 0;
+  typed = text;
   const w = $("words"),
     n = nextBtn();
   w.textContent = "";
@@ -1619,6 +1768,8 @@ function card(kind, s, fresh) {
       T("このお話の結末　@ / 3").replace("@", ends.length) +
       "</span><span>" +
       T("お話　@ / 5").replace("@", seen()) +
+      "</span><span>" +
+      T("本音　@").replace("@", peeked(story).length + " / " + honneOf(story).length) +
       "</span></p>",
   );
   // 5つ全部見たら、特別な1枚（「……遅い。」）を先に出す
@@ -1667,7 +1818,8 @@ function clearStory() {
   clearPlay();
   effect("");
   waiting = null;
-  $("world").classList.remove("cg", "fin", "near", "talk");
+  $("world").classList.remove("cg", "fin", "near", "talk", "peeking");
+  inner = null;
   standing = false;
   $("stand").dataset.on = "";
   redraw = null;
@@ -1682,7 +1834,7 @@ function clearStory() {
   document.querySelectorAll(".puff").forEach((n) => n.remove());
 }
 $("story").addEventListener("click", (e) => {
-  if (e.target.closest(".choices")) return;
+  if (e.target.closest(".choices,.peek")) return;
   advance();
 });
 addEventListener("keydown", (e) => {
@@ -1749,6 +1901,9 @@ document.addEventListener("click", async (e) => {
       break;
     case "scores":
       scores();
+      break;
+    case "honne":
+      honneNote();
       break;
     case "photo":
       if (inAlbum(k)) popup(photos[k][0], shot(k), "photo", "album");
