@@ -687,7 +687,7 @@ function makePlays(K, L, api) {
       q.end = 1;
       away = null;
       api.snap("fade");
-      api.land(2);
+      api.land(1); // 月のうら側へ
       K.snd.play("spring");
       return true;
     }

@@ -1710,7 +1710,7 @@
             if (r.combo > 1) r.comboT = Math.min(5, r.comboT + 0.3);
             gain(POINT.star * (wear === "gold" ? 2 : 1), null);
             burst(o.x, o.y, "#ffe27a", 6);
-            snd.play("star", st.starRow);
+            quest?.tune ? snd.play("note", quest.tune[(st.starRow - 1) % quest.tune.length]) : snd.play("star", st.starRow);
           } else {
             gain(POINT.token, null);
             burst(o.x, o.y, "#d8f55e", 12);
@@ -3838,6 +3838,10 @@
       jump2: () => tone(420, 900, 0.16, 0.11),
       spin: () => hiss(1200, 0.4, 0.09, "bandpass", 0, out, 1.6),
       land: (v) => (tone(150, 60, 0.13, 0.12 + v * 0.16, "sine"), hiss(700, 0.2, 0.1 + v * 0.18)),
+      note: (k) => {
+        tone(N(76 + k), N(76 + k), 0.2, 0.085, "triangle");
+        tone(N(88 + k), N(88 + k), 0.13, 0.03, "sine", 0.01);
+      },
       star: (n) => {
         const s = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24][Math.min(10, (n - 1) % 11)];
         tone(N(76 + s), N(76 + s), 0.13, 0.075, "sine");

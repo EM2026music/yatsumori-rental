@@ -295,7 +295,27 @@ function makeAdventure(K, stages, bosses, save, W) {
       start = 900;
     // Pick stable sections of the actual generated course, never in a warp or over a pit.
     const blocked = K.C.ob.filter((o) =>
-      ["portal", "leap", "rocket", "cannon", "door", "bar", "beam", "lip", "keg", "mtrap", "mwall", "mtwin", "last", "ringgo"].includes(o.t),
+      [
+        "portal",
+        "leap",
+        "rocket",
+        "cannon",
+        "door",
+        "bar",
+        "beam",
+        "lip",
+        "rock1",
+        "log",
+        "spring",
+        "talk",
+        "pal",
+        "keg",
+        "mtrap",
+        "mwall",
+        "mtwin",
+        "last",
+        "ringgo",
+      ].includes(o.t),
     );
     function place(x, h) {
       for (let j = 0; j < 22; j++) {
@@ -316,7 +336,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     }
     if ([0, 1, 2, 3, 5, 6].includes(n)) {
       const first = start + 970;
-      const qty = [8, 10, 8, 11, 0, 10, 8][n];
+      const qty = [5, 5, 5, 6, 0, 5, 5][n];
       for (let i = 0; i < qty; i++) {
         const x = first + ((end - first) * i) / qty;
         place(x, [i % 3 === 1 ? 185 : 142, 76, 0, i % 2 ? 132 : 56, 0, 0, i % 2 ? 245 : 295][n]);
@@ -364,7 +384,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     K.r.shield = 1;
     K.r.mag = Math.max(6, K.r.mag);
     K.snd.play("item");
-    K.call(m.a.cheer, L("シールド ＋ マグネット", "Shield + Magnet", "護盾＋磁鐵"), "gold");
+    K.call(m.a.cheer, L("まもり＋じしゃく", "Shield + Magnet", "護盾＋磁鐵"), "gold");
     fireworks(m, K.r.x + 180, K.r.y - 190);
   }
   function fireworks(m, x, y) {

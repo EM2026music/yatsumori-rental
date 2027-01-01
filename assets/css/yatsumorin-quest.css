@@ -185,15 +185,9 @@
   background: linear-gradient(#0b245033 30%, #0b2450e6);
   overflow: hidden;
 }
-.q-talk > img {
-  position: absolute;
-  left: 50%;
-  top: 12%;
-  height: 120%;
-  translate: -50% 0;
-}
 .q-box {
   position: absolute;
+  z-index: 2;
   left: 50%;
   bottom: max(26px, 4vh);
   translate: -50% 0;
@@ -305,20 +299,6 @@
   color: var(--green);
 }
 
-.q-talk > img.bust {
-  top: auto;
-  bottom: 0;
-  height: 97%;
-}
-@media (max-aspect-ratio: 4/5) {
-  .q-talk > img.bust {
-    height: auto;
-    width: min(112vw, 92vh);
-    max-width: none;
-    bottom: 0;
-  }
-}
-
 /* 必殺技 */
 #qSp {
   position: absolute;
@@ -380,8 +360,8 @@
 }
 #qCut .line {
   position: absolute;
-  inset: 12% -10%;
-  background: repeating-linear-gradient(100deg, #ffffff38 0 3px, transparent 3px 42px), linear-gradient(90deg, #0a57c9, #18b6e8 45%, #cefb42);
+  inset: 16% -10%;
+  background: linear-gradient(90deg, #0b2450, #1267c4 42%, #7fd6ff);
   border-block: 7px solid #fff;
   transform: skewY(-7deg);
 }
@@ -427,17 +407,17 @@
 }
 @keyframes q-hero {
   0% {
-    transform: translate(60vw, 20vh) scale(0.7);
+    transform: translateX(46vw);
   }
   22% {
     transform: none;
   }
   86% {
-    transform: translate(-2vw, -1vh) scale(1.05);
+    transform: none;
     opacity: 1;
   }
   100% {
-    transform: translate(-30vw, -12vh) scale(1.7);
+    transform: translateX(-6vw);
     opacity: 0;
   }
 }
@@ -462,9 +442,9 @@
   }
   #qCut img {
     height: auto;
-    width: 158vw;
-    right: -34vw;
-    bottom: 24%;
+    width: 132vw;
+    right: -14vw;
+    bottom: 29%;
   }
   #qCut b {
     bottom: 20%;
@@ -618,15 +598,6 @@
   color: #fff;
   font-size: 15px;
   font-weight: 700;
-}
-.q-talk > img.foe {
-  top: auto;
-  bottom: 24vh;
-  height: 58vh;
-  max-width: 88vw;
-  object-fit: contain;
-  object-position: 50% 100%;
-  filter: drop-shadow(0 8px 0 #0b245044);
 }
 .q-talk.mid {
   background: linear-gradient(#0b245040 20%, #0b2450d9);
@@ -1160,119 +1131,234 @@
 }
 
 /* ボスの登場：ななめの帯と、大きい絵 */
+/* 右から、大きい絵。左に「どんな子か」「名前」「勝ち方」 */
 #bossCut {
-  --h: min(58vh, 62vw);
   position: absolute;
-  inset: 17vh 0 auto;
-  height: var(--h);
+  inset: 0;
   z-index: 6;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
 }
 #bossCut[hidden] {
   display: none;
 }
 #bossCut .band {
   position: absolute;
-  inset: 24% -6% 8%;
-  border-block: 7px solid #ffd94a;
-  background: repeating-linear-gradient(105deg, #ffffff12 0 26px, transparent 26px 70px), linear-gradient(90deg, #12082e, #5b1638 60%, #b3263f);
-  transform: skewY(-3deg) scaleX(0);
-  transform-origin: 100% 50%;
+  inset: 0;
+  background: linear-gradient(100deg, #071a3ff2 34%, #0b2450b8 58%, #0b245059);
+}
+#bossCut .band:after {
+  position: absolute;
+  inset: 0 0 0 52%;
+  background: radial-gradient(60% 60% at 55% 55%, var(--c), transparent);
+  opacity: 0.55;
+  content: "";
 }
 #bossCut img {
   position: absolute;
-  right: 3vw;
-  bottom: 4%;
-  height: 100%;
+  right: 2vw;
+  bottom: 0;
+  height: 86%;
   max-width: 62vw;
   object-fit: contain;
   object-position: 100% 100%;
-  filter: drop-shadow(0 7px 0 #0007);
-  transform: translateX(80vw);
+  filter: drop-shadow(0 10px 0 #06122c66);
 }
 #bossCut p {
   position: absolute;
-  left: 5vw;
-  top: 56%;
+  left: max(6vw, 24px);
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  justify-items: start;
+  gap: clamp(8px, 1.8vh, 18px);
   width: 40vw;
   margin: 0;
   color: #fff;
   font-weight: 900;
   line-height: 1.15;
-  opacity: 0;
-  paint-order: stroke fill;
-  -webkit-text-stroke: clamp(6px, 1.2vh, 11px) #1b0a2c;
 }
 #bossCut small {
-  display: block;
-  color: #ffd94a;
-  font-size: min(3.4vw, 5vh, 34px);
-  letter-spacing: 0.12em;
+  padding: 0.35em 0.9em;
+  border-radius: 6px;
+  background: var(--green);
+  color: #0b2450;
+  font-size: clamp(14px, 2.9vh, 26px);
 }
 #bossCut b {
-  font-size: min(5vw, 9vh, 68px);
+  font-size: clamp(30px, min(5.2vw, 9.5vh), 76px);
   text-wrap: balance;
 }
+#bossCut em {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  color: #ffe14a;
+  font-size: clamp(13px, 2.5vh, 22px);
+  font-style: normal;
+}
+#bossCut em i {
+  padding: 0.35em 0.8em;
+  border: 2px solid #ffffffb3;
+  border-radius: 99px;
+  color: #fff;
+  font-style: normal;
+}
 @media (max-aspect-ratio: 19/20) {
-  #bossCut {
-    --h: 74vw;
-    inset: 24vh 0 auto;
-  }
   #bossCut .band {
-    inset: 24% -10% -18%;
+    background: linear-gradient(#0b245059, #0b2450a6 42%, #071a3ff2 58%);
+  }
+  #bossCut .band:after {
+    inset: 8% 0 40%;
   }
   #bossCut img {
-    right: 0;
-    max-width: 96vw;
+    right: 50%;
+    bottom: 42%;
+    translate: 50% 0;
+    width: 104vw;
+    max-width: none;
+    height: auto;
   }
   #bossCut p {
-    top: 104%;
-    width: 90vw;
-  }
-  #bossCut small {
-    font-size: 5vw;
+    left: 6vw;
+    top: 60%;
+    translate: none;
+    width: 88vw;
   }
   #bossCut b {
-    font-size: 9vw;
+    font-size: min(11vw, 54px);
   }
 }
-#bossCut.go .band {
-  animation: palBand 1.85s both;
+#bossCut.go {
+  animation: bossAll 2.5s both;
 }
 #bossCut.go img {
-  animation: bossIn 1.85s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+  animation: bossIn 2.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-#bossCut.go p {
-  animation: palText0 1.85s both;
+#bossCut.go :is(small, b, em) {
+  animation: bossText 0.5s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+#bossCut.go b {
+  animation-delay: 0.26s;
+}
+#bossCut.go em {
+  animation-delay: 0.5s;
+}
+@keyframes bossAll {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  92% {
+    opacity: 1;
+  }
 }
 @keyframes bossIn {
-  24% {
-    transform: none;
-    opacity: 1;
+  0% {
+    transform: translateX(34vw);
   }
-  84% {
-    transform: translateX(-1.5vw) scale(1.03);
-    opacity: 1;
-  }
+  26%,
   100% {
-    transform: translateX(-6vw) scale(1.1);
-    opacity: 0;
+    transform: none;
   }
 }
-@keyframes palText0 {
-  14% {
+@keyframes bossText {
+  from {
     opacity: 0;
-    transform: translate(-60px, -50%);
+    transform: translateX(-30px);
   }
-  28%,
-  84% {
-    opacity: 1;
-    transform: translate(0, -50%);
-  }
-  100% {
+}
+
+/* 会話の、ふたり */
+.q-cast {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.q-cast img {
+  position: absolute;
+  bottom: 0;
+  transition: none;
+  filter: brightness(0.52) saturate(0.8);
+}
+.q-cast img.on {
+  z-index: 1;
+  filter: drop-shadow(0 6px 0 #0b245055);
+}
+.q-cast .me {
+  left: 50%;
+  height: 86%;
+  translate: -50% 0;
+}
+.q-cast.duo .me {
+  left: 27%;
+}
+.q-cast .me.suit {
+  top: 9%;
+  bottom: auto;
+  height: 150%;
+}
+.q-cast .you {
+  right: 5vw;
+  bottom: 23%;
+  max-width: 46vw;
+  height: 66%;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+.first .q-cast .me {
+  animation: castMe 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.q-cast .you.new {
+  animation: castYou 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes castMe {
+  from {
     opacity: 0;
-    transform: translate(0, -50%);
+    transform: translateX(-40px);
+  }
+}
+@keyframes castYou {
+  from {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+.q-line.theirs b {
+  background: #fff3c4 !important;
+  color: #7a4a00 !important;
+}
+@media (max-aspect-ratio: 4/5) {
+  .q-cast .me {
+    bottom: 14%;
+    width: 104vw;
+    max-width: none;
+    height: auto;
+  }
+  .q-cast.duo .me {
+    left: 26%;
+    width: 84vw;
+  }
+  .q-cast .me.suit,
+  .q-cast.duo .me.suit {
+    top: 16%;
+    width: 92vw;
+    height: auto;
+  }
+  .q-cast .you {
+    right: -2vw;
+    bottom: 40%;
+    width: 74vw;
+    max-width: none;
+    height: 38%;
+  }
+  .q-cast .you.on {
+    bottom: 27%;
+    width: 82vw;
   }
 }
 
@@ -1439,18 +1525,6 @@
   text-wrap: pretty;
 }
 
-/* とちゅうの会話：顔が、ことばの箱にかくれないように */
-.q-talk.mid > img.bust {
-  bottom: 21%;
-  height: 76%;
-}
-@media (max-aspect-ratio: 4/5) {
-  .q-talk.mid > img.bust {
-    bottom: 19%;
-    height: auto;
-  }
-}
-
 /* 横向きのスマホ：ボスの名前が、ひびをかくさないように左へ */
 @media (max-height: 480px) and (orientation: landscape) {
   #runOverlay #qBoss,
@@ -1539,6 +1613,7 @@
   background: #16304f;
   color: #ffe14a;
 }
+#qJump.now,
 #qThrow.now {
   background: #ffe14a !important;
   color: #16304f !important;
@@ -1595,4 +1670,33 @@
 .q-card dd small {
   font-size: 0.6em;
   color: #6b8299;
+}
+
+/* 横向きのスマホ：ことばの箱を低くして、顔を見せる */
+@media (max-height: 480px) and (orientation: landscape) {
+  .q-cast .me {
+    top: 2%;
+    bottom: auto;
+    height: 104%;
+  }
+  .q-cast .me.suit {
+    top: 2%;
+    height: 170%;
+  }
+  .q-cast .you {
+    bottom: 32%;
+    height: 64%;
+  }
+  .q-box {
+    bottom: 10px;
+    gap: 6px;
+  }
+  #runOverlay .q-line {
+    min-height: 0;
+    padding: 9px 20px 10px;
+    border-radius: 16px;
+    font-size: 15px;
+    line-height: 1.45;
+    gap: 3px;
+  }
 }
