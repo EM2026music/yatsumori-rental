@@ -1555,3 +1555,40 @@
 #qStep span:first-child em {
   white-space: nowrap;
 }
+
+/* 星の数：30こで、ハートが1つもどる */
+#qStars {
+  display: none;
+}
+#dash.quest #qStars {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #fff;
+  font: 900 15px/1 var(--num);
+}
+#qStars svg {
+  width: 19px;
+  height: 19px;
+}
+#qStars small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+#qStars i {
+  flex: 1;
+  min-width: 26px;
+  height: 6px;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #ffd23f calc(var(--p, 0) * 100%), #0b245088 0);
+  box-shadow: 0 0 0 1.5px #ffffff99;
+}
+#qStars em {
+  font-style: normal;
+  color: #ff6b88;
+  font-size: 15px;
+}
+.q-card dd small {
+  font-size: 0.6em;
+  color: #6b8299;
+}

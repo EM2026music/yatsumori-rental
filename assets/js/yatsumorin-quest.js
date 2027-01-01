@@ -102,6 +102,9 @@
       "Click to jump, right-click to throw. Hold for higher and bigger",
       "點擊跳躍（長按更高），右鍵丟雪球（長按更大）",
     ),
+    starHeart: L("星30こ！　ハート回復", "30 stars! Heart restored", "30顆星！恢復愛心"),
+    starEight: L("星30こ！　「8」を1つ", "30 stars! +1 “8”", "30顆星！「8」+1"),
+    star: L("星", "Stars", "星星"),
     warn: L("ボスがくる！", "BOSS!", "頭目來了！"),
     lift: L("発射！", "LIFT-OFF!", "發射！"),
     leap: L("月から、大ジャンプ！", "MOON LEAP!", "從月球大跳躍！"),
@@ -246,6 +249,7 @@
       name: L("暗い森と洞くつ", "Dark Woods", "暗森與洞窟"),
       fast: 0.97,
       boss: "yuki",
+      out: 3, // ボスのあとに出る、外の景色
       scenes: [
         { name: L("灯りの森", "Forest of Lights", "燈火之森"), tod: 2, bg: "qFirefly", ridge: 0.59, bare: 1 },
         { name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), via: "woods", tod: 2, bg: "qForest", ridge: 0.48, trick: "dark" },
@@ -258,6 +262,13 @@
           plant: "ice",
           trick: "drip",
           say: L("……きれい。", "…It's beautiful.", "……好漂亮。"),
+        },
+        {
+          name: L("洞くつの外", "Outside the Cave", "洞窟外面"),
+          tod: 1,
+          bg: "qCastle",
+          ridge: 0.44,
+          say: L("……外だ。\n……お城が、見える。", "…We're outside.\n…I can see a castle.", "……出來了。\n……看得到城堡。"),
         },
       ],
       talk: [
@@ -336,6 +347,7 @@
       fast: 1,
       boss: "count",
       pals: 1,
+      out: 4, // ボスのあとに出る、外の景色
       scenes: [
         { name: L("氷の城の前", "Before the Ice Castle", "冰之城前"), tod: 1, storm: 0.3, bg: "qCastle", ridge: 0.44, trick: "bolt" },
         {
@@ -351,6 +363,7 @@
         },
         { name: L("鏡の回廊", "Hall of Mirrors", "鏡之迴廊"), tod: 2, calm: 1, bg: "bMirror", ridge: 0.655, bare: 1, inside: 1 },
         { name: L("塔の上の大広間", "The Tower Hall", "塔頂大廳"), via: "castle", tod: 2, bg: "qHall", ridge: 0.6445, tile: 1, bare: 1, inside: 1 },
+        { name: L("お城の外", "Outside the Castle", "城堡外面"), tod: 1, storm: 0.2, bg: "qCastle", ridge: 0.44 },
       ],
       talk: [
         L("洞くつを出たら、お城。\n……うそでしょ。", "Out of the cave, and… a castle.\n…You're kidding.", "一出洞窟，就是城堡。\n……騙人的吧。"),
@@ -392,8 +405,7 @@
         scene(1);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
         P.rest(1.4);
-        Q.pal("crown"); // 氷の王冠の子が、頭の上を飛びこえて合流。待ちぶせの敵を、まとめてこおらせる
-        P.rest(2.1);
+        Q.icePal(); // 床がなくなっている。氷の王冠の子が、頭の上を飛びこえて、橋をかけてくれる（いないと、わたれない）
         foe("knight");
         P.rest(0.3);
         foe("wolf");
@@ -675,8 +687,7 @@
           [0.4, 1],
         ]); // 光のレール
         P.rest(1.6);
-        Q.pal("mic"); // だれもいない街に、歌が聞こえてくる。光のステージから、合流する
-        P.rest(2.6);
+        Q.songPal(); // 歌でしか開かないゲート。マイクの子が歌って、開けてくれる（いないと、通れない）
         P.item("?");
         P.rest(1.2);
         foe("cam", 130);
@@ -2395,9 +2406,10 @@
       dud: L("しけった！", "Fizzled!", "熄滅了！"),
       all: L("みんなの、雪玉！", "Everyone's snowball!", "大家的雪球！"),
     },
-    factory: (o) => S.no === 5 && !S.classic && bgAt(o.x) === "bFactory",
+    factory: (o) => S.no === 5 && !S.classic && (bgAt(o.x) === "bFactory" || (fin && o.x > fin)),
     boss: (key) => BOSS[key],
     sprite: (...a) => sprite(...a),
+    pal: (key) => IMG.qPal && sprite(IMG.qPal, "qPal", PAL[key].n, PAL[key].h, 0),
     snowball: (...a) => snowball(...a),
     gun: () => gun,
     ai: () => AI2.name,
@@ -2458,7 +2470,7 @@
   const SC = () => S.scenes[Math.min(cur, S.scenes.length - 1)];
   const G = (i) => 1500 * (S.scenes[Math.min(i, S.scenes.length - 1)].grav || 1);
   const from = (i) => (i ? K.C.zones[i].x : 900); // 景色の始まりの場所
-  const until = (i) => Math.min(i + 1 < S.scenes.length ? K.C.zones[i + 1].x : Infinity, S.home === i ? Infinity : arena);
+  const until = (i) => Math.min(i + 1 < S.scenes.length ? K.C.zones[i + 1].x : Infinity, (S.home ?? S.out) === i ? Infinity : arena);
   let hint = {};
   let PERIOD = 4000; // ボスの場所は、この長さでくり返す
   let cues = []; // 技をきめる場面（ボスの場所の中）
@@ -2687,6 +2699,13 @@
     if (S.boss === "moon") ((b.n = 0), (b.cd = 1.1)); // すぐ、おもちを投げてくる
     K.snd.play("pita", 4);
     setTimeout(() => K.mode === "run" && boss === b && K.say(b.d.tip), 900);
+  }
+  // 左上：星の数（30こで、ハート）
+  {
+    const e = document.createElement("div");
+    e.id = "qStars";
+    e.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.5 7.1L12 17.700l-6.300 3.600 1.500-7.100L1.800 9.400 9 8.600z" fill="#ffd23f" stroke="#16304f" stroke-width="1.600" stroke-linejoin="round"/></svg><b id="qStarN">0</b><small>/ 30</small><i></i><em>♥</em>`;
+    $("sdItems").before(e);
   }
   const guardBar = () => {
     const b = boss;
@@ -3114,6 +3133,41 @@
   };
 
   // 必殺技のゲージ：敵をたおす（半分）か、8のメダルを取る（1つ）と、たまる
+  /* 星：30こで、ハートが1つもどる。ハートが満タンなら「8」が1つ */
+  const STARS = 30;
+  let stars = 0;
+  function starGot() {
+    stars++;
+    if (stars >= STARS) {
+      stars = 0;
+      const heart = (memory.dash.life ?? 5) && K.r.hp < K.maxHp();
+      if (heart) heal(1);
+      else charge(1);
+      K.pop(heart ? W.starHeart : W.starEight, K.r.x + 10, K.r.y - 150, 1);
+      K.burst(K.r.x, K.r.y - 60, "#ffe27a", 22);
+      K.snd.play("item");
+    }
+    starBar();
+  }
+  const starBar = () => {
+    $("qStarN").textContent = stars;
+    $("qStars").style.setProperty("--p", stars / STARS);
+  };
+  /* 「8」が足りないステージは、とちゅうの星を「8」にかえる。はじめの半分で、8こ集まるように、むらなく置く */
+  function spread8(k) {
+    const N = 20;
+    const x0 = k.zones[0].x + k.V();
+    const x1 = k.X() - k.V();
+    const list = k.ob.filter((o) => (o.t === "star" || o.t === "token") && o.x > x0 && o.x < x1);
+    for (let i = 0; i < N; i++) {
+      const a = lerp(x0, x1, i / N);
+      const b = lerp(x0, x1, (i + 1) / N);
+      const here = list.filter((o) => o.x >= a && o.x < b);
+      if (here.some((o) => o.t === "token")) continue;
+      const low = here.filter((o) => k.at(o.x) - o.y < 190).sort((p, q) => Math.abs(p.x - (a + b) / 2) - Math.abs(q.x - (a + b) / 2));
+      if (low[0]) low[0].t = "token";
+    }
+  }
   function charge(n) {
     const old = gun.sp;
     gun.sp = Math.min(8, gun.sp + n);
@@ -3523,6 +3577,32 @@
         if (h > 90) deck("wood", lx - 52, 104, at(lx) - h + 34, {});
         ob.push({ t: "lever", x: lx, y: at(lx) - h + 34, door });
         for (let i = 1; i < 6; i++) coin(i === 5 ? "token" : "star", x + 20 + i * 44, at(x + 20 + i * 44) - 44);
+      },
+      // 友だちがいないと、進めない所 1：長い谷。氷の王冠の子が来ると、足もとに橋がのびる
+      icePal() {
+        const s = v();
+        const at0 = X() + 20;
+        ob.push({ t: "pal", who: "crown", x: at0, y: 0 });
+        run(s * 2.5, 0.2);
+        const n = 13;
+        const len = s * 0.36;
+        const x = P.pit(len * n + s * 0.1, 0.9, 1.1, false);
+        for (let i = 0; i < n; i++) {
+          deck("plank", x + i * len - (i ? 0 : 20), len + (i ? 2 : 22) + (i === n - 1 ? s * 0.16 : 0), at(x + i * len) - 2, { k: 0.2, ghost: 1, n: i });
+          ob.at(-1).pal = at0 + s * 1.1; // 着地するまでは、かたまらない
+          if (i % 2) coin(i === 7 ? "token" : "star", x + (i + 0.5) * len, at(x + (i + 0.5) * len) - (i % 4 === 3 ? 150 : 52));
+        }
+        run(s * 0.9, 0.2);
+      },
+      // 2：歌でしか開かないゲート
+      songPal() {
+        const s = v();
+        const at0 = X() + 20;
+        ob.push({ t: "pal", who: "mic", x: at0, y: 0 });
+        run(s * 4.6, 0.2);
+        const x = at0 + s * 3.3;
+        put("door", x, 0, { h: 250, song: x - s * 0.44 });
+        for (let i = 1; i < 7; i++) coin(i === 6 ? "token" : "star", x + 20 + i * 44, at(x + 20 + i * 44) - 44);
       },
       // ハーフパイプ：くだって、のぼって、飛び出す
       pipe(big) {
@@ -4770,6 +4850,14 @@
       g.restore();
       return true;
     }
+    if (o.t === "door" && o.song && !o.open && K.r.x > o.song) {
+      // 歌が、とどいた
+      o.open = 0.01;
+      for (let i = 0; i < 5; i++) K.burst(o.x, o.y - 30 - i * 46, ["#cefb42", "#8fe9ff", "#ffd45e"][i % 3], 10);
+      K.pop(W.open, o.x, o.y - 290, 1);
+      setTimeout(() => K.mode === "run" && K.say(PAL.mic.say), 700);
+      K.snd.play("pita", 5);
+    }
     if (o.t === "door") {
       const up = o.open || 0;
       const h = o.h;
@@ -4796,6 +4884,7 @@
       round(-29, -h - 9, 58, 17, 8);
       g.fill();
       g.stroke();
+      if (o.song) for (const [k, y1] of [0.2, 0.5, 0.8].entries()) note(0, -h * y1 + 12 + Math.sin(K.clock * 5 + k) * 3, k, 40);
       g.restore();
       return true;
     }
@@ -5183,18 +5272,18 @@
     mic: {
       n: 0,
       h: 98,
-      omen: L("……歌？", "…Singing?", "……歌聲？"),
-      say: L("……なんで、いるの。\nまあ、いいけど。", "…What are you doing here?\nI mean, fine.", "……妳怎麼在這裡。\n算了，沒關係。"),
+      omen: L("ゲートが、しまってる。\n「歌で、開きます」……？", "The gate's shut.\n“Opens to a song”…?", "大門關著。\n「唱歌就會開」……？"),
+      say: L("……歌で、開いた。\nまあ、助かったけど。", "…Your song opened it.\nI mean, that helped.", "……唱歌就開了。\n算是幫了大忙。"),
       bye: L("……いい歌、だった。\n本人には、言わないけど。", "…It was a nice song.\nNot that I'll tell her.", "……很好聽。\n不過我不會告訴她。"),
-      tip: L("歌が届くと、必殺技がたまる", "Her song charges your special", "歌聲會累積必殺技"),
+      tip: L("歌で、ゲートを開けてくれる！", "Her song opens the gate!", "用歌聲打開大門！"),
     },
     crown: {
       n: 1,
       h: 116,
-      omen: L("……急に、寒い。", "…It just got cold.", "……突然好冷。"),
-      say: L("……来てくれたの。\nべつに、たのんでないけど。", "…You came?\nNot that I asked you to.", "……妳來了啊。\n我又沒拜託妳。"),
+      omen: L("床が、ない……！\nどうやって、わたるの。", "The floor's gone…!\nHow do we cross?", "地板不見了……！\n要怎麼過去。"),
+      say: L("氷の、橋……。\n来てくれたんだ。たのんでないけど。", "An ice bridge…\nYou came. Not that I asked.", "冰之橋……。\n妳來了啊。我又沒拜託妳。"),
       bye: L("……あ。\nお礼、言いそびれた。", "…Oh.\nI never said thanks.", "……啊。\n忘了說謝謝。"),
-      tip: L("前の敵を、こおらせる", "She freezes foes ahead", "會把前面的敵人凍住"),
+      tip: L("氷の橋を、かけてくれる！", "She builds an ice bridge!", "幫忙架起冰橋！"),
     },
   };
   const PALCOME = L("友だちが来た！", "A friend joins in!", "朋友來了！");
@@ -5262,6 +5351,14 @@
       pal.cut -= dt;
       K.ts = 0.36;
       r.inv = Math.max(r.inv, 0.5);
+    }
+    // 歌のゲート：目の前まで来たら、ゆっくり見せる。歌がとどくと、開く
+    const gate = pal.who === "mic" && K.near.find((o) => o.t === "door" && o.song && !o.open && o.x > r.x && o.x - r.x < V() * 0.78);
+    if (gate) {
+      K.ts = 0.42;
+      r.inv = Math.max(r.inv, 0.6);
+      if (Math.random() < dt * 30)
+        K.burst(lerp(pal.x, gate.x, Math.random()), pal.y - rnd(60, 150), ["#cefb42", "#8fe9ff", "#ffd45e"][Math.floor(rnd(0, 3))], 2);
     }
     if (pal.enter) return palEnter(dt);
     const bye = pal.t > 15 || boss || trip;
@@ -5340,7 +5437,7 @@
       pal.cut = 0.62;
       palCut(pal.who);
       K.snd.play("fever");
-      setTimeout(() => pal && K.mode === "run" && K.say(pal.d.say), 2300);
+      if (pal.who === "crown") setTimeout(() => pal && K.mode === "run" && K.say(pal.d.say), 3600); // 橋がのびるのを見てから
     };
     const land = () => {
       pal.enter = 0;
@@ -6523,6 +6620,7 @@
       return !!SC().sky;
     },
     special: (o) => plays.thing(o),
+    star: starGot,
     // ふきだしの高さ（土星の輪では、道をかくさないように上へ）
     get sayAt() {
       return plays.away ? 0.2 : 0;
@@ -6616,6 +6714,7 @@
       if (o.hit > 1) K.burst(r.x + 20, r.y - 20, o.hit === 3 ? "#e6ff7c" : "#8ff3ff", 18);
       tripBook.ramp(o);
       if (o.hit === 3) K.gain(500, null);
+      if (o.hit > 1) K.r.pull = Math.max(K.r.pull || 0, 2.6);
       return true;
     },
     power(o) {
@@ -6703,6 +6802,7 @@
       const scene = scener(k);
       S.layout({ ...k, foe, scene, Q });
       if (S.more) thicken(k, S.more);
+      if (!S.classic) spread8(k);
       // 使わない区切り。点の表示をこわさないように、場所だけ入れておく
       for (let i = S.scenes.length; i < 3; i++) k.next(i);
       k.P.rest(0.5);
@@ -6716,7 +6816,13 @@
           ARENA[S.boss](k, s, (o) => cues.push(o));
           if (!i) PERIOD = k.X() - x;
         }
-        if (S.home) {
+        fin = 0;
+        if (!S.classic && FIN[S.no]) {
+          k.run(s * 1.4, 0.2);
+          fin = k.X();
+          FIN[S.no].go({ P: k.P, Q, k });
+          k.run(s * 1.6, 0.2);
+        } else if (S.home) {
           // 勝ったあとに着く景色（ゴールの前）
           k.run(500, 0.2);
           k.zone(S.home);
@@ -6742,6 +6848,8 @@
       won = false;
       beat = 0;
       shown = {};
+      stars = 0;
+      starBar();
       gun = { cd: 0, pose: 0, three: 0, big: 0, hold: 0, ht: 0, sp: 0, use: 0, cast: 0, ammo: full(), re: 0, dry: 0 };
       dark = 0;
       trickT = 1;
@@ -7360,7 +7468,9 @@
             ]
               .filter(([b]) => b !== 2 || !S.classic)
               .map(([b, l]) => `<li class="${star & b ? "on" : ""}">${icon({ 1: "check", 2: "kokeshi", 4: "heart" }[b])}<span>${l}</span></li>`)
-              .join("")}</ul><dl><div><dt>${W.time}</dt><dd>${t.toFixed(1)} s</dd></div><div><dt>${W.beat}</dt><dd>${beat}</dd></div></dl>` +
+              .join(
+                "",
+              )}</ul><dl><div><dt>${W.time}</dt><dd>${t.toFixed(1)} s</dd></div><div><dt>${W.beat}</dt><dd>${beat}</dd></div>${S.classic ? "" : `<div><dt>${W.star}</dt><dd>${K.st.stars}<small> / ${K.C.ob.filter((o) => o.t === "star").length}</small></dd></div>`}</dl>` +
             (wear ? `<p class="q-wear"><i style="background-image:url(${BASE}game/riders-${wear.id}.webp)"></i>${W.wear.replace("@", T(wear.name))}</p>` : "") +
             (prize
               ? `<button class="q-gift" data-action="gift" data-key="quest${no + 1}"><i style="background-image:url(${prize.src})"></i><span>${T("ごほうびの壁紙をもらう")}<small>${prize.name}</small></span></button>`
@@ -7394,6 +7504,33 @@
 
   /* ── ボスの場所の地形 ──
      同じ地形を3つならべて、くり返す。1つの中に「攻撃をよける所」と「技をきめる所」がある。cue で、技をきめる所を教える */
+  const FIN = [
+    { say: L("山から、大ジャンプ！", "One last mega jump!", "從山上大跳躍！"), go: ({ Q }) => Q.mega(1180) },
+    {
+      say: L("トロッコで、外へ！", "Ride the cart out!", "坐礦車衝出去！"),
+      go({ Q, k }) {
+        Q.cart([
+          [0.7, 0.4],
+          [0.6, 0.85],
+          [0.6, -0.35],
+          [0.7, 0.6],
+          [0.9, 0.2],
+        ]);
+        k.zone(S.out);
+      },
+    },
+    {
+      say: L("大砲で、お城の外へ！", "Out of the castle by cannon!", "用大砲飛出城堡！"),
+      go({ Q, k }) {
+        Q.cannon();
+        k.zone(S.out);
+      },
+    },
+    { say: L("迷子が、送ってくれるって。", "The lost spirits will see us off.", "迷途小鬼說要送我們。"), go: ({ Q }) => Q.kids(5) },
+    { say: L("虹の吹き流しで、街を出るよ。", "Ride the rainbow out of town.", "沿著彩虹彩帶離開城市。"), go: ({ Q }) => Q.rainbow() },
+    { say: L("最後の花火、いくよ！", "One last firework!", "最後的煙火！"), go: ({ Q }) => Q.launch(1380) },
+  ];
+  let fin = 0; // しめくくりの始まる場所
   const ARENA = {
     // 王さま：大ジャンプのあと、雪にうまる → 頭をふむ
     king(k, s, cue) {
@@ -7798,7 +7935,7 @@
     K.r.inv = 9;
     gifts = [];
     // ここから先は、何にもぶつからない。勝った場面（winStep）を、ゆっくり見せる
-    for (const o of K.C.ob) if (o.x > arena && !["star", "token", "deck", "rail", "gap"].includes(o.t)) o.gone = 1;
+    for (const o of K.C.ob) if (o.x > arena && !(fin && o.x > fin - 40) && !["star", "token", "deck", "rail", "gap"].includes(o.t)) o.gone = 1;
     boss.out = 0;
   }
   /* ── ボスに勝ったあと ── たおした！ → 灯りのかけらが出てくる → やつもりんが受けとる → ゴールの手前へ
@@ -7853,6 +7990,11 @@
         ride("leap", S.home);
         K.call(W.leap, "", "gold");
         K.snd.play("boom");
+      } else if (fin) {
+        shift(fin - V() * 1.2 - r.x);
+        K.gather();
+        K.call(FIN[S.no].say, "", "gold");
+        K.snd.play("item");
       } else shift(K.C.goal - 1700 - r.x);
     }
   }

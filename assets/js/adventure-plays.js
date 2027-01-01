@@ -128,6 +128,18 @@ function makePlays(K, L, api) {
           .filter((o) => o.t === "deck")
           .forEach((o, i) => ob.push({ t: "kid", deck: o, x: o.x + v() * 0.2, y: 0, i }));
       },
+      // 5面のしめくくり：虹の吹き流し
+      rainbow() {
+        const from = ob.length;
+        Q.rails([
+          [0.14, 1.5],
+          [0.34, 1.5, 26],
+          [0.34, 1.7, 52],
+        ]);
+        ob.slice(from)
+          .filter((o) => o.t === "rail")
+          .forEach((o, n) => Object.assign(o, { stream: 1, n: n + 1, full: o.x2 }));
+      },
       // 6面：火のついた火薬だる
       kegs(list) {
         const s = v();
@@ -1130,6 +1142,14 @@ function makePlays(K, L, api) {
       api.sprite(im, d.art, null, d.h * 0.5, 0, 5);
       g.restore();
     });
+    for (const [i, key] of ["crown", "mic"].entries()) {
+      g.save();
+      g.globalAlpha = inn;
+      const x = r.x - 74 - i * 70;
+      g.translate(x, ground(x) + 4 - Math.abs(Math.sin(t * 8 + i + 2)) * 12);
+      api.pal(key);
+      g.restore();
+    }
     if (q.hit) return;
     const R = 26 + q.p * 92;
     const fly = q.go ? clamp(q.go / 0.55, 0, 1) : 0;

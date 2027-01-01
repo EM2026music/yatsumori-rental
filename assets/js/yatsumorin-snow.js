@@ -1009,6 +1009,7 @@
   }
   function bigAir() {
     r.lipT = 0;
+    r.pull = 1.6; // タイミングが合うと、コースの星が集まってくる（高く飛びすぎて取れない、をなくす）
     r.vy -= 250;
     r.crv = -6;
     fxs.push({ k: "ring", x: r.x, y: r.y - 6, t: 0, life: 0.4, big: 1 });
@@ -1167,7 +1168,7 @@
         continue;
       }
       if (o.amp && !o.vy) o.y = o.y0 + o.amp * Math.sin(clock * (o.w || 1.9) + (o.ph || 0));
-      if (o.ghost && !o.solid && o.x - r.x < r.v * 1.15) {
+      if (o.ghost && !o.solid && o.x - r.x < r.v * (o.pal ? 0.5 : 1.15) && !(r.x < o.pal)) {
         o.solid = 1;
         snd.play("star", 2);
       }
@@ -1203,7 +1204,7 @@
     if (mode === "run") st.time += dt;
     if (mode === "goal") cruise = 0;
     const strong = safe();
-    for (const k of ["inv", "boost", "gog", "mag", "fever", "buf", "coy", "lipT"]) if (r[k] > 0) r[k] = Math.max(0, r[k] - dt);
+    for (const k of ["inv", "boost", "gog", "mag", "fever", "buf", "coy", "lipT", "pull"]) if (r[k] > 0) r[k] = Math.max(0, r[k] - dt);
     if (strong && !safe()) r.inv = Math.max(r.inv, 1.1); // 無敵が切れた直後は、少しだけ守る
     if (r.comboT > 0 && (r.comboT -= dt) <= 0) r.combo = 1;
     if (st.starT > 0 && (st.starT -= dt) <= 0) st.starRow = 0;
@@ -1590,7 +1591,9 @@
       cam.shake = 7;
       return;
     }
-    if (life()) r.hp--;
+    if (quest?.won)
+      st.hits--; // ボスに勝ったあとは、へらない
+    else if (life()) r.hp--;
     st.hits++;
     st.pitaRow = 0;
     r.inv = 1.9;
@@ -1681,10 +1684,10 @@
     for (const o of near) {
       const dx = o.x - r.x;
       if (o.t === "star" || o.t === "token") {
-        const reach = r.fever > 0 || r.mag > 0 || quest?.song ? 270 : wear === "star" ? 135 : 0;
+        const reach = r.pull > 0 ? 430 : r.fever > 0 || r.mag > 0 || quest?.song ? 270 : wear === "star" ? 135 : 0;
         const d = Math.hypot(dx, o.y - mid);
         if (reach && d < reach && dx > -120) {
-          const k = Math.min(1, dt * (10 + (reach - d) * 0.05));
+          const k = Math.min(1, dt * ((r.pull > 0 ? 15 : 10) + (reach - d) * 0.05));
           o.x += (r.x + 12 - o.x) * k;
           o.y += (mid - o.y) * k;
         }
@@ -1693,6 +1696,7 @@
           if (o.t === "star") {
             st.stars++;
             st.starRow++;
+            quest?.star?.();
             st.starT = 1.1;
             if (r.combo > 1) r.comboT = Math.min(5, r.comboT + 0.3);
             gain(POINT.star * (wear === "gold" ? 2 : 1), null);
