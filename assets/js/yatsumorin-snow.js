@@ -351,6 +351,9 @@
     night: "game/snow-night",
     riders: "game/riders",
     legs: "chibi/legs-snow",
+    air: "quest/air",
+    down: "quest/fall",
+    go: "quest/go",
     chaser: "game/snow-chaser",
   };
   let ready = null;
@@ -2526,7 +2529,7 @@
     } else if (BOX[o.t]) {
       const y = o.t === "log" ? (o.gy ?? o.y) : o.y;
       shadow(o.x, o.t === "log" ? 80 : 44);
-      spr(o.t, o.x, y + (o.t === "log" ? 7 : 9), o.low ? 0.72 : 1, o.t === "log" ? Math.atan(slope(o.x)) : 0);
+      if (!(o.t === "rock1" && quest?.block(o, y + 9))) spr(o.t, o.x, y + (o.t === "log" ? 7 : 9), o.low ? 0.72 : 1, o.t === "log" ? Math.atan(slope(o.x)) : 0);
     }
   }
   function shadow(x, w) {
@@ -2632,21 +2635,36 @@
     if (r.spin || r.grab || r.dive) return "tuck";
     return r.air > 0.07 && r.vy < 150 ? "grab" : "land";
   }
+  function detail(k) {
+    const at = (key, n) => (IMG[key] ? [key, n] : null);
+    if (r.sit > 0) return at("down", 1);
+    if (r.oops > 0) return at("down", 0);
+    if (k === "yay" && (mode === "goal" || mode === "result") && r.on && r.v < 60) return at("go", 5);
+    if (!r.on && r.grab > 0.05) return at("air", [0, 1, 3][(st.grabs || 0) % 3]);
+    return null;
+  }
   function pose() {
     let im = IMG["riders-" + wear] || IMG.riders;
     if (!im) return;
     let k = choosePose();
     // 冒険モードで、雪玉を投げているとき（着がえているときは、いつもの絵の近いポーズで）
-    const th = quest && r.oops <= 0 ? quest.throwing : -1;
-    if (th >= 0 && (wear || !IMG.qThrow)) k = th === 2 ? "grab" : "land";
-    const own = th >= 0 && !wear && IMG.qThrow;
+    const th = quest && r.oops <= 0 && !forced ? quest.throwing : -1;
+    const dress = quest?.suit ? "space" : wear;
+    const own = th >= 0 && IMG["qThrow" + (dress && "-" + dress)];
+    if (th >= 0 && !own) k = th === 2 ? "grab" : "land";
+    // いつものウェアだけ：グラブ・着地のしゃがみ・ころぶ・ゴールの、くわしい絵がある
+    const fine = !dress && !own && !forced ? detail(k) : null;
     if (k !== posed) {
       posed = k;
       r.crv += k === "tuck" ? 4 : 2; // 切りかわりを、体のばねでなじませる
     }
-    let [cx, cy] = own ? [th, 0] : POSE[k];
-    if (own) im = IMG.qThrow;
-    if (quest?.suit && IMG.qSuit) {
+    let [cx, cy] = own ? [th % 3, th > 2 ? 1 : 0] : POSE[k];
+    if (own) im = own;
+    else if (fine) {
+      im = IMG[fine[0]];
+      cx = fine[1] % 3;
+      cy = fine[1] > 2 ? 1 : 0;
+    } else if (quest?.suit && IMG.qSuit) {
       // 月と宇宙では、宇宙服
       im = IMG.qSuit;
       [cx, cy] = POSE[k];

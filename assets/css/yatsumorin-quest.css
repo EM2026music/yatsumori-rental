@@ -343,9 +343,12 @@
 #qCut[hidden] {
   display: none;
 }
-#qSp svg {
-  width: 32px;
-  height: 32px;
+#qSp .mark {
+  width: 78px;
+  max-width: 92%;
+  aspect-ratio: 1;
+  margin: -14px 0 -10px;
+  background: url("../img/yatsumorin-profile/quest/mark.webp") calc(mod(var(--n, 0), 4) * 100% / 3) calc(round(down, var(--n, 0) / 4, 1) * 50%) / 400% 300%;
 }
 @keyframes q-sp {
   50% {
@@ -1033,7 +1036,7 @@
   --c: #cefb42;
   --d: #0b2f6b;
   position: absolute;
-  inset: 15vh 0 auto;
+  inset: 12.5vh 0 auto;
   height: calc(var(--h) * 0.72);
   z-index: 6;
   pointer-events: none;
@@ -1050,19 +1053,18 @@
   transform: skewY(-3deg) scaleX(0);
   transform-origin: 0 50%;
 }
-#palCut i {
+#palCut img {
   position: absolute;
-  left: 7vw;
-  bottom: 2%;
-  width: calc(var(--h) * var(--w) / 460);
-  height: var(--h);
-  background: url("../img/yatsumorin-profile/quest/pal.webp") calc(var(--h) * var(--x) / -460) 0 / calc(var(--h) * 780 / 460) var(--h) no-repeat;
+  left: 2vw;
+  bottom: -6%;
+  height: 124%;
+  max-width: none;
   filter: drop-shadow(0 6px 0 #0006);
-  transform: translateX(-60vw);
+  transform: translateX(-70vw);
 }
 #palCut p {
   position: absolute;
-  left: calc(9vw + var(--h) * 0.86);
+  left: calc(4vw + var(--h) * 1.36);
   right: 3vw;
   top: calc(50% - 2.4vw);
   margin: 0;
@@ -1082,26 +1084,33 @@
   font-size: min(2.4vw, 4.2vh, 24px);
 }
 @media (max-aspect-ratio: 19/20) {
-  #palCut i {
-    left: 1vw;
+  #palCut {
+    inset: 14vh 0 auto;
+  }
+  #palCut .band {
+    inset: 12% -8% -34%;
+  }
+  #palCut img {
+    left: 2vw;
+    height: 130%;
   }
   #palCut p {
-    left: calc(3vw + var(--h) * 0.86);
-    right: 1vw;
-    top: calc(50% - 3.6vw);
+    left: 5vw;
+    right: 2vw;
+    top: 114%;
   }
   #palCut b {
-    font-size: 5.3vw;
+    font-size: 7.4vw;
   }
   #palCut span {
     display: block;
-    font-size: 3.2vw;
+    font-size: 3.9vw;
   }
 }
 #palCut.go .band {
   animation: palBand 2.05s both;
 }
-#palCut.go i {
+#palCut.go img {
   animation: palIn 2.05s both;
 }
 #palCut.go p {
@@ -1147,5 +1156,170 @@
   100% {
     opacity: 0;
     transform: translate(0, -50%) skewX(-6deg);
+  }
+}
+
+/* ボスの登場：ななめの帯と、大きい絵 */
+#bossCut {
+  --h: min(58vh, 62vw);
+  position: absolute;
+  inset: 17vh 0 auto;
+  height: var(--h);
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+}
+#bossCut[hidden] {
+  display: none;
+}
+#bossCut .band {
+  position: absolute;
+  inset: 24% -6% 8%;
+  border-block: 7px solid #ffd94a;
+  background: repeating-linear-gradient(105deg, #ffffff12 0 26px, transparent 26px 70px), linear-gradient(90deg, #12082e, #5b1638 60%, #b3263f);
+  transform: skewY(-3deg) scaleX(0);
+  transform-origin: 100% 50%;
+}
+#bossCut img {
+  position: absolute;
+  right: 3vw;
+  bottom: 4%;
+  height: 100%;
+  max-width: 62vw;
+  object-fit: contain;
+  object-position: 100% 100%;
+  filter: drop-shadow(0 7px 0 #0007);
+  transform: translateX(80vw);
+}
+#bossCut p {
+  position: absolute;
+  left: 5vw;
+  top: 56%;
+  width: 40vw;
+  margin: 0;
+  color: #fff;
+  font-weight: 900;
+  line-height: 1.15;
+  opacity: 0;
+  paint-order: stroke fill;
+  -webkit-text-stroke: clamp(6px, 1.2vh, 11px) #1b0a2c;
+}
+#bossCut small {
+  display: block;
+  color: #ffd94a;
+  font-size: min(3.4vw, 5vh, 34px);
+  letter-spacing: 0.12em;
+}
+#bossCut b {
+  font-size: min(5vw, 9vh, 68px);
+  text-wrap: balance;
+}
+@media (max-aspect-ratio: 19/20) {
+  #bossCut {
+    --h: 74vw;
+    inset: 24vh 0 auto;
+  }
+  #bossCut .band {
+    inset: 24% -10% -18%;
+  }
+  #bossCut img {
+    right: 0;
+    max-width: 96vw;
+  }
+  #bossCut p {
+    top: 104%;
+    width: 90vw;
+  }
+  #bossCut small {
+    font-size: 5vw;
+  }
+  #bossCut b {
+    font-size: 9vw;
+  }
+}
+#bossCut.go .band {
+  animation: palBand 1.85s both;
+}
+#bossCut.go img {
+  animation: bossIn 1.85s cubic-bezier(0.1, 0.9, 0.2, 1) both;
+}
+#bossCut.go p {
+  animation: palText0 1.85s both;
+}
+@keyframes bossIn {
+  24% {
+    transform: none;
+    opacity: 1;
+  }
+  84% {
+    transform: translateX(-1.5vw) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-6vw) scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes palText0 {
+  14% {
+    opacity: 0;
+    transform: translate(-60px, -50%);
+  }
+  28%,
+  84% {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -50%);
+  }
+}
+
+/* 読みこみ中と、結果の小さな絵 */
+.q-wait {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.q-wait i {
+  width: 150px;
+  aspect-ratio: 1;
+  background: url("../img/yatsumorin-profile/quest/wait.webp") calc(mod(var(--n, 0), 3) * 50%) calc(round(down, var(--n, 0) / 3, 1) * 100%) / 300% 200%;
+}
+.q-head {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+.q-head h2 {
+  white-space: nowrap;
+}
+.q-head img {
+  height: clamp(74px, 15vh, 130px);
+}
+.lose .q-head {
+  flex-direction: column;
+  gap: 4px;
+}
+.lose .q-head img {
+  height: clamp(110px, 24vh, 190px);
+}
+@media (max-height: 480px) {
+  .q-head img,
+  .lose .q-head img {
+    height: 62px;
+  }
+  .lose .q-head {
+    flex-direction: row;
+  }
+}
+@media (max-aspect-ratio: 19/20) {
+  .win .q-head {
+    gap: 6px;
+  }
+  .win .q-head h2 {
+    font-size: 6.4vw;
   }
 }

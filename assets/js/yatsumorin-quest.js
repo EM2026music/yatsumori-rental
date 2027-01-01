@@ -1488,11 +1488,11 @@
       pt: 300,
       c: "#6fc28d",
       move(o, dt) {
-        // 近づくと、くるくる回って、すべってくる
+        // 近づくと、氷の上を、よろよろすべってくる
         const d = o.x - K.r.x;
         if (d < 420) o.spin = 1;
         o.x -= (o.spin ? 260 : 20) * dt;
-        o.rot = o.spin ? o.t * -9 : Math.sin(o.t * 30) * 0.03;
+        o.rot = o.spin ? Math.atan(slope(o.x)) + Math.sin(o.t * 11) * 0.13 : Math.sin(o.t * 30) * 0.03;
       },
     },
     ghost: {
@@ -2051,6 +2051,7 @@
      遊んでいるときの中身
      ============================================================ */
   const tripBook = makeAdventure(K, STAGES, BOSS, q8, W);
+  const show = makeShow(K); // 絵の動き（adventure-art.js）
   let S = null; // いまのステージ
   let foes = [];
   let shots = []; // やつもりんの雪玉
@@ -2525,6 +2526,7 @@
     gun.use = 1.5;
     K.r.inv = Math.max(K.r.inv, 2.6);
     K.ts = 0.05;
+    gun.cast = 3;
     const e = $("qCut");
     e.hidden = false;
     e.classList.remove("go");
@@ -2560,6 +2562,8 @@
       K.gauge();
       K.call(T(K.WEAR.find((w) => w.id === K.wear).sp), BONUS_TIP[K.wear], "gold");
       BONUS[K.wear]();
+      gun.cast = 1.15;
+      show.cast(K.wear);
     }, 1050);
   }
 
@@ -2569,6 +2573,8 @@
   }
   function kill(o, how) {
     o.dead = 1;
+    show.fall(o, foot(o));
+    show.play("hit", o.x, foot(o) - o.d.h * 0.5, 150, 0.36);
     beat++;
     charge(0.5);
     K.chain();
@@ -4562,9 +4568,8 @@
   // 登場の、大きい絵。cell は pal.webp の中の場所
   function palCut(who) {
     const e = $("palCut");
-    const [x, , w] = CUT.qPal[PAL[who].n];
     e.className = who;
-    e.innerHTML = `<div class="band"></div><i style="--x:${x};--w:${w}"></i><p><b>${PALCOME}</b><span>${PAL[who].tip}</span></p>`;
+    e.innerHTML = `<div class="band"></div><img src="${BASE}quest/in-pal${PAL[who].n}.webp" alt=""><p><b>${PALCOME}</b><span>${PAL[who].tip}</span></p>`;
     e.hidden = false;
     void e.offsetWidth;
     e.classList.add("go");
@@ -5993,9 +5998,12 @@
       const a = [0, 1, 2, 3].map((i) => S.scenes[Math.min(i, S.scenes.length - 1)]);
       return { tod: a.map((c) => c.tod), storm: a.map((c) => c.storm || 0), zone: a.map((c) => c.name) };
     },
+    // ころがっている岩を、その場所らしい物にかえる（大きさとあたりは、岩と同じ）
+    block: (o, y) => show.block(o, y, S.scenes[K.C.zones.findLastIndex((z) => z.x <= o.x)]?.bg),
     // 投げているあいだのコマ（0 ふりかぶる・1 投げた・2 空中）
     get throwing() {
       if (!gun || K.mode !== "run") return -1;
+      if (gun.cast > 0) return gun.cast > 2 ? 3 : gun.cast > 0.55 ? 4 : 5; // 必殺技：ためる → 放つ → 決めポーズ
       return gun.pose > 0 ? (K.r.on ? 1 : 2) : gun.hold && gun.ht > 0.2 && K.r.on ? 0 : -1;
     },
     layout(k) {
@@ -6028,6 +6036,8 @@
       trip = null;
       pal = omen = iceWave = null;
       $("palCut").hidden = true;
+      $("bossCut").hidden = true;
+      show.clear();
       foes = [];
       shots = [];
       bad = [];
@@ -6036,7 +6046,7 @@
       won = false;
       beat = 0;
       shown = {};
-      gun = { cd: 0, pose: 0, three: 0, big: 0, hold: 0, ht: 0, sp: 0, use: 0, ammo: full(), re: 0, dry: 0 };
+      gun = { cd: 0, pose: 0, three: 0, big: 0, hold: 0, ht: 0, sp: 0, use: 0, cast: 0, ammo: full(), re: 0, dry: 0 };
       dark = 0;
       trickT = 1;
       told = false;
@@ -6103,7 +6113,7 @@
     step(dt) {
       const { r, C } = K;
       const playing = K.mode === "run";
-      for (const k of ["cd", "pose", "three", "big", "use", "dry"]) gun[k] = Math.max(0, gun[k] - dt);
+      for (const k of ["cd", "pose", "three", "big", "use", "dry", "cast"]) gun[k] = Math.max(0, gun[k] - dt);
       if (playing) bonusStep(dt);
       if (gun.hold && playing) {
         gun.ht += dt;
@@ -6434,6 +6444,7 @@
       if (playing) tripBook.tick(dt, shots, foes, kill, boss, won);
       if (boss) bossStep(dt);
       else if (S.boss && playing && !won && r.x > arena + 200) meet();
+      show.step(dt);
       foes = foes.filter((o) => !o.dead);
       shots = shots.filter((o) => !o.dead);
       bad = bad.filter((o) => !o.dead);
@@ -6450,6 +6461,7 @@
       palDraw();
       aura();
       lightDraw();
+      show.drawDown();
       for (const o of foes) paint(o);
       if (boss) paintBoss();
       if (gun.hold && gun.ht > 0.18 && K.mode === "run" && !free()) {
@@ -6463,6 +6475,7 @@
       if (K.r.fly && S.kite) kite();
       for (const s of shots) s.hot ? fireball(s) : ball(s);
       for (const b of bad) paintBad(b);
+      show.drawFx();
     },
     // 遠くの景色。切りかわる所では、2つの景色を重ねる
     far(sky) {
@@ -6627,7 +6640,7 @@
       ui.hidden = false;
       ui.className = "q-end" + (goal ? "" : " lose");
       ui.innerHTML =
-        `<div class="q-card ${goal ? "win" : ""}">${resultBanner}<h2>${goal ? W.clear : W.lose}</h2>` +
+        `<div class="q-card ${goal ? "win" : ""}">${resultBanner}<div class="q-head"><img src="${BASE}quest/pic-${goal ? "clear" : "rest"}.webp" alt=""><h2>${goal ? W.clear : W.lose}</h2></div>` +
         (goal
           ? `<p class="q-say">${S.after.replace(/\n/g, "<br>")}</p><ul class="q-star">${[
               [1, W.clear],
@@ -6873,9 +6886,24 @@
     bad = [];
     $("qBossName").textContent = d.name;
     $("sdZone").hidden = $("sdSay").hidden = true;
-    K.call(W.warn, "", "warn");
+    bossCut(d);
+    K.r.inv = Math.max(K.r.inv, 2.1); // 大きい絵が出ている間は、あたらない
     K.snd.play("warn");
     K.buzz(120);
+  }
+  // ボスの登場：ななめの帯と、大きい絵
+  function bossCut(d) {
+    if (calm) return K.call(W.warn, "", "warn");
+    const e = $("bossCut");
+    e.querySelector("img").src = `${BASE}quest/in-${S.boss}.webp`;
+    e.querySelector("b").textContent = d.name;
+    e.style.setProperty("--c", d.c);
+    e.classList.remove("go");
+    e.hidden = false;
+    void e.offsetWidth;
+    e.classList.add("go");
+    clearTimeout(bossCut.t);
+    bossCut.t = setTimeout(() => (e.hidden = true), 1900);
   }
   function bossStep(dt) {
     const b = boss;
@@ -7148,16 +7176,10 @@
   const ART = { chaser: "game/snow-chaser", qThrow: "quest/throw", qSuit: "game/riders-space", qPal: "quest/pal" };
   for (const k of ["Lime", "Teal", "Cabin"]) ART["g" + k] = "gondola-" + k.toLowerCase();
   for (const k of [
-    "Foe1",
-    "Foe2",
-    "Foe3",
-    "Foe4",
-    "Foe5",
     "Part1",
     "Part2",
     "Part3",
     "Part4",
-    "Foe6",
     "Alpine",
     "Firefly",
     "Circuit",
@@ -7183,43 +7205,16 @@
     "Space",
   ])
     ART["q" + k] = "quest/" + k.toLowerCase();
+  Object.assign(ART, show.art);
+  // ウェアごとの、投げる・必殺技の姿と、必殺技の大きい絵
+  for (const { id } of [...K.WEAR, { id: "space" }]) ART["qThrow" + (id && "-" + id)] = "quest/throw" + (id && "-" + id);
+  const suited = () => S.scenes.some((c) => c.bg === "qSpace"); // 宇宙服になるステージ
+  const castArt = () => BASE + "quest/cutin" + (suited() ? "-space" : K.wear ? "-" + K.wear : "") + ".webp";
   // 敵の絵の中の位置 [左, 上, 幅, 高さ]
   const CUT = {
     qPal: [
       [0, 0, 369, 460],
       [377, 0, 403, 460],
-    ],
-    qFoe1: [
-      [0, 0, 266, 302],
-      [272, 0, 315, 271],
-      [593, 0, 239, 303],
-      [0, 309, 248, 309],
-      [254, 309, 361, 205],
-      [621, 309, 291, 274],
-    ],
-    qFoe2: [
-      [0, 0, 289, 262],
-      [295, 0, 297, 271],
-      [598, 0, 291, 318],
-      [0, 324, 212, 253],
-      [218, 324, 297, 216],
-      [521, 324, 313, 271],
-    ],
-    qFoe3: [
-      [0, 0, 267, 242],
-      [273, 0, 214, 264],
-      [493, 0, 360, 273],
-      [0, 279, 284, 225],
-      [290, 279, 307, 222],
-      [603, 279, 277, 165],
-    ],
-    qFoe5: [
-      [0, 0, 310, 253],
-      [316, 0, 318, 213],
-      [640, 0, 273, 273],
-      [0, 279, 185, 150],
-      [191, 279, 321, 287],
-      [518, 279, 297, 253],
     ],
     // 部品1：板・ひび割れた板・雲・ゆれる氷・ばね雪だるま・ふまれた所　部品2：つらら・とげの玉・送風機・レバー・大砲・看板
     qPart1: [
@@ -7229,14 +7224,6 @@
       [0, 88, 227, 157],
       [233, 88, 126, 223],
       [365, 88, 127, 180],
-    ],
-    qFoe6: [
-      [0, 0, 276, 254],
-      [282, 0, 227, 289],
-      [515, 0, 285, 299],
-      [0, 305, 249, 256],
-      [255, 305, 231, 291],
-      [492, 305, 289, 276],
     ],
     qPart3: [
       [0, 0, 87, 144],
@@ -7262,14 +7249,6 @@
       [200, 237, 241, 195],
       [447, 237, 190, 240],
     ],
-    qFoe4: [
-      [0, 0, 273, 273],
-      [279, 0, 298, 211],
-      [583, 0, 262, 263],
-      [0, 279, 278, 186],
-      [284, 279, 300, 173],
-      [590, 279, 274, 256],
-    ],
   };
   // そのステージで使う絵だけを読む
   const loadArt = (S1 = S) => {
@@ -7277,7 +7256,9 @@
     const boss = S.boss && [BOSS[S.boss].art].flat()[0];
     return Promise.all(
       [
-        "qThrow",
+        "qThrow" + (K.wear && "-" + K.wear),
+        ...show.needs(K.wear),
+        "qBlock",
         "qPart1",
         "qPart2",
         "qPart3",
@@ -7286,6 +7267,7 @@
         ...S.scenes.map((c) => c.bg),
         S.scenes.some((c) => c.portal) && "qWorm", // ワープの、うずの中
         S.scenes.some((c) => c.bg === "qSpace") && "qSuit",
+        S.scenes.some((c) => c.bg === "qSpace") && "qThrow-space",
         S.pals && "qPal",
         boss,
       ]
@@ -7325,10 +7307,10 @@
       g.fill();
     }
   }
-  function sprite(im, key, cell, h, flash) {
+  function sprite(im, key, cell, h, flash, look = 0) {
     const [x, y, w0, h0] = CUT[key]?.[cell] || [0, 0, im.width, im.height];
     const k = h / h0;
-    const put = () => g.drawImage(im, x, y, w0, h0, (-w0 * k) / 2, -h, w0 * k, h);
+    const put = show.MOB[key] ? () => show.mob(im, key, cell, h, look) : () => g.drawImage(im, x, y, w0, h0, (-w0 * k) / 2, -h, w0 * k, h);
     put();
     if (flash > 0.3) {
       // あたった瞬間、明るくする
@@ -7370,7 +7352,7 @@
     g.scale(1 + (o.sq || 0), 1 - (o.sq || 0));
     g.translate(0, o.d.h / 2);
     const im = IMG[o.d.art[0]];
-    im ? sprite(im, ...o.d.art, o.d.h * (o.d.size || 1.18), o.flash) : o.kind === "daruma" ? daruma(o) : blob(o.d.w, o.d.h, o.d.c, o.flash);
+    im ? sprite(im, ...o.d.art, o.d.h * (o.d.size || 1.18), o.flash, show.look(o)) : o.kind === "daruma" ? daruma(o) : blob(o.d.w, o.d.h, o.d.c, o.flash);
     g.restore();
   }
   function daruma(o) {
@@ -7576,7 +7558,9 @@
     );
     g.translate(b.flash > 0.3 ? 6 : 0, b.d.h / 2);
     if (b.at && b.q.back) g.scale(-1, 1); // 追いかけてくる向き
-    IMG[k] ? sprite(IMG[k], k, cell, b.d.h * (b.d.size || 1.2), b.flash) : blob(b.d.w, b.d.h, b.d.c, b.flash);
+    IMG[k]
+      ? sprite(IMG[k], k, cell, b.d.h * (b.d.size || 1.2), b.flash, b.hp <= 0 ? 3 : b.stun > 0 ? 1 : b.todo.length ? 2 : 0)
+      : blob(b.d.w, b.d.h, b.d.c, b.flash);
     g.restore();
     if (b.hp <= 0) return;
     const cy = b.y - b.d.h * 0.55;
@@ -7750,6 +7734,15 @@
         g.arc(s.x, s.y, s.r * 1.75, s.t * 16 + a, s.t * 16 + a + 1.7);
         g.stroke();
       }
+    }
+    if (s.big && IMG.fxbear) {
+      // くまの大雪玉：ころころ回る、くまの顔
+      g.save();
+      g.translate(s.x, s.y);
+      g.rotate(Math.sin(s.t * 7) * 0.5);
+      const z = s.r * 3.3;
+      g.drawImage(IMG.fxbear, 640, 0, 320, 320, -z / 2, -z * 0.53, z, z);
+      return g.restore();
     }
     snowball(s.x, s.y, s.r, s.t * 14, s.tint);
     if (s.big) {
@@ -8035,11 +8028,11 @@
      ============================================================ */
   $("runOverlay").insertAdjacentHTML(
     "beforebegin",
-    `<div id="qHud" hidden><div id="trailTask" hidden></div><div id="trailHint" hidden></div><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><button id="qSp" hidden>${icon("spark")}<b>${W.sp}</b></button><div id="qAmmo" aria-hidden="true">${"<i></i>".repeat(8)}</div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
+    `<div id="qHud" hidden><div id="trailTask" hidden></div><div id="trailHint" hidden></div><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><button id="qSp" hidden><i class="mark"></i><b>${W.sp}</b></button><div id="qAmmo" aria-hidden="true">${"<i></i>".repeat(8)}</div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
   );
   $("sdCut").insertAdjacentHTML(
     "afterend",
-    `<div id="qCut" aria-hidden="true" hidden><div class="line"></div><img alt=""><b>${W.spName}</b></div><div id="palCut" aria-hidden="true" hidden></div>`,
+    `<div id="qCut" aria-hidden="true" hidden><div class="line"></div><img alt=""><b>${W.spName}</b></div><div id="palCut" aria-hidden="true" hidden></div><div id="bossCut" aria-hidden="true" hidden><div class="band"></div><img alt=""><p><small>BOSS</small><b></b></p></div>`,
   );
   $("qSp").addEventListener("pointerdown", (e) => {
     e.preventDefault();
@@ -8049,7 +8042,14 @@
   $("qSp").addEventListener("click", (e) => (e.stopPropagation(), special()));
   const hudOn = (on) => {
     if (on) {
-      $("qCut").querySelector("img").src = BASE + "quest/cutin.webp";
+      $("qCut").querySelector("img").src = castArt();
+      $("qSp").style.setProperty(
+        "--n",
+        Math.max(
+          0,
+          K.WEAR.findIndex((w) => w.id === K.wear),
+        ),
+      );
       $("qCut").querySelector("b").textContent = T(K.WEAR.find((w) => w.id === K.wear)?.sp || W.spName);
     }
     $("qCut").hidden = true;
@@ -8322,7 +8322,7 @@
     const at = S;
     const mine = (job = {});
     ui.className = "sd-load";
-    ui.textContent = T("コースを読みこんでいます…");
+    ui.innerHTML = `<div class="q-wait"><i style="--n:${Math.floor(Math.random() * 6)}"></i>${T("コースを読みこんでいます…")}</div>`;
     loadArt().then(() => {
       if (view !== "dash" || job !== mine) return;
       S = at; // 待っている間に、うしろのスノボの景色（DRESS）が S をかえることがある
