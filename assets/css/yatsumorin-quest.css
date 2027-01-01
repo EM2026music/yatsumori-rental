@@ -1464,3 +1464,94 @@
 #runOverlay .q-still.wide img {
   object-fit: contain;
 }
+
+/* ボス戦の手じゅん：1 氷をわる ▶ 2 技をきめる。いまする方が、黄色 */
+#qStep {
+  position: absolute;
+  left: 50%;
+  top: max(2.2dvh, env(safe-area-inset-top));
+  translate: -50% 0;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: max-content;
+  max-width: 62vw;
+  font-size: clamp(14px, min(1.5vw, 2.5vh), 22px);
+  font-weight: 900;
+  color: #fff;
+}
+#qStep[hidden] {
+  display: none;
+}
+#qStep span {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.35em 0.8em 0.4em 0.5em;
+  border-radius: 12px;
+  background: #06183ccc;
+  opacity: 0.62;
+  line-height: 1.25;
+}
+#qStep b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: #fff;
+  color: #16304f;
+}
+#qStep em {
+  font-style: normal;
+}
+#qStep u {
+  align-self: center;
+  text-decoration: none;
+  text-shadow: 0 0 5px #0b2450;
+}
+#qStep i {
+  display: flex;
+  gap: 3px;
+}
+#qStep s {
+  width: 0.72em;
+  height: 0.95em;
+  border-radius: 4px;
+  border: 2px solid #16304f;
+  background: #ffffff55;
+}
+#qStep s.on {
+  background: #6fd3ff;
+}
+#qStep:not(.two) span:first-child,
+#qStep.two span:last-child {
+  background: #ffe14a;
+  color: #16304f;
+  opacity: 1;
+  box-shadow:
+    0 0 0 2.5px #16304f,
+    0 0 0 5px #fff;
+}
+#qStep.two span:last-child b,
+#qStep:not(.two) span:first-child b {
+  background: #16304f;
+  color: #ffe14a;
+}
+#qThrow.now {
+  background: #ffe14a !important;
+  color: #16304f !important;
+  scale: 1.12;
+}
+@media (max-aspect-ratio: 1/1) {
+  #qStep {
+    top: calc(max(15px, env(safe-area-inset-top)) + 84px);
+    max-width: 94vw;
+    font-size: 14px;
+  }
+}
+
+#qStep span:first-child em {
+  white-space: nowrap;
+}

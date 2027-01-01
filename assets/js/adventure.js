@@ -485,7 +485,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     if (!m) return;
     const { n, a } = m,
       panel = $("trailTask");
-    panel.hidden = !!trip || won;
+    panel.hidden = !!trip || won || (!!boss && !stages[n].classic); // ボスの間は、手じゅん（#qStep）を出す
     $("trailHint").hidden = !!trip || SnowQuest.now.plays.away || won || !!boss || m.tip > 4;
     if (panel.hidden) return;
     const line = boss
