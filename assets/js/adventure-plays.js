@@ -1178,6 +1178,7 @@ function makePlays(K, L, api) {
     bFactory: "b-factory",
     bLit: "b-lit",
     bDusk: "b-dusk",
+    bJuhyo: "b-juhyo",
     bShop: "b-shop",
     bShopd: "b-shopd",
     qLost: "lost",

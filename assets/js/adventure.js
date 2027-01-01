@@ -315,7 +315,7 @@ function makeAdventure(K, stages, bosses, save, W) {
       }
     }
     if ([0, 1, 2, 3, 5, 6].includes(n)) {
-      const first = n === 6 ? K.C.zones[1].x + 620 : start + 970;
+      const first = start + 970;
       const qty = [8, 10, 8, 11, 0, 10, 8][n];
       for (let i = 0; i < qty; i++) {
         const x = first + ((end - first) * i) / qty;
@@ -384,7 +384,7 @@ function makeAdventure(K, stages, bosses, save, W) {
   function jet() {
     const m = state,
       r = K.r;
-    if (!m || m.n !== 6 || r.on || m.air || r.x < K.C.zones[1].x || r.x >= m.arena || r.dive) return;
+    if (!m || m.n !== 6 || r.on || m.air || r.x >= m.arena || r.dive) return;
     r.vy = Math.min(-455, r.vy - 155);
     m.air = true;
     K.burst(r.x, r.y, m.a.color, 14);
@@ -408,7 +408,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     }
     for (const f of m.sparks) f.t += dt;
     m.sparks = m.sparks.filter((f) => f.t < 1);
-    if (n === 7 && r.x > K.C.zones[2].x && m.score && m.tip > (m.lastBloom || 0)) {
+    if (n === 7 && r.x > K.C.zones[1].x && m.score && m.tip > (m.lastBloom || 0)) {
       m.lastBloom = m.tip + 1.65;
       fireworks(m, r.x + 310, r.y - 215);
     }

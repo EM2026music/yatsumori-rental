@@ -589,7 +589,7 @@ function makeShow(K) {
     ["qCity", "qCircuit", "bTana", "bLit"],
     ["qEdo", "bFactory"],
     ["qSpace"],
-    ["qHome", "qFestival", "bDusk", "bShopd"],
+    ["qHome", "qFestival", "bDusk", "bShopd", "bJuhyo"],
   ];
   const KINDS = [2, 3, 2, 3, 3, 3, 2, 2];
   function block(o, y, bg = "") {

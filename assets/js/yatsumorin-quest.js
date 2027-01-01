@@ -337,8 +337,7 @@
       boss: "count",
       pals: 1,
       scenes: [
-        { name: L("洞くつの奥", "Deeper In", "洞窟深處"), tod: 0, bg: "qCave", ridge: 0.5, plant: "ice" },
-        { name: L("氷の城の前", "Before the Ice Castle", "冰之城前"), via: "rock", tod: 1, storm: 0.3, bg: "qCastle", ridge: 0.44, trick: "bolt" },
+        { name: L("氷の城の前", "Before the Ice Castle", "冰之城前"), tod: 1, storm: 0.3, bg: "qCastle", ridge: 0.44, trick: "bolt" },
         {
           name: L("お城の中", "Inside the Castle", "城堡裡面"),
           via: "castle",
@@ -354,7 +353,7 @@
         { name: L("塔の上の大広間", "The Tower Hall", "塔頂大廳"), via: "castle", tod: 2, bg: "qHall", ridge: 0.6445, tile: 1, bare: 1, inside: 1 },
       ],
       talk: [
-        L("奥のほう、光ってる。\n……お城？", "Something's glowing back there.\n…A castle?", "裡面在發光。\n……城堡？"),
+        L("洞くつを出たら、お城。\n……うそでしょ。", "Out of the cave, and… a castle.\n…You're kidding.", "一出洞窟，就是城堡。\n……騙人的吧。"),
         L("趣味、わるい。\n……でも、ちょっと、きれい。", "What a tacky place.\n…But it's kind of pretty.", "品味真差。\n……不過，有點漂亮。"),
       ],
       meet: [
@@ -366,7 +365,7 @@
         "“The night was dark and I was lonely.”\n…Idiot. You could have just said so.",
         "他說「晚上太暗，很寂寞」。\n……笨蛋。直接說不就好了。",
       ),
-      // 洞くつの奥 → 風にのって、たて穴を上へ → お城の中 → 大階段の手すり → シャンデリア → 塔の上の大広間
+      // お城の前 → 風にのって、谷を上へ → お城の中 → 大階段の手すり → シャンデリア → 塔の上の大広間
       layout({ P, Q, foe, scene }) {
         P.flow(6);
         foe("lump");
@@ -385,13 +384,12 @@
             [5.1, 195, 235],
           ],
           { tilt: -0.42, kokeshi: [3.35, 290] },
-        ); // たて穴を、上へ上へ
-        scene(1);
+        ); // お城の谷を、風にのって上へ
         foe("knight");
         P.rest(2);
         Q.cliff(200);
         Q.door(70); // お城の門
-        scene(2);
+        scene(1);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
         P.rest(1.4);
         Q.pal("crown"); // 氷の王冠の子が、頭の上を飛びこえて合流。待ちぶせの敵を、まとめてこおらせる
@@ -416,7 +414,7 @@
         foe("knight");
         P.rest(2.1);
         P.rest(1.2);
-        scene(3);
+        scene(2);
         Q.talk(
           "2a",
           [
@@ -445,7 +443,7 @@
           "b-mirror",
         );
         Q.cannon(); // 大砲で、塔の上へ
-        scene(4);
+        scene(3);
         Q.stairs(1.7, { foes: [["wolf", 1.4]] });
         Q.bar("low");
         Q.bar("high");
@@ -460,18 +458,25 @@
       art: ["qFoe1", "qFoe2", "qFoe5", "qFoe6"],
       roof: "ghost",
       scenes: [
-        { name: L("墓場の森", "Graveyard Woods", "墓地森林"), tod: 2, bg: "qForest", ridge: 0.48, grave: 1 },
         {
           name: L("オバケの街", "Ghost Town", "鬼怪之街"),
-          via: "town",
           tod: 2,
           bg: "qGhost",
           ridge: 0.602,
           near: 1,
           bare: 1,
           grave: 1,
+        },
+        {
+          name: L("墓場の森", "Graveyard Woods", "墓地森林"),
+          via: "woods",
+          tod: 2,
+          bg: "qForest",
+          ridge: 0.48,
+          grave: 1,
           say: L("……だれか、いる。", "…Somebody's here.", "……有人在。"),
         },
+        { name: L("時計塔の通り", "Clock Tower Street", "鐘塔大街"), via: "town", tod: 2, bg: "qGhost", ridge: 0.602, near: 1, bare: 1, grave: 1 },
         { name: L("街はずれ", "Edge of Town", "城鎮外圍"), tod: 2, storm: 0.15, bg: "qGhost", ridge: 0.602, bare: 1, flip: true, tint: "rgba(34,9,72,.25)" },
       ],
       talk: [
@@ -489,18 +494,7 @@
       after: L("……最後のほう、\nわたし、目つぶってたかも。", "…I might have had my eyes closed\nfor the last part.", "……最後那段，\n我可能一直閉著眼睛。"),
       // 墓場の丘 → 街の門 → 屋根の上と、大通りの二段 → ゾンビの大群から、屋根を下へ下へ逃げる → 街はずれのがけ
       layout({ P, Q, foe, scene }) {
-        P.rest(1.4);
-        Q.hills(3, 0.32, [
-          ["zombie", 1.5],
-          ["hop", 2.8],
-        ]); // 墓場の丘
-        foe("ghost", 60);
-        P.rest(1.7);
-        P.item("?");
-        P.monsters(2);
-        foe("pumpkin", 150);
-        P.rest(1.9);
-        scene(1);
+        P.flow(5);
         Q.branch(
           [
             [1, 1.2],
@@ -524,6 +518,19 @@
         foe("pumpkin", 150);
         P.rest(1.6);
         P.item("?");
+        scene(1);
+        P.rest(0.8);
+        Q.hills(3, 0.32, [
+          ["zombie", 1.5],
+          ["hop", 2.8],
+        ]); // 墓場の丘
+        foe("ghost", 60);
+        P.rest(1.7);
+        P.item("?");
+        P.monsters(2);
+        foe("pumpkin", 150);
+        P.rest(1.9);
+        scene(2);
         // うしろから、ゾンビの大群
         Q.talk("3a", [
           [ZOMBI, L("しゅう……でん……。\nしゅう……でん……。", "Last… train…\nLast… train…", "末班……車……。\n末班……車……。")],
@@ -552,7 +559,7 @@
           { tilt: 0.42 },
         ); // 屋根から屋根へ、下へ下へ
         P.log(1);
-        scene(2, 320); // 街はずれの、大きながけ
+        scene(3, 320); // 街はずれの、大きながけ
         P.rocks();
         Q.stop();
         Q.talk("3b", [
@@ -712,6 +719,7 @@
     },
     {
       name: L("雪の江戸", "Snowy Edo", "雪之江戶"),
+      intro: "time", // タイムマシーンの中から、始まる
       kite: 1,
       fast: 1.08,
       boss: "thunder",
@@ -719,7 +727,6 @@
       boom: 1,
       roof: "edo",
       scenes: [
-        { name: L("AIの街", "City of the Lonely AI", "AI之城"), tod: 2, bg: "qCity", ridge: 0.655, bare: 1 },
         {
           name: L("雪の江戸", "Snowy Edo", "雪之江戶"),
           tod: 0,
@@ -727,7 +734,6 @@
           ridge: 0.6145,
           near: 1,
           bare: 1,
-          portal: "time",
           say: L("……ほんとに、江戸だ。", "…It's really Edo.", "……真的是江戶。"),
         },
         {
@@ -752,6 +758,7 @@
           say: L("……下、見ない。", "…Not looking down.", "……不看下面。"),
         },
       ],
+      talkBg: "city",
       talk: [
         [AI, L("わたしには、番号しか\nありません。", "I only have\na number.", "我只有\n編號。")],
         [Y, L("……それ、さみしい。\nきみが、つけてあげて。", "…That's lonely.\nYou give it a name.", "……那樣好寂寞。\n你幫它取名吧。"), "", NAMES],
@@ -774,14 +781,6 @@
       after: L("雷さま、かぜだったみたい。\n……お大事に。", "The thunder god had a cold.\n…Get well soon.", "雷神好像感冒了。\n……請多保重。"),
       // タイムマシーン → 江戸の町 → 川の水車 → 大だるまの坂 → 大だこにのって、雲の上の雷さまの所へ
       layout({ P, Q, foe, scene }) {
-        P.flow(6);
-        foe("robo");
-        P.rest(1.6);
-        P.rock();
-        P.rest(1.3);
-        foe("cam", 130);
-        P.rest(1.4);
-        scene(1); // タイムマシーンに乗って、江戸へ（ワープは1回だけ）
         P.rest(0.8);
         Q.plunge(1.6, { tilt: 0.6, rings: [0.9, 1.8] }); // 江戸の町へ、一気に下る
         foe("kappa");
@@ -820,7 +819,7 @@
           ],
           { tilt: -0.45, foes: [["teru", 3.6, 60]] },
         ); // 大だこで、空の花火工場へ
-        scene(2);
+        scene(1);
         Q.talk(
           "5a",
           [
@@ -850,7 +849,7 @@
         Q.stop();
         P.rest(0.6);
         Q.launch(1420); // いちばん大きい筒で、雲の上へ
-        scene(3);
+        scene(2);
         foe("cloud", 330);
         P.rest(1.7);
         Q.egg();
@@ -859,13 +858,13 @@
     {
       name: L("ロケットで月へ", "Rocket to the Moon", "搭火箭去月球"),
       fast: 1.11,
+      intro: "rocket", // ロケットの中から、始まる
+      home: 2, // 勝ったあと、月から飛びおりて着く景色
       boss: "moon",
       art: ["qFoe1", "qFoe4"],
       scenes: [
-        { name: L("夜の江戸", "Edo by Night", "夜晚的江戶"), tod: 2, bg: "qEdo", ridge: 0.6145, near: 1, bare: 1, tint: "rgba(14,16,74,.6)" },
         {
           name: L("月", "The Moon", "月球"),
-          via: "trip",
           tod: 2,
           bg: "qSpace",
           ridge: 0.645,
@@ -882,6 +881,15 @@
           grav: 0.74,
           flip: 1,
           tint: "rgba(110,30,130,.3)",
+        },
+        {
+          name: L("地球の雲の上", "Above the Clouds of Earth", "地球的雲上"),
+          via: "trip",
+          tod: 0,
+          bg: "qSky",
+          ridge: 0.665,
+          bare: 1,
+          say: L("……帰って、きた。\n地球、あったかい。", "…We're back.\nEarth is so warm.", "……回來了。\n地球好溫暖。"),
         },
       ],
       talk: [
@@ -903,13 +911,7 @@
       ),
       // 発射台 → 打ち上げ → 月のクレーター → 流れ星の坂 → 月のがけを、ふわりと落ちる → もちつき場
       layout({ P, Q, foe, scene }) {
-        P.flow(6);
-        foe("bat", 120);
-        P.rest(1.4);
-        Q.climb(1.2); // 発射台へ、のぼる
-        P.rocks();
-        Q.rocket(); // ロケットに飛び乗る → 空へ → 月に着陸（TRIP）
-        scene(1);
+        P.rest(1);
         Q.pipe(1.4); // クレーターを、ハーフパイプみたいに
         foe("pen");
         P.rest(1.6);
@@ -927,10 +929,13 @@
           ],
         }); // 流れ星の坂
         foe("ufo", 190);
-        P.rest(1.7);
-        Q.pipe(1.6);
+        P.rest(1.5);
+        Q.mega(860); // 月の大ジャンプ台。だんだん高く
         foe("octo", 100);
-        P.rest(1.7);
+        P.rest(1.3);
+        Q.mega(1010);
+        Q.pipe(1.3);
+        Q.mega(1160);
         Q.talk(
           "6a",
           [
@@ -940,7 +945,7 @@
           "b-saturn",
         );
         Q.ring(); // はずみすぎて、土星の輪まで
-        scene(2); // 土星の輪ではじかれて、月のうら側へもどる
+        scene(1); // 土星の輪ではじかれて、月のうら側へもどる
         Q.talk("6b", [
           [CLERK, L("またの、ごりよう、\nおまちしてます〜", "Please come\nagain soon!", "期待您\n再次光臨～")],
           [Y, L("……うちのほうが、\n板のエッジ、ちゃんとしてる。", "…Our boards have\nproperly tuned edges.", "……我們店的板子，\n邊刃保養得更好。")],
@@ -959,22 +964,17 @@
     {
       name: L("遠刈田へ帰る", "Home to Togatta", "回到遠刈田"),
       fast: 1.13,
+      intro: "time", // タイムマシーンの中から、始まる
       art: ["qFoe3", "qFoe4", "qKing", "qYuki", "qCount", "qPatch", "qAi", "qThunder", "qMoon"],
       pals: 1,
       scenes: [
-        { name: L("月の大ジャンプ台", "The Great Moon Ramps", "月球大跳台"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, grav: 0.74 },
         {
-          name: L("地球の雲の上", "Above the Clouds of Earth", "地球的雲上"),
-          tod: 0,
-          bg: "qSky",
-          ridge: 0.665,
+          name: L("夜の蔵王", "Mt. Zao by Night", "夜晚的藏王"),
+          tod: 2,
+          bg: "bJuhyo",
+          ridge: 0.53,
           bare: 1,
-          via: "trip",
-          say: L(
-            "ここ、まだ江戸だ。\nタイムマシーンで、帰ろ。",
-            "This is still old Edo.\nLet's take the time machine home.",
-            "這裡還是江戶。\n搭時光機回去吧。",
-          ),
+          say: L("……蔵王だ。\n帰ってきた。", "…It's Mt. Zao.\nWe're home.", "……是藏王。\n回來了。"),
         },
         {
           name: L("灯りのない遠刈田", "Togatta, Gone Dark", "失去燈光的遠刈田"),
@@ -982,7 +982,6 @@
           bg: "bDusk",
           ridge: 0.655,
           bare: 1,
-          portal: "time",
           say: L("……町が、まっくら。", "…The town is pitch dark.", "……鎮上一片漆黑。"),
         },
         { name: L("最後の坂", "The Last Slope", "最後的坡道"), tod: 1, bg: "bShopd", lit: "bShop", ridge: 0.655, bare: 1, near: 1 },
@@ -998,36 +997,28 @@
       ],
       talk: [
         L("かけら、7つ。\n……あと、ひとつ。どこだろ。", "Seven pieces.\n…One more. Where could it be?", "碎片有7片了。\n……還差一片。在哪裡呢。"),
-        L("帰ろ。\n月から、大ジャンプで。", "Let's go home.\nOne giant leap from the moon.", "回去吧。\n從月球，來個大跳躍。"),
+        L(
+          "ここ、まだ江戸のころの地球だ。\nタイムマシーンで、帰ろ。遠刈田へ。",
+          "This is still the Earth of old Edo.\nLet's ride the time machine home. To Togatta.",
+          "這裡還是江戶時代的地球。\n搭時光機回去吧。回遠刈田。",
+        ),
       ],
       after: L(
         "8つめ、店の雪の下にあった。\n……ずっと、ここにあったんだ。",
         "The eighth piece was under the snow at the shop.\n…It was right here all along.",
         "第八片就在店門口的雪底下。\n……原來一直都在這裡。",
       ),
-      // 月の大ジャンプ台を、だんだん高く → 月から飛び出して、地球へ → 雲の上 → タイムマシーン → 今の遠刈田 → 店
+      // タイムマシーン → 夜の蔵王 → 灯りのない遠刈田 → 最後の坂 → 今の遠刈田 → 店
       layout({ P, Q, foe, scene }) {
-        P.rest(0.65);
-        Q.mega(860);
-        foe("ufo", 190);
-        P.rest(1.3);
-        Q.mega(1010);
-        Q.pipe(1.3);
-        foe("octo", 100);
-        P.rest(1.2);
-        P.item("?");
-        Q.mega(1160);
-        Q.leap(); // いちばん長い坂から、月の外へ
-        scene(1);
         P.flow(5);
-        Q.spring({ pit: 2 }); // 雲の谷を、ばねで はねていく
+        Q.spring({ pit: 2 }); // 雪の谷を、ばねで はねていく
         P.item("?");
-        Q.cliff(300, { foe: ["teru", 90] }); // 雲のがけ
+        Q.cliff(300, { foe: ["teru", 90] }); // 樹氷のがけ
         Q.mega(980);
         foe("frog", 170);
         P.rest(1.6);
         Q.hop(
-          "cloud",
+          "plank",
           [
             [0.44, 0.6],
             [0.48, 0.55, { crumble: 0.34 }],
@@ -1043,9 +1034,9 @@
             [2.7, 210, 220],
           ],
           { tilt: 0.5, foes: [["teru", 3.5, 150]], kokeshi: [2, 290] },
-        ); // 雲の間を、風にのって
+        ); // 樹氷の間を、風にのって
         P.rest(0.8);
-        scene(2); // タイムマシーンで、今の遠刈田へ（ワープは1回だけ）
+        scene(1); // 山のふもとの、灯りのない遠刈田へ
         P.rest(0.6);
         Q.talk(
           "7a",
@@ -1078,10 +1069,10 @@
         P.rest(0.6);
         Q.ally("yuki", 0.6);
         Q.hop("plank", [
-          [0.4, 0.7, { ghost: 1 }],
-          [0.42, 0.6, { ghost: 1 }],
-          [0.42, 0.6, { ghost: 1, token: 1 }],
-          [0.42, 0.7, { ghost: 1 }],
+          [0.36, 0.78, { ghost: 1 }],
+          [0.36, 0.78, { ghost: 1 }],
+          [0.36, 0.78, { ghost: 1, token: 1 }],
+          [0.36, 0.78, { ghost: 1 }],
         ]); // 雪女が、こおらせた道
         foe("frog", 120);
         P.rest(1.4);
@@ -1090,14 +1081,14 @@
         P.item("?");
         Q.ally("thunder", 0.3);
         Q.rocks(6); // 雷が、岩をくだく
-        scene(3);
+        scene(2);
         Q.cliff(260);
         Q.ally("ai", 0.4);
         Q.hop("data", [
-          [0.44, 0.6, { ghost: 1 }],
-          [0.46, 0.55, { ghost: 1, up: 50 }],
-          [0.46, 0.55, { ghost: 1, up: 90 }],
-          [0.46, 0.6, { ghost: 1, up: 40, token: 1 }],
+          [0.38, 0.74, { ghost: 1 }],
+          [0.38, 0.74, { ghost: 1, up: 30 }],
+          [0.38, 0.74, { ghost: 1, up: 60 }],
+          [0.38, 0.74, { ghost: 1, up: 30, token: 1 }],
         ]); // AIの、光の道
         P.log(1);
         P.rest(0.7);
@@ -1114,7 +1105,7 @@
         P.item("?");
         P.rest(0.8);
         Q.last(); // みんなの雪玉で、雪崩を止める
-        scene(4); // 灯りが、もどる
+        scene(3); // 灯りが、もどる
         P.kick(0.6);
         Q.cheer(["king", "yuki", "crown", "count", "patch", "mic", "ai", "thunder", "moon"]); // みんなが、手をふって待っている
         P.kick(1.2);
@@ -2431,7 +2422,7 @@
   const SC = () => S.scenes[Math.min(cur, S.scenes.length - 1)];
   const G = (i) => 1500 * (S.scenes[Math.min(i, S.scenes.length - 1)].grav || 1);
   const from = (i) => (i ? K.C.zones[i].x : 900); // 景色の始まりの場所
-  const until = (i) => (i + 1 < S.scenes.length ? K.C.zones[i + 1].x : arena);
+  const until = (i) => Math.min(i + 1 < S.scenes.length ? K.C.zones[i + 1].x : Infinity, S.home === i ? Infinity : arena);
   let hint = {};
   let PERIOD = 4000; // ボスの場所は、この長さでくり返す
   let cues = []; // 技をきめる場面（ボスの場所の中）
@@ -5452,6 +5443,28 @@
     const i = K.C.zones.findIndex((z) => z.x > x);
     return i < 0 ? K.C.zones.length - 1 : i;
   };
+  // 乗り物の中から、いきなり始める（ステージの始まりと、月からの帰り）
+  function ride(kind, to) {
+    const [W1, T1] = TRIP[kind];
+    K.board();
+    trip = {
+      kind,
+      o: { x: K.r.x, y: K.r.y },
+      t: W1 - 0.001,
+      W: W1,
+      T: T1,
+      x: K.r.x,
+      y: K.r.y,
+      to,
+      a: 0,
+      spin: 0,
+      p: 0,
+      v: 0,
+      n: 0,
+      list: course8(kind, W1, T1),
+      intro: 1,
+    };
+  }
   function travel(dt) {
     const { r, cam } = K;
     if (!trip) {
@@ -6478,7 +6491,7 @@
       return [1, 1, 1.12, 1.26][o.hit || 0];
     },
     get away() {
-      return plays.away || (trip && trip.t > trip.W);
+      return plays.away || (trip && (trip.intro || trip.t > trip.W));
     },
     // いちばん手前に重ねるもの：まっくら
     over() {
@@ -6486,7 +6499,7 @@
         plays.over();
         return paintSnap();
       }
-      if (trip && trip.t > trip.W) {
+      if (trip && (trip.intro || trip.t > trip.W)) {
         paintTrip();
         paintSnap();
         return;
@@ -6571,7 +6584,12 @@
           ARENA[S.boss](k, s, (o) => cues.push(o));
           if (!i) PERIOD = k.X() - x;
         }
-        k.run(2300, 0.2);
+        if (S.home) {
+          // 勝ったあとに着く景色（ゴールの前）
+          k.run(500, 0.2);
+          k.zone(S.home);
+          k.run(1800, 0.2);
+        } else k.run(2300, 0.2);
       } else k.run(700, 0.16);
       CONF.gravity = G(0);
     },
@@ -7671,8 +7689,12 @@
     if (at(4.2)) K.say(WIN.say[S.no % 3]);
     if (at(5.6)) {
       snap("fade", 0, 900);
-      shift(K.C.goal - 1700 - r.x);
       boss = null;
+      if (S.home) {
+        ride("leap", S.home);
+        K.call(W.leap, "", "gold");
+        K.snd.play("boom");
+      } else shift(K.C.goal - 1700 - r.x);
     }
   }
   // 灯りのかけら（世界の座標）
@@ -7835,7 +7857,9 @@
         S.no === 1 && "qCart",
         ...(S.art || ["qFoe1", "qFoe2", "qFoe5"]),
         ...S.scenes.flatMap((c) => [c.bg, c.lit]),
-        S.scenes.some((c) => c.portal) && "qWorm", // ワープの、うずの中
+        (S.intro === "time" || S.scenes.some((c) => c.portal)) && "qWorm",
+        S.intro === "rocket" && "qEdo",
+        S.intro === "rocket" && "qRocket2", // ワープの、うずの中
         S.scenes.some((c) => c.bg === "qSpace") && "qSuit",
         S.scenes.some((c) => c.bg === "qSpace") && "qThrow-space",
         S.pals && "qPal",
@@ -8775,7 +8799,7 @@
         persist();
         play(n);
       },
-      { bg: S.classic ? "" : tripBook.picture(n) },
+      { bg: S.talkBg ? `${BASE}quest/${S.talkBg}.webp` : S.classic ? "" : tripBook.picture(n) },
     );
   }
   // ボスの前：動きを止めて話す
@@ -8952,6 +8976,7 @@
       CONF.gravity = G(0);
       K.begin(seed);
       quest.ready();
+      if (S.intro && !boss0) ride(S.intro, 0);
     });
   }
   // 会話は、スペース・エンターで進めて、Esc でとばす。地図などでは、キーで滑り出さないようにする
