@@ -1476,10 +1476,19 @@
 
     // カメラ（足場の上下の動きには、ついていかない）
     const gr = ground(r.x);
-    const fy = r.fly ? lerp(gr - 60, r.y, 0.45) : r.on === "r" && r.rail.deck ? lerp(gr, r.y, 0.55) : r.on ? r.y : lerp(Math.min(gr, r.y + 420), r.y, 0.42);
+    const fy =
+      quest?.high > 0.02 || quest?.zoom
+        ? r.y
+        : r.fly
+          ? lerp(gr - 60, r.y, 0.45)
+          : r.on === "r" && r.rail.deck
+            ? lerp(gr, r.y, 0.55)
+            : r.on
+              ? r.y
+              : lerp(Math.min(gr, r.y + 420), r.y, 0.42);
     cam.y += (fy - cam.y) * Math.min(1, dt * (r.on ? 8 : 5.5));
     cam.y = Math.min(cam.y, r.y - 132 + (AY() - 14) / cam.z); // 高く跳んでも、画面の上に出ない
-    const zt = soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
+    const zt = quest?.zoom ? quest.zoom : soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
     cam.z += (zt - cam.z) * Math.min(1, dt * 1.7);
     cam.lead += (clamp((r.v - 460) * 0.05, -10, 24) - cam.lead) * Math.min(1, dt * 2);
     cam.ax += ((quest?.back ? (tall ? 0.45 : 0.42) : ball ? 0.36 : tall ? 0.21 : 0.25) * VW - cam.ax) * Math.min(1, dt * 1.8);
@@ -1567,7 +1576,7 @@
 
   /* ── ぶつかった ── */
   function hurt(o) {
-    if (r.inv > 0 || mode !== "run") return;
+    if (r.inv > 0 || mode !== "run" || quest?.zoom) return; // 空の旅の間は、あたらない
     if (r.shield) {
       r.shield = 0;
       r.inv = 1.1;
@@ -2454,8 +2463,10 @@
 
     // 物
     // 建物は、道の上の物より先にかく
-    for (const o of near) if (o.kind === "roof" && !o.gone) thing(o);
-    for (const o of near) if (o.kind !== "roof" && !o.gone) thing(o);
+    // 雲の上にいる間は、下の地面の物をかかない
+    const low = quest?.high > 0.25 ? r.y + 330 : Infinity;
+    for (const o of near) if (o.kind === "roof" && !o.gone && o.y < low) thing(o);
+    for (const o of near) if (o.kind !== "roof" && !o.gone && o.y < low) thing(o);
     if (ball) {
       g.globalAlpha = 0.3;
       g.fillStyle = pal.ice;
@@ -2956,9 +2967,11 @@
   }
   // たて長の画面だけ：いちばん手前の木と雪（速く流れて、奥行きが出る）
   function foreground() {
-    if (!tall) return;
+    if (!tall || quest?.high > 0.98) return;
     const off = r.x * 1.32;
-    const top = (sx) => VH - 128 + Math.sin((sx + off) * 0.0046) * 24 + Math.sin((sx + off) * 0.0113 + 1) * 11 + clamp((ground(r.x) - cam.y) * 0.3, -20, 150);
+    const away = (quest?.high || 0) * 300; // 雲の上では、手前の雪が下へ消える
+    const top = (sx) =>
+      VH - 128 + away + Math.sin((sx + off) * 0.0046) * 24 + Math.sin((sx + off) * 0.0113 + 1) * 11 + clamp((ground(r.x) - cam.y) * 0.3, -20, 150);
     const gap = soft() ? 1400 : 620; // 手前を速く通る木は、少なめに
     for (let n = Math.floor((off - 200) / gap); n <= Math.ceil((off + VW + 200) / gap); n++) {
       const h = hash(n * 5 + 3);
@@ -2979,9 +2992,9 @@
     f.addColorStop(1, pal.snow2);
     g.fillStyle = f;
     g.beginPath();
-    g.moveTo(0, VH + 160);
+    g.moveTo(0, VH + 460);
     for (let x = 0; x <= VW + 25; x += 25) g.lineTo(x, top(x));
-    g.lineTo(VW, VH + 160);
+    g.lineTo(VW, VH + 460);
     g.fill();
   }
   function draw(dt) {
@@ -3812,6 +3825,9 @@
       float: () => (tone(520, 1040, 0.3, 0.09, "sine"), tone(780, 1560, 0.34, 0.05, "sine", 0.05)),
       spring: () => (tone(180, 900, 0.26, 0.13, "sine"), tone(240, 1250, 0.3, 0.05, "triangle", 0.03)),
       lift: () => hiss(1300, 0.22, 0.05, "bandpass", 0, out, 1.4),
+      whale: () => (tone(150, 66, 1.5, 0.2, "sine"), tone(300, 190, 1.1, 0.06, "sine", 0.12), tone(226, 340, 0.9, 0.05, "sine", 0.9)),
+      roofride: () => (tone(210, 190, 0.12, 0.2), hiss(500, 0.3, 0.16), tone(280, 620, 1.6, 0.06, "sine", 0.3)),
+      spout: () => (hiss(1500, 0.9, 0.26, "bandpass", 0, out, 0.8), tone(220, 980, 0.6, 0.12, "sine")),
       wind: () => (hiss(900, 0.7, 0.16, "bandpass", 0, out, 1.2), tone(330, 880, 0.5, 0.05, "sine")),
       done: () => [0, 4, 7, 12].forEach((k, i) => tone(N(76 + k), N(76 + k), 0.26, 0.09, "square", i * 0.07)),
       warn: () => [0, 1, 2].forEach((i) => tone(660, 520, 0.16, 0.12, "square", i * 0.2)),
@@ -4037,6 +4053,7 @@
     CONF,
     modes,
     rider,
+    person,
     spr,
     soft,
     gather,

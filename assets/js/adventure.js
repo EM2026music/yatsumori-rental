@@ -797,6 +797,10 @@ function makeAdventure(K, stages, bosses, save, W) {
     ramp(o) {
       if (state?.n === 7 && o.hit >= 2) reward(o.x, o.y - 80, "r" + o.x);
     },
+    // 雲海のクジラの、潮ふきの先の輪
+    sky(x, y) {
+      if (state?.n === 0) reward(x, y, "sky");
+    },
     get lit() {
       return state?.n === 1 && (state.earned || state.light > 0);
     },

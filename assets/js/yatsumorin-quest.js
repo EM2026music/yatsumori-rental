@@ -126,7 +126,7 @@
       name: L("雪山とロープウェイ", "Slopes and Ropeway", "雪山與纜車"),
       fast: 0.93,
       boss: "king",
-      art: ["qFoe1", "qFoe5", "gLime", "gTeal", "gCabin"],
+      art: ["qFoe1", "qFoe5", "gLime", "gTeal", "gCabin", "qSky"],
       scenes: [
         { name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0, bg: "qAlpine", ridge: 0.535, bare: 1 },
         { name: L("ロープウェイ", "The Ropeway", "纜車"), tod: 1 },
@@ -148,8 +148,7 @@
       after: L("かけら、ひとつめ。\n……まあまあ、やるじゃん。", "That's one piece.\n…Not bad, I guess.", "第一片碎片。\n……還算不錯嘛。"),
       // 店の前の坂 → がけ → 雪崩から逃げる → 谷底 → ロープウェイで山のてっぺんへ → 一気にすべりおりる
       layout({ P, Q, foe, scene }) {
-        P.flow(4);
-        P.rest(0.82);
+        Q.sky(); // 赤い屋根 → 雲の上のクジラ（乗れなければ、下の道）
         P.rock();
         foe("zombie");
         P.rest(1.5);
@@ -157,6 +156,7 @@
         P.item("helmet");
         foe("mole");
         P.rest(1.4);
+        Q.skyEnd(); // 空から、おりてくる所
         Q.branch(
           [
             [1, 1.1],
@@ -2051,6 +2051,8 @@
      遊んでいるときの中身
      ============================================================ */
   const tripBook = makeAdventure(K, STAGES, BOSS, q8, W);
+  const whale = makeWhale(K, L);
+  whale.onRing = tripBook.sky;
   let S = null; // いまのステージ
   let foes = [];
   let shots = []; // やつもりんの雪玉
@@ -3010,6 +3012,8 @@
       },
       // 友だちが、うしろから追いついてくる
       pal: (who) => put("pal", X() + 40, 0, { who }),
+      sky: () => whale.course(k),
+      skyEnd: () => whale.landing(k),
       // 町で、手をふって待っているボスたち
       cheer(list) {
         const a = X();
@@ -3044,6 +3048,8 @@
     return true;
   }
   const DECK = {
+    skycar: (o, w) => whale.car(o, w),
+    whale() {}, // クジラは、whale.back で描く
     gondola(o, w) {
       const im = IMG[["gLime", "gTeal", "gCabin"][o.n % 3]];
       const s = w / 122;
@@ -5534,6 +5540,7 @@
     const busy = k.ob.filter((o) => !soft.includes(o.t)).map((o) => [o.x, o.x2 ?? o.x]);
     for (const o of k.ob) if (RIDE.includes(o.t)) busy.push([o.x - v, (k.zones.find((z) => z.x > o.x + 40)?.x ?? o.x) + v * 1.2]); // 乗り物の前と、着地する所
     for (const z of k.zones) busy.push([z.x, z.x + v * 0.9]);
+    for (const o of k.ob) if (o.sky) busy.push([o.x - v * 1.4, o.x2 + v * 0.5]); // 赤い屋根の手前
     for (const o of k.ob) if (o.t === "pal") busy.push([o.x - v * 0.6, o.x + v * 2.6]); // 友だちの登場をじゃましない
     const end = Math.min(k.X() - v * 1.6, k.ob.find((o) => o.t === "cheer")?.x - v * 1.5 || Infinity);
     const zoneOf = (x) => k.zones.findLastIndex((z) => z.x <= x);
@@ -5891,7 +5898,16 @@
         g.fill();
       }
     },
-    trip: travel,
+    trip(dt) {
+      whale.step(dt);
+      return travel(dt);
+    },
+    get high() {
+      return whale.high;
+    },
+    get zoom() {
+      return whale.zoom;
+    },
     // ボスに勝って、灯りを受けとったところ
     get joy() {
       return !!boss?.joy;
@@ -6027,6 +6043,7 @@
     ready() {
       trip = null;
       pal = omen = iceWave = null;
+      whale.ready();
       $("palCut").hidden = true;
       foes = [];
       shots = [];
@@ -6095,7 +6112,8 @@
     },
     surface(line) {
       if (pal?.stage && pal.stage > K.r.x - K.size.VW) stageDraw(); // やつもりんは、ステージの前を通る
-      return tripBook.surface(line);
+      tripBook.surface(line);
+      whale.back();
     },
     onJump() {
       tripBook.jump();
@@ -6112,7 +6130,7 @@
         gun.re = 0;
         reload(1);
       }
-      if (playing && !hint.toss && !memory.dash.tossed && foes.some((o) => o.x - r.x < 620)) {
+      if (playing && !whale.on && !hint.toss && !memory.dash.tossed && foes.some((o) => o.x - r.x < 620)) {
         hint.toss = 1;
         K.say(matchMedia("(hover: hover) and (pointer: fine)").matches ? W.toss : W.tossTap);
       }
@@ -6376,10 +6394,10 @@
                 r.hp++;
                 K.hearts();
               }
-              K.pop(W.flag, o.x, o.y - 130, 1);
+              if (!whale.on) K.pop(W.flag, o.x, o.y - 130, 1);
               K.burst(o.x, o.y - 100, "#d8f55e", 18);
               K.snd.play("item");
-              if (!hint.flag && !q8().seen.flag) {
+              if (!whale.on && !hint.flag && !q8().seen.flag) {
                 hint.flag = q8().seen.flag = 1;
                 setTimeout(() => K.mode === "run" && K.say(W.flagSay), 500);
               }
@@ -6463,6 +6481,7 @@
       if (K.r.fly && S.kite) kite();
       for (const s of shots) s.hot ? fireball(s) : ball(s);
       for (const b of bad) paintBad(b);
+      whale.front();
     },
     // 遠くの景色。切りかわる所では、2つの景色を重ねる
     far(sky) {
@@ -8416,7 +8435,7 @@
     retry,
     dress: (n) => DRESS[n - 3], // 0〜2 は、もとの3コース
     get now() {
-      return { pal, trip, flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
+      return { whale: whale.state, pal, trip, flags, flag, foes, shots, bad, boss, gun, beat, arena, S, won, cues, PERIOD, hitBoss };
     },
     fire,
     special,
