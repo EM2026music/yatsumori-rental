@@ -124,10 +124,10 @@ const TX = {
   スノボモード: ["Snowboard", "單板模式"],
   敵とボスの旅: ["Foes and bosses", "打倒敵人和頭目"],
   技で点をねらう: ["Tricks for points", "用招式挑戰高分"],
-  "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。":
+  "嵐で飛んでいった「8」の灯りを、集めて帰ってくるモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、丸い的に雪玉を当てて氷をわり、合図に合わせて技を1回きめると勝ち。はずしても、雪玉を当てれば勝てます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。":
     [
-      "Head out to take back the stolen light of 8. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). Your throw and special move change with your outfit. There are eight stages, plus eight classic courses on the second page of the map. Snowballs only make a boss flinch: land three snowboard moves to win, such as stomping its head or spinning into it off a ramp. One kokeshi doll is hidden in each stage. Choose how many hearts you have on the map. If you wipe out, you restart from the last flag.",
-      "去把被偷走的「8」之光拿回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。丟雪球的方式和必殺技，會隨服裝改變。共有8關，在地圖選「之前的關卡」，還能再玩8條路線。雪球只能讓頭目畏縮，要用滑雪板的招式命中3次才能打倒，例如踩牠的頭、從跳台旋轉撞擊。每一關都藏著1個木芥子。愛心數量可以在地圖上選。輸了也可以從旗子重新開始。",
+      "A storm blew the light of 8 away. Gather the pieces and bring them home. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). Your throw and special move change with your outfit. There are eight stages, plus eight classic courses on the second page of the map. To beat a boss, hit the round target with snowballs to break the ice, then land one move on cue. If you miss, a snowball will finish it. One kokeshi doll is hidden in each stage. Choose how many hearts you have on the map. If you wipe out, you restart from the last flag.",
+      "把被暴風雪吹走的「8」之光收集回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。丟雪球的方式和必殺技，會隨服裝改變。共有8關，在地圖選「之前的關卡」，還能再玩8條路線。打頭目時，先用雪球丟圓靶把冰打破，再照提示使出1次招式就能獲勝。沒打中也沒關係，丟中雪球就贏。每一關都藏著1個木芥子。愛心數量可以在地圖上選。輸了也可以從旗子重新開始。",
     ],
   アルバム: ["Album", "相簿"],
   記録: ["Records", "紀錄"],
@@ -835,7 +835,7 @@ function help() {
       "</p>" +
       sec(
         "冒険モード",
-        "ぬすまれた「8」の灯りを、とり返しに行くモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、雪玉ではひるむだけ。頭をふむ、台から回ってぶつかるなど、スノボの技を3回きめるとたおせます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。",
+        "嵐で飛んでいった「8」の灯りを、集めて帰ってくるモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、丸い的に雪玉を当てて氷をわり、合図に合わせて技を1回きめると勝ち。はずしても、雪玉を当てれば勝てます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。",
       ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +
