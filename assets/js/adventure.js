@@ -89,6 +89,8 @@ function makeAdventure(K, stages, bosses, save, W) {
     L("遠刈田", "Home", "遠刈田"),
   ];
   let selected, state;
+  // 雪の灯籠（0 消えている・1 ついた・2 強く光る）。(x, y) は、明かりの真ん中
+  const toro = (i, x, y) => g.drawImage(K.IMG.qToro, i * 200, 0, 200, 220, x - 74, y - 79, 148, 163);
   const num = (n) => String(n + 1).padStart(2, "0");
   const done = (d, n) => !!(d.star[n] & 1);
   const total = (d) => stages.filter((s) => done(d, s.no)).length;
@@ -583,7 +585,8 @@ function makeAdventure(K, stages, bosses, save, W) {
       if (o.x < r.x - 285 || o.x > r.x + K.size.VW * 1.35) continue;
       if (o.used && n === 1 && m.used.has(o.key)) {
         K.glow(o.x, o.y, 120, "255,210,92", 0.98);
-        oval(o.x, o.y, 24, 32, "#fffcb1", "#ffaa30", 5);
+        if (K.IMG.qToro) toro(2, o.x, o.y);
+        else oval(o.x, o.y, 24, 32, "#fffcb1", "#ffaa30", 5);
       }
       if (o.used) continue;
       const y = o.y + ([2, 5].includes(n) ? 0 : Math.sin(t * 3 + o.key) * 5);
@@ -624,7 +627,8 @@ function makeAdventure(K, stages, bosses, save, W) {
             "#fff",
           );
         }
-      } else if (n === 1) {
+      } else if (n === 1 && K.IMG.qToro) toro(0, 0, 0);
+      else if (n === 1) {
         g.rotate(0.08 * Math.sin(t * 4));
         g.fillStyle = "#40374e";
         g.fillRect(-3, 0, 6, 80);
@@ -796,6 +800,10 @@ function makeAdventure(K, stages, bosses, save, W) {
     weather,
     ramp(o) {
       if (state?.n === 7 && o.hit >= 2) reward(o.x, o.y - 80, "r" + o.x);
+    },
+    // 雲海のクジラの、潮ふきの先の輪
+    sky(x, y) {
+      if (state?.n === 0) reward(x, y, "sky");
     },
     get lit() {
       return state?.n === 1 && (state.earned || state.light > 0);

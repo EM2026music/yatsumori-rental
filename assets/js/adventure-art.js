@@ -341,6 +341,98 @@ function makeShow(K) {
         ],
       }, // pumpkin
     ],
+    // ボスは6つ：ふつう・動く（or かまえ）・こうげき・（3〜4）やられた・（5）なかよし
+    qKing: [
+      {
+        u: 420,
+        f: [
+          [0, 0, 491, 420, 246, 420],
+          [497, 0, 353, 415, 176, 415],
+          [856, 0, 448, 334, 224, 334],
+          [0, 426, 462, 455, 231, 455],
+          [468, 426, 336, 444, 164, 444],
+          [810, 426, 459, 441, 230, 441],
+        ],
+      },
+    ],
+    qYuki: [
+      {
+        u: 344,
+        f: [
+          [0, 0, 305, 344, 152, 344],
+          [311, 0, 314, 346, 157, 346],
+          [631, 0, 340, 343, 170, 343],
+          [977, 0, 343, 329, 183, 329],
+          [0, 352, 279, 338, 140, 338],
+          [285, 352, 331, 331, 167, 331],
+        ],
+      },
+    ],
+    qCount: [
+      {
+        u: 326,
+        f: [
+          [0, 0, 238, 326, 119, 326],
+          [244, 0, 350, 323, 175, 323],
+          [600, 0, 323, 297, 180, 297],
+          [929, 0, 289, 329, 144, 329],
+          [0, 335, 339, 200, 170, 200],
+          [345, 335, 270, 318, 146, 318],
+        ],
+      },
+    ],
+    qPatch: [
+      {
+        u: 420,
+        f: [
+          [0, 0, 352, 420, 176, 420],
+          [358, 0, 362, 408, 181, 408],
+          [726, 0, 440, 373, 220, 373],
+          [0, 426, 390, 342, 195, 342],
+          [396, 426, 374, 392, 187, 392],
+          [776, 426, 373, 427, 186, 427],
+        ],
+      },
+    ],
+    qAi: [
+      {
+        u: 332,
+        f: [
+          [0, 0, 423, 332, 242, 332],
+          [429, 0, 423, 333, 243, 333],
+          [858, 0, 483, 332, 242, 332],
+          [0, 339, 429, 335, 216, 335],
+          [435, 339, 423, 333, 243, 333],
+          [864, 339, 423, 333, 243, 333],
+        ],
+      },
+    ],
+    qThunder: [
+      {
+        u: 420,
+        f: [
+          [0, 0, 343, 420, 172, 420],
+          [349, 0, 386, 421, 209, 421],
+          [741, 0, 356, 421, 178, 421],
+          [0, 427, 426, 420, 213, 420],
+          [432, 427, 394, 405, 204, 405],
+          [832, 427, 356, 420, 178, 420],
+        ],
+      },
+    ],
+    qMoon: [
+      {
+        u: 414,
+        f: [
+          [0, 0, 429, 414, 214, 414],
+          [435, 0, 393, 449, 196, 449],
+          [834, 0, 481, 413, 279, 413],
+          [0, 455, 415, 415, 214, 415],
+          [421, 455, 377, 376, 188, 376],
+          [804, 455, 422, 415, 212, 415],
+        ],
+      },
+    ],
   };
   // 2つの姿を、行ったり来たり（hz＝1秒の回数）
   const beat = (o, hz) => Math.floor((o.t + (o.seed || 0)) * hz) % 2;
@@ -381,9 +473,29 @@ function makeShow(K) {
     bone: (o) => (o.t * 1.4 - Math.floor(o.t * 1.4) < 0.3 ? 2 : beat(o, 3.5)),
     pumpkin: (o) => (near(o, 230) ? 2 : beat(o, 2)),
   };
+  // ボスの姿：[かまえ, こうげき, ひるんだ, たおれた]
+  const POSE = {
+    king: [1, 1, 4, 3],
+    yuki: [1, 2, 4, 3],
+    count: [1, 2, 3, 4],
+    patch: [1, 2, 3, 3],
+    ai: [1, 2, 4, 4],
+    thunder: [1, 1, 3, 4],
+    moon: [1, 2, 3, 4],
+  };
+  function bossLook(b, key, shots) {
+    const p = POSE[key];
+    if (!p) return 0;
+    if (shots > (b.shots || 0)) b.act = K.clock + 0.5; // 弾を出したところ
+    b.shots = shots;
+    if (b.hp <= 0) return p[3];
+    if (b.stun > 0 || b.flash > 0.05 || b.safe > 1.7) return p[2];
+    if (b.act > K.clock) return p[1];
+    return b.cd < 0.45 && b.met ? p[0] : 0;
+  }
   const look = (o) => LOOK[o.kind]?.(o) ?? 0;
   function mob(im, key, cell, h, n = 0) {
-    const m = MOB[key][cell];
+    const m = MOB[key][cell || 0];
     const [x, y, w, q, ox, oy] = m.f[n];
     const k = h / m.u;
     g.drawImage(im, x, y, w, q, -ox * k, -oy * k, w * k, q * k);
@@ -493,6 +605,18 @@ function makeShow(K) {
     return true;
   }
   const art = { qBlock: "quest/block" };
+  for (const k of ["King", "Yuki", "Count", "Patch", "Ai", "Thunder", "Moon"]) art["q" + k] = "quest/boss-" + k.toLowerCase();
+  Object.assign(art, {
+    qWhale: "quest/whale",
+    qFish: "quest/fish",
+    qCloudsea: "quest/cloudsea",
+    qFar: "quest/whale-far",
+    qMist: "quest/mist",
+    qSpout: "quest/spout",
+    qGondola: "quest/gondola-big",
+    qCart: "quest/cart",
+    qToro: "quest/toro",
+  });
   for (let i = 1; i < 7; i++) art["qFoe" + i] = "quest/mob" + i;
   for (const n of FX) art["fx" + n] = "quest/fx-" + n;
   // いまのウェアで使う光だけを読む
@@ -502,5 +626,5 @@ function makeShow(K) {
     down = [];
     fx = [];
   }
-  return { MOB, block, art, needs, look, mob, fall, play, step, drawDown, drawFx, cast, clear };
+  return { MOB, block, art, needs, look, bossLook, mob, fall, play, step, drawDown, drawFx, cast, clear };
 }

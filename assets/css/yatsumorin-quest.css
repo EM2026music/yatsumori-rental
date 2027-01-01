@@ -1323,3 +1323,64 @@
     font-size: 6.4vw;
   }
 }
+
+/* クリアのあとの一枚絵 */
+#runOverlay .q-still {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #0b1c3f;
+  cursor: pointer;
+  animation: still 0.9s both;
+}
+.q-still i {
+  position: absolute;
+  inset: -40px;
+  background: center / cover;
+  filter: blur(26px) brightness(0.62);
+}
+.q-still img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.q-still p {
+  position: absolute;
+  left: 50%;
+  bottom: max(5vh, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: max-content;
+  max-width: 88vw;
+  margin: 0;
+  padding: 12px 24px;
+  border-radius: 999px;
+  background: #ffffffee;
+  color: #0b2450;
+  font-weight: 800;
+  font-size: clamp(16px, 2.6vh, 24px);
+  line-height: 1.4;
+  box-shadow: 0 6px 20px #0005;
+  animation: still 0.7s 0.8s both;
+}
+@media (max-aspect-ratio: 19/20) {
+  .q-still img {
+    object-fit: cover;
+  }
+  .q-still p {
+    bottom: 9vh;
+    border-radius: 22px;
+  }
+}
+@keyframes still {
+  from {
+    opacity: 0;
+  }
+}
