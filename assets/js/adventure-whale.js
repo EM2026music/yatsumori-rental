@@ -20,10 +20,12 @@ function makeWhale(K, L) {
     fly: L("……わっ。\n……べつに、さけんでないし。", "…Wah!\n…I did NOT scream.", "……哇。\n……我才沒有叫。"),
     land: L("……だれも信じないよね、これ。", "…Nobody's going to believe this.", "……這個，說了也沒人信吧。"),
     miss: L("……いま、なんか通った？", "…Did something just go by?", "……剛才，是不是有什麼經過？"),
+    far: L("……クジラ？\n……まさかね。", "…A whale?\n…No way.", "……鯨魚？\n……怎麼可能。"),
     name: L("雲海のクジラ", "Whale of the Cloud Sea", "雲海之鯨"),
   };
   let sky = null; // 空の旅の途中
-  let shade = null; // 下の道を通る影
+  let shade = null; // はじめの坂を通る影
+  let far = null; // 乗れなかった人が、遠くに見るジャンプ
   let done = false;
   let late = 0;
 
@@ -59,7 +61,7 @@ function makeWhale(K, L) {
   }
 
   function ready() {
-    sky = shade = null;
+    sky = shade = far = null;
     done = false;
     late = 0;
   }
@@ -71,14 +73,22 @@ function makeWhale(K, L) {
     const { r } = K;
     if (late > 0 && (late -= dt) <= 0) K.say(SAY.land);
     if (shade && (shade.t += dt) > 2.6) shade = null;
+    if (far && (far.t += dt) > 2.2) far = null;
+    const sign = !sky && K.near.find((o) => o.t === "skyhint" && !o.used && r.x > o.x);
+    if (sign) {
+      sign.used = 1;
+      shade = { t: 0, x0: r.x - 1100, v: r.v + 950 };
+      K.snd.play("whale");
+      setTimeout(() => K.mode === "run" && K.say(SAY.miss), 1100);
+    }
     if (!sky) {
       if (r.on === "r" && r.rail.sky) begin(r.rail);
       else if (!done && r.on === "g" && r.x > landX() - r.v * 0.3 && r.x < landX() + 300) {
-        // 乗れなかった人：頭の上を、何かが通る
+        // 乗れなかった人：夜の雲の向こうで、クジラがはねる
         done = true;
-        shade = { t: 0, x0: r.x - 1100, v: r.v + 950 };
+        far = { t: 0 };
         K.snd.play("whale");
-        setTimeout(() => K.mode === "run" && !sky && K.say(SAY.miss), 1100);
+        setTimeout(() => K.mode === "run" && !sky && K.say(SAY.far), 900);
       }
       if (!sky) return;
     }
@@ -275,6 +285,12 @@ function makeWhale(K, L) {
   // 道とやつもりんの間に描く（地面をかくす）
   function back() {
     if (shade) shadow();
+    if (far) {
+      g.save();
+      g.globalAlpha = 0.9;
+      jumpFar(far.t / 2.2, K.r.y - 210, 0.26);
+      g.restore();
+    }
     if (!sky || sky.a <= 0) return;
     const s = sky;
     const { r, cam } = K;
@@ -323,20 +339,21 @@ function makeWhale(K, L) {
   }
   // 遠くで、まるごと見えるジャンプ
   function leap(s, line) {
-    const u = (s.t - s.jumped) / 1.5;
+    jumpFar((s.t - s.jumped) / 1.5, line - 20, 0.2);
+  }
+  function jumpFar(u, line, z) {
     if (u < 0 || u > 1) return;
     const { r, cam } = K;
-    const z = 0.2;
-    const x = r.x + ((K.size.VW - K.size.VW * 0.25) / cam.z) * (0.34 + u * 0.42);
-    const y = line - 20 - Math.sin(u * Math.PI) * 300;
+    const x = r.x + ((K.size.VW * 0.75) / cam.z) * (0.34 + u * 0.42);
+    const a = g.globalAlpha;
     g.save();
-    g.translate(x, y);
+    g.globalAlpha = a * clamp(Math.min(u, 1 - u) * 9, 0, 1);
+    g.translate(x, line - Math.sin(u * Math.PI) * 300);
     g.rotate((u - 0.5) * 1.25);
     g.scale(z, z);
     g.translate(-LEN / 2, -60);
-    body2({ t: s.t, dip: 0 });
+    body2({ t: K.clock, dip: 0 });
     g.restore();
-    K.g.globalAlpha = s.a;
   }
   function ring(s) {
     const q = s.ring;
@@ -372,7 +389,7 @@ function makeWhale(K, L) {
     g.save();
     if (im) {
       // 絵の中の背中の線は、仮の絵と同じ場所にそろえる（GPTへの頼み文の見本どおり）
-      g.drawImage(im, -190, -HUMP - 150, LEN + 250, ((LEN + 250) * im.height) / im.width);
+      g.drawImage(im, -190, -HUMP - 300, LEN + 250, ((LEN + 250) * im.height) / im.width); // 3:2 の絵。見本（GPT依頼）と同じ場所
       return g.restore();
     }
     const flap = K.soft() ? 0 : Math.sin(w.t * 1.7);
@@ -680,6 +697,7 @@ function makeWhale(K, L) {
     get state() {
       return sky;
     },
+    body: body2, // 見本を書き出すとき用
   };
   return api;
 }

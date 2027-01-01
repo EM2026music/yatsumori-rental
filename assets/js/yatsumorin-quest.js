@@ -148,15 +148,16 @@
       after: L("かけら、ひとつめ。\n……まあまあ、やるじゃん。", "That's one piece.\n…Not bad, I guess.", "第一片碎片。\n……還算不錯嘛。"),
       // 店の前の坂 → がけ → 雪崩から逃げる → 谷底 → ロープウェイで山のてっぺんへ → 一気にすべりおりる
       layout({ P, Q, foe, scene }) {
-        Q.sky(); // 赤い屋根 → 雲の上のクジラ（乗れなければ、下の道）
+        P.flow(4);
+        P.rest(0.82);
         P.rock();
         foe("zombie");
+        Q.skyHint(); // 大きな影が通る（あとで、クジラに会う）
         P.rest(1.5);
         Q.cliff(120); // はじめての、小さながけ
         P.item("helmet");
         foe("mole");
         P.rest(1.4);
-        Q.skyEnd(); // 空から、おりてくる所
         Q.branch(
           [
             [1, 1.1],
@@ -187,9 +188,15 @@
           ],
           { tilt: -0.16 },
         ); // ゴンドラを乗りついで、山をのぼる
+        Q.sky(); // さいごの赤いゴンドラだけ、雲の上のクジラまで行く（乗れなければ、下の道）
+        P.rock();
         foe("bat", 90);
-        P.rest(1.1);
+        P.rest(1.2);
+        Q.hills(3, 0.3, [["yeti", 2.6]]);
+        P.log(1);
+        P.rest(1);
         scene(2);
+        Q.skyEnd(); // 空から、夜の山頂へおりてくる
         Q.pipe(1);
         Q.plunge(1.5, { tilt: 0.85 }); // てっぺんから、一気に
         Q.egg();
@@ -3013,6 +3020,7 @@
       // 友だちが、うしろから追いついてくる
       pal: (who) => put("pal", X() + 40, 0, { who }),
       sky: () => whale.course(k),
+      skyHint: () => put("skyhint", X() + v() * 0.9),
       skyEnd: () => whale.landing(k),
       // 町で、手をふって待っているボスたち
       cheer(list) {
@@ -3051,7 +3059,7 @@
     skycar: (o, w) => whale.car(o, w),
     whale() {}, // クジラは、whale.back で描く
     gondola(o, w) {
-      const im = IMG[["gLime", "gTeal", "gCabin"][o.n % 3]];
+      const im = IMG[S.no === 0 && !S.classic ? ["gLime", "gTeal"][o.n % 2] : ["gLime", "gTeal", "gCabin"][o.n % 3]]; // 01では、赤はクジラへ行く1台だけ
       const s = w / 122;
       const y = -101 * s;
       if (im) g.drawImage(im, w / 2 - 88 * s, y, 177 * s, 256 * s);
@@ -6156,7 +6164,7 @@
         told = false;
         foes = foes.filter((o) => o.x > r.x - 60);
         const [text, at] = [SC().say, S];
-        if (text) setTimeout(() => K.mode === "run" && S === at && K.say(text), 1500);
+        if (text && !whale.on) setTimeout(() => K.mode === "run" && S === at && K.say(text), 1500);
       }
       trick(dt, playing);
       if (playing) palStep(dt);
