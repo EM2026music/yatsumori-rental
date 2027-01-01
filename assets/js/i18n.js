@@ -166,6 +166,8 @@
       ". Staying nearby? Picking it up the night before makes your morning easy.",
       "領取（住宿的旅客前一晚先領取，隔天早上會更順利）。"],
     "Googleマップで開く": ["Open in Google Maps", "用 Google 地圖開啟"],
+    "メールでお問い合わせ": ["Email us", "以電子郵件洽詢"],
+    "メールで問い合わせる": ["Ask by email", "以電子郵件洽詢"],
     "お電話でお問い合わせ": ["Call us", "以電話洽詢"],
     "道具は、ご利用日の前日午後2時からお渡しが可能です（宿泊の方は前夜に受け取ると朝がスムーズです）。": [
       "Equipment can be picked up from 2:00 PM the day before. Staying nearby? Picking up the night before makes your morning easy.",
@@ -483,6 +485,7 @@
     "店舗へ直接ご来店いただき、お渡しする申込書にご記入ください。": ["Come to the shop and fill in the application form we give you.", "請直接到店，填寫我們提供的申請表。"],
     "宅配便等を用いての事前持ち込みも可能です。": ["You can also send your skis or snowboard ahead by courier.", "也可以透過宅配等方式事先寄送。"],
     "※ 事前にお電話いただき、板の状態とご希望をお伺いいたします。": ["* Please call us first so we can hear about your skis or snowboard and what you'd like.", "※ 請事先來電，我們會詢問雪板狀態與您的需求。"],
+    "詳しくは、お電話・InstagramのDM・メールでお問い合わせください。": ["For details, call us, send a DM on Instagram, or email us.", "詳情請來電、透過 Instagram 私訊或電子郵件洽詢。"],
     "詳しくは、お電話もしくはInstagramのDMでお問い合わせください。": ["For details, call us or send a DM on Instagram.", "詳情請來電或透過 Instagram 私訊洽詢。"],
     "電話で問い合わせる（070-2472-3633）": ["Call us (070-2472-3633)", "來電洽詢（070-2472-3633）"],
 
