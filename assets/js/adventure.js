@@ -335,6 +335,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     if (!m || m.used.has(key)) return;
     m.used.add(key);
     m.score++;
+    m.got = m.tip;
     m.pulse = 0.55;
     const { a, n } = m;
     K.burst(x, y, a.color, 18);
@@ -485,8 +486,8 @@ function makeAdventure(K, stages, bosses, save, W) {
     if (!m) return;
     const { n, a } = m,
       panel = $("trailTask");
-    panel.hidden = !!trip || won || (!!boss && !stages[n].classic); // ボスの間は、手じゅん（#qStep）を出す
-    $("trailHint").hidden = !!trip || SnowQuest.now.plays.away || won || !!boss || m.tip > 4;
+    panel.hidden = !!trip || won || (boss ? !stages[n].classic : m.tip - (m.got ?? -9) > 2.6); // いつもは出さない。1つ取ったときだけ、少しの間。 // ボスの間は、手じゅん（#qStep）を出す
+    $("trailHint").hidden = !!trip || SnowQuest.now.plays.away || won || !!boss || m.tip > 4 || K.r.x > 3200; // 説明は、ステージの始まりだけ
     if (panel.hidden) return;
     const line = boss
       ? boss.at

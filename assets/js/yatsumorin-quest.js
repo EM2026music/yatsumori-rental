@@ -53,15 +53,11 @@
     noHit: L("ノーミス", "No damage", "零失誤"),
     weak: L("きまった！", "Direct hit!", "命中！"),
     daze: L("ひるんだ！", "Staggered!", "畏縮了！"),
-    noSnow: L("氷で、はね返された。\n丸い的に、雪玉を当てて。", "It bounced off the ice.\nHit the round target.", "被冰彈開了。\n把雪球丟到圓靶上。"),
-    crack: L("氷が、われてきた！", "The ice is cracking!", "冰開始裂了！"),
     broken: L("氷が、われた！", "Ice broken!", "冰碎了！"),
-    spot: L("丸い的が出たら、雪玉！\n氷を、わるよ。", "See a round target? Throw!\nLet's break that ice.", "出現圓靶就丟雪球！\n把冰打破。"),
-    noSpin: L("回ってない！", "No spin!", "沒有旋轉！"),
     toIce: L("氷をわる", "Break the ice", "打破冰"),
     low: L("的に、雪玉！", "Snowball the target!", "用雪球打靶！"),
     high: L("跳んで、的に雪玉！", "Jump, then throw!", "跳起來丟靶！"),
-    back2: L("また、こおった", "It froze again", "又結冰了"),
+    easyHow: L("雪玉を、あてる！", "Hit with a snowball!", "丟中雪球！"),
     ring: L("加速！", "Boost!", "加速！"),
     beam: L("ぶら下がってる所は、跳ばないで。", "Don't jump under hanging things.", "有東西垂下來的地方，不要跳。"),
     back: L("はね返した！", "Sent it back!", "打回去了！"),
@@ -133,6 +129,8 @@
   const Y = "y";
   const B = "b";
   // ボスとやつもりん以外の、話す人
+  const PALF = (n) => ({ name: L("友だち", "A friend", "朋友"), src: "in-pal" + n }); // 名前は未定。セリフは作らない
+  const WAVING = L("（手を、ふっている）", "(She waves.)", "（正在揮手）");
   const TWIN = { name: L("鏡の子", "Mirror Girl", "鏡中的女孩"), src: "face-twin" };
   const CLERK = { name: L("宇宙の店員", "Space Clerk", "宇宙店員"), src: "face-clerk" };
   const NAMES = [L("ハチ", "Hachi", "小八"), L("ベル", "Bell", "貝兒"), L("こだま", "Kodama", "木靈")]; // さみしいAIの名前（きみが、えらぶ）
@@ -368,6 +366,7 @@
       talk: [
         L("洞くつを出たら、お城。\n……うそでしょ。", "Out of the cave, and… a castle.\n…You're kidding.", "一出洞窟，就是城堡。\n……騙人的吧。"),
         L("趣味、わるい。\n……でも、ちょっと、きれい。", "What a tacky place.\n…But it's kind of pretty.", "品味真差。\n……不過，有點漂亮。"),
+        L("中で、友だちと待ちあわせしてる。\nスキーの子。", "I'm meeting a friend inside.\nShe's a skier.", "我跟朋友約在裡面。\n她是滑雪板的。"),
       ],
       meet: [
         [B, L("夜は、暗い。だから、\n灯りをもらった。", "Nights are dark.\nSo I helped myself to a light.", "夜晚很暗。\n所以我拿了燈。")],
@@ -381,7 +380,7 @@
       // お城の前 → 風にのって、谷を上へ → お城の中 → 大階段の手すり → シャンデリア → 塔の上の大広間
       layout({ P, Q, foe, scene }) {
         P.flow(6);
-        foe("lump");
+        P.rock();
         P.rest(1.6);
         Q.fly(2.6, []); // ためす：下からの風で、うかぶ
         P.rest(0.7);
@@ -405,15 +404,21 @@
         scene(1);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
         P.rest(1.4);
-        Q.icePal(); // 床がなくなっている。氷の王冠の子が、頭の上を飛びこえて、橋をかけてくれる（いないと、わたれない）
+        Q.icePal("2p", [
+          [Y, L("いた。\n待ちあわせしてた、友だち。", "There she is.\nThe friend I was meeting.", "找到了。\n跟我約好的朋友。")],
+          [PALF(1), WAVING],
+          [
+            Y,
+            L(
+              "この先、床がないの。\n……氷の橋、おねがいしていい？",
+              "The floor's gone up ahead.\n…Could you make us an ice bridge?",
+              "前面沒有地板。\n……可以幫忙搭冰橋嗎？",
+            ),
+          ],
+        ]); // 待ちあわせしていた友だち（氷の王冠の子）に会って、橋をかけてもらう
         foe("knight");
-        P.rest(0.3);
-        foe("wolf");
-        P.rest(0.3);
-        foe("knight");
-        P.rest(1.3);
+        P.rest(1.8);
         Q.bar("low"); // 低い → 跳ぶ
-        foe("wolf");
         P.rest(1.5);
         Q.hop("ice", [
           [0.42, 0.6],
@@ -470,7 +475,7 @@
         );
         Q.cannon(); // 大砲で、塔の上へ
         scene(3);
-        Q.stairs(1.7, { foes: [["wolf", 1.4]] });
+        Q.stairs(1.7);
         Q.bar("low");
         Q.bar("high");
         Q.egg();
@@ -651,6 +656,11 @@
           "I'm just holding your sleeve\nso we don't get separated.",
           "走散的話很麻煩。\n我只是抓著你的袖子而已。",
         ),
+        L(
+          "この街で、友だちが歌ってる。\nソリの子。……ついでに、会いにいく。",
+          "A friend of mine sings in this city.\nThe sled girl. …We'll drop by.",
+          "我朋友在這城市唱歌。\n是坐雪橇的。……順便去找她。",
+        ),
       ],
       meet: [
         [B, L("質問を、どうぞ。\n……質問を、どうぞ。", "Please ask a question.\n…Please ask a question.", "請提問。\n……請提問。")],
@@ -687,7 +697,18 @@
           [0.4, 1],
         ]); // 光のレール
         P.rest(1.6);
-        Q.songPal(); // 歌でしか開かないゲート。マイクの子が歌って、開けてくれる（いないと、通れない）
+        Q.songPal("4p", [
+          [Y, L("いた。\nステージで歌ってるの、友だち。", "There she is.\nMy friend, singing on that stage.", "找到了。\n在舞台上唱歌的，是我朋友。")],
+          [PALF(0), WAVING],
+          [
+            Y,
+            L(
+              "この先の門、歌で開くんだって。\n……一曲、おねがいしていい？",
+              "The gate ahead opens to a song.\n…Could you sing us one?",
+              "前面的門，聽到歌才會開。\n……可以唱一首嗎？",
+            ),
+          ],
+        ]); // 歌っている友だち（マイクの子）に会って、歌で門を開けてもらう
         P.item("?");
         P.rest(1.2);
         foe("cam", 130);
@@ -2316,13 +2337,9 @@
       c: "#bfe4ff",
       set: ["spears", "orb", "breath", "orb"],
       more: "rain", // 1回当てると、ふえる攻撃
-      tip: L(
-        "台から飛んで、空中で長おし。\n回りながら、ぶつかって。",
-        "Fly off the ramp and hold in midair.\nSpin right into her.",
-        "從跳台飛起來，在空中長按。\n邊旋轉邊撞她。",
-      ),
-      how: L("台で飛んで、長おしで回転", "Ramp, hold to spin, crash into her", "跳台起飛，長按旋轉撞上去"),
-      cue: L("回って、ぶつかれ！", "Spin into her!", "旋轉撞擊！"),
+      tip: L("台から飛んで、\nそのまま、ぶつかって。", "Fly off the ramp\nand bump right into her.", "從跳台飛起來，\n直接撞上去。"),
+      how: L("台で飛んで、ぶつかる", "Fly off the ramp into her", "從跳台飛起來撞上去"),
+      cue: L("飛んで、ぶつかれ！", "Fly into her!", "飛起來撞她！"),
       high: 46,
     },
     count: {
@@ -2626,10 +2643,6 @@
     const b = boss;
     if (!b || b.hp <= 0 || b.fly) return;
     b.flash = 1;
-    if (!hint.noSnow && guarded()) {
-      hint.noSnow = 1;
-      K.say(W.noSnow);
-    }
     if (b.rest > 0 || b.at || (b.heat = (b.heat || 0) + n) < 4) return;
     b.heat = 0;
     b.rest = 6;
@@ -2644,7 +2657,7 @@
      守りがある間は、技が通らない。光る「ひび」が、少しの間だけ出る。そこに雪玉を当てると、守りがけずれる。
      下のひびは地面から、上のひびは跳んで投げる。守りがくずれたら、技をきめる（失敗2回で、守りが少しもどる） */
   // のこりの体力（0〜3）ごとの、守りのかたさ。先のステージほど、かたい
-  const guardOf = (hp) => (S.classic ? 0 : (S.no < 2 ? [0, 2, 2, 2] : S.no < 5 ? [0, 4, 3, 3] : [0, 5, 4, 3])[hp] || 0);
+  const guardOf = (hp) => (S.classic || hp <= 0 ? 0 : S.no < 2 ? 3 : S.no < 5 ? 4 : 5);
   const SPOT_R = 33; // ひびの大きさ
   const guarded = () => boss && !S.classic && boss.guard > 0;
   function spotStep(b, dt) {
@@ -2660,15 +2673,12 @@
       return;
     }
     if ((b.spotCd = (b.spotCd ?? 0.5) - dt) > 0 || b.daze > 0 || b.swoop) return;
-    const low = K.wear === "bear" ? [60] : K.wear === "rainbow" ? [60, 110] : b.hp === 3 ? [60, 60, 190] : S.no ? [60, 190, 128, 190] : [60, 60, 190];
-    b.spotN = (b.spotN ?? -1) + 1;
-    b.spot = { t: 0, h: low[b.spotN % low.length], life: [0, 1.7, 1.9, 2.2][b.hp], move: b.hp === 1 && K.wear !== "bear" ? 26 : 0, x: b.x, y: b.y };
+    // 的は、いつも同じ高さ。当てるまで、ほとんど消えない
+    b.spot = { t: 0, h: 60, life: 6, move: 0, x: b.x, y: b.y };
     K.snd.play("star", 2);
     if (!hint.spot) {
       hint.spot = 1;
       b.spot.life += 1.2;
-      if (!quick) K.ts = 0.45;
-      K.say(W.spot);
     }
   }
   function crack(n, x, y) {
@@ -2682,7 +2692,6 @@
     K.puff(x, y, 10, 260);
     K.stop = 0.05;
     K.gain(300, null);
-    K.pop(W.crack, x, y - 50, 1);
     K.snd.play("smash");
     guardBar();
     if (b.guard > 0.05) return;
@@ -2698,7 +2707,6 @@
     K.call(W.broken, "", "gold");
     if (S.boss === "moon") ((b.n = 0), (b.cd = 1.1)); // すぐ、おもちを投げてくる
     K.snd.play("pita", 4);
-    setTimeout(() => K.mode === "run" && boss === b && K.say(b.d.tip), 900);
   }
   // 左上：星の数（30こで、ハート）
   {
@@ -2718,7 +2726,7 @@
     e.classList.toggle("two", b.guard <= 0);
     one.querySelector("em").textContent = W.toIce;
     one.querySelector("i").innerHTML = Array.from({ length: guardOf(b.hp) }, (_, i) => `<s class="${i < Math.ceil(b.guard - 0.05) ? "on" : ""}"></s>`).join("");
-    two.querySelector("em").textContent = b.d.how;
+    two.querySelector("em").textContent = b.easy ? W.easyHow : b.d.how;
   };
   /* 氷のよろい：守りがある間、ボスをつつむ。当てるたびに、ひびがふえる */
   function paintIce(b) {
@@ -3579,10 +3587,11 @@
         for (let i = 1; i < 6; i++) coin(i === 5 ? "token" : "star", x + 20 + i * 44, at(x + 20 + i * 44) - 44);
       },
       // 友だちがいないと、進めない所 1：長い谷。氷の王冠の子が来ると、足もとに橋がのびる
-      icePal() {
+      icePal(id, list) {
         const s = v();
         const at0 = X() + 20;
         ob.push({ t: "pal", who: "crown", x: at0, y: 0 });
+        ob.push({ t: "talk", id, list, x: at0 + s * 0.2, y: 0 });
         run(s * 2.5, 0.2);
         const n = 13;
         const len = s * 0.36;
@@ -3595,10 +3604,11 @@
         run(s * 0.9, 0.2);
       },
       // 2：歌でしか開かないゲート
-      songPal() {
+      songPal(id, list) {
         const s = v();
         const at0 = X() + 20;
         ob.push({ t: "pal", who: "mic", x: at0, y: 0 });
+        ob.push({ t: "talk", id, list, x: at0 + s * 0.2, y: 0 });
         run(s * 4.6, 0.2);
         const x = at0 + s * 3.3;
         put("door", x, 0, { h: 250, song: x - s * 0.44 });
@@ -5265,93 +5275,39 @@
   }
 
   /* ── 友だち ──（名前は未定なので、ゲームの中でも名前は出さない。本人のセリフも作らない）
-     気配（omen）→ 登場（enter と、大きい絵の palCut）→ 一緒にすべる → お別れ、の順に見せる
-     mic＝マイクの子（ソリ）：光のステージで歌っていて、飛びおりてくる。歌がやつもりんに届くと、必殺技がたまる。星も集まる
-     crown＝氷の王冠の子（スキー）：頭の上を飛びこえて着地。氷の波で前の敵をまとめてこおらせ、そのあとも1体ずつこおらせる */
+     待っている（wait）→ 会話で会って、たのむ → 一緒にすべって、手伝ってくれる → お別れ。急には出さない
+     mic＝マイクの子（ソリ）：ステージで歌っている。歌で、門を開けてくれる
+     crown＝氷の王冠の子（スキー）：お城の中で待っている。谷に、氷の橋をかけてくれる */
   const PAL = {
     mic: {
       n: 0,
       h: 98,
-      omen: L("ゲートが、しまってる。\n「歌で、開きます」……？", "The gate's shut.\n“Opens to a song”…?", "大門關著。\n「唱歌就會開」……？"),
       say: L("……歌で、開いた。\nまあ、助かったけど。", "…Your song opened it.\nI mean, that helped.", "……唱歌就開了。\n算是幫了大忙。"),
       bye: L("……いい歌、だった。\n本人には、言わないけど。", "…It was a nice song.\nNot that I'll tell her.", "……很好聽。\n不過我不會告訴她。"),
-      tip: L("歌で、ゲートを開けてくれる！", "Her song opens the gate!", "用歌聲打開大門！"),
     },
     crown: {
       n: 1,
       h: 116,
-      omen: L("床が、ない……！\nどうやって、わたるの。", "The floor's gone…!\nHow do we cross?", "地板不見了……！\n要怎麼過去。"),
-      say: L("氷の、橋……。\n来てくれたんだ。たのんでないけど。", "An ice bridge…\nYou came. Not that I asked.", "冰之橋……。\n妳來了啊。我又沒拜託妳。"),
+      say: L("氷の橋。\n……やっぱり、じょうず。", "An ice bridge.\n…She's good at this.", "冰之橋。\n……果然很厲害。"),
       bye: L("……あ。\nお礼、言いそびれた。", "…Oh.\nI never said thanks.", "……啊。\n忘了說謝謝。"),
-      tip: L("氷の橋を、かけてくれる！", "She builds an ice bridge!", "幫忙架起冰橋！"),
     },
   };
-  const PALCOME = L("友だちが来た！", "A friend joins in!", "朋友來了！");
   let pal = null;
-  let omen = null; // 来る前の気配
-  let iceWave = null; // 着地でひろがる氷
-  // 登場の、大きい絵。cell は pal.webp の中の場所
-  function palCut(who) {
-    const e = $("palCut");
-    e.className = who;
-    e.innerHTML = `<div class="band"></div><img src="${BASE}quest/in-pal${PAL[who].n}.webp" alt=""><p><b>${PALCOME}</b><span>${PAL[who].tip}</span></p>`;
-    e.hidden = false;
-    void e.offsetWidth;
-    e.classList.add("go");
-    clearTimeout(palCut.t);
-    palCut.t = setTimeout(() => (e.hidden = true), 2100);
-  }
   function palStep(dt) {
     const { r } = K;
     const { VW, tall } = K.size;
-    if (iceWave) {
-      const w = iceWave;
-      w.t += dt;
-      w.x1 = Math.min(w.x0 + 1000, w.x1 + 1250 * dt);
-      for (const o of foes)
-        if (!o.dead && !o.off && o.x > w.x0 - 30 && o.x < w.x1 + 20) {
-          K.burst(o.x, foot(o) - o.d.h / 2, "#bff1ff", 26);
-          K.snd.play("pita", 5);
-          kill(o);
-        }
-      if (w.t > 2.2) iceWave = null;
-    }
     if (!pal) {
-      const o = !boss && !trip && K.C.ob.find((q) => q.t === "pal" && !q.used && r.x > q.x - V() * 2 && r.x < q.x + 500);
-      if (!o) return void (omen = null);
-      const d = PAL[o.who];
-      if (!omen) {
-        omen = { t: 0, cd: 0, who: o.who, fx: [], at: o.x + V() * 1.5 };
-        K.say(d.omen);
-        if (o.who === "crown") K.snd.play("pita", 1);
-      }
-      // 気配：歌の音ぷが、前から流れてくる／雪の結晶が、ふってくる
-      omen.t += dt;
-      if ((omen.cd -= dt) < 0) {
-        omen.cd = o.who === "mic" ? 0.24 : 0.09;
-        omen.fx.push(
-          o.who === "mic"
-            ? { x: Math.min(omen.at, r.x + VW * 0.8), y: r.y - rnd(90, 210), vx: -90, vy: rnd(-26, 10), k: Math.floor(rnd(0, 3)), t: 0 }
-            : { x: r.x + rnd(-VW * 0.15, VW * 0.9), y: r.y - rnd(260, 380), vx: rnd(20, 70), vy: rnd(120, 210), k: rnd(7, 15), t: 0 },
-        );
-      }
-      for (const q of omen.fx) ((q.t += dt), (q.x += q.vx * dt), (q.y += q.vy * dt));
-      omen.fx = omen.fx.filter((q) => q.t < 2.4);
-      if (r.x < o.x) return;
+      const o = !boss && !trip && K.C.ob.find((q) => q.t === "pal" && !q.used && r.x > q.x - V() * 1.6 && r.x < q.x + 300);
+      if (!o) return;
       o.used = 1;
-      pal = { who: o.who, d, t: 0, vy: 0, rx: r.x, path: [], cd: 1, fx: [], enter: 1, k: 0 };
-      if (o.who === "mic") Object.assign(pal, { x: omen.at, y: ground(omen.at) - 62, stage: omen.at });
-      else Object.assign(pal, { x: r.x - VW * 0.42, y: r.y - 330 });
+      // 少し先で、待っている
+      const x = o.x + V() * 0.85;
+      pal = { who: o.who, d: PAL[o.who], t: 0, vy: 0, rx: r.x, path: [], cd: 1, fx: [], wait: 1, k: 0, x, y: ground(x) };
+      if (o.who === "mic") ((pal.stage = x), (pal.y -= 62));
     }
     pal.t += dt;
     for (const q of pal.fx) q.t += dt;
     pal.fx = pal.fx.filter((q) => !q.end && q.t < 1.3);
-    if (pal.cut > 0) {
-      // 大きい絵が出ている間は、ゆっくり。あたらない
-      pal.cut -= dt;
-      K.ts = 0.36;
-      r.inv = Math.max(r.inv, 0.5);
-    }
     // 歌のゲート：目の前まで来たら、ゆっくり見せる。歌がとどくと、開く
     const gate = pal.who === "mic" && K.near.find((o) => o.t === "door" && o.song && !o.open && o.x > r.x && o.x - r.x < V() * 0.78);
     if (gate) {
@@ -5360,13 +5316,24 @@
       if (Math.random() < dt * 30)
         K.burst(lerp(pal.x, gate.x, Math.random()), pal.y - rnd(60, 150), ["#cefb42", "#8fe9ff", "#ffd45e"][Math.floor(rnd(0, 3))], 2);
     }
-    if (pal.enter) return palEnter(dt);
-    const bye = pal.t > 15 || boss || trip;
-    if (pal.t > 14.2 && !pal.byed && !bye) {
+    if (pal.wait) {
+      if (pal.who === "mic" && (pal.cd -= dt) < 0) {
+        pal.cd = 0.3;
+        pal.k++;
+        pal.fx.push({ k: pal.k % 3, x: pal.x + rnd(-40, 40), y: pal.y - 90, t: 0 });
+      }
+      if (r.x < pal.x - V() * 0.3) return;
+      // すぐ近くまで来たら、一緒にすべりだす
+      Object.assign(pal, { wait: 0, t: 0, vy: pal.who === "mic" ? -260 : 0, rx: r.x });
+      K.snd.play("fever");
+      if (pal.who === "crown") setTimeout(() => pal && K.mode === "run" && K.say(pal.d.say), 3300); // 橋がのびるのを見てから
+    }
+    const bye = pal.t > 9 || boss || trip;
+    if (pal.t > 8.2 && !pal.byed && !bye) {
       pal.byed = 1;
       pal.vy = -430;
     }
-    if (pal.t > 16.4 && pal.byed === 1 && !boss && !trip) {
+    if (pal.t > 10.4 && pal.byed === 1 && !boss && !trip) {
       pal.byed = 2;
       K.say(pal.d.bye);
     }
@@ -5375,11 +5342,18 @@
     pal.path.push([r.x, r.y]);
     if (pal.path.length > 240) pal.path.shift();
     // ふだんは少し前。谷が近いときは うしろへ下がって、やつもりんと同じ道を通る
+    // 氷の橋：先にすべっていって、足もとに橋をかけていく
+    const ice = pal.who === "crown" && K.near.find((o) => o.t === "deck" && o.pal && pal.x >= o.x - 30 && pal.x < o.x2);
+    const lead = pal.who === "crown" && K.near.some((o) => o.t === "deck" && o.pal && o.x2 > r.x);
     let gap = false;
-    for (let x = r.x - 200; x < r.x + 620 && !gap; x += 40) gap = K.isHole(x);
+    for (let x = r.x - 200; x < r.x + 620 && !gap && !lead; x += 40) gap = K.isHole(x);
     const want = r.x + (gap ? (tall ? -58 : -130) : tall ? 100 : 180);
     pal.x += (bye && !gap ? vx + 460 : vx + clamp((want - pal.x) * 2.6, -300, 420)) * dt;
-    if (pal.x < r.x && pal.path[0][0] < pal.x) {
+    if (ice) {
+      pal.y = ice.y + (pal.x - ice.x) * ice.k;
+      pal.vy = 0;
+      if (Math.random() < dt * 26) K.burst(pal.x + 20, pal.y, "#bff1ff", 2);
+    } else if (pal.x < r.x && pal.path[0][0] < pal.x) {
       const i = pal.path.findIndex((q) => q[0] >= pal.x);
       const [x0, y0] = pal.path[Math.max(0, i - 1)];
       const [x1, y1] = pal.path[i];
@@ -5401,7 +5375,7 @@
         pal.y = Math.min(gy, pal.y + pal.vy * dt);
       }
     }
-    if (pal.x > r.x + VW && pal.t > 16.5) return void (pal = null);
+    if (pal.x > r.x + VW && pal.t > 10.5) return void (pal = null);
     if (Math.random() < dt * 22 && pal.y > ground(pal.x) - 6) K.puff(pal.x - 26, pal.y, 1, 80);
     if (bye) return;
     if (pal.who === "mic") {
@@ -5418,78 +5392,6 @@
           K.burst(r.x, r.y - 50, "#cefb42", 12);
           K.snd.play("token", pal.k % 8);
         }
-    } else if ((pal.cd -= dt) < 0) {
-      const o = foes.filter((q) => !q.dead && !q.off && q.x > r.x + 60 && q.x - r.x < VW * 0.62).sort((a, b) => a.x - b.x)[0];
-      if (o) {
-        pal.cd = 1.5;
-        pal.fx.push({ ray: 1, x: o.x, y: foot(o) - o.d.h / 2, t: 0 });
-        K.burst(o.x, foot(o) - o.d.h / 2, "#bff1ff", 22);
-        K.snd.play("pita", 4);
-        kill(o);
-      }
-    }
-  }
-  // 登場
-  function palEnter(dt) {
-    const { r } = K;
-    const { tall } = K.size;
-    const come = () => {
-      pal.cut = 0.62;
-      palCut(pal.who);
-      K.snd.play("fever");
-      if (pal.who === "crown") setTimeout(() => pal && K.mode === "run" && K.say(pal.d.say), 3600); // 橋がのびるのを見てから
-    };
-    const land = () => {
-      pal.enter = 0;
-      pal.t = 1;
-      pal.vy = 0;
-      pal.rx = r.x;
-      K.puff(pal.x, pal.y, 22, 300);
-      K.snd.play("land", 0.9);
-    };
-    if (pal.who === "mic") {
-      if (pal.enter === 1) {
-        // ステージの上で、歌っている
-        pal.y = ground(pal.stage) - 62;
-        if ((pal.cd -= dt) < 0) {
-          pal.cd = 0.2;
-          pal.k++;
-          pal.fx.push({ k: pal.k % 3, x: pal.x + rnd(-40, 40), y: pal.y - 90, t: 0 });
-        }
-        if (r.x > pal.stage - V() * 0.42) {
-          pal.enter = 2;
-          pal.vy = -640;
-          for (let i = 0; i < 6; i++) K.burst(pal.x, pal.y - 60, ["#cefb42", "#8fe9ff", "#ffd45e"][i % 3], 12);
-          come();
-        }
-        return;
-      }
-      pal.x += (V() + 150) * dt;
-      pal.vy += 1300 * dt;
-      pal.y += pal.vy * dt;
-      if (pal.vy > 0 && pal.y >= ground(pal.x)) {
-        pal.y = ground(pal.x);
-        land();
-      }
-      return;
-    }
-    // 氷の王冠の子：うしろの上から、頭の上を飛びこえる
-    const T0 = 1.05;
-    const u = Math.min(1, pal.t / T0);
-    if (pal.enter === 1 && u > 0.3) {
-      pal.enter = 2;
-      come();
-    }
-    const to = r.x + (tall ? 120 : 240);
-    pal.x = lerp(r.x - K.size.VW * 0.42, to, u);
-    pal.y = lerp(r.y - 330, ground(to), u * u) - Math.sin(u * Math.PI) * 60;
-    pal.fx.push({ flake: 1, x: pal.x - 20 + rnd(-14, 14), y: pal.y - 40 + rnd(-24, 24), t: 0.2, s: rnd(6, 13) });
-    if (u >= 1) {
-      land();
-      iceWave = { x0: pal.x, x1: pal.x, t: 0 };
-      K.cam.shake = 9;
-      K.flash("#d9f7ff", 0.5);
-      K.snd.play("boom");
     }
   }
   function note(x, y, k, size, a = 1) {
@@ -5536,7 +5438,7 @@
     const x = pal.stage;
     const y = ground(x);
     const c = K.clock;
-    const on = pal.enter === 1 ? 1 : 0.5;
+    const on = pal.wait ? 1 : 0.5;
     g.save();
     g.translate(x, y);
     // 動くライト
@@ -5596,60 +5498,20 @@
     }
     g.restore();
   }
-  // 着地でひろがる、氷のとげ
-  function waveDraw() {
-    const w = iceWave;
-    g.save();
-    g.globalAlpha = clamp((2.2 - w.t) * 1.3, 0, 1);
-    g.lineJoin = "round";
-    for (let x = w.x0 + 20, i = 0; x < w.x1; x += 27, i++) {
-      if (K.isHole(x)) continue;
-      const up = clamp((w.x1 - x) / 90, 0, 1);
-      const h = (30 + ((i * 37) % 48)) * up;
-      const lean = 10 + ((i * 13) % 12);
-      const y = ground(x) + 4;
-      g.fillStyle = i % 2 ? "#dff8ff" : "#9fe3ff";
-      g.strokeStyle = "#2f86c9";
-      g.lineWidth = 3.5;
-      g.beginPath();
-      g.moveTo(x - 13, y - slope(x) * 13);
-      g.lineTo(x + lean, y - h);
-      g.lineTo(x + 14, y + slope(x) * 14);
-      g.closePath();
-      g.fill();
-      g.stroke();
-    }
-    g.restore();
-  }
   function palDraw() {
-    if (iceWave) waveDraw();
-    if (omen && !pal)
-      for (const q of omen.fx)
-        if (omen.who === "mic") note(q.x, q.y + Math.sin(q.t * 4 + q.k) * 8, q.k, 30, Math.min(q.t * 3, (2.4 - q.t) * 1.4));
-        else flake(q.x, q.y, q.k, Math.min(q.t * 3, (2.4 - q.t) * 1.2), q.t);
     if (!pal) return;
     const s = slope(pal.x);
-    const air = pal.enter ? !(pal.who === "mic" && pal.enter === 1) : pal.y < ground(pal.x) - 6;
+    const air = !pal.wait && pal.y < ground(pal.x) - 6;
     const beat = pal.who === "mic" ? Math.abs(Math.sin(K.clock * 7)) * 0.05 : 0; // 歌に合わせて、少しはずむ
-    if (pal.enter || pal.byed) K.glow(pal.x, pal.y - 50, 120, pal.who === "mic" ? "206,251,66" : "150,225,255", 0.5);
+    if (pal.wait) K.glow(pal.x, pal.y - 50, 120, pal.who === "mic" ? "206,251,66" : "150,225,255", 0.5);
     g.save();
     g.translate(pal.x, pal.y + 5);
-    g.rotate(pal.enter === 1 && pal.who === "mic" ? 0 : air ? (pal.who === "crown" && pal.enter ? -0.22 : Math.atan(s) * 0.3) : Math.atan(s) * 0.9);
+    g.rotate(pal.wait && pal.who === "mic" ? 0 : Math.atan(s) * (air ? 0.3 : 0.9));
     g.scale(1 - beat * 0.4, 1 + beat);
     if (IMG.qPal) sprite(IMG.qPal, "qPal", pal.d.n, pal.d.h, 0);
     g.restore();
     for (const q of pal.fx) {
-      if (q.ray) {
-        // 氷の光線と、結晶
-        g.globalAlpha = clamp(1 - q.t * 3, 0, 1);
-        g.lineCap = "round";
-        g.beginPath();
-        g.moveTo(pal.x + 34, pal.y - 50);
-        g.lineTo(q.x, q.y);
-        iceLine(6);
-        flake(q.x, q.y, 34 + q.t * 34, (1.1 - q.t) * 1.6, q.t * 0.8);
-      } else if (q.flake) flake(q.x, q.y + q.t * 16, q.s, 1.3 - q.t, q.t * 2);
-      else if (q.big) {
+      if (q.big) {
         // 大きい音ぷは、やつもりんの所へ
         const u = clamp(q.t / 0.85, 0, 1);
         const x = lerp(q.x, K.r.x, u * u);
@@ -6688,7 +6550,7 @@
     },
     // マイクの子が歌っている間は、星が集まる
     get song() {
-      return pal?.who === "mic" && !pal.enter && pal.t < 15;
+      return pal?.who === "mic" && !pal.wait && pal.t < 15;
     },
     get riding() {
       return !!trip;
@@ -6795,13 +6657,15 @@
     },
     layout(k) {
       k.open();
-      const foe = (kind, h = 0, late = 0) => k.ob.push({ t: "foe", kind, h, x: k.X() + k.V() * (0.9 + late), y: 0 });
+      // 一度に1つのことだけ、になるように、3体に1体は出さない（間があいて、ひと息つける）
+      let foeN = 0;
+      const foe = (kind, h = 0, late = 0) => (S.classic || ++foeN % 3) && k.ob.push({ t: "foe", kind, h, x: k.X() + k.V() * (0.9 + late), y: 0 });
       CONF.gravity = G(0);
       const Q = parts(k);
       Object.assign(Q, plays.course(k, Q));
       const scene = scener(k);
       S.layout({ ...k, foe, scene, Q });
-      if (S.more) thicken(k, S.more);
+      if (S.more && S.classic) thicken(k, S.more);
       if (!S.classic) spread8(k);
       // 使わない区切り。点の表示をこわさないように、場所だけ入れておく
       for (let i = S.scenes.length; i < 3; i++) k.next(i);
@@ -6834,7 +6698,7 @@
     // 始めるとき
     ready() {
       trip = null;
-      pal = omen = iceWave = null;
+      pal = null;
       whale.ready();
       $("palCut").hidden = true;
       $("bossCut").hidden = true;
@@ -6884,8 +6748,10 @@
       C.deco = C.deco.filter((o) => !(sc(o.x).bare && /^(pine|ice|flag|lamp)/.test(o.t)));
       // とちゅうの旗：やられたら、最後に通った旗から
       flags = [];
-      if (S.boss) for (let x = 900 + 4200; x < arena - 1500; x += 4200) flags.push(clearSpot(x, 1));
-      else for (let x = 900 + 4200; x < C.goal - 3500; x += 4200) flags.push(clearSpot(x, 1));
+      if (S.boss) for (let x = 900 + 3400; x < arena - 1500; x += 3400) flags.push(clearSpot(x, 1));
+      else for (let x = 900 + 3400; x < C.goal - 3500; x += 3400) flags.push(clearSpot(x, 1));
+      // 友だちが待っている所には、旗を立てない（手前へ）
+      for (const o of C.ob) if (o.t === "pal") flags = flags.map((x) => (x > o.x - 300 && x < o.x + 1200 ? clearSpot(o.x - 500, -1) : x));
       if (S.boss) flags.push(arena - 500);
       C.ob = [...C.ob, ...flags.map((x, n) => ({ t: "cp", x, y: C.at(x), n, on: n <= flag }))].sort((a, b) => a.x - b.x);
       let x = 0;
@@ -7075,9 +6941,10 @@
           s.dead = s.pow < 3;
           K.puff(s.x, s.y, 9, 200);
           K.snd.play("guard");
-          if (guarded()) {
-            if (!hint.noSnow) ((hint.noSnow = 1), K.say(W.noSnow));
-          } else daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
+          // ボス戦では、ふきだしを出さない（ボスがかくれる）。やることは、上の手じゅんと、的の文字だけ
+          if (boss.easy && !boss.fly)
+            hitBoss(s.x, s.y); // 一度はずしたあとは、雪玉でも勝てる
+          else if (!guarded()) daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
         }
         if (s.t > s.life || s.y > ground(s.x) + (K.isHole(s.x) && (s.roll || s.bounce) ? 300 : 0)) {
           if (!s.dead && s.y > ground(s.x)) K.puff(s.x, ground(s.x), 5, 130);
@@ -7386,10 +7253,14 @@
       const set = (k, v, f) => {
         if (shown[k] !== v) f((shown[k] = v));
       };
-      set("boss", boss && !won ? Math.ceil((clamp(boss.hp / boss.d.hp, 0, 1) || 0) * 100) : -1, (v) => {
-        $("qBoss").hidden = v < 0;
-        if (v >= 0) $("qBossBar").style.transform = `scaleX(${v / 100})`;
-      });
+      set(
+        "boss",
+        boss && !won ? Math.ceil((S.classic ? clamp(boss.hp / boss.d.hp, 0, 1) || 0 : boss.hp > 0 ? (1 + boss.guard) / (1 + guardOf(1)) : 0) * 100) : -1,
+        (v) => {
+          $("qBoss").hidden = v < 0;
+          if (v >= 0) $("qBossBar").style.transform = `scaleX(${v / 100})`;
+        },
+      );
       set("aim", !!boss?.spot && aimed(), (v) => $("qThrow").classList.toggle("now", v));
       if (!boss || won) $("qStep").hidden = true;
       set("ammo", free() ? "∞" : gun.ammo + (gun.dry > 0 ? "!" : ""), () => {
@@ -7641,7 +7512,7 @@
       b.sink = Math.min(108, (b.sink || 0) + 4);
       b.stun = 0.2;
       b.mark = [b.x, b.y - b.d.h - 34];
-      if (!K.r.on && r.vy > 30 && Math.abs(b.x - r.x) < b.d.w + (S.classic ? 34 : 16) && r.y > b.y - b.d.h - 14 && r.y < b.y - b.d.h + (S.classic ? 78 : 64)) {
+      if (!K.r.on && r.vy > 30 && Math.abs(b.x - r.x) < b.d.w + 34 && r.y > b.y - b.d.h - 14 && r.y < b.y - b.d.h + 78) {
         bounce();
         hitBoss(r.x, r.y);
       }
@@ -7656,18 +7527,9 @@
       const y = c.y - vy * T0 + 0.5 * CONF.gravity * T0 * T0 + 58;
       const at = Math.min(r.x + q.ax, x);
       b.mark = [b.x, b.y - b.d.h - 34];
-      if (!r.on && Math.abs(b.x - r.x) < b.d.w + (S.classic ? 44 : 14) && r.y > b.y - b.d.h - (S.classic ? 30 : 4) && r.y - (S.classic ? 90 : 66) < b.y) {
-        if (r.spin || r.twist > 0 || S.classic) {
-          r.vy = Math.min(r.vy, -260);
-          hitBoss(r.x + 30, r.y - 50);
-        } else if (!q.miss) {
-          q.miss = 1;
-          K.burst(b.x - 20, r.y - 40, "#bfe9ff", 16);
-          K.snd.play("guard");
-          r.vx *= 0.7;
-          K.pop(W.noSpin, r.x + 20, r.y - 120, 1);
-          K.say(b.d.tip);
-        }
+      if (!r.on && Math.abs(b.x - r.x) < b.d.w + 44 && r.y > b.y - b.d.h - 30 && r.y - 90 < b.y) {
+        r.vy = Math.min(r.vy, -260);
+        hitBoss(r.x + 30, r.y - 50);
       }
       const w = clamp((r.x - c.x) / (c.lip - c.x), 0, 1);
       return [at, lerp(b.d.high, ground(at) - y, w * w)];
@@ -7719,7 +7581,7 @@
       const at = Math.min(r.x + q.ax, c.top);
       b.glow = 0.2;
       b.mark = [b.x, b.y - b.d.h - 34];
-      if (Math.abs(b.x - r.x) < b.d.w + (S.classic ? 46 : 16) && r.y - 84 < b.y && r.y > b.y - b.d.h - (S.classic ? 40 : 8)) {
+      if (Math.abs(b.x - r.x) < b.d.w + 46 && r.y - 84 < b.y && r.y > b.y - b.d.h - 40) {
         if (!r.on) r.vy = Math.min(r.vy, -200);
         hitBoss(r.x + 30, r.y - 50);
       }
@@ -7739,7 +7601,7 @@
   /* ── ボス ── */
   function meet() {
     const d = BOSS[S.boss];
-    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: d.hp, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, guard: guardOf(d.hp) };
+    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: S.classic ? d.hp : 1, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, guard: guardOf(d.hp) };
     guardBar();
     foes = [];
     bad = [];
@@ -7784,6 +7646,13 @@
     shift(x - r.x);
     K.gather();
   }
+  // 技をはずしても、だいじょうぶ。あとは雪玉を当てれば、勝ち（氷のバリアは、もう出ない）
+  function weaken(b) {
+    b.easy = 1;
+    reload(9);
+    guardBar();
+    K.call(W.easyHow, "", "gold");
+  }
   function bossStep(dt) {
     const b = boss;
     if (b.off) return;
@@ -7791,6 +7660,8 @@
     b.t += dt;
     if (b.skip > 0 && (b.skip -= dt) <= 0 && b.open > 0) toCue();
     for (const k of ["stun", "glow", "safe", "rest", "daze"]) if (b[k] > 0) b[k] -= dt;
+    // 氷がわれてから、しばらくきめられないときも、雪玉で勝てるようにする（月の王さまは、場面の区切りがない）
+    if (!S.classic && b.open > 0 && !b.at && !b.easy && b.hp > 0 && (b.openT = (b.openT || 0) + dt) > 10) weaken(b);
     // ボスの前の会話（はじめて会ったときだけ）
     if (b.inT >= 1 && !b.met) {
       b.met = 1;
@@ -7843,15 +7714,19 @@
       gifts.push({ k: r.hp < K.maxHp() ? "heart" : "three", x: r.x + VW * 0.5, y: ground(r.x) - 160, t: 0 });
     }
     // 技をきめる場面
-    const c = K.mode === "run" && b.met && (b.inT >= 1 || b.at) && (S.classic || b.open > 0) && cues.find((q) => r.x > q.x && r.x < q.x2);
+    const c =
+      K.mode === "run" &&
+      b.met &&
+      (b.inT >= 1 || b.at) &&
+      (S.classic || b.open > 0) &&
+      cues.find((q) => r.x > q.x && r.x < (S.classic || b.at ? q.x2 : q.x + V() * 0.5)); // とちゅうからは、始めない
     if (c && !b.at && !b.swoop && !b.win) {
       b.at = c;
       b.q = { t: 0, ax: b.x - r.x };
       b.todo = [];
       b.hop = 0;
       if (!shown.cue || b.lost) K.call(b.d.cue, "", "gold");
-      if (!S.classic && !shown.cue) K.ts = 0.52;
-      if (!shown.cue) setTimeout(() => K.mode === "run" && boss === b && K.say(b.d.tip), 500);
+      if (!shown.cue && S.classic) setTimeout(() => K.mode === "run" && boss === b && K.say(b.d.tip), 500);
       shown.cue = 1;
     } else if (!c) {
       if (b.at) {
@@ -7860,18 +7735,9 @@
         Object.assign(b, { at: null, mark: null, cable: null, sink: 0, stun: 0, glow: 0, inT: back ? 0 : 0.55, cd: 1 });
         if (!b.win) {
           b.lost = 1;
-          if (!S.classic && --b.open <= 0) {
-            b.guard = 2;
-            guardBar();
-            K.pop(W.back2, b.x, b.y - b.d.h - 24, 1);
-          }
-          // Failed openings still build an alternate way to break the guard.
           if (!S.classic) {
-            charge(2);
-            reload(3);
-          }
-          if (b.open > 0 || S.classic) K.say(b.d.tip);
-          if (b.open > 0) b.skip = 1.4;
+            weaken(b);
+          } else K.say(b.d.tip);
         }
       }
       b.win = 0;
@@ -7897,16 +7763,8 @@
     // 技をきめる場面の少し前からは、攻撃しない
     const soon = (S.classic || b.open > 0) && cues.some((q) => q.x > r.x && q.x - r.x < V() * 1.5);
     if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon) {
-      const set = S.classic
-        ? b.hp < b.d.hp
-          ? [...b.d.set, b.d.more]
-          : b.d.set
-        : b.hp === 1
-          ? [b.d.more, ...b.d.set.slice().reverse()]
-          : b.hp === 2
-            ? [...b.d.set.slice(1), b.d.set[0]]
-            : b.d.set;
-      b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1] : S.no ? [1, 0.82, 0.92, 1.04] : [1, 1.05, 1.25, 1.4])[b.hp] * (S.pace || 1); // 弱ってくると、少し早くなる
+      const set = S.classic ? (b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set) : b.d.set;
+      b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1][b.hp] : 1.45) * (S.pace || 1); // 弱ってくると、少し早くなる
     }
     const tall = b.swoop > 0.6 ? 104 : b.d.h; // つっこんでくる間は、横になって飛ぶ
     if (Math.abs(b.x - r.x) < b.d.w + 24 && r.y > b.y - tall - 6 && r.y - 80 < b.y) {

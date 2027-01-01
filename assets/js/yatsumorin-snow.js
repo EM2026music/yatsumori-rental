@@ -320,7 +320,8 @@
      ・細かいゆれは出さない。大きな場面（ぶつかった・ボス・必殺技）だけ、ゆっくり上下にゆれる
      ・ズームと上下の追いかけは、ゆっくり小さく。光は弱く。流れる線は少なく
      ・「酔いにくく」をオンにすると、ゆれ・ズーム・光・線を全部なくして、少しゆっくり滑る */
-  const soft = () => calm || !!memory.dash.soft;
+  const softer = () => calm || !!memory.dash.soft;
+  const soft = () => softer() || !!quest; // 冒険は、いつも酔いにくい見せ方（ズーム・流れる線・手前の速い木をひかえる）
 
   /* ── 小さな道具 ── */
   $("sdTip").insertAdjacentHTML("afterend", '<div id="sdDoneGoal" aria-hidden="true" hidden></div>');
@@ -446,7 +447,10 @@
      ============================================================ */
   let C = null;
   const speedAt = (p) =>
-    (quest ? 0.84 * quest.fast : 1) * (memory.dash.soft ? 0.92 : 1) * lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1)) * (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
+    (quest ? 0.82 * (1 + (quest.fast - 1) * 0.35) : 1) *
+    (memory.dash.soft ? 0.92 : 1) *
+    lerp(CONF.speed[0], CONF.speed[1], clamp(p, 0, 1) * (quest ? 0.35 : 1)) *
+    (tall ? 0.95 : 1); // たて長の画面は先が見えにくいので、少しゆっくり
   const LENGTH = 27600; // だいたいの長さ。速さの上がり方に使う
 
   function build(seed, no = course) {
@@ -1168,7 +1172,7 @@
         continue;
       }
       if (o.amp && !o.vy) o.y = o.y0 + o.amp * Math.sin(clock * (o.w || 1.9) + (o.ph || 0));
-      if (o.ghost && !o.solid && o.x - r.x < r.v * (o.pal ? 0.5 : 1.15) && !(r.x < o.pal)) {
+      if (o.ghost && !o.solid && o.x - r.x < r.v * (o.pal ? 0.95 : 1.15) && !(r.x < o.pal)) {
         o.solid = 1;
         snd.play("star", 2);
       }
@@ -1200,7 +1204,7 @@
     if (mode === "run" && quest?.trip(dt)) return; // ロケットやワームホールで、移動している間
     if (kit()) decks(dt);
     const p = quest ? r.x / LENGTH : clamp(r.x / C.goal, 0, 1);
-    let cruise = speedAt(p) * (r.boost > 0 ? 1.4 : r.fever > 0 ? 1.18 : 1);
+    let cruise = speedAt(p) * (r.boost > 0 ? (quest ? 1.2 : 1.4) : r.fever > 0 ? (quest ? 1.08 : 1.18) : 1);
     if (mode === "run") st.time += dt;
     if (mode === "goal") cruise = 0;
     const strong = safe();
@@ -1250,7 +1254,12 @@
       const c = Math.cos(th);
       const n = Math.sin(th);
       if (mode === "goal") r.v = Math.max(0, r.v - 250 * dt);
-      else r.v = clamp(r.v + ((cruise - r.v) * (r.v < 300 ? 2.4 : 1.25) + (rail && !r.rail.cart ? 0 : (n - 0.19) * 460)) * dt, 40, 980);
+      else
+        r.v = clamp(
+          r.v + ((cruise - r.v) * (r.v < 300 ? 2.4 : 1.25) + (rail && !r.rail.cart ? 0 : (n - 0.19) * (quest ? 250 : 460))) * dt,
+          40,
+          quest ? 600 : 980,
+        );
       const nx = r.x + r.v * c * dt;
       if (rail) {
         r.x = nx;
@@ -1596,7 +1605,7 @@
     else if (life()) r.hp--;
     st.hits++;
     st.pitaRow = 0;
-    r.inv = 1.9;
+    r.inv = quest ? 2.5 : 1.9;
     r.combo = 1;
     r.comboT = 0;
     r.v *= 0.55;
@@ -2052,7 +2061,7 @@
   }
   let flashC = "";
   let flashA = 0;
-  const flash = (c, a) => ((flashC = c), (flashA = soft() ? a * 0.15 : a * 0.6));
+  const flash = (c, a) => ((flashC = c), (flashA = a * (softer() ? 0.15 : quest ? 0.25 : 0.6)));
   const buzz = (ms) => {
     try {
       navigator.vibrate?.(ms);
@@ -2093,7 +2102,7 @@
     const w = cv.clientWidth || innerWidth;
     const h = cv.clientHeight || innerHeight;
     tall = w / h < 0.95;
-    VW = tall ? 670 : (w / h) * (h < 480 ? 500 : 530);
+    VW = tall ? 670 : (w / h) * (h < 480 ? 500 : 650); // パソコンは、少し引いて見せる（やつもりんが大きすぎないように。先も見やすい）
     const css = w / VW;
     VH = h / css;
     const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2600000 / (w * h))) * quality;
@@ -2246,7 +2255,7 @@
   function world() {
     const z = cam.z;
     // 小さいゆれは出さない。大きいときだけ、ゆっくり上下に
-    const sh = soft() ? 0 : Math.max(0, cam.shake - 7) * 0.62 * Math.sin(clock * 34);
+    const sh = softer() ? 0 : Math.max(0, cam.shake - (quest ? 17 : 7)) * 0.62 * Math.sin(clock * 34);
     const ax = cam.ax + cam.lead;
     const ay = AY() + sh;
     const x0 = r.x - ax / z - 60;

@@ -1567,6 +1567,10 @@
   color: #fff;
   font: 900 15px/1 var(--num);
 }
+/* ボス戦では、上の手じゅんだけを見せる */
+#dash.quest:has(#qStep:not([hidden])) #qStars {
+  visibility: hidden;
+}
 #qStars svg {
   width: 19px;
   height: 19px;
