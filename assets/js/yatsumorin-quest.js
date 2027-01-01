@@ -8771,6 +8771,7 @@
       S.talk.map((t) => (Array.isArray(t) ? t : [Y, t])),
       () => {
         q8().seen["t" + n] = 1;
+        if (n === 5) q8().ai ??= 0; // スキップした人は「ハチ」
         persist();
         play(n);
       },
@@ -9011,7 +9012,8 @@
       page = S?.classic ? 1 : 0;
       map();
     }
-    if (q === "play") q8().seen["t" + n] ? play(n) : talk(n);
+    // 6面は、AIに名前をつけるまで、会話から始める（前に会話を見た人も）
+    if (q === "play") q8().seen["t" + n] && !(n === 5 && q8().ai === undefined) ? play(n) : talk(n);
     if (q === "talk") talk(n);
     if (q === "again") play(S.no);
     if (q === "here") retry();
