@@ -294,7 +294,9 @@ function makeAdventure(K, stages, bosses, save, W) {
     const end = arena - 470,
       start = 900;
     // Pick stable sections of the actual generated course, never in a warp or over a pit.
-    const blocked = K.C.ob.filter((o) => ["portal", "leap", "rocket", "cannon", "door", "bar", "beam", "lip"].includes(o.t));
+    const blocked = K.C.ob.filter((o) =>
+      ["portal", "leap", "rocket", "cannon", "door", "bar", "beam", "lip", "keg", "mtrap", "mwall", "mtwin", "last", "ringgo"].includes(o.t),
+    );
     function place(x, h) {
       for (let j = 0; j < 22; j++) {
         const p = x + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 54;
@@ -339,7 +341,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     K.chain();
     K.gain(350, null);
     K.snd.play("token", Math.min(8, m.score));
-    K.pop(a.label + " " + m.score + "/" + a.goal, x, y - 54, 1);
+    if (m.score <= a.goal) K.pop(a.label + " " + m.score + "/" + a.goal, x, y - 54, 1);
     if (n === 1) {
       m.light = 4.5;
       K.burst(x, y - 10, "#ffe175", 20);
@@ -484,9 +486,15 @@ function makeAdventure(K, stages, bosses, save, W) {
     const { n, a } = m,
       panel = $("trailTask");
     panel.hidden = !!trip || won;
-    $("trailHint").hidden = !!trip || won || !!boss || m.tip > 4;
+    $("trailHint").hidden = !!trip || SnowQuest.now.plays.away || won || !!boss || m.tip > 4;
     if (panel.hidden) return;
-    const line = boss ? (boss.at ? boss.d.cue : boss.d.tip.replace(/\n/g, " ")) : a.label;
+    const line = boss
+      ? boss.at
+        ? boss.d.cue
+        : boss.guard > 0 && !K.r.fly
+          ? L("光る「ひび」に、雪玉！　高い所は、跳んで投げる", "Snowball the glowing crack! Jump for the high ones", "用雪球打發光的裂縫！高的要跳起來丟")
+          : boss.d.tip.replace(/\n/g, " ")
+      : a.label;
     const key = line + m.score + m.earned;
     panel.classList.toggle("window-open", !!boss?.at);
     if (m.last !== key) {
@@ -494,7 +502,7 @@ function makeAdventure(K, stages, bosses, save, W) {
       panel.classList.toggle("trail-duel", !!boss);
       panel.classList.toggle("won", m.earned && !boss);
       panel.querySelector("b").textContent = line;
-      panel.querySelector("em").textContent = boss ? "" : (m.earned ? "★ " : "") + m.score + "/" + a.goal;
+      panel.querySelector("em").textContent = boss ? "" : (m.earned ? "★ " : "") + Math.min(m.score, a.goal) + "/" + a.goal;
     }
     panel.querySelector("i").style.transform = "scaleX(" + (boss ? 1 : clamp((K.r.x - 900) / (m.arena - 900), 0, 1)) + ")";
   }
@@ -544,7 +552,9 @@ function makeAdventure(K, stages, bosses, save, W) {
         g.stroke();
       }
     }
-    function ghost(x, y, k) {
+    function ghost(x, y, k, pose = 0) {
+      const im = K.IMG.qLost;
+      if (im) return g.drawImage(im, pose * 190, 0, 190, 190, x - 62 * k, y - 68 * k, 124 * k, 124 * k);
       g.save();
       g.translate(x, y);
       g.scale(k, k);
@@ -725,7 +735,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     if (n === 3 && !m.earned)
       for (let i = 0; i < Math.min(m.score, 4); i++) {
         const h = m.shadow[24 * (i + 1)];
-        if (h) ghost(h.x - 16, h.y - 95 + Math.sin(t * 5 + i) * 9, 0.75);
+        if (h) ghost(h.x - 16, h.y - 95 + Math.sin(t * 5 + i) * 9, 0.75, K.r.inv > 0 && K.st.hits ? 2 : [1, 3, 5, 4][i]);
       }
     if (m.zap && m.pulse > 0.24) {
       const { x, y, ends } = m.zap;

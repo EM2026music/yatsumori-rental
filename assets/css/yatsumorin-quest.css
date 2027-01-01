@@ -1384,3 +1384,83 @@
     opacity: 0;
   }
 }
+
+/* ボスの守り */
+#qGuard {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+#qGuard[hidden] {
+  display: none;
+}
+#qGuard i {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #bfeaff;
+  border-radius: 3px;
+  background: #0b245066;
+  rotate: 45deg;
+  overflow: visible;
+}
+#qGuard i.on {
+  background: linear-gradient(135deg, #ffffff, #7fd6ff 60%, #3d9be0);
+  box-shadow: 0 0 8px #8fe3ff;
+}
+#qBoss.open {
+  box-shadow: 0 0 0 4px #e6ff7c;
+}
+
+/* さみしいAIの名前を、えらぶ */
+.q-names {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+.q-names button {
+  flex: 1;
+  min-height: 46px;
+  border: 2px solid #16304f;
+  border-radius: 12px;
+  background: #d8f55e;
+  color: #16304f;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.q-names button:hover,
+.q-names button:focus-visible {
+  background: #fff;
+}
+.q-line span {
+  word-break: auto-phrase;
+  text-wrap: pretty;
+}
+
+/* とちゅうの会話：顔が、ことばの箱にかくれないように */
+.q-talk.mid > img.bust {
+  bottom: 21%;
+  height: 76%;
+}
+@media (max-aspect-ratio: 4/5) {
+  .q-talk.mid > img.bust {
+    bottom: 19%;
+    height: auto;
+  }
+}
+
+/* 横向きのスマホ：ボスの名前が、ひびをかくさないように左へ */
+@media (max-height: 480px) and (orientation: landscape) {
+  #runOverlay #qBoss,
+  #qBoss {
+    left: 34%;
+    bottom: 12px;
+    width: 230px;
+  }
+}
+
+#runOverlay .q-still.wide img {
+  object-fit: contain;
+}

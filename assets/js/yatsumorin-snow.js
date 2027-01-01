@@ -2196,7 +2196,7 @@
     return v - Math.floor(v);
   };
   function hills() {
-    if (kit()?.inside) return; // 建物の中
+    if (kit()?.inside || kit()?.sky) return; // 建物の中・空の上
     const lift = clamp((ground(r.x) - cam.y) * 0.05, -6, 26); // 高く飛ぶと、遠くの丘が下がる
     HILL.forEach((L, d) => {
       const off = r.x * L.p;
@@ -2506,6 +2506,7 @@
   }
 
   function thing(o) {
+    if (quest?.special(o)) return; // 冒険の、面ごとの遊びの物
     const bob = Math.sin(clock * 3 + o.x * 0.013) * 5;
     if (o.t === "star") {
       const w = Math.cos(clock * 3.4 + o.x * 0.01);
@@ -3108,6 +3109,8 @@
     const e = $("sdSay");
     if (e.hidden) return;
     const k = cv.clientWidth / VW;
+    if (quest?.sayAt)
+      return void (e.style.transform = `translate(${Math.round(innerWidth / 2)}px,${Math.round(innerHeight * quest.sayAt)}px) translate(-50%,0)`);
     const x = (cam.ax + cam.lead + 30) * k;
     const y = (AY() + (r.y - 122 - cam.y) * cam.z) * k;
     e.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(96, y))}px) translateY(-100%)`;
