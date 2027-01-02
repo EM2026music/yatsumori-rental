@@ -2165,7 +2165,17 @@
   const whale = makeWhale(K, L);
   whale.onRing = tripBook.sky;
   const koke = makeKokeshi(K, L);
-  const yashiki = makeKarakuri(K, L);
+  const yashiki = makeKarakuri(K, L, {
+    sprite: (k, c, h) => IMG[k] && sprite(IMG[k], k, c, h, 0, 0),
+    // ハートが1つへる（最後の1つは、へらない。「無制限」でも、へらない）
+    lose() {
+      if ((memory.dash.life ?? 5) && K.r.hp > 1) K.r.hp--;
+      K.st.hits++;
+      K.hearts();
+      K.flash("#ff5a6e", 0.3);
+      K.snd.play("hit");
+    },
+  });
   const parade = makeParade(K, L, { sprite: (k, c, h) => IMG[k] && sprite(IMG[k], k, c, h, 0, Math.floor(K.clock * 4) % 2) });
   const forest = makeForest(K, L);
   const INSIDE = { koke: 1, yashiki: 1, parade: 1 }; // 画面いっぱいの、ジャンプの場面
@@ -5624,7 +5634,6 @@
     }
     if (kind === "yashiki") {
       yashiki.paint(trip);
-      if (!trip.h?.fly) paintMini(U);
       return;
     }
     const s = (a, b) => {
