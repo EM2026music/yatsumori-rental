@@ -64,7 +64,6 @@
     soon: L("早い！", "Too soon!", "太早了！"),
     fake: L("にせもの！", "A fake!", "假的！"),
     again: L("また来た！", "It's coming back!", "又來了！"),
-    nowSnow: L("雪玉で、とどめ！", "Finish with a snowball!", "用雪球收尾！"),
     now: L("いま、ジャンプ！", "Jump now!", "現在跳！"),
     ring: L("加速！", "Boost!", "加速！"),
     beam: L("ぶら下がってる所は、跳ばないで。", "Don't jump under hanging things.", "有東西垂下來的地方，不要跳。"),
@@ -2350,7 +2349,7 @@
   function hitBoss(x, y) {
     const b = boss;
     if (!b || b.hp <= 0 || b.safe > 0) return false;
-    Object.assign(b, { guard: 0, spot: null, easy: 0, miss: 0, next: 0, dizzy: 0 });
+    Object.assign(b, { guard: 0, spot: null, miss: 0, next: 0, dizzy: 0 });
     b.hp = S.classic ? b.hp - 1 : b.hp > 1.05 ? b.hp - 1 : 0; // ふむと、大ダメージ
     b.flash = 1;
     b.down = null;
@@ -2409,7 +2408,7 @@
   /* 冒険のボスは、3回で勝ち。どのボスも、氷をわる → ふらふら → そのボスだけの、とどめ。きまると、また氷を着る（3・2・1回で、われる）
      王さま＝うまった頭をふむ（topple・downStep）、雪女＝台から回ってぶつかる、伯爵＝床の光るしるしをふむ、大男＝逃げきる、雷さま＝雲をのぼって太鼓へ
      （この4人は、コースの「とどめの場所」ARENA へうつって、CUE で動かす）、AI＝玉を打ち返す（hurl）、月の王さま＝落ちたおもちをふむ
-     2回しっぱいしたら、雪玉1発でもきまる（easy） */
+     しっぱいしたら、同じとどめを、もう一度 */
   const MOVE = { yuki: 1, count: 1, patch: 1, thunder: 1 };
   function wearIce(b, n) {
     if (S.classic) return;
@@ -2531,7 +2530,7 @@
         x: b.x,
         y: b.y - b.d.h * 1.2,
         h: 0,
-        rel: (last ? 265 : 240) * (b.miss > 1 ? 0.75 : 1),
+        rel: (last ? 265 : 240) * (b.miss ? 0.62 : 1),
         rally: last ? (b.miss > 1 ? 1 : 2) : 0, // 2回しっぱいしたら、ゆるくする
         r: HURL,
         t: 0,
@@ -2558,11 +2557,8 @@
       K.snd.play("guard");
     } else throwBack(o);
   }
-  // 3回しっぱいしたら、雪玉1発でもきまる
   function missed() {
-    if (!boss) return;
-    boss.miss = (boss.miss || 0) + 1;
-    if (boss.miss > 2) boss.easy = 1;
+    if (boss) boss.miss = (boss.miss || 0) + 1;
   }
   function hurlStep(o, dt, playing) {
     const { r } = K;
@@ -7057,8 +7053,7 @@
           s.dead = s.pow < 3;
           K.puff(s.x, s.y, 9, 200);
           K.snd.play("guard");
-          if (boss.easy) hitBoss(s.x, s.y);
-          else if (S.classic) daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
+          if (S.classic) daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
         }
         if (s.t > s.life || s.y > ground(s.x) + (K.isHole(s.x) && (s.roll || s.bounce) ? 300 : 0)) {
           if (!s.dead && s.y > ground(s.x)) K.puff(s.x, ground(s.x), 5, 130);
@@ -7694,7 +7689,7 @@
       const gap = near + Math.sin(q.t * 2.2) * 16 + (K.st.hits > q.hits ? 34 : 0);
       if (b.x > c.trip - 40 && !q.end) {
         q.end = 1;
-        if (K.st.hits === q.hits || b.miss > 0) {
+        if (K.st.hits === q.hits) {
           K.smash({ t: "rock1", x: b.x, y: ground(b.x) }, "");
           hitBoss(b.x, b.y - 60);
         }
@@ -7886,14 +7881,11 @@
       if (b.dizzy <= 0) {
         b.rot = b.acts = 0;
         b.cd = 0.2;
-        b.wait0 = 0;
         if (MOVE[S.boss]) toMove();
       }
       return;
     }
     if (b.next > 0 && K.mode === "run" && (b.next -= dt) <= 0) toMove();
-    // おもち：長くきめられない時は、雪玉でも
-    if (S.boss === "moon" && !S.classic && b.met && !b.guard && (b.best || b.hp > 1.05) && (b.wait0 = (b.wait0 || 0) + dt) > 11) b.easy = 1;
     b.inT = Math.min(1, b.inT + dt / 1.2);
     const { VW } = K.size;
     if (b.show) {
@@ -7949,10 +7941,10 @@
           b.lost = 1;
           if (S.classic) K.say(b.d.tip);
           else {
-            // もう一度。2回しっぱいしたら、雪玉でも、とどめがきまる
+            // もう一度、同じとどめへ
             b.miss = (b.miss || 0) + 1;
+            b.next = 1.3;
             toHome();
-            b.miss > 1 ? (b.easy = 1) : (b.next = 1.3);
             reload(4);
           }
         }
@@ -8631,7 +8623,6 @@
     paintIce(b);
     if (b.mark) arrow(b.mark[0], b.mark[1]);
     if (nowT > 0) nowSign(W.now);
-    else if (b.easy && b.hp > 0 && !b.fly) nowSign(W.nowSnow);
     // 月：ふむおもちを、さす
     const rice = S.boss === "moon" && (S.classic || !guarded()) && bad.find((o) => o.k === "mochi" && o.rest && !o.back && o.x > K.r.x - 20);
     if (rice) arrow(rice.x, rice.y - 56);
@@ -9338,7 +9329,7 @@
         shift(arena + 1500 - r.x);
         from = r.x;
       }
-      const old = { hp: boss.hp, gift: boss.gift, next: MOVE[S.boss] && !S.classic && !boss.guard && !boss.easy ? 1.6 : 0 };
+      const old = { hp: boss.hp, gift: boss.gift, next: MOVE[S.boss] && !S.classic && !boss.guard ? 1.6 : 0 };
       const x = clearSpot(from - 120, -1, arena + 220);
       r.hp = K.maxHp();
       K.hearts();
