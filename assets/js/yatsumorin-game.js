@@ -71,7 +71,7 @@ const FILES = {
   in_pout: "story/in_pout",
   in_joy: "story/in_joy",
   in_smile: "story/in_smile",
-  in_happy: "story/in_happy",
+  in_happy: "story/in_smile", // 口を大きくあけた絵は、かわいく見えないので使わない。かき直しの絵が来たら story/in_happy にもどす
   in_wow: "story/in_wow",
   in_worry: "story/in_worry",
   riders: "game/riders",
