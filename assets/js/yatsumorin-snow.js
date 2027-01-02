@@ -3114,6 +3114,7 @@
     const e = $("sdSay");
     e.textContent = T(s);
     e.hidden = false;
+    placeSay(); // 出た瞬間に、左上に見えないように
     sayAt = performance.now();
     clearTimeout(sayT);
     sayT = setTimeout(() => (e.hidden = true), 1900);

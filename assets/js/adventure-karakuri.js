@@ -1,5 +1,6 @@
 /* 冒険06「からくり屋敷」
    屋根から中へ飛びこむと、建物を横から切った、人形の家みたいな画面になる。上の階から下の階へ、行ったり来たりしながら、すべりおりる。
+   はじめに全体を見せてから、ぐっと近づいて、カメラがついていく。さいごは、屋根をぬけて夜空へ → 雲をつきぬけて、雲の上へ。
    おすと、ジャンプ。人形・くるりん床・どんでん返し（回る壁）をこえて、いちばん下の大筒に入り、花火といっしょに、空へ打ち上がる。
    ぶつかっても、落ちても、やられない（落ちたら、下の階へ行くだけ）。
    場所は、階（f＝0が上）と、進んだ割合（s＝0〜1。0がその階の入り口）で持つ。yatsumorin-quest.js の TRIP から呼ぶ */
@@ -68,7 +69,7 @@ function makeKarakuri(K, L) {
   /* ── うごき ── */
   function step(trip, dt, on) {
     const B = box();
-    const h = (trip.h ??= { f: 0, x: X(B, 0, 0.08), y: B.top - B.FH * 0.5, vy: 0, on: 0, mode: "run", t: 0, spin: [9, 9], key: B.n + "/" + Math.round(B.BW) });
+    const h = (trip.h ??= { f: 0, x: X(B, 0, 0.09), y: B.top - B.FH * 1.1, vy: 0, on: 0, mode: "run", t: 0, spin: [9, 9], key: B.n + "/" + Math.round(B.BW) });
     // 画面の向きが変わったら、同じ所からつづける
     if (h.key !== B.n + "/" + Math.round(B.BW)) {
       h.key = B.n + "/" + Math.round(B.BW);
@@ -87,13 +88,30 @@ function makeKarakuri(K, L) {
     for (const o of trip.list) if (o.k === "flip") o.q = clamp(o.q + (o.open ? dt * 5 : 0), 0, 1);
     if (h.mode === "run") run(trip, h, B, dt);
     else launch(trip, h, B, dt);
-    trip.at = [h.x, h.y - B.FH * 0.3];
+    look(h, B, dt);
     h.s = S(B, h.f, h.x); // 自動プレイ用
   }
+  /* カメラ：全体（1倍）→ ぐっと近づく（Z倍）→ 大筒に火がついたら、また全体。
+     ジャンプでは上下に動かさない（床の高さに合わせる）。h.view＝[倍率, 中心x, 中心y] */
+  function look(h, B, dt) {
+    const { VW, VH, tall } = K.size;
+    const Z = tall ? 2.1 : 1.72;
+    const [w, hh] = [VW / Z / 2, VH / Z];
+    const tx = clamp(h.x + dir(h.f) * w * 0.36, B.left - 14 + w, B.right + 14 - w);
+    const ty = Y(B, h.f, 0.5) - hh * (tall ? 0.1 : 0.2);
+    h.cx ??= tx;
+    h.cy ??= ty;
+    h.cx += (tx - h.cx) * (1 - Math.exp(-dt * 3.4));
+    h.cy += (ty - h.cy) * (1 - Math.exp(-dt * 4));
+    const k = ease(0.5, 1.35, h.t) * (h.mode === "in" ? 1 - ease(0.55, 1.35, h.t - h.t0) : 1);
+    const z = 1 + (Z - 1) * k;
+    h.view = [z, lerp(VW / 2, h.cx, k), lerp(VH / 2, h.cy, k)];
+  }
+  const shown = (h, x, y) => [K.size.VW / 2 + (x - h.view[1]) * h.view[0], K.size.VH / 2 + (y - h.view[2]) * h.view[0]];
   function run(trip, h, B, dt) {
     const d = dir(h.f);
     const G = B.FH * 10.2;
-    h.x = clamp(h.x + d * (B.BW / B.sec) * dt * (h.hurt > 0.3 ? 0.6 : 1), B.left + B.BW * 0.045, B.right - B.BW * 0.045);
+    h.x = clamp(h.x + d * (B.BW / B.sec) * dt * (h.hurt > 0.3 ? 0.6 : 1) * ease(0.85, 1.35, h.t), B.left + B.BW * 0.045, B.right - B.BW * 0.045);
     const s = S(B, h.f, h.x);
     const fy = Y(B, h.f, s);
     const open = (s > 1 - END && h.f < B.n - 1) || trip.list.some((o) => o.k === "flip" && o.open && o.f === h.f && s > o.s && s < o.s + o.w);
@@ -203,21 +221,25 @@ function makeKarakuri(K, L) {
         K.flash("#fff3c0", 0.6);
         K.gain(2000, null);
       }
+      // 屋根をぬけて（0.5）、花火の中（〜1.9）、雲をつきぬけて（〜3.6）、雲の上へ
       const u = t - 1.5;
       const { VW, VH } = K.size;
-      const y0 = y - B.FH * 0.26;
-      const sky = VH * (K.size.tall ? 0.225 : 0.24); // 花火の中で、ふわっと止まる
       const roofY = B.top - B.FH * 0.5;
-      h.y = u < 0.5 ? lerp(y0, roofY, (u / 0.5) ** 1.5) : lerp(roofY, sky, ease(0.5, 1, u)) + Math.sin(h.t * 3) * 4;
-      h.x = lerp(x, VW / 2, ease(0.42, 1, u));
-      h.big = ease(0.45, 1, u);
+      h.y = u < 0.5 ? lerp(y - B.FH * 0.26, roofY, (u / 0.5) ** 1.5) : lerp(roofY, VH * 0.43, ease(0.5, 1.15, u)) + Math.sin(h.t * 3) * 5;
+      h.x = lerp(x, VW / 2, ease(0.42, 1.1, u));
+      h.big = ease(0.45, 1.1, u);
       h.up = u;
+      h.lift = VH * (ease(0.45, 1.5, u) * 0.3 + Math.max(0, u - 1.75) ** 2 * 1.1); // 家が、下へ遠ざかる
+      if (u > 1.8 && !h.wind) {
+        h.wind = 1;
+        K.snd.play("wind");
+      }
       if (u > 0.6 && !h.sky) {
         h.sky = 1;
         K.snd.play("boom");
         K.snd.play("fever");
       }
-      if (u > 2.6) trip.T = Math.min(trip.T, trip.t);
+      if (u > 3.7) trip.T = Math.min(trip.T, trip.t);
     }
   }
 
@@ -476,12 +498,17 @@ function makeKarakuri(K, L) {
     const { VW, VH } = K.size;
     const k = Math.min(2, Math.hypot(g.getTransform().a, g.getTransform().b) || 1);
     const key = [VW, VH, k, !!K.IMG.qEdo].join();
-    if (still?.key === key) return still.im;
-    const im = document.createElement("canvas");
-    im.width = Math.ceil(VW * k);
-    im.height = Math.ceil(VH * k);
-    const c = im.getContext("2d");
-    c.scale(k, k);
+    if (still?.key === key) return still;
+    const sheet = (x, y, w, h, q) => {
+      const im = document.createElement("canvas");
+      im.width = Math.ceil(w * q);
+      im.height = Math.ceil(h * q);
+      const c = im.getContext("2d");
+      c.scale(q, q);
+      c.translate(-x, -y);
+      return [im, c];
+    };
+    const [im, c] = sheet(0, 0, VW, VH, k);
     // 夜の江戸の町
     const l = c.createLinearGradient(0, 0, 0, VH);
     l.addColorStop(0, "#141c52");
@@ -509,18 +536,20 @@ function makeKarakuri(K, L) {
     s.addColorStop(1, "rgba(120,140,220,.5)");
     c.fillStyle = s;
     c.fillRect(0, B.low + 2, VW, VH);
-    // 家
+    // 家（近づいて見るので、こまかく描く）
     const p = B.BW * 0.022;
-    c.fillStyle = "#4a2b22";
-    c.strokeStyle = INK;
-    c.lineWidth = 5;
-    rr(c, B.left - p, B.top - 4, B.BW + p * 2, B.low - B.top + 10, 4);
-    c.fill();
-    c.stroke();
-    kinds(B.n).forEach((kind, f) => room(c, kind, B.left, B.top + B.FH * f, B.BW, B.FH));
-    roof(c, B.left - p, B.top + 2, B.BW + p * 2, B.FH * (B.n === 4 ? 0.62 : 0.55));
-    still = { key, im };
-    return im;
+    const area = [B.left - B.BW * 0.08, B.top - B.FH * 0.8, B.BW * 1.16, B.low - B.top + B.FH * 0.8 + 12];
+    const [home, d] = sheet(...area, Math.min(3, k * 1.8));
+    d.fillStyle = "#4a2b22";
+    d.strokeStyle = INK;
+    d.lineWidth = 5;
+    rr(d, B.left - p, B.top - 4, B.BW + p * 2, B.low - B.top + 10, 4);
+    d.fill();
+    d.stroke();
+    kinds(B.n).forEach((kind, f) => room(d, kind, B.left, B.top + B.FH * f, B.BW, B.FH));
+    roof(d, B.left - p, B.top + 2, B.BW + p * 2, B.FH * (B.n === 4 ? 0.62 : 0.55));
+    still = { key, im, home, area };
+    return still;
   }
   function floors(B, list) {
     for (let f = 0; f < B.n; f++) {
@@ -616,7 +645,7 @@ function makeKarakuri(K, L) {
     const far = K.size.VW * 2;
     g.save();
     g.shadowColor = "rgba(84,40,44,.9)";
-    g.shadowBlur = 3;
+    g.shadowBlur = 2;
     g.shadowOffsetX = far * m.a;
     g.shadowOffsetY = far * m.b;
     g.translate(-far, 0);
@@ -716,17 +745,43 @@ function makeKarakuri(K, L) {
     const { VW, VH } = K.size;
     const B = box();
     const h = trip.h;
-    g.drawImage(scenery(B), 0, 0, VW, VH);
+    const pic = scenery(B);
+    const [z, vx, vy] = h?.view || [1, VW / 2, VH / 2];
+    const lift = h?.lift || 0;
+    // うしろの町は、家より、ゆっくり動く
+    const bz = 1 + (z - 1) * 0.3;
+    g.fillStyle = "#1b2460";
+    g.fillRect(-2, -2, VW + 4, VH + 4);
+    g.save();
+    g.translate(VW / 2, VH / 2 + lift * 0.55);
+    g.scale(bz, bz);
+    g.translate(-clamp(lerp(VW / 2, vx, 0.3), VW / bz / 2, VW - VW / bz / 2), -clamp(lerp(VH / 2, vy, 0.3), VH / bz / 2, VH - VH / bz / 2));
+    g.drawImage(pic.im, 0, 0, pic.im.width, 2, 0, -VH * 1.5, VW, VH * 1.5 + 1); // 上へのぼる時の、空のつづき
+    g.drawImage(pic.im, 0, 0, VW, VH);
+    g.restore();
     if (!h) return;
     const wall = WALL();
     const c = K.clock;
+    g.save();
+    g.translate(VW / 2, VH / 2 + lift);
+    g.scale(z, z);
+    g.translate(-vx, -vy);
+    // 家の下の雪
+    const ice = g.createLinearGradient(0, B.low, 0, VH);
+    ice.addColorStop(0, "#eef2ff");
+    ice.addColorStop(1, "#a3b0ee");
+    g.fillStyle = ice;
+    g.beginPath();
+    g.ellipse(VW / 2, B.low + 10 + VH, VW * 3, VH + 12, 0, Math.PI, 0);
+    g.fill();
+    g.drawImage(pic.home, ...pic.area);
     // 雪
     g.fillStyle = "#ffffff";
     for (let i = 0; i < 34; i++) {
       const y = ((noise(i) + c * (0.03 + noise(i + 50) * 0.04)) % 1) * VH;
       const x = ((noise(i + 9) + Math.sin(c * 0.6 + i) * 0.01) % 1) * VW;
       if (x > B.left - 12 && x < B.right + 12 && y > B.top - B.FH * 0.5 && y < B.low) continue;
-      g.globalAlpha = 0.8;
+      g.globalAlpha = lift ? 0 : 0.8;
       g.beginPath();
       g.arc(x, y, 1.6 + noise(i + 20) * 2, 0, 7);
       g.fill();
@@ -745,7 +800,7 @@ function makeKarakuri(K, L) {
     const sw = Math.abs(dx1 - dx0);
     for (const o of trip.list) if (o.k === "doll" && o.f === wall) shade(() => doll(o, B, h));
     const pose = h.fly ? "yay" : h.hurt > 0 ? "wow" : h.on ? "land" : "grab";
-    const size = (B.FH / 235) * (1 + (h.big || 0) * 0.75);
+    const size = (B.FH / 235) * (1 + (h.big || 0) * 1.1);
     const d = dir(h.f);
     const hero = () => {
       const flat = Math.atan2(B.FH * 0.1, B.BW);
@@ -866,18 +921,10 @@ function makeKarakuri(K, L) {
         g.fill();
       }
       g.globalAlpha = 1;
-      const R = Math.min(VW * 0.3, VH * 0.26);
-      [
-        [0.5, 0.5, 0.2, 1.25, "#ffe27a"],
-        [0.8, 0.2, 0.15, 0.8, "#ff8fb0"],
-        [1, 0.8, 0.14, 0.85, "#8fe3ff"],
-        [1.3, 0.5, 0.17, 1.35, "#b6ff4a"],
-        [1.5, 0.24, 0.24, 0.7, "#ffb35c"],
-      ].forEach(([t0, x, y, k, hue]) => burst(x * VW, y * VH, R * k, (u - t0) / 1.25, hue));
     }
     if (h.mode !== "run" && !h.fly) hero(); // 筒の中へ（筒のうしろ）
     tube(B, h);
-    if ((h.mode === "run" && !h.back) || h.fly) hero();
+    if ((h.mode === "run" && !h.back) || (h.fly && u < 0.5)) hero();
     // 着地の、雪けむり
     const ld = h.t - (h.land ?? -9);
     if (ld < 0.35 && h.on && !h.back) {
@@ -890,6 +937,62 @@ function makeKarakuri(K, L) {
           g.fill();
         }
       g.globalAlpha = 1;
+    }
+    g.restore();
+    trip.at = h.fly ? [h.x, h.y - B.FH * 0.4] : shown(h, h.x, h.y - B.FH * 0.3);
+    if (u < 0.5) return;
+    /* ── 空へ：花火 → 雲 → 朝の空 ── */
+    const day = ease(2.2, 3.1, u);
+    const sky = K.IMG.qSky;
+    if (sky && day > 0) {
+      const sh = Math.max(VH / 0.655, (VW * sky.height) / sky.width);
+      const w = (sh * sky.width) / sky.height;
+      g.globalAlpha = day;
+      g.drawImage(sky, (VW - w) / 2, 0, w, sh);
+      g.globalAlpha = 1;
+    }
+    const R = Math.min(VW * 0.34, VH * 0.27);
+    [
+      [0.5, 0.5, 0.36, 1.3, "#ffe27a"],
+      [0.75, 0.2, 0.24, 0.9, "#ff8fb0"],
+      [0.95, 0.8, 0.22, 0.95, "#8fe3ff"],
+      [1.2, 0.5, 0.3, 1.5, "#b6ff4a"],
+      [1.45, 0.24, 0.46, 0.8, "#ffb35c"],
+      [1.6, 0.78, 0.44, 0.8, "#ff9bd2"],
+    ].forEach(([t0, x, y, k, hue]) => burst(x * VW, y * VH + lift * 0.4, R * k, (u - t0) / 1.25, hue));
+    const puff = (i, a) => {
+      // 雲が、上から下へ、通りすぎる
+      const q = (noise(i + 5) + (u - 1.5) * (0.75 + noise(i + 70) * 0.5)) % 1.7;
+      const y = (q - 0.35) * VH;
+      const x = noise(i + 11) * VW;
+      const rr0 = Math.min(VW, VH * 0.7) * (0.11 + noise(i + 31) * 0.1) + 24;
+      g.globalAlpha = a;
+      for (const [c0, dy] of [
+        ["#c3d4f7", rr0 * 0.16],
+        ["#ffffff", 0],
+      ]) {
+        g.fillStyle = c0;
+        for (const [dx, e, m] of [
+          [-1.15, 0.24, 0.68],
+          [0, 0, 1],
+          [1.1, 0.2, 0.74],
+          [2, 0.42, 0.45],
+        ]) {
+          g.beginPath();
+          g.arc(x + dx * rr0, y + e * rr0 + dy, rr0 * m, 0, 7);
+          g.fill();
+        }
+      }
+      g.globalAlpha = 1;
+    };
+    const fog = ease(1.8, 2.5, u);
+    if (fog > 0) for (let i = 0; i < 9; i++) puff(i, fog * 0.95);
+    hero();
+    if (fog > 0) for (let i = 20; i < 24; i++) puff(i, fog * 0.9);
+    const white = ease(3.2, 3.65, u);
+    if (white > 0) {
+      g.fillStyle = `rgba(255,255,255,${white})`;
+      g.fillRect(-2, -2, VW + 4, VH + 4);
     }
   }
 

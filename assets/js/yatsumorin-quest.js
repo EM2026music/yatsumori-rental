@@ -651,6 +651,7 @@
           name: L("雲の上", "Above the Clouds", "雲朵之上"),
           calm: 1,
           via: "cloud",
+          say: L("雲の上まで、とんじゃった！", "We flew above the clouds!", "飛到雲上面了！"),
           tod: 0,
           bg: "qSky",
           ridge: 0.665,

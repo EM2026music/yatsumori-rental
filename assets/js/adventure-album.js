@@ -19,7 +19,7 @@ function makeAlbum(K, L, now) {
     (s) => (s.pal ? 2 : K.r.fly ? 1 : 0), // 友だちと
     (s) => (s.trip === "parade" && s.tripT > 7 && s.tripAir ? 2 : ride("roof") ? 1 : 0), // オバケのパレード
     (s) => (s.cur === 2 && ride("stream") ? 2 : s.pal && s.cur === 1 ? 1 : 0), // 七夕の吹き流し
-    (s) => (s.tripUp > 1.7 ? 2 : K.r.fly ? 1 : 0), // からくり屋敷の、花火の中で
+    (s) => (s.tripUp > 1.55 ? 2 : K.r.fly ? 1 : 0), // からくり屋敷の、花火の中で
     (s) => (s.trip === "rocket" && s.tripT > 5.6 ? 2 : s.cur === 1 && air() ? 1 : 0), // ロケット
     (s) => (s.trip === "koke" && s.tripT > 5 ? 2 : s.cur === 0 && air() ? 1 : 0), // 巨大こけし
   ];
