@@ -23,9 +23,9 @@
     d.star ??= {}; // ステージの星（1 クリア・2 こけし・4 ノーミス）
     d.seen ??= {}; // もう見た会話
     // お話を書き直したので、前に見た人にも、もう一度出す
-    if (d.story !== 2) {
+    if (d.story !== 3) {
       for (const k of Object.keys(d.seen)) if (/^[tbm]\d/.test(k)) delete d.seen[k];
-      d.story = 2;
+      d.story = 3;
     }
     return d;
   };
@@ -53,7 +53,7 @@
     replay: L("会話", "Talk", "對話"),
     horde: L("うしろ！　ゾンビの大群！", "Behind you! Zombies!", "後面！殭屍大軍！"),
     koke: L("かくしこけし", "Hidden kokeshi", "隱藏木芥子"),
-    kokeSay: L("こけし。……かわいい。", "A kokeshi doll. …Cute.", "木芥子。……好可愛。"),
+    kokeSay: L("こけし。かわいい！", "A kokeshi doll. So cute!", "木芥子。好可愛！"),
     egg: L("温泉たまご", "Onsen egg", "溫泉蛋"),
     noHit: L("ノーミス", "No damage", "零失誤"),
     weak: L("きまった！", "Direct hit!", "命中！"),
@@ -62,9 +62,9 @@
     toIce: L("氷をわる", "Break the ice", "打破冰"),
     low: L("的に、雪玉！", "Snowball the target!", "用雪球打靶！"),
     high: L("跳んで、的に雪玉！", "Jump, then throw!", "跳起來丟靶！"),
+    stomp3: L("頭を3回ふむ", "Stomp the head 3 times", "踩頭3次"),
+    stomp: L("頭をふむ", "Stomp the head", "踩頭"),
     now: L("いま、ジャンプ！", "Jump now!", "現在跳！"),
-    nowSnow: L("雪玉！", "Snowball!", "丟雪球！"),
-    easyHow: L("雪玉を、あてる！", "Hit with a snowball!", "丟中雪球！"),
     ring: L("加速！", "Boost!", "加速！"),
     beam: L("ぶら下がってる所は、跳ばないで。", "Don't jump under hanging things.", "有東西垂下來的地方，不要跳。"),
     back: L("はね返した！", "Sent it back!", "打回去了！"),
@@ -81,13 +81,13 @@
     ball: L("雪玉", "Snowball", "雪球"),
     jump: L("ジャンプ", "Jump", "跳躍"),
     clear: L("ステージクリア", "STAGE CLEAR", "過關"),
-    lose: L("……まだ、やれる？", "…Still with me?", "……還行嗎？"),
+    lose: L("もう一回、いこ！", "Let's try again!", "再來一次吧！"),
     sp: L("必殺技", "Special", "必殺技"),
     spName: L("8つ森ブリザード", "Eight Forest Blizzard", "八森暴風雪"),
     spHow: L("必殺技が使える！（Cキー）", "Special ready! (C key)", "可以使用必殺技了！（C鍵）"),
     spTap: L("必殺技が使える！", "Special ready!", "可以使用必殺技了！"),
     slide: L("うしろ！　雪崩！", "Behind you! Avalanche!", "後面！雪崩！"),
-    dark: L("まっくら……。はなれないで。", "It's pitch dark… Stay close.", "好暗……。別離開我。"),
+    dark: L("まっくらだ！", "It's pitch dark!", "好暗喔！"),
     drip: L("つらら、落ちてくるよ。", "Icicles! Watch out.", "冰柱要掉下來了。"),
     bolt: L("光ったら、跳んで。", "Jump when it flashes.", "閃光時就跳。"),
     three: L("三つ玉", "Triple", "三連雪球"),
@@ -135,10 +135,6 @@
   const Y = "y";
   const B = "b";
   // ボスとやつもりん以外の、話す人
-  const PALF = (n) => ({ name: L("友だち", "A friend", "朋友"), src: "in-pal" + n }); // 名前は未定。セリフは作らない
-  const WAVING = L("（手を、ふっている）", "(She waves.)", "（正在揮手）");
-  const TWIN = { name: L("鏡の子", "Mirror Girl", "鏡中的女孩"), src: "face-twin" };
-  const CLERK = { name: L("宇宙の店員", "Space Clerk", "宇宙店員"), src: "face-clerk" };
   const NAMES = [L("ハチ", "Hachi", "小八"), L("ベル", "Bell", "貝兒"), L("こだま", "Kodama", "木靈")]; // さみしいAIの名前（きみが、えらぶ）
   const AI = { name: L("さみしいAI", "The Lonely AI", "寂寞的AI"), src: "in-ai" };
   const AI2 = {
@@ -147,11 +143,7 @@
     },
     src: "face-ai",
   };
-  const ZOMBI = { name: L("ゾンビ", "Zombie", "殭屍"), src: "face-zombi" };
-  const LOST = { name: L("迷子", "Lost Spirit", "迷途小鬼"), src: "face-lost" };
   const THUNDER = { name: L("雷さま", "The Thunder God", "雷神"), src: "in-thunder" };
-  const KING = { name: L("樹氷の王さま", "The Frost King", "樹冰之王"), src: "face-king" };
-  const YUKI = { name: L("雪女", "The Snow Woman", "雪女"), src: "face-yuki" };
   const STAGES = [
     {
       name: L("雪山とロープウェイ", "Slopes and Ropeway", "雪山與纜車"),
@@ -161,34 +153,25 @@
       scenes: [
         { name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0, bg: "qAlpine", ridge: 0.535, bare: 1 },
         { name: L("ロープウェイ", "The Ropeway", "纜車"), tod: 1 },
-        { name: L("夜のてっぺん", "Summit at Night", "夜晚的山頂"), tod: 2, say: L("……星、近い。", "…The stars feel close.", "……星星好近。") },
+        { name: L("夜のてっぺん", "Summit at Night", "夜晚的山頂"), tod: 2, say: L("星が、近い！", "The stars are so close!", "星星好近！") },
       ],
       talk: [
-        [Y, L("きみ、ちょうどよかった。\n……ちょっと、手伝って。", "Oh, good, you're here.\n…Give me a hand.", "你來得正好。\n……幫我一下。"), "pout"],
+        [Y, L("きみ、ちょうどよかった。\nいっしょに来てくれる？", "Oh, perfect timing.\nWill you come with me?", "你來得正好。\n可以跟我一起來嗎？"), "joy"],
         [
           Y,
           L(
-            "店の「8」の灯りはね、雪山で迷った人が\n帰ってくるための、目じるしなの。",
-            "Our shop's “8” light guides people home\nwhen they get lost in the snow.",
-            "店裡「8」的燈，是讓在雪山迷路的人\n能回來的路標。",
+            "お店の「8」の灯りが、ゆうべの嵐で\n8つに割れて、飛んでいっちゃったの。",
+            "Last night's storm broke our shop's “8” light\ninto eight pieces and blew them away.",
+            "昨晚的暴風雪，把店裡「8」的燈\n打成8片吹走了。",
           ),
           "joy",
         ],
         [
           Y,
           L(
-            "それが、ゆうべの嵐で8つに割れて、\n飛んでいっちゃった。",
-            "Last night's storm broke it into 8 pieces\nand blew them all away.",
-            "昨晚的暴風雪把它打成8片，\n全都飛走了。",
-          ),
-          "pout",
-        ],
-        [
-          Y,
-          L(
-            "ぜんぶ集めて、帰ってくるよ。\nべつに、ひとりでも平気だけど。……来る？",
-            "We'll collect them all and come home.\nI'd be fine alone. But… coming?",
-            "我們要全部收集，再回來。\n我一個人也沒關係啦。……要來嗎？",
+            "雪山で迷った人が、帰ってくるための灯りなんだ。\nいっしょに、さがそ！",
+            "It guides lost people home from the snow.\nLet's find them together!",
+            "那是讓雪山迷路的人回來的燈。\n我們一起去找吧！",
           ),
           "joy",
         ],
@@ -197,20 +180,11 @@
         [B, L("さ、寒い……。この光は、\nあったかいのう。", "So c-cold… This light\nis so nice and warm.", "好、好冷……。\n這道光真溫暖。")],
         [
           Y,
-          L(
-            "それ、店の灯りのかけら。\n返してくれないと、みんなが帰れないの。",
-            "That's a piece of our shop's light.\nPeople can't get home without it.",
-            "那是我們店燈光的碎片。\n沒有它，大家回不了家。",
-          ),
-          "pout",
+          L("それ、お店の灯りなの。\n返してもらえないかな。", "That's our shop's light.\nCould we please have it back?", "那是我們店的燈。\n可以還給我們嗎？"),
+          "joy",
         ],
-        [B, L("いやじゃ！\nわしだって、寒いんじゃ！", "No way!\nI'm freezing too, you know!", "不要！\n老夫也很冷啊！")],
       ],
-      after: L(
-        "ひとつめ、とり返した。\n寒がりの王さまには、店のマフラーを貸した。\n……次の光は、あの暗い森の奥。",
-        "That's one!\nI lent the shivering king the shop's scarf.\n…The next light is deep in those dark woods.",
-        "拿回第一片了。\n我把店裡的圍巾借給怕冷的國王。\n……下一道光，在那座暗森深處。",
-      ),
+      after: L("やった！　いい気分！", "Yay! That felt great!", "太棒了！好開心！"), // クジラの絵が出ない時だけ
       // 店の前の坂 → がけ → 雪崩から逃げる → 谷底 → ロープウェイで山のてっぺんへ → 一気にすべりおりる
       layout({ P, Q, scene }) {
         // 岩を跳ぶ、だけ。星がお手本
@@ -234,18 +208,6 @@
         Q.cliff(180);
         Q.beat("-r--r---");
         Q.stop();
-        Q.talk("0a", [
-          [Y, L("……ふう。にげきった。", "…Phew. We outran it.", "……呼。逃掉了。"), "pout"],
-          [
-            Y,
-            L(
-              "見て。山のてっぺんで、光ってる。\nロープウェイで、のぼろ。",
-              "Look, it's glowing at the summit.\nLet's take the ropeway up.",
-              "看，山頂在發光。\n搭纜車上去吧。",
-            ),
-            "joy",
-          ],
-        ]);
         scene(1);
         Q.hop("gondola", [
           [0.42, 0.66],
@@ -288,53 +250,41 @@
           bg: "qCave",
           ridge: 0.5,
           plant: "ice",
-          say: L("……きれい。", "…It's beautiful.", "……好漂亮。"),
+          say: L("わあ、きれい……！", "Wow, so pretty…!", "哇，好漂亮……！"),
         },
         {
           name: L("洞くつの外", "Outside the Cave", "洞窟外面"),
           tod: 1,
           bg: "qCastle",
           ridge: 0.44,
-          say: L("……外だ。\n……お城が、見える。", "…We're outside.\n…I can see a castle.", "……出來了。\n……看得到城堡。"),
         },
       ],
       talk: [
         [
           Y,
           L(
-            "2つめは、この森の奥にある、\n洞くつで光ってる。",
-            "The second one is glowing in a cave\ndeep in these woods.",
-            "第二片在這座森林深處的\n洞窟裡發光。",
+            "2つめは、森の奥の洞くつ。\nゆっくり、行こうね。",
+            "The second is in a cave in these woods.\nLet's take it slow.",
+            "第二片在這座森林的洞窟裡。\n我們慢慢走吧。",
           ),
           "joy",
         ],
-        [
-          Y,
-          L(
-            "暗いから、はなれないで。\n……こわいんじゃ、ないから。",
-            "It's dark, so stay close.\n…I'm not scared or anything.",
-            "很暗，別離開我。\n……我才不是害怕。",
-          ),
-          "pout",
-        ],
       ],
       meet: [
-        [B, L("お客さま……！\nやっと、だれか来てくれた。", "A visitor…!\nSomeone finally came.", "客人……！\n終於有人來了。")],
-        [Y, L("その光を、返してもらいに来たの。", "I came to get that light back.", "我是來拿回那道光的。"), "joy"],
         [
           B,
           L(
-            "いやよ。光がなくなったら、\nもう、だれも来なくなるもの！",
-            "No! If the light is gone,\nno one will ever come again!",
-            "不要。沒有了光，\n就再也不會有人來了！",
+            "帰らないで……！\nこの光がないと、だれも来てくれないの。",
+            "Please don't go…!\nWithout this light, no one will visit.",
+            "不要走……！\n沒有這道光，就沒有人會來了。",
           ),
         ],
+        [
+          Y,
+          L("さみしかったんだね。\nわたし、また遊びに来るよ。", "You were lonely, weren't you.\nI'll come visit again.", "妳很寂寞吧。\n我會再來玩的。"),
+          "joy",
+        ],
       ],
-      after: L(
-        "2つめ。雪女、ずっとひとりで\nさみしかったんだって。また来るって、約束した。\n……次は、むこうに見えるお城。",
-        "That's two. The Snow Woman was just lonely.\nI promised we'd visit again.\n…Next, that castle over there.",
-        "第二片。雪女一直很寂寞。\n我答應她還會再來。\n……接下來，是那邊的城堡。",
-      ),
       // まっくらの森 → 木の上の道 → 足もとがくずれて落ちる → 地下の洞くつを、トロッコで走る → 奥の広間
       layout({ P, Q, scene }) {
         Q.beat("----r---m---r--", { m: "hop" });
@@ -347,23 +297,6 @@
         Q.bridge(8, { ahead: [5, 6, 7] }); // ここで、足もとがくずれる
         P.rest(0.1);
         scene(2, 560); // 深い穴の底へ
-        Q.talk("1a", [
-          [Y, L("橋が、落ちた……。\nけが、ない？", "The bridge gave out…\nYou're not hurt?", "橋斷了……。\n你有沒有受傷？"), "pout"],
-          [
-            Y,
-            L(
-              "でも、ここが、洞くつみたい。\n奥のほうで、光ってる。",
-              "But this looks like the cave.\nSomething's glowing farther in.",
-              "不過，這裡好像就是洞窟。\n裡面在發光。",
-            ),
-            "joy",
-          ],
-          [
-            Y,
-            L("あのトロッコに乗ろ。\n岩が来たら、ジャンプね。", "Let's ride that mine cart.\nJump when you see a rock.", "坐那台礦車吧。\n有岩石就跳。"),
-            "joy",
-          ],
-        ]);
         Q.cart(
           [
             [0.9, 0.2],
@@ -412,20 +345,19 @@
           tile: 1,
           bare: 1,
           inside: 1,
-          say: L("……おじゃま、します。", "…Pardon the intrusion.", "……打擾了。"),
+          say: L("おじゃまします……！", "Excuse us…!", "打擾了……！"),
         },
         { name: L("鏡の回廊", "Hall of Mirrors", "鏡之迴廊"), tod: 2, calm: 1, bg: "bMirror", ridge: 0.655, bare: 1, inside: 1 },
         { name: L("塔の上の大広間", "The Tower Hall", "塔頂大廳"), via: "castle", tod: 2, bg: "qHall", ridge: 0.6445, tile: 1, bare: 1, inside: 1 },
         { name: L("お城の外", "Outside the Castle", "城堡外面"), tod: 1, storm: 0.2, bg: "qCastle", ridge: 0.44 },
       ],
       talk: [
-        [Y, L("3つめは、あのお城の塔の上。", "The third is at the top\nof that castle's tower.", "第三片在那座城堡的塔頂。"), "joy"],
         [
           Y,
           L(
-            "お城の中で、友だちと待ちあわせしてる。\nスキーの子。……氷のことなら、たよりになるの。",
-            "I'm meeting a friend inside. She's a skier.\n…With ice, she's the one to ask.",
-            "我跟朋友約在城堡裡。她是滑雪的女孩。\n……冰的事情，靠她就對了。",
+            "3つめは、お城の塔の上。\n中で、友だちが待っててくれてるの！",
+            "The third is up in the castle tower.\nMy friend is waiting for us inside!",
+            "第三片在城堡的塔頂。\n我朋友在裡面等我們！",
           ),
           "joy",
         ],
@@ -439,14 +371,8 @@
             "這道光不能給妳！\n夜晚的城堡又暗又可怕。",
           ),
         ],
-        [Y, L("……ドラキュラなのに？", "…But you're Dracula.", "……你不是吸血鬼嗎？"), "pout"],
-        [B, L("だ、だれにも言うでないぞ！", "D-Don't you dare tell anyone!", "不、不准告訴任何人！")],
+        [Y, L("えっ、ドラキュラさんなのに？", "Huh? But you're Dracula!", "咦，你不是吸血鬼嗎？"), "joy"],
       ],
-      after: L(
-        "3つめ。暗いのが苦手な伯爵には、\n店のランタンをあげた。……すごく、よろこんでた。\n次は……オバケの街。",
-        "That's three. I gave the Count a lantern,\nsince he's scared of the dark. …He loved it.\nNext is… Ghost Town.",
-        "第三片。我送了怕黑的伯爵\n一盞店裡的提燈。……他超開心。\n接下來是……鬼怪之街。",
-      ),
       // お城の前 → 風にのって、谷を上へ → お城の中 → 大階段の手すり → シャンデリア → 塔の上の大広間
       layout({ P, Q, scene }) {
         Q.beat("----r----r---");
@@ -474,19 +400,7 @@
         scene(1);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
         P.rest(0.6);
-        Q.icePal("2p", [
-          [Y, L("いた。待ちあわせしてた、\nわたしの友だち。", "There she is.\nThe friend I told you about.", "找到了。\n這就是我說的朋友。"), "joy"],
-          [PALF(1), L("（手を、ふっている）", "(She waves.)", "（正在揮手）")],
-          [
-            Y,
-            L(
-              "この先、床がなくなってるの。\n……氷の橋、おねがいしていい？",
-              "The floor's gone up ahead.\n…Could you make us an ice bridge?",
-              "前面的地板不見了。\n……可以幫忙搭冰橋嗎？",
-            ),
-            "joy",
-          ],
-        ]); // 待ちあわせしていた友だち（氷の王冠の子）に会って、橋をかけてもらう
+        Q.icePal(); // 友だち（氷の王冠の子）が来て、橋をかけながら、いっしょにすべる
         Q.beat("---m-----r---", { m: "knight" });
         Q.hop("ice", [
           [0.42, 0.62],
@@ -496,60 +410,7 @@
         ]); // シャンデリアを、のぼる
         P.rest(1);
         scene(2);
-        Q.talk("2a", [
-          [
-            Y,
-            L(
-              "鏡の部屋……。あれ。\n鏡のわたしが、先に行っちゃった。",
-              "A room of mirrors… Huh?\nMy reflection just went on ahead.",
-              "鏡子的房間……。咦。\n鏡子裡的我先走掉了。",
-            ),
-            "pout",
-          ],
-          [
-            Y,
-            L(
-              "床に、見えないわながあるみたい。\nあの子が跳んだ所で、わたしたちも跳ぼ。",
-              "The floor has hidden traps.\nLet's jump wherever she jumps.",
-              "地板上好像有看不見的陷阱。\n她在哪裡跳，我們就在哪裡跳。",
-            ),
-            "joy",
-          ],
-        ]);
         Q.mirror(); // 鏡の子が先をすべって、見えないわなを教えてくれる
-        Q.talk("2b", (p) =>
-          p.saved // 助けた時と、助けられなかった時で、ことばが変わる
-            ? [
-                [
-                  TWIN,
-                  L(
-                    "鏡から出してくれて、ありがとう。\nお礼に、塔の上まで飛ばしてあげる。",
-                    "Thanks for freeing me from the mirror.\nI'll launch you up to the tower.",
-                    "謝謝妳把我從鏡子裡救出來。\n作為謝禮，我送妳們飛到塔頂。",
-                  ),
-                ],
-                [Y, L("……べつに。\n通り道だっただけ。", "…Whatever.\nYou were on my way.", "……沒什麼。\n只是順路而已。"), "tere"],
-                [
-                  TWIN,
-                  L(
-                    "ふふ。素直じゃないところ、\nわたしと、そっくり。",
-                    "Hehe. Can't be honest, can you?\nJust like me.",
-                    "呵呵。不坦率的地方，\n跟我一模一樣。",
-                  ),
-                ],
-              ]
-            : [
-                [
-                  TWIN,
-                  L(
-                    "自分で、氷をわって出てきたよ。\n塔の上まで、飛ばしてあげるね。",
-                    "I broke out of the ice myself.\nI'll launch you up to the tower.",
-                    "我自己打破冰出來了。\n我送妳們飛到塔頂吧。",
-                  ),
-                ],
-                [Y, L("……ごめん。\n次は、ちゃんと助けるから。", "…Sorry.\nNext time, I'll save you.", "……對不起。\n下次一定救妳。"), "tere"],
-              ],
-        );
         Q.cannon(); // 大砲で、塔の上へ
         scene(3);
         Q.stairs(1.7);
@@ -580,33 +441,25 @@
           bg: "qForest",
           ridge: 0.48,
           grave: 1,
-          say: L("……だれか、いる。", "…Somebody's here.", "……有人在。"),
         },
         { name: L("時計塔の通り", "Clock Tower Street", "鐘塔大街"), via: "town", tod: 2, bg: "qGhost", ridge: 0.602, near: 1, bare: 1, grave: 1 },
         { name: L("街はずれ", "Edge of Town", "城鎮外圍"), tod: 2, storm: 0.15, bg: "qGhost", ridge: 0.602, bare: 1, flip: true, tint: "rgba(34,9,72,.25)" },
       ],
       talk: [
-        [Y, L("4つめは、オバケの街にある。\n……きみ、先に歩いて。", "The fourth is in Ghost Town.\n…You go first.", "第四片在鬼怪之街。\n……你先走。"), "pout"],
-        [Y, L("こわいんじゃなくて。\nうしろで、見ててあげるの。", "I'm not scared.\nI'm watching your back.", "我不是害怕。\n是在後面幫你看著。"), "tere"],
-      ],
-      meet: [
-        [B, L("光るおもちゃ、見つけた！\nいっしょに、あそぼ！", "I found a shiny toy!\nLet's play!", "我找到發光的玩具了！\n一起玩吧！")],
         [
           Y,
           L(
-            "おもちゃじゃないの。\n……おにごっこに勝ったら、返してくれる？",
-            "It's not a toy.\n…If I win at tag, will you give it back?",
-            "那不是玩具。\n……如果我贏了鬼抓人，就還我？",
+            "4つめは、オバケの街！\n友だちに、なれるかな？",
+            "The fourth is in Ghost Town!\nCan we be friends with them?",
+            "第四片在鬼怪之街！\n能跟他們做朋友嗎？",
           ),
           "joy",
         ],
-        [B, L("いいよ！\nじゃあ、ぼくが、おにね！", "Okay!\nI'm it, then!", "好啊！\n那我當鬼！")],
       ],
-      after: L(
-        "4つめ。大男は、遊び相手がほしかっただけ。\n……目なんて、つぶってないから。\n次は、都会のほうで光ってる。",
-        "That's four. The giant just wanted a playmate.\n…I did NOT have my eyes closed.\nThe next one's shining over in the city.",
-        "第四片。巨人只是想要玩伴。\n……我才沒有閉上眼睛。\n下一片在都會那邊發光。",
-      ),
+      meet: [
+        [B, L("光るおもちゃ、見つけた！\nいっしょに、あそぼ！", "I found a shiny toy!\nLet's play!", "我找到發光的玩具了！\n一起玩吧！")],
+        [Y, L("いいよ！\nわたしが勝ったら、返してね。", "Okay!\nIf I win, you give it back.", "好啊！\n我贏了就還給我喔。"), "joy"],
+      ],
       // 墓場の丘 → 街の門 → 屋根の上と、大通りの二段 → ゾンビの大群から、屋根を下へ下へ逃げる → 街はずれのがけ
       layout({ P, Q, scene }) {
         Q.beat("-----m----r---");
@@ -624,27 +477,6 @@
         Q.beat("---m---m----r---m---m----i--", { amp: 0.14 }); // 墓場の丘：つぎつぎ起きるゾンビを、雪玉で
         scene(2);
         // 山場：うしろから、ゾンビの大群
-        Q.talk("3a", [
-          [ZOMBI, L("しゅうでん……。\nしゅうでん……。", "Last train…\nLast train…", "末班車……。\n末班車……。")],
-          [
-            Y,
-            L(
-              "ゾンビが、いっぱい……！\n終電に、おくれそうなんだって。",
-              "So many zombies…!\nThey're late for the last train.",
-              "好多殭屍……！\n他們說快趕不上末班車了。",
-            ),
-            "pout",
-          ],
-          [
-            Y,
-            L(
-              "こっちに走ってくる！\n屋根の上を通って、にげるよ！",
-              "They're running this way!\nLet's escape over the rooftops!",
-              "往這邊跑過來了！\n從屋頂上逃吧！",
-            ),
-            "pout",
-          ],
-        ]);
         Q.start();
         Q.beat("---r--r---");
         Q.hop(
@@ -661,22 +493,10 @@
         scene(3, 320); // 街はずれの、大きながけ
         P.rest(0.6);
         Q.stop();
-        Q.talk("3b", [
-          [LOST, L("待って！\nその先は、道がないよ。", "Wait!\nThe road ends there.", "等等！\n前面沒有路了喔。")],
-          [
-            LOST,
-            L(
-              "ぼくたちが、屋根を出してあげる。\n大男の所まで、案内するね！",
-              "We'll put up rooftops for you.\nThis way to the giant!",
-              "我們來變出屋頂。\n帶妳們去找巨人！",
-            ),
-          ],
-          [Y, L("……ありがと。\nべつに、迷ってたわけじゃないけど。", "…Thanks.\nNot that we were lost.", "……謝謝。\n我們才沒有迷路。"), "tere"],
-        ]);
-        Q.kids(5); // 迷子が先に行って、ひさしを開けてくれる
+        Q.roofs(5);
         Q.beat("---m---i--", { m: "bone" });
         Q.cliff(200);
-        Q.kids(6, 1);
+        Q.roofs(6, 1);
         P.rest(1);
         Q.egg();
       },
@@ -697,7 +517,6 @@
           bg: "qCircuit",
           ridge: 0.6,
           bare: 1,
-          say: L("……AIの街。しずか。", "…The AI town. So quiet.", "……AI之城。好安靜。"),
         },
         {
           name: L("空の七夕まつり", "Star Festival in the Sky", "天空七夕祭"),
@@ -708,7 +527,7 @@
           bg: "bTana",
           ridge: 0.66,
           bare: 1,
-          say: L("……こんなに、かざってある。", "…Look at all these decorations.", "……裝飾了這麼多。"),
+          say: L("わあ、七夕まつり！", "Wow, a Star Festival!", "哇，是七夕祭！"),
         },
         { name: L("灯りのもどった街", "The City Relit", "恢復燈光的城市"), tod: 2, bg: "bLit", ridge: 0.6, bare: 1 },
       ],
@@ -716,35 +535,24 @@
         [
           Y,
           L(
-            "5つめは、この都会のむこう。\nAIだけが住んでる街にあるみたい。",
-            "The fifth is past this city,\nin a town where only AIs live.",
-            "第五片在這座都會的另一頭，\n只有AI住的城市裡。",
-          ),
-          "joy",
-        ],
-        [
-          Y,
-          L(
-            "入口で、もうひとりの友だちに会う。\nいつも、そこで歌ってる子。",
-            "We'll meet my other friend at the gate.\nShe's always singing there.",
-            "在入口會遇到我另一個朋友。\n她總是在那裡唱歌。",
+            "5つめは、都会のむこう。\n友だちが歌ってるから、聞きに行こ！",
+            "The fifth is past the city.\nMy friend's singing there. Let's go listen!",
+            "第五片在都會的另一頭。\n我朋友在那裡唱歌，去聽吧！",
           ),
           "joy",
         ],
       ],
       meet: [
-        [B, L("質問を、どうぞ。\nなんでも、答えます。", "Ask me a question.\nI can answer anything.", "請提問。\n我什麼都能回答。")],
-        [Y, L("その光、返してくれる？", "Can we have that light back?", "可以把那道光還我們嗎？"), "joy"],
         [
           B,
-          L("返したら、あなたも帰ります。\n……それは、いやです。", "If I return it, you will leave.\n…I do not want that.", "還給妳，妳也會離開。\n……我不要。"),
+          L(
+            "光を返したら、あなたも帰ります。\nひとりは、さみしいです。",
+            "If I return the light, you will leave.\nBeing alone is lonely.",
+            "還了光，妳也會離開。\n一個人，很寂寞。",
+          ),
         ],
+        [Y, L("だいじょうぶ。\nもう、友だちだよ。", "It's okay.\nWe're friends now.", "沒關係。\n我們已經是朋友了。"), "joy"],
       ],
-      after: L(
-        "5つめ。だれも来なくて、\nさみしかったんだね。……友だちに、なった。\n残りは3つ。次は……江戸時代？",
-        "That's five. It was lonely with no visitors.\n…So now we're friends.\nThree to go. Next is… the Edo period?",
-        "第五片。一直沒有人來，\n它很寂寞吧。……我們成了朋友。\n還剩3片。接下來是……江戶時代？",
-      ),
       // 夕方のビルの屋上 → ビルから大ジャンプ → 走る電車の屋根 → だれもいない街 → 光の階段で、いちばん上のサーバーへ
       layout({ P, Q, scene }) {
         Q.beat("----r---");
@@ -766,19 +574,7 @@
           [0.4, 1],
         ]); // ひねる：光のレールを、乗りつぐ
         P.rest(0.6);
-        Q.songPal("4p", [
-          [Y, L("いた。あそこで歌ってるのが、\nわたしの友だち。", "There she is.\nThat's my friend, singing.", "找到了。\n在那裡唱歌的，就是我朋友。"), "joy"],
-          [PALF(0), L("（手を、ふっている）", "(She waves.)", "（正在揮手）")],
-          [
-            Y,
-            L(
-              "AIの街の門は、歌で開くの。\n……一曲、おねがいしていい？",
-              "The AI town's gate opens to a song.\n…Could you sing us one?",
-              "AI之城的門，聽到歌才會開。\n……可以唱一首嗎？",
-            ),
-            "joy",
-          ],
-        ]); // 歌っている友だち（マイクの子）に会って、歌で門を開けてもらう
+        Q.songPal(); // 友だち（マイクの子）が歌っている。通ると、歌いながらいっしょにすべる
         Q.beat("--m----r---", { m: "robo" });
         Q.hop(
           "data",
@@ -791,27 +587,6 @@
           { tilt: -0.2 },
         ); // 近づくと出る、光の階段
         scene(2); // 街の上の、だれもいない七夕まつり
-        Q.talk("4a", [
-          [
-            Y,
-            L(
-              "七夕まつりだ。……でも、\nお客さんが、だれもいない。",
-              "A Star Festival. …But\nthere isn't a single guest.",
-              "是七夕祭。……可是，\n一個客人都沒有。",
-            ),
-            "pout",
-          ],
-          [AI, L("おきゃくさまを、\nずっと、おまちしています。", "We have been waiting\nfor guests. For so long.", "我們一直在\n等候客人光臨。")],
-          [
-            Y,
-            L(
-              "AIが、ひとりで飾ったんだ。\n短冊に雪玉を当てて、道をつなご。",
-              "The AI put all this up alone.\nHit the paper strips to link the path.",
-              "是AI一個人裝飾的。\n用雪球打短冊，把路連起來吧。",
-            ),
-            "joy",
-          ],
-        ]);
         P.rest(0.8);
         Q.streamers(); // 山場：吹き流しをすべって、短冊をつなぐ
         P.rest(1);
@@ -842,7 +617,7 @@
           ridge: 0.6145,
           near: 1,
           bare: 1,
-          say: L("……ほんとに、江戸だ。", "…It's really Edo.", "……真的是江戶。"),
+          say: L("ほんとに、江戸だ！", "It's really Edo!", "真的是江戶！"),
         },
         {
           name: L("空にうかぶ花火工場", "The Floating Fireworks Factory", "浮空煙火工廠"),
@@ -853,7 +628,6 @@
           bg: "bFactory",
           ridge: 0.655,
           bare: 1,
-          say: L("……火気げんきん、だよね。", "…No open flames here, right?", "……這裡嚴禁煙火對吧。"),
         },
         {
           name: L("雲の上", "Above the Clouds", "雲朵之上"),
@@ -863,61 +637,29 @@
           bg: "qSky",
           ridge: 0.665,
           bare: 1,
-          say: L("……下、見ない。", "…Not looking down.", "……不看下面。"),
         },
       ],
       talkBg: "city",
       talk: [
         [AI, L("わたしには、番号しか\nありません。", "I only have\na number.", "我只有\n編號。")],
-        [Y, L("……それ、さみしい。\nきみが、名前をつけてあげて。", "…That's lonely.\nYou give it a name.", "……那樣好寂寞。\n你幫它取名吧。"), "", NAMES],
-        [
-          AI2,
-          L(
-            "……登録、しました。\nお礼に、タイムマシーンを貸します。",
-            "…Registered.\nIn return, please use my time machine.",
-            "……登錄完成。\n作為謝禮，借妳們時光機。",
-          ),
-        ],
-        [
-          Y,
-          L(
-            "6つめは、江戸時代の空まで\n飛んでっちゃったんだって。",
-            "It says the sixth piece flew\nall the way to the skies of old Edo.",
-            "它說第六片飛到\n江戶時代的天空去了。",
-          ),
-          "pout",
-        ],
-        [
-          Y,
-          L(
-            "はなれないでよ、ぜったい。\n……300年、会えなくなるから。",
-            "Don't you dare get lost.\n…I wouldn't see you for 300 years.",
-            "絕對不准走散喔。\n……不然會300年見不到面。",
-          ),
-          "tere",
-        ],
+        [Y, L("じゃあ、きみが\n名前をつけてあげて！", "Then you should\ngive it a name!", "那麼，你幫它\n取個名字吧！"), "joy", NAMES],
+        [AI2, L("……登録、しました。\nありがとう、ございます。", "…Registered.\nThank you very much.", "……登錄完成。\n非常感謝。")],
       ],
       meet: [
         [
           B,
-          L(
-            "この光で、江戸じゅうの\n腰をぬかす花火を作るんじゃ！",
-            "With this light, I'll make fireworks\nto shock all of Edo!",
-            "老夫要用這道光，\n做出嚇倒整個江戶的煙火！",
-          ),
+          L("この光で、江戸いちばんの\n花火を作るんじゃ！", "With this light, I'll make\nthe best firework in Edo!", "老夫要用這道光，\n做出江戶第一的煙火！"),
         ],
         [
           Y,
-          L("花火なら、手伝うから。\nその光は、返して。", "I'll help with the fireworks.\nJust give back the light.", "煙火我會幫忙。\n那道光請還我。"),
+          L(
+            "花火、わたしも手伝う！\nだから、その光は返してほしいな。",
+            "I'll help with the fireworks!\nSo please give back the light.",
+            "煙火我也幫忙！\n所以，請把光還給我。",
+          ),
           "joy",
         ],
-        [B, L("いやじゃ！　これがないと……\nへっ、へっくしょい！！", "No! Without it, I… I…\nAH-CHOO!!", "不要！沒有它的話……\n哈、哈啾！！")],
       ],
-      after: L(
-        "6つめ。みんなで花火を作って、上げた。\n……すごく、きれいだった。\n次は、あの月で光ってる。",
-        "That's six. We all made fireworks together.\n…They were so pretty.\nThe next one is shining on the moon.",
-        "第六片。大家一起做煙火、放煙火。\n……非常漂亮。\n下一片，在那個月亮上發光。",
-      ),
       // タイムマシーン → 江戸の町 → 川の水車 → 大だるまの坂 → 大だこにのって、雲の上の雷さまの所へ
       layout({ P, Q, scene }) {
         P.rest(0.8);
@@ -942,26 +684,6 @@
           { tilt: -0.4 },
         ); // 大だこで、空の花火工場へ
         scene(1);
-        Q.talk("5a", [
-          [THUNDER, L("こら！　ここは、わしの\n花火工場じゃ！", "Hey! This is my\nfireworks factory!", "喂！這裡是老夫的\n煙火工廠！")],
-          [
-            THUNDER,
-            L(
-              "かけらの火で、最高の花火を……\nへっ、へっくしょい！！",
-              "With that light I'll make the best… the be…\nAH-CHOO!!",
-              "用碎片的火做出最棒的……\n哈、哈啾！！",
-            ),
-          ],
-          [
-            Y,
-            L(
-              "雷が落ちて、火薬に火がついた！\n雪玉で、消すよ！",
-              "His lightning lit the powder kegs!\nPut them out with snowballs!",
-              "雷打下來，火藥點著了！\n用雪球滅火！",
-            ),
-            "pout",
-          ],
-        ]);
         Q.kegs([1.3, 3.3]); // ためす：火薬だるの火を、雪玉で消す
         Q.spring({ pit: 2 }); // 打ち上げ筒を、ぽんぽんわたる
         P.item("?");
@@ -983,19 +705,19 @@
     {
       name: L("ロケットで月へ", "Rocket to the Moon", "搭火箭去月球"),
       fast: 1.11,
-      intro: "rocket", // ロケットの中から、始まる
-      home: 2, // 勝ったあと、月から飛びおりて着く景色
       boss: "moon",
       art: ["qFoe1", "qFoe4"],
       scenes: [
+        { name: L("夜の江戸", "Edo by Night", "夜晚的江戶"), tod: 2, bg: "qEdo", ridge: 0.6145, near: 1, bare: 1, tint: "rgba(14,16,74,.6)" },
         {
           name: L("月", "The Moon", "月球"),
+          via: "trip",
           tod: 2,
           bg: "qSpace",
           ridge: 0.645,
           bare: 1,
           grav: 0.74,
-          say: L("……宇宙服、もこもこ。\nでも、ふわふわする。", "…This suit is so puffy.\nBut I feel all floaty.", "……太空衣好蓬。\n不過輕飄飄的。"),
+          say: L("すごい、ふわふわする！", "Whoa, I feel floaty!", "好厲害，輕飄飄的！"),
         },
         {
           name: L("月のうら側", "Far Side of the Moon", "月球背面"),
@@ -1007,53 +729,35 @@
           flip: 1,
           tint: "rgba(110,30,130,.3)",
         },
-        {
-          name: L("地球の雲の上", "Above the Clouds of Earth", "地球的雲上"),
-          via: "trip",
-          tod: 0,
-          bg: "qSky",
-          ridge: 0.665,
-          bare: 1,
-          say: L("……帰って、きた。\n地球、あったかい。", "…We're back.\nEarth is so warm.", "……回來了。\n地球好溫暖。"),
-        },
       ],
       talk: [
         [
           Y,
           L(
-            "7つめは、月まで飛んでった。\n……どうやって、行くの。",
-            "The seventh flew to the moon.\n…How do we even get there?",
-            "第七片飛到月球去了。\n……要怎麼去啊。",
+            "7つめは、お月さま。\n雷さまのロケットに、乗せてもらお！",
+            "The seventh is on the moon.\nLet's ride the thunder god's rocket!",
+            "第七片在月亮上。\n搭雷神的火箭去吧！",
           ),
-          "pout",
+          "joy",
         ],
-        [
-          THUNDER,
-          L("わしの花火を、つめこんだ\nロケットじゃ！　乗っていけ！", "I packed a rocket full of fireworks!\nHop on!", "老夫把煙火塞滿火箭了！\n坐上去吧！"),
-        ],
-        [Y, L("……それ、だいじょうぶなの？", "…Is that safe?", "……那個，沒問題嗎？"), "pout"],
       ],
       meet: [
         [
           B,
           L(
-            "もちつき大会の、灯りなのだ。\nなくなったら、うさぎたちが泣くのだ。",
-            "It lights our mochi festival.\nThe rabbits will cry without it.",
-            "這是搗麻糬大會的燈。\n沒有了，兔子們會哭的。",
+            "もちつき大会の、灯りなのだ。\nほしければ、勝負なのだ！",
+            "This lights our mochi festival.\nIf you want it, face me!",
+            "這是搗麻糬大會的燈。\n想要的話，就來比賽！",
           ),
         ],
-        [Y, L("地球でも、みんなが\nこの光を待ってるの。", "Everyone on Earth is waiting\nfor this light, too.", "在地球上，大家也都在\n等這道光。"), "joy"],
-        [B, L("では、もちで勝負なのだ！", "Then we settle it with mochi!", "那就用麻糬一決勝負！")],
+        [Y, L("うん、負けないよ！", "Okay! I won't lose!", "嗯，我不會輸的！"), "joy"],
       ],
-      after: L(
-        "7つめ。王さまが、おもちをくれた。\n……きみのぶんも、ちゃんとあるから。\nあと、ひとつ！",
-        "That's seven. The king gave us mochi.\n…Yes, there's some for you, too.\nJust one more!",
-        "第七片。國王送了我們麻糬。\n……也有你的份啦。\n只剩一片了！",
-      ),
       // 発射台 → 打ち上げ → 月のクレーター → 流れ星の坂 → 月のがけを、ふわりと落ちる → もちつき場
       layout({ P, Q, scene }) {
-        P.rest(1);
-        Q.beat("---r----"); // 月では、ふわっと跳ぶ
+        Q.beat("----r----r---");
+        Q.rocket(); // 発射台のロケットに、飛び乗る → 空へ → 月に着陸
+        scene(1);
+        P.rest(0.6);
         Q.pipe(1.2); // クレーターを、ハーフパイプみたいに
         Q.hop("moon", [
           [0.62, 0.64],
@@ -1063,30 +767,10 @@
         P.item("?");
         Q.plunge(2, { tilt: 0.5, foes: [["meteor", 1.6, 380]] }); // 流れ星の坂
         // 山場：月の大ジャンプ台。だんだん高く
-        Q.mega(820);
-        Q.mega(980);
-        Q.mega(1140);
-        Q.talk("6a", [
-          [
-            Y,
-            L("月って、体が軽いから、\nすごく高く跳べるんだ。", "You're so light on the moon,\nyou can jump super high.", "在月球上身體很輕，\n可以跳得超高。"),
-            "joy",
-          ],
-          [Y, L("……え。跳びすぎ……！\n土星まで、行っちゃう！", "…Wait, too high…!\nWe're headed for Saturn!", "……咦，跳太高了……！\n要飛到土星去了！"), "pout"],
-        ]);
+        Q.mega(860);
+        Q.mega(1080);
         Q.ring(); // はずみすぎて、土星の輪まで
-        scene(1); // 土星の輪ではじかれて、月のうら側へもどる
-        Q.talk("6b", [
-          [
-            CLERK,
-            L(
-              "土星レンタルで〜す。\n月まで、送っておきますね〜",
-              "This is Saturn Rentals!\nWe'll send you back to the moon~",
-              "這裡是土星出租～\n我們送您回月球喔～",
-            ),
-          ],
-          [Y, L("……うちのほうが、\n板のお手入れ、ちゃんとしてる。", "…Our boards are\nmuch better maintained.", "……我們店的板子，\n保養得比較好。"), "pout"],
-        ]);
+        scene(2); // 土星の輪ではじかれて、月のうら側へもどる
         Q.beat("---m----i--", { m: "pen" });
         Q.hop("moon", [
           [0.62, 0.55, { crumble: 0.85 }],
@@ -1097,27 +781,29 @@
       },
     },
     {
-      name: L("遠刈田へ帰る", "Home to Togatta", "回到遠刈田"),
+      name: L("月から遠刈田へ", "From the Moon to Home", "從月球回遠刈田"),
       fast: 1.13,
-      intro: "time", // タイムマシーンの中から、始まる
       art: ["qFoe3", "qFoe4", "qKing", "qYuki", "qCount", "qPatch", "qAi", "qThunder", "qMoon"],
       pals: 1,
       scenes: [
+        { name: L("月の大ジャンプ台", "The Great Moon Ramps", "月球大跳台"), tod: 2, bg: "qSpace", ridge: 0.645, bare: 1, grav: 0.74 },
         {
-          name: L("夜の蔵王", "Mt. Zao by Night", "夜晚的藏王"),
-          tod: 2,
-          bg: "bJuhyo",
-          ridge: 0.53,
+          name: L("地球の雲の上", "Above the Clouds of Earth", "地球的雲上"),
+          tod: 0,
+          bg: "qSky",
+          ridge: 0.665,
           bare: 1,
-          say: L("……蔵王だ。\n帰ってきた。", "…It's Mt. Zao.\nWe're home.", "……是藏王。\n回來了。"),
+          via: "trip",
+          say: L("ただいま、地球！", "Hello again, Earth!", "我回來了，地球！"),
         },
         {
           name: L("灯りのない遠刈田", "Togatta, Gone Dark", "失去燈光的遠刈田"),
+          portal: "time",
           tod: 2,
           bg: "bDusk",
           ridge: 0.655,
           bare: 1,
-          say: L("……町が、まっくら。", "…The town is pitch dark.", "……鎮上一片漆黑。"),
+          say: L("町が、まっくら……。", "The town is so dark…", "小鎮好暗……。"),
         },
         { name: L("最後の坂", "The Last Slope", "最後的坡道"), tod: 1, bg: "bShopd", lit: "bShop", ridge: 0.655, bare: 1, near: 1 },
         {
@@ -1127,81 +813,40 @@
           ridge: 0.62,
           near: 1,
           bare: 1,
-          say: L("……みんな、いる。", "…Everyone's here.", "……大家都在。"),
+          say: L("みんな、いる！", "Everyone's here!", "大家都在！"),
         },
       ],
       talk: [
-        [Y, L("最後のかけらは……あれ？\n遠刈田で、光ってる。", "The last piece is… huh?\nIt's glowing in Togatta.", "最後一片……咦？\n在遠刈田發光。"), "joy"],
         [
           Y,
           L(
-            "なんだ、うちの町だ。\nタイムマシーンで、帰ろ。",
-            "That's our own town.\nLet's ride the time machine home.",
-            "什麼嘛，是我們的小鎮。\n搭時光機回家吧。",
+            "最後のかけら、遠刈田で光ってる！\n帰ろ。月から、大ジャンプで！",
+            "The last piece is shining in Togatta!\nLet's go home with one giant leap!",
+            "最後一片在遠刈田發光！\n回家吧。從月球來個大跳躍！",
           ),
           "joy",
         ],
       ],
-      after: L(
-        "最後のかけらは、店の前の雪の下にあった。\n……灯りがついたら、みんなが帰ってきた。\nただいま。",
-        "The last piece was under the snow at our shop.\n…Once it was lit, everyone came home.\nWe're back.",
-        "最後一片就在店門前的雪底下。\n……燈一亮，大家都回來了。\n我回來了。",
-      ),
-      // タイムマシーン → 夜の蔵王 → 灯りのない遠刈田 → 最後の坂 → 今の遠刈田 → 店
+      // 月の大ジャンプ台 → 地球の雲の上 → 時計の門 → 灯りのない遠刈田 → 最後の坂 → 今の遠刈田 → 店
       layout({ P, Q, scene }) {
-        Q.beat("----r---r---");
-        Q.spring({ pit: 2 }); // 雪の谷を、ばねで はねていく
-        Q.cliff(240); // 樹氷のがけ
-        Q.beat("--i--");
+        P.rest(0.6);
         Q.mega(900);
+        Q.mega(1100);
+        P.item("?");
+        Q.leap(); // 月から飛び出して、地球へ
+        scene(1);
+        Q.beat("---r--i--");
         Q.fly(
           4,
           [
             [1.3, 130, 230],
             [2.7, 200, 230],
           ],
-          { tilt: 0.4, kokeshi: [2, 290] },
-        ); // 樹氷の間を、風にのって
+          { tilt: 0.3, kokeshi: [2, 290] },
+        ); // 雲の間を、風にのって
         P.rest(0.8);
-        scene(1); // 山のふもとの、灯りのない遠刈田へ
-        P.rest(0.6);
-        Q.talk("7a", [
-          [
-            Y,
-            L(
-              "町が、まっくら……。\n「8」の灯りが、ないからだ。",
-              "The town's pitch dark…\nIt's because the “8” is gone.",
-              "小鎮一片漆黑……。\n因為沒有「8」的燈。",
-            ),
-            "pout",
-          ],
-          [
-            KING,
-            L(
-              "おーい、たいへんじゃ！\n大きな雪崩が、町へ向かっとる！",
-              "Heeey, big trouble!\nA huge avalanche is heading for town!",
-              "喂～，不得了了！\n大雪崩正往小鎮去！",
-            ),
-          ],
-          [
-            YUKI,
-            L(
-              "助けてもらった、お礼よ。\nみんなで、道を作るわ。",
-              "You helped us all.\nNow we'll make you a path.",
-              "這是妳幫助我們的謝禮。\n大家一起幫妳開路。",
-            ),
-          ],
-          [
-            Y,
-            L(
-              "……みんな、来てくれたの。\nよし。雪崩より先に、店へ行くよ！",
-              "…You all came.\nOkay. We're beating it to the shop!",
-              "……大家都來了。\n好。我們要比雪崩先到店裡！",
-            ),
-            "joy",
-          ],
-        ]);
-        P.rest(0.8);
+        scene(2); // 時計の門をくぐって、今の遠刈田へ
+        P.rest(1.4);
         Q.wave(); // 山場：大雪崩に追われる。助けたボスが、順番に道を作ってくれる
         Q.plunge(1.2, { tilt: 0.55 });
         Q.ally("king", 0.75);
@@ -1220,7 +865,7 @@
         P.rest(0.6);
         Q.ally("thunder", 0.3);
         Q.rocks(6); // 雷が、岩をくだく
-        scene(2);
+        scene(3);
         Q.cliff(220);
         Q.ally("ai", 0.4);
         Q.hop("data", [
@@ -1242,7 +887,7 @@
         P.item("?");
         P.rest(0.8);
         Q.last(); // みんなの雪玉で、雪崩を止める
-        scene(3); // 灯りが、もどる
+        scene(4); // 灯りが、もどる
         P.kick(0.6);
         Q.cheer(["king", "yuki", "crown", "count", "patch", "mic", "ai", "thunder", "moon"]); // みんなが、手をふって待っている
         P.kick(1.2);
@@ -1270,12 +915,8 @@
       name: L("はじめの雪山", "First Slope", "最初的雪山"),
       fast: 0.96,
       scenes: [{ name: L("はじめの雪山", "First Slope", "最初的雪山"), tod: 0 }],
-      talk: [
-        L("……店の「8」の灯りが、ない。\nぬすまれたの。", "…The shop's “8” light is gone.\nSomebody stole it.", "……店裡「8」的燈不見了。\n被偷走了。"),
-        L("足あとは、山の上。\n……とり返しに行く。", "The tracks go up the mountain.\n…I'm getting it back.", "腳印往山上去了。\n……我要去拿回來。"),
-        L("べつに、ひとりでも平気だけど。\n……来る？", "I'd be fine on my own.\n…Coming?", "我一個人也沒關係啦。\n……要來嗎？"),
-      ],
-      after: L("……肩ならし、おわり。\nここからが、本番だから。", "…Warm-up's over.\nThe real thing starts now.", "……熱身結束。\n接下來才是正式的。"),
+      talk: [L("いい天気！\n雪山で、すべろ！", "Great weather!\nLet's ride!", "天氣真好！\n去滑雪吧！")],
+      after: L("すべるの、気持ちいいね！", "Riding feels so good!", "滑雪好舒服喔！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         P.rock();
@@ -1321,11 +962,8 @@
       boss: "king",
       art: ["qFoe1", "qFoe5", "gLime", "gTeal", "gCabin"],
       scenes: [{ name: L("ロープウェイわたり", "Ropeway Crossing", "跨越纜車"), tod: 0 }],
-      talk: [
-        L("つぎは、ゴンドラの屋根の上。\n……ぴょん、って。", "Next, across the gondola roofs.\n…Just hop.", "接下來，從纜車的車頂上過去。\n……輕輕跳過去。"),
-        L("ほんとは、ぜったいだめ。\nゲームの中だけ、だからね。", "Never do this for real.\nOnly in the game, okay?", "現實中絕對不行。\n只有遊戲裡可以喔。"),
-      ],
-      after: L("灯りのかけら、ひとつめ。\n……まあまあ、やるじゃん。", "One piece of the light.\n…Not bad, I guess.", "第一片燈光碎片。\n……還算不錯嘛。"),
+      talk: [L("ゴンドラの屋根に、\nのってみよ！", "Let's hop across\nthe gondola roofs!", "跳到纜車的\n車頂上看看吧！")],
+      after: L("ゴンドラの上、楽しかったね！", "The gondola roofs were fun!", "纜車頂上好好玩！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         Q.hop("gondola", [[0.42, 0.62]]); // ためす：止まっている1台
@@ -1372,11 +1010,8 @@
       fast: 1,
       boss: "patch",
       scenes: [{ name: L("まっくらの森", "Pitch-Dark Forest", "漆黑森林"), ridge: 0.48, trick: "dark", tod: 2, bg: "qForest" }],
-      talk: [
-        L("……なんか、寒くない？\nいや、雪山だけど。", "…Isn't it kind of cold?\nI know it's a snowy mountain, but.", "……是不是有點冷？\n雖然這裡是雪山。"),
-        L("こわくないから。\n……手、はなさないで。", "I'm not scared.\n…Don't let go of my hand.", "我才不怕。\n……手不要放開。"),
-      ],
-      after: L("……最後のほう、\nわたし、目つぶってたかも。", "…I might have had my eyes closed\nfor the last part.", "……最後那段，\n我可能一直閉著眼睛。"),
+      talk: [L("夜の森だって。\nおばけ、いるかな？", "The woods at night.\nWill we see ghosts?", "晚上的森林。\n會有鬼怪嗎？")],
+      after: L("おばけ、かわいかったね！", "The ghosts were so cute!", "鬼怪好可愛喔！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         foe("lamp", 120);
@@ -1454,15 +1089,8 @@
       fast: 1.02,
       boss: "yuki",
       scenes: [{ name: L("氷の洞くつ", "Ice Cavern", "冰之洞窟"), ridge: 0.5, trick: "drip", tod: 0, bg: "qCave", plant: "ice" }],
-      talk: [
-        L("きれい……。\nって、見とれてる場合じゃないから。", "Beautiful…\nNo. No time for staring.", "好漂亮……。\n不對，現在不是看呆的時候。"),
-        L("橋、古いみたい。\n……止まったら、落ちるよ。", "The bridges look old.\n…Stop and you'll fall.", "橋好像很舊。\n……停下來就會掉下去喔。"),
-      ],
-      after: L(
-        "雪女、「また来てね」だって。\n……さみしかったのかな。",
-        "The Snow Woman said “come again.”\n…Maybe she was lonely.",
-        "雪女說「再來玩喔」。\n……她是不是很寂寞啊。",
-      ),
+      talk: [L("空が、きれい！\n橋をわたって行こ！", "What a pretty sky!\nLet's cross the bridges!", "天空好漂亮！\n過橋去吧！")],
+      after: L("雪女さん、きれいだったね！", "The Snow Woman was so pretty!", "雪女好漂亮喔！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         Q.bridge(9); // くずれる橋
@@ -1516,15 +1144,8 @@
       fast: 1.05,
       boss: "count",
       scenes: [{ name: L("回る氷の城", "Castle of Spinning Ice", "旋轉冰之城"), ridge: 0.44, trick: "bolt", tod: 1, storm: 0.3, bg: "qCastle" }],
-      talk: [
-        L("着いた。\n……趣味、わるいお城。", "We're here.\n…What a tacky castle.", "到了。\n……品味真差的城堡。"),
-        L("これで、最後。\n……終わったら、ココアね。", "This is the last one.\n…Cocoa after this, okay?", "這是最後了。\n……結束之後，去喝熱可可喔。"),
-      ],
-      after: L(
-        "「夜が暗くて、さみしかった」って。\n……ばか。そう言えばいいのに。",
-        "“The night was dark and I was lonely.”\n…Idiot. You could have just said so.",
-        "他說「晚上太暗，很寂寞」。\n……笨蛋。直接說不就好了。",
-      ),
+      talk: [L("大きなお城！\n中に、入ってみよ！", "What a big castle!\nLet's go inside!", "好大的城堡！\n進去看看吧！")],
+      after: L("お城、すっごく広かったね！", "That castle was huge!", "城堡好大喔！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         Q.bar("low"); // ためす：低い → 跳ぶ
@@ -1568,20 +1189,8 @@
       boss: "thunder",
       art: ["qFoe3"],
       scenes: [{ name: L("空の上", "Above the Clouds", "天空之上"), ridge: 0.665, tod: 0, bg: "qSky", bare: 1 }],
-      talk: [
-        L("「8」の灯り、\nまた、ちかちかしてる。", "The light of 8…\nIt's flickering again.", "「8」的燈，\n又在閃了。"),
-        L(
-          "裏側に、階段があった。\n……空まで、続いてるみたい。",
-          "There were stairs behind it.\n…They go all the way up to the sky.",
-          "後面有樓梯。\n……好像一直通到天空。",
-        ),
-        L("行く。\n……きみも、くるよね？", "I'm going.\n…You're coming too, right?", "我要去。\n……你也會來吧？"),
-      ],
-      after: L(
-        "雷さま、くしゃみが止まらなくて、\n鳴らしちゃってたんだって。\n……お大事に。",
-        "The thunder god couldn't stop sneezing.\nThat's what the noise was.\n…Get well soon.",
-        "雷神說他一直打噴嚏，\n才會不停打雷。\n……請多保重。",
-      ),
+      talk: [L("階段が、空まで続いてる！\nのぼってみよ！", "These stairs go up to the sky!\nLet's climb!", "樓梯一直通到天空！\n爬上去看看吧！")],
+      after: L("雲の上、気持ちよかったね！", "It felt great above the clouds!", "雲上好舒服喔！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         Q.hop("cloud", [
@@ -1643,15 +1252,8 @@
       boss: "ai",
       art: ["qFoe3", "qFoe4"],
       scenes: [{ name: L("AIの街", "City of the Lonely AI", "AI之城"), ridge: 0.655, tod: 2, bg: "qCity", bare: 1 }],
-      talk: [
-        L("……だれもいない街。\n画面だけが、光ってる。", "…A city with nobody in it.\nOnly the screens are lit.", "……沒有人的城市。\n只有螢幕在發光。"),
-        L("しずかすぎて、\n……なんか、やだ。手、かして。", "It's too quiet.\n…I don't like it. Give me your hand.", "太安靜了，\n……有點討厭。手借我。"),
-      ],
-      after: L(
-        "「だれも、名前をよんでくれない」って。\n……わたしが、よぶ。たまになら。",
-        "“Nobody ever calls my name,” it said.\n…I'll call it. Sometimes.",
-        "它說「沒有人叫我的名字」。\n……我來叫。偶爾的話。",
-      ),
+      talk: [L("光ってる街だ！\nすべったら、楽しそう！", "A glowing city!\nIt looks fun to ride!", "發光的城市！\n滑起來一定很好玩！")],
+      after: L("夜の街、キラキラだったね！", "The city was so sparkly!", "夜晚的城市閃閃發亮！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         Q.hop("data", [[0.42, 0.65, { ghost: 1 }]]);
@@ -1706,19 +1308,8 @@
       boss: "moon",
       art: ["qFoe4"],
       scenes: [{ name: L("宇宙", "Outer Space", "宇宙"), ridge: 0.645, tod: 2, grav: 0.74, bg: "qSpace", bare: 1 }],
-      talk: [
-        L("……宇宙。\nスノボで来るとこじゃ、ない。", "…Space.\nNot exactly a snowboarding spot.", "……宇宙。\n這不是滑雪板該來的地方。"),
-        L(
-          "体が、ふわふわする。\n……飛んでっちゃうから、つかまえてて。",
-          "I feel all floaty.\n…Hold on to me, or I'll drift away.",
-          "身體輕飄飄的。\n……我會飛走的，抓住我。",
-        ),
-      ],
-      after: L(
-        "月の王さま、おもちをくれた。\n……きみのぶんも、ちゃんとあるから。",
-        "The Moon King gave us mochi.\n…Yes, there's some for you, too.",
-        "月之王送了我們麻糬。\n……也有你的份啦。",
-      ),
+      talk: [L("宇宙まで、来ちゃった！\nふわふわだね！", "We made it to space!\nIt's so floaty!", "來到宇宙了！\n輕飄飄的！")],
+      after: L("おもち、おいしそう！", "That mochi looks yummy!", "麻糬看起來好好吃！"),
       layout({ P, Q, foe }) {
         P.flow(6);
         Q.hop("moon", [
@@ -2371,8 +1962,8 @@
   });
 
   /* ── ボス ──
-     雪玉では、たおれない（ひるむだけ）。スノボの技を3回きめると、たおせる。技は、ボスごとにちがう。
-     ボスの場所の地形は ARENA、技をきめる場面の動きは CUE に書いてある */
+     冒険の8ステージ：雪玉で氷のバリアをわる（1回だけ。もう出ない）→ ぐったりした頭を3回ふむと、勝ち。雪玉でも少しへる（downStep・chip）。
+     前のステージ（classic）だけ：技を3回きめる。技はボスごとにちがい、地形は ARENA、動きは CUE に書いてある */
   const BOSS = {
     king: {
       name: L("樹氷の王さま", "The Frost King", "樹冰之王"),
@@ -2518,6 +2109,7 @@
     gun: () => gun,
     ai: () => AI2.name,
     charge: (n) => charge(n),
+    once: (k) => S.classic || once(k),
     heal: (n) => heal(n),
     endless: () => memory.dash.life === 0,
     snap: (k) => snap(k),
@@ -2576,6 +2168,14 @@
   const from = (i) => (i ? K.C.zones[i].x : 900); // 景色の始まりの場所
   const until = (i) => Math.min(i + 1 < S.scenes.length ? K.C.zones[i + 1].x : Infinity, (S.home ?? S.out) === i ? Infinity : arena);
   let hint = {};
+  // はじめて見た物の説明。1回出したら、もう出さない
+  const once = (k) => {
+    const d = q8().seen;
+    if (d["h_" + k]) return false;
+    d["h_" + k] = 1;
+    persist();
+    return true;
+  };
   let PERIOD = 4000; // ボスの場所は、この長さでくり返す
   let cues = []; // 技をきめる場面（ボスの場所の中）
   const night = document.createElement("canvas");
@@ -2688,11 +2288,10 @@
   function hitBoss(x, y) {
     const b = boss;
     if (!b || b.hp <= 0 || b.safe > 0) return false;
-    b.hp--;
+    b.hp = S.classic ? b.hp - 1 : b.hp > 1.05 ? b.hp - 1 : 0; // ふむと、大ダメージ
     b.flash = 1;
     b.spot = null;
-    b.open = 0;
-    b.guard = guardOf(b.hp);
+    b.down = null;
     guardBar();
     if (!S.classic) {
       b.n = 0;
@@ -2724,6 +2323,17 @@
     if (K.r.hp === 1) gifts.push({ k: "heart", x: K.r.x + 480, y: ground(K.r.x) - 160, t: 0 }); // あと1つのときは、ハートを出す
     b.fly = 0.001; // ふきとんで、また前にもどってくる
     return true;
+  }
+  // 雪玉の小さいダメージ。ふきとばないで、体力だけへる
+  function chip(n, x, y) {
+    const b = boss;
+    if (!b || b.hp <= 0 || b.safe > 0 || b.fly) return;
+    b.flash = 1;
+    if (b.hp - n <= 0.01) return void hitBoss(x, y);
+    b.hp -= n;
+    K.gain(100, null);
+    K.burst(x, y, "#ffffff", 8);
+    guardBar();
   }
   // 雪玉が何回か当たると、ひるんで、攻撃が止まる
   function daze(n) {
@@ -2793,16 +2403,14 @@
     guardBar();
     if (b.guard > 0.05) return;
     b.guard = 0;
-    b.open = 2;
-    b.daze = 1.5;
-    b.skip = 0.9;
+    b.daze = 1;
+    b.acts = 0; // われたら、すぐ1回目のチャンス
     b.todo = [];
-    b.cd = Math.max(b.cd, 2);
+    b.cd = 0.9;
     for (let i = 0; i < 7; i++) K.burst(b.x + rnd(-80, 80), b.y - rnd(10, b.d.h), i % 2 ? "#bff1ff" : "#ffffff", 8);
     K.flash("#dff6ff", 0.5);
     K.cam.shake = 10;
     K.call(W.broken, "", "gold");
-    if (S.boss === "moon") ((b.n = 0), (b.cd = 1.1)); // すぐ、おもちを投げてくる
     K.snd.play("pita", 4);
   }
   // 左上：星の数（50こで、ハート）
@@ -2823,7 +2431,8 @@
     e.classList.toggle("two", b.guard <= 0);
     one.querySelector("em").textContent = W.toIce;
     one.querySelector("i").innerHTML = Array.from({ length: guardOf(b.hp) }, (_, i) => `<s class="${i < Math.ceil(b.guard - 0.05) ? "on" : ""}"></s>`).join("");
-    two.querySelector("em").textContent = b.easy ? W.easyHow : b.d.how;
+    two.querySelector("em").textContent = W.stomp;
+    two.querySelector("i").innerHTML = [0, 1, 2].map((i) => `<s class="${i < Math.ceil(b.hp - 0.01) ? "on" : ""}"></s>`).join("");
   };
   /* 氷のよろい：守りがある間、ボスをつつむ。当てるたびに、ひびがふえる */
   function paintIce(b) {
@@ -2960,14 +2569,13 @@
         K.snd.play("dry");
         if (!gun.told) {
           gun.told = 1;
-          K.say(W.empty);
+          if (S.classic || once("empty")) K.say(W.empty);
         }
         return;
       }
       gun.ammo -= big ? 2 : 1;
     }
     const r = K.r;
-    tripBook.jet();
     memory.dash.tossed = 1;
     gun.cd = 0.36;
     gun.pose = 0.24;
@@ -3739,12 +3347,11 @@
         ob.push({ t: "lever", x: lx, y: at(lx) - h + 34, door });
         for (let i = 1; i < 6; i++) coin(i === 5 ? "token" : "star", x + 20 + i * 44, at(x + 20 + i * 44) - 44);
       },
-      // 友だちがいないと、進めない所 1：長い谷。氷の王冠の子が来ると、足もとに橋がのびる
-      icePal(id, list) {
+      // 友だち 1：長い谷。氷の王冠の子が、足もとに橋をかけてくれる
+      icePal() {
         const s = v();
         const at0 = X() + 20;
         ob.push({ t: "pal", who: "crown", x: at0, y: 0 });
-        ob.push({ t: "talk", id, list, x: at0 + s * 0.2, y: 0 });
         run(s * 2.5, 0.2);
         const n = 13;
         const len = s * 0.36;
@@ -3756,16 +3363,13 @@
         }
         run(s * 0.9, 0.2);
       },
-      // 2：歌でしか開かないゲート
-      songPal(id, list) {
+      // 友だち 2：ステージで歌っている、マイクの子。通ると、歌いながらついてくる
+      songPal() {
         const s = v();
         const at0 = X() + 20;
         ob.push({ t: "pal", who: "mic", x: at0, y: 0 });
-        ob.push({ t: "talk", id, list, x: at0 + s * 0.2, y: 0 });
-        run(s * 4.6, 0.2);
-        const x = at0 + s * 3.3;
-        put("door", x, 0, { h: 250, song: x - s * 0.44 });
-        for (let i = 1; i < 7; i++) coin(i === 6 ? "token" : "star", x + 20 + i * 44, at(x + 20 + i * 44) - 44);
+        run(s * 3, 0.2);
+        for (let u = 0.2; u < 2.8; u += 0.2) coin(Math.abs(u - 1.8) < 0.1 ? "token" : "star", at0 + s * u, at(at0 + s * u) - 44);
       },
       // ハーフパイプ：くだって、のぼって、飛び出す
       pipe(big) {
@@ -4858,7 +4462,7 @@
       }
       if (!hint.pad && o.x - K.r.x < V() * 2.6 && o.x > K.r.x && K.mode === "run") {
         hint.pad = 1;
-        K.say(W.pad);
+        if (S.classic || once("pad")) K.say(W.pad);
       }
       return true;
     }
@@ -5013,14 +4617,6 @@
       g.restore();
       return true;
     }
-    if (o.t === "door" && o.song && !o.open && K.r.x > o.song) {
-      // 歌が、とどいた
-      o.open = 0.01;
-      for (let i = 0; i < 5; i++) K.burst(o.x, o.y - 30 - i * 46, ["#cefb42", "#8fe9ff", "#ffd45e"][i % 3], 10);
-      K.pop(W.open, o.x, o.y - 290, 1);
-      setTimeout(() => K.mode === "run" && K.say(PAL.mic.say), 700);
-      K.snd.play("pita", 5);
-    }
     if (o.t === "door") {
       const up = o.open || 0;
       const h = o.h;
@@ -5047,7 +4643,6 @@
       round(-29, -h - 9, 58, 17, 8);
       g.fill();
       g.stroke();
-      if (o.song) for (const [k, y1] of [0.2, 0.5, 0.8].entries()) note(0, -h * y1 + 12 + Math.sin(K.clock * 5 + k) * 3, k, 40);
       g.restore();
       return true;
     }
@@ -5428,29 +5023,21 @@
   }
 
   /* ── 友だち ──（名前は未定なので、ゲームの中でも名前は出さない。本人のセリフも作らない）
-     待っている（wait）→ 会話で会って、たのむ → 一緒にすべって、手伝ってくれる → お別れ。急には出さない
-     mic＝マイクの子（ソリ）：ステージで歌っている。歌で、門を開けてくれる
+     待っている（wait）→ 通ると、いっしょにすべる → しばらくして、手をふってお別れ。ゲームは止めない
+     mic＝マイクの子（ソリ）：ステージで歌っている。歌うと、必殺技がたまる
      crown＝氷の王冠の子（スキー）：お城の中で待っている。谷に、氷の橋をかけてくれる */
   const PAL = {
-    mic: {
-      n: 0,
-      h: 98,
-      say: L("……歌で、開いた。\nまあ、助かったけど。", "…Your song opened it.\nI mean, that helped.", "……唱歌就開了。\n算是幫了大忙。"),
-      bye: L("……いい歌、だった。\n本人には、言わないけど。", "…It was a nice song.\nNot that I'll tell her.", "……很好聽。\n不過我不會告訴她。"),
-    },
-    crown: {
-      n: 1,
-      h: 116,
-      say: L("氷の橋。\n……やっぱり、じょうず。", "An ice bridge.\n…She's good at this.", "冰之橋。\n……果然很厲害。"),
-      bye: L("……あ。\nお礼、言いそびれた。", "…Oh.\nI never said thanks.", "……啊。\n忘了說謝謝。"),
-    },
+    mic: { n: 0, h: 104 },
+    crown: { n: 1, h: 122 },
   };
+  const HI = L("来てくれた！", "You came!", "妳來了！");
+  const BYE = L("またね！", "See you!", "再見！");
   let pal = null;
   function palStep(dt) {
     const { r } = K;
     const { VW, tall } = K.size;
     if (!pal) {
-      const o = !boss && !trip && K.C.ob.find((q) => q.t === "pal" && !q.used && r.x > q.x - V() * 1.6 && r.x < q.x + 300);
+      const o = !boss && !trip && K.C.ob.find((q) => q.t === "pal" && !q.used && r.x > q.x - V() * 2.2 && r.x < q.x + 300);
       if (!o) return;
       o.used = 1;
       // 少し先で、待っている
@@ -5461,14 +5048,6 @@
     pal.t += dt;
     for (const q of pal.fx) q.t += dt;
     pal.fx = pal.fx.filter((q) => !q.end && q.t < 1.3);
-    // 歌のゲート：目の前まで来たら、ゆっくり見せる。歌がとどくと、開く
-    const gate = pal.who === "mic" && K.near.find((o) => o.t === "door" && o.song && !o.open && o.x > r.x && o.x - r.x < V() * 0.78);
-    if (gate) {
-      K.ts = 0.42;
-      r.inv = Math.max(r.inv, 0.6);
-      if (Math.random() < dt * 30)
-        K.burst(lerp(pal.x, gate.x, Math.random()), pal.y - rnd(60, 150), ["#cefb42", "#8fe9ff", "#ffd45e"][Math.floor(rnd(0, 3))], 2);
-    }
     if (pal.wait) {
       if (pal.who === "mic" && (pal.cd -= dt) < 0) {
         pal.cd = 0.3;
@@ -5479,16 +5058,16 @@
       // すぐ近くまで来たら、一緒にすべりだす
       Object.assign(pal, { wait: 0, t: 0, vy: pal.who === "mic" ? -260 : 0, rx: r.x });
       K.snd.play("fever");
-      if (pal.who === "crown") setTimeout(() => pal && K.mode === "run" && K.say(pal.d.say), 3300); // 橋がのびるのを見てから
+      K.say(HI);
     }
-    const bye = pal.t > 9 || boss || trip;
-    if (pal.t > 8.2 && !pal.byed && !bye) {
+    const bye = pal.t > 21 || boss || trip;
+    if (pal.t > 20 && !pal.byed && !bye) {
       pal.byed = 1;
       pal.vy = -430;
     }
-    if (pal.t > 10.4 && pal.byed === 1 && !boss && !trip) {
+    if (pal.t > 20.2 && pal.byed === 1 && !boss && !trip) {
       pal.byed = 2;
-      K.say(pal.d.bye);
+      K.say(BYE);
     }
     const vx = dt > 0 ? (r.x - pal.rx) / dt : 0;
     pal.rx = r.x;
@@ -5528,7 +5107,7 @@
         pal.y = Math.min(gy, pal.y + pal.vy * dt);
       }
     }
-    if (pal.x > r.x + VW && pal.t > 10.5) return void (pal = null);
+    if (pal.x > r.x + VW && pal.t > 22) return void (pal = null);
     if (Math.random() < dt * 22 && pal.y > ground(pal.x) - 6) K.puff(pal.x - 26, pal.y, 1, 80);
     if (bye) return;
     if (pal.who === "mic") {
@@ -5749,7 +5328,7 @@
         K.puff(o.x, o.y, 26, 420);
         K.fxs().push({ k: "ring", x: o.x, y: o.y - 40, t: 0, life: 0.5, big: 1 });
       } else if (kind !== "rocket") {
-        K.call(W.warp, "", "gold");
+        if (S.classic) K.call(W.warp, "", "gold");
         K.snd.play("wind");
       }
     }
@@ -5897,7 +5476,8 @@
     }
     g.globalAlpha = clamp(3.4 - t, 0, 1) * clamp(t * 4, 0, 1);
     if (g.globalAlpha > 0) {
-      const text = trip.kind === "rocket" ? W.gRocket : trip.kind === "leap" ? W.gLeap : W.gWorm;
+      const text =
+        !S.classic && (trip.kind === "time" || trip.kind === "worm") ? "" : trip.kind === "rocket" ? W.gRocket : trip.kind === "leap" ? W.gLeap : W.gWorm;
       let q = 34 * U;
       const font = () => (g.font = `900 ${q}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", Meiryo, sans-serif`);
       font();
@@ -6286,7 +5866,7 @@
       if (Math.abs(d) < 26 && r.y - 72 < o.y) harm();
       if (!hint.beam && d > 0 && d < V() * 1.7) {
         hint.beam = 1;
-        K.say(W.beam);
+        if (S.classic || once("beam")) K.say(W.beam);
       }
       return true;
     }
@@ -6349,7 +5929,7 @@
           via: "woods",
         },
       ],
-      say: [L("ついてきて。", "Follow me.", "跟我來。"), 0, L("……街の灯り。もうすぐ。", "…City lights. Almost there.", "……街上的燈光。快到了。")],
+      say: [L("ついてきて。", "Follow me.", "跟我來。"), 0, L("街の灯りだ！", "City lights!", "是街上的燈光！")],
       layout({ P, Q, scene, shuffle, pick }) {
         P.flow(6, true);
         P.rock();
@@ -6400,7 +5980,7 @@
       say: [
         L("街の屋根、すべってみる？", "Want to ride the rooftops?", "要不要滑滑看街上的屋頂？"),
         0,
-        L("……星、近い。", "…The stars feel close.", "……星星好近。"),
+        L("星が、近い！", "The stars are so close!", "星星好近！"),
       ],
       layout({ P, Q, scene, shuffle }) {
         P.flow(6, true);
@@ -6457,11 +6037,7 @@
         { name: L("お城の前", "At the Castle Gate", "城堡前"), tod: 1, storm: 0.5, bg: "qCastle", ridge: 0.44, via: "woods" },
         { name: L("お城の大階段", "The Grand Staircase", "城堡大階梯"), tod: 2, bg: "qHall", ridge: 0.6445, tile: 1, bare: 1, inside: 1, via: "castle" },
       ],
-      say: [
-        L("……見えにくい。はなれないで。", "…I can barely see. Stay close.", "……看不清楚。別離開我。"),
-        0,
-        L("……中は、しずかだね。", "…It's quiet in here.", "……裡面好安靜。"),
-      ],
+      say: [L("まっしろだ！", "It's all white!", "一片白茫茫！"), 0, L("中は、しずかだね。", "It's quiet in here.", "裡面好安靜。")],
       layout({ P, Q, scene, shuffle }) {
         P.flow(6, true);
         P.snowman();
@@ -6598,6 +6174,7 @@
 
   const quest = {
     charge,
+    medal: () => tripBook.medal(),
     thing,
     sign: (o) => (o.t === "sign" ? part("qPart2", 5, o.x - 44, ground(o.x) - 106, 88) : roadside(o)),
     // 急降下の着地：まわりの敵をやっつける
@@ -6832,7 +6409,7 @@
         const s = k.V();
         for (let i = 0; i < 3; i++) {
           const x = k.X();
-          ARENA[S.boss](k, s, (o) => cues.push(o));
+          S.classic ? ARENA[S.boss](k, s, (o) => cues.push(o)) : k.run(s * 11, 0.2, 0.07, 5); // 冒険のボスは、ひろい坂。することは「ふむ」だけ
           if (!i) PERIOD = k.X() - x;
         }
         fin = 0;
@@ -6935,9 +6512,6 @@
       whale.back();
       plays.back();
     },
-    onJump() {
-      tripBook.jump();
-    },
     step(dt) {
       const { r, C } = K;
       const playing = K.mode === "run";
@@ -6952,7 +6526,7 @@
       }
       if (playing && !whale.on && !hint.toss && !memory.dash.tossed && foes.some((o) => o.x - r.x < 620)) {
         hint.toss = 1;
-        K.say(matchMedia("(hover: hover) and (pointer: fine)").matches ? W.toss : W.tossTap);
+        if (S.classic || once("toss")) K.say(matchMedia("(hover: hover) and (pointer: fine)").matches ? W.toss : W.tossTap);
       }
       if (playing)
         for (const [t, say] of [
@@ -6962,7 +6536,7 @@
         ])
           if (!hint[t] && K.near.some((o) => o.t === t && o.x > r.x && o.x - r.x < V() * 1.8)) {
             hint[t] = 1;
-            K.say(say);
+            if (S.classic || once(t)) K.say(say);
           }
       const W0 = K.size.VW;
       const now = clamp(
@@ -7033,7 +6607,7 @@
               K.snd.play("guard");
               if (!hint.guard) {
                 hint.guard = 1;
-                K.say(W.guard);
+                if (S.classic || once("guard")) K.say(W.guard);
               }
               continue;
             }
@@ -7098,8 +6672,8 @@
           K.puff(s.x, s.y, 9, 200);
           K.snd.play("guard");
           // ボス戦では、ふきだしを出さない（ボスがかくれる）。やることは、上の手じゅんと、的の文字だけ
-          if (boss.easy && !boss.fly)
-            hitBoss(s.x, s.y); // 一度はずしたあとは、雪玉でも勝てる
+          if (!S.classic && !guarded())
+            chip(s.pow >= 3 ? 0.15 : s.pow < 1 ? 0.02 : 0.045, s.x, s.y); // 雪玉でも、ほんの少しへる
           else if (!guarded()) daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
         }
         if (s.t > s.life || s.y > ground(s.x) + (K.isHole(s.x) && (s.roll || s.bounce) ? 300 : 0)) {
@@ -7175,7 +6749,7 @@
           b.y += b.vy * dt;
           if (boss && boss.hp > 0 && b.x > boss.x - boss.d.w) {
             b.dead = 1;
-            guarded() ? crack(2, b.x, b.y) : b.k === "mochi" ? hitBoss(b.x, b.y) : daze(4);
+            guarded() ? crack(2, b.x, b.y) : !S.classic ? chip(0.3, b.x, b.y) : b.k === "mochi" ? hitBoss(b.x, b.y) : daze(4);
           }
           if (b.t > 4) b.dead = 1;
           continue;
@@ -7227,7 +6801,7 @@
               K.snd.play("item");
               if (!whale.on && !hint.flag && !q8().seen.flag) {
                 hint.flag = q8().seen.flag = 1;
-                setTimeout(() => K.mode === "run" && K.say(W.flagSay), 500);
+                if (S.classic) setTimeout(() => K.mode === "run" && K.say(W.flagSay), 500);
               }
             }
           } else if (extra(o, d)) continue;
@@ -7254,7 +6828,7 @@
             persist();
             K.gain(2000, null);
             K.call(W.koke, kokeN() + " / " + STAGES.length, "gold");
-            setTimeout(() => K.mode === "run" && K.quest === quest && K.say(W.kokeSay), 1300);
+            if (S.classic) setTimeout(() => K.mode === "run" && K.quest === quest && K.say(W.kokeSay), 1300);
           }
         }
       for (const o of gifts) {
@@ -7277,7 +6851,7 @@
         }
         if (o.x < r.x - W0 * 0.4) o.dead = 1;
       }
-      if (playing) tripBook.tick(dt, shots, foes, kill, boss, won);
+      if (playing) tripBook.tick(dt, shots, boss, won);
       if (boss) bossStep(dt);
       else if (S.boss && playing && !won && r.x > arena + 200) meet();
       show.step(dt);
@@ -7409,15 +6983,11 @@
       const set = (k, v, f) => {
         if (shown[k] !== v) f((shown[k] = v));
       };
-      set(
-        "boss",
-        boss && !won ? Math.ceil((S.classic ? clamp(boss.hp / boss.d.hp, 0, 1) || 0 : boss.hp > 0 ? (1 + boss.guard) / (1 + guardOf(1)) : 0) * 100) : -1,
-        (v) => {
-          $("qBoss").hidden = v < 0;
-          if (v >= 0) $("qBossBar").style.transform = `scaleX(${v / 100})`;
-        },
-      );
-      set("aim", (!!boss?.spot && aimed()) || !!(boss?.easy && boss.hp > 0), (v) => $("qThrow").classList.toggle("now", v));
+      set("boss", boss && !won ? Math.ceil((clamp(boss.hp / boss.d.hp, 0, 1) || 0) * 100) : -1, (v) => {
+        $("qBoss").hidden = v < 0;
+        if (v >= 0) $("qBossBar").style.transform = `scaleX(${v / 100})`;
+      });
+      set("aim", !!boss?.spot && aimed(), (v) => $("qThrow").classList.toggle("now", v));
       set("leap", nowT > 0, (v) => $("qJump").classList.toggle("now", v));
       if (!boss || won) $("qStep").hidden = true;
       set("ammo", free() ? "∞" : gun.ammo + (gun.dry > 0 ? "!" : ""), () => {
@@ -7489,7 +7059,7 @@
       ui.innerHTML =
         `<div class="q-card ${goal ? "win" : ""}">${resultBanner}<div class="q-head"><img src="${BASE}quest/pic-${goal ? "clear" : "rest"}.webp" alt=""><h2>${goal ? W.clear : W.lose}</h2></div>` +
         (goal
-          ? `<p class="q-say">${S.after.replace(/\n/g, "<br>")}</p><ul class="q-star">${[
+          ? `${S.after && !(no === 0 && whale.rode) ? `<p class="q-say">${S.after}</p>` : ""}<ul class="q-star">${[
               [1, W.clear],
               [2, W.koke],
               [4, W.noHit],
@@ -7554,7 +7124,7 @@
         k.zone(S.out);
       },
     },
-    { say: L("迷子が、送ってくれるって。", "The lost spirits will see us off.", "迷途小鬼說要送我們。"), go: ({ Q }) => Q.kids(5) },
+    { say: L("屋根の上を、わたろう！", "Over the rooftops!", "從屋頂上過去吧！"), go: ({ Q }) => Q.roofs(5) },
     { say: L("虹の吹き流しで、街を出るよ。", "Ride the rainbow out of town.", "沿著彩虹彩帶離開城市。"), go: ({ Q }) => Q.rainbow() },
     { say: L("最後の花火、いくよ！", "One last firework!", "最後的煙火！"), go: ({ Q }) => Q.launch(1380) },
   ];
@@ -7758,7 +7328,7 @@
   /* ── ボス ── */
   function meet() {
     const d = BOSS[S.boss];
-    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: S.classic ? d.hp : 1, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, guard: guardOf(d.hp) };
+    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: d.hp, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, guard: guardOf(d.hp) };
     guardBar();
     foes = [];
     bad = [];
@@ -7783,7 +7353,7 @@
     fresh(e, `${BASE}quest/in-${S.boss}.webp`);
     e.querySelector("small").textContent = d.why || "BOSS";
     e.querySelector("b").textContent = d.name;
-    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${W.toIce}</i>▶<i>${d.how}</i>`;
+    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${W.toIce}</i>▶<i>${W.stomp3}</i>`;
     e.style.setProperty("--c", d.c);
     e.classList.remove("go");
     e.hidden = false;
@@ -7794,61 +7364,54 @@
     K.r.inv = Math.max(K.r.inv, 2.7); // 大きい絵が出ている間は、あたらない
     if (boss) boss.cd = Math.max(boss.cd, 2.9);
   }
-  // つぎの「技をきめる場面」の、少し手前まで進める（待ち時間をなくす）
-  function toCue() {
+  // ボスが、ぐったりして雪にうまる → 頭をふむ。どのボスも同じ。はずしても、いたくない（また、すぐうまる）
+  const HEAD = 104; // うまったときの、頭の高さ
+  function downStep(b, dt) {
     const { r } = K;
-    const c = cues.find((q) => q.x > r.x + V() * 1.9);
-    if (!c || boss.at || r.fly) return;
-    let x = c.x - V() * 1.4;
-    while (K.isHole(x) && x > r.x) x -= 40;
-    if (x < r.x + 300) return;
-    snap("fade", 0, 420);
-    if (r.on === "r") r.on = r.rail = null;
-    shift(x - r.x);
-    K.gather();
+    const q = b.down;
+    q.t += dt;
+    b.h0 += (0 - b.h0) * Math.min(1, dt * 14);
+    if (q.t < 0.5) {
+      b.x = r.x + q.ax; // とび上がって、落ちてくる
+      b.h0 = Math.sin((q.t / 0.5) * Math.PI) * 120;
+    } else {
+      if (!q.land) {
+        q.land = 1;
+        q.x = b.x + V() * 0.6;
+        K.puff(b.x, ground(b.x), 34, 420);
+        K.snd.play("boom");
+      }
+      b.x += (q.x - b.x) * Math.min(1, dt * 4);
+      b.sink = Math.min(b.d.h - HEAD, (b.sink || 0) + dt * 620);
+      b.stun = 0.2;
+      b.mark = [b.x, ground(b.x) - HEAD - 40];
+      if (!r.on && r.vy > 0 && Math.abs(b.x - r.x) < b.d.w + 40 && r.y > ground(b.x) - HEAD - 24) {
+        bounce();
+        hitBoss(r.x, r.y);
+        return;
+      }
+      if (r.x > b.x + 130) Object.assign(b, { down: null, sink: 0, stun: 0, mark: null, inT: 0, cd: 0.7 });
+    }
+    b.y = ground(b.x) - b.h0 + (b.sink || 0);
   }
-  // ボス戦の「いま、ジャンプ！」。氷がわれたあと、跳ぶとちょうどいい時だけ true
+  // 「いま、ジャンプ！」：跳ぶと、ちょうど頭にのる時だけ true
   function jumpNow() {
     const b = boss;
     const { r } = K;
-    if (!b || S.classic || guarded() || b.easy || b.hp <= 0 || b.fly || b.win || K.mode !== "run" || !r.on) return false;
-    const v = r.v;
-    const ahead = (x, a, z) => x - r.x > v * a && x - r.x < v * z;
-    if (S.boss === "moon") return bad.some((o) => o.k === "mochi" && o.rest && !o.back && ahead(o.x, 0.68, 1.04));
-    const c = b.at;
-    if (!c) return false;
-    if (S.boss === "king") return b.sink > 40 && ahead(b.x, 0.2, 0.56);
-    if (S.boss === "count") return c.seals.some((x) => ahead(x, 0.55, 0.9));
-    if (S.boss === "patch") return K.near.some((o) => /^(rock1|log)$/.test(o.t) && !o.gone && ahead(o.x, 0.16, 0.48));
-    if (S.boss === "ai") {
-      if (r.on === "r") return r.rail !== c.rail && ahead(r.rail.x2, -0.02, 0.2);
-      return K.near.some((o) => o.t === "rail" && ahead(o.x, 0.06, 0.38));
-    }
-    if (S.boss === "thunder") {
-      if (r.on === "r") return ahead(r.rail.x2, -0.02, 0.22);
-      return K.near.some((o) => o.t === "deck" && ahead(o.x, 0.02, 0.34));
-    }
-    return false;
+    if (!b?.down?.land || K.mode !== "run" || !r.on) return false;
+    const d = b.x - r.x;
+    const k = 1500 / CONF.gravity; // 月では、ゆっくり落ちるので、早めに跳ぶ
+    return d > r.v * 0.16 * k && d < r.v * 0.56 * k;
   }
   let nowT = 0;
-  // 技をはずしても、だいじょうぶ。あとは雪玉を当てれば、勝ち（氷のバリアは、もう出ない）
-  function weaken(b) {
-    b.easy = 1;
-    reload(9);
-    guardBar();
-    K.call(W.easyHow, "", "gold");
-  }
   function bossStep(dt) {
     const b = boss;
     if (b.off) return;
     const { r } = K;
     b.t += dt;
-    if (b.skip > 0 && (b.skip -= dt) <= 0 && b.open > 0) toCue();
     nowT = jumpNow() ? 0.12 : Math.max(0, nowT - dt);
     if (nowT > 0 && r.on) K.ts = 0.55; // 跳ぶ時だけ、少しゆっくり
     for (const k of ["stun", "glow", "safe", "rest", "daze"]) if (b[k] > 0) b[k] -= dt;
-    // 氷がわれてから、しばらくきめられないときも、雪玉で勝てるようにする（月の王さまは、場面の区切りがない）
-    if (!S.classic && b.open > 0 && !b.at && !b.easy && b.hp > 0 && (b.openT = (b.openT || 0) + dt) > 10) weaken(b);
     // ボスの前の会話（はじめて会ったときだけ）
     if (b.inT >= 1 && !b.met) {
       b.met = 1;
@@ -7874,6 +7437,7 @@
       if (b.fly > 1.1) Object.assign(b, { fly: 0, rot: 0, swoop: 0, hop: 0, inT: 0, at: null, h0: b.d.high, cd: 0.8, n: b.n, back: 0 });
       return;
     }
+    if (b.down) return downStep(b, dt);
     b.inT = Math.min(1, b.inT + dt / 1.2);
     const { VW } = K.size;
     let ahead = lerp(VW * 1.1, K.size.tall ? VW * 0.6 : Math.min(540, VW * 0.52), 1 - (1 - b.inT) ** 3);
@@ -7901,12 +7465,7 @@
       gifts.push({ k: r.hp < K.maxHp() ? "heart" : "three", x: r.x + VW * 0.5, y: ground(r.x) - 160, t: 0 });
     }
     // 技をきめる場面
-    const c =
-      K.mode === "run" &&
-      b.met &&
-      (b.inT >= 1 || b.at) &&
-      (S.classic || b.open > 0) &&
-      cues.find((q) => r.x > q.x && r.x < (S.classic || b.at ? q.x2 : q.x + V() * 0.5)); // とちゅうからは、始めない
+    const c = K.mode === "run" && b.met && (b.inT >= 1 || b.at) && cues.find((q) => r.x > q.x && r.x < q.x2);
     if (c && !b.at && !b.swoop && !b.win) {
       b.at = c;
       b.q = { t: 0, ax: b.x - r.x };
@@ -7922,9 +7481,7 @@
         Object.assign(b, { at: null, mark: null, cable: null, sink: 0, stun: 0, glow: 0, inT: back ? 0 : 0.55, cd: 1 });
         if (!b.win) {
           b.lost = 1;
-          if (!S.classic) {
-            weaken(b);
-          } else K.say(b.d.tip);
+          K.say(b.d.tip);
         }
       }
       b.win = 0;
@@ -7948,10 +7505,17 @@
     b.todo = b.todo.filter((o) => o[0] > 0);
     now.forEach((o) => o[1]());
     // 技をきめる場面の少し前からは、攻撃しない
-    const soon = (S.classic || b.open > 0) && cues.some((q) => q.x > r.x && q.x - r.x < V() * 1.5);
-    if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon) {
+    const soon = cues.some((q) => q.x > r.x && q.x - r.x < V() * 1.5);
+    if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !guarded() && !b.swoop && b.acts++ % 2 === 0) {
+      // 氷がないボスは、攻撃を1回するたびに、ぐったりする
+      b.down = { t: 0, ax: b.x - r.x };
+      b.todo = [];
+      for (const o of bad) if (!o.back) ((o.dead = 1), K.puff(o.x, o.y || ground(o.x), 6, 160));
+      foes.forEach((o) => (o.dead = 1));
+      b.cd = 0.5;
+    } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon) {
       const set = S.classic ? (b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set) : b.d.set;
-      b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1][b.hp] : 1.45) * (S.pace || 1); // 弱ってくると、少し早くなる
+      b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1][b.hp] : guarded() ? 1.45 : 1.1) * (S.pace || 1); // 弱ってくると、少し早くなる
     }
     const tall = b.swoop > 0.6 ? 104 : b.d.h; // つっこんでくる間は、横になって飛ぶ
     if (Math.abs(b.x - r.x) < b.d.w + 24 && r.y > b.y - tall - 6 && r.y - 80 < b.y) {
@@ -7988,11 +7552,7 @@
   const WIN = {
     call: L("ボスに勝った！", "Boss beaten!", "打贏頭目了！"),
     light: L("「8」の灯りのかけら", "A piece of the “8” light", "「8」之燈的碎片"),
-    say: [
-      L("……よし。とり返した。", "…Good. Got it back.", "……好。拿回來了。"),
-      L("……これ、店のだから。", "…This belongs to the shop.", "……這是店裡的。"),
-      L("……ん。あったかい。", "…Mm. It's warm.", "……嗯。好溫暖。"),
-    ],
+    say: [L("やった！", "We did it!", "成功了！"), L("ありがとう！", "Thank you!", "謝謝！"), L("あったかいね！", "It's so warm!", "好溫暖！")],
   };
   function winStep(dt) {
     const b = boss;
@@ -8109,6 +7669,7 @@
       o.x += dx;
       if (o.y !== undefined) o.y += dy;
     }
+    if (boss?.down?.x !== undefined) boss.down.x += dx;
   }
 
   /* ============================================================
@@ -8583,9 +8144,8 @@
     paintIce(b);
     if (b.mark) arrow(b.mark[0], b.mark[1]);
     if (nowT > 0) nowSign(W.now);
-    else if (b.easy && b.hp > 0 && !b.fly) nowSign(W.nowSnow);
     // 月：ふむおもちを、さす
-    const rice = S.boss === "moon" && !guarded() && bad.find((o) => o.k === "mochi" && o.rest && !o.back && o.x > K.r.x - 20);
+    const rice = S.boss === "moon" && S.classic && bad.find((o) => o.k === "mochi" && o.rest && !o.back && o.x > K.r.x - 20);
     if (rice) arrow(rice.x, rice.y - 56);
     paintSpot(b);
   }
@@ -9012,7 +8572,7 @@
      ============================================================ */
   $("runOverlay").insertAdjacentHTML(
     "beforebegin",
-    `<div id="qHud" hidden><div id="trailTask" hidden></div><div id="trailHint" hidden></div><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><div id="qStep" hidden><span><b>1</b><em></em><i></i></span><u>▶</u><span><b>2</b><em></em></span></div><button id="qSp" hidden><i class="mark"></i><b>${W.sp}</b></button><div id="qAmmo" aria-hidden="true">${"<i></i>".repeat(8)}</div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
+    `<div id="qHud" hidden><div id="trailTask" hidden></div><div id="trailHint" hidden></div><div id="qBoss" hidden><b id="qBossName"></b><i><u id="qBossBar"></u></i></div><div id="qStep" hidden><span><b>1</b><em></em><i></i></span><u>▶</u><span><b>2</b><em></em><i></i></span></div><button id="qSp" hidden><i class="mark"></i><b>${W.sp}</b></button><div id="qAmmo" aria-hidden="true">${"<i></i>".repeat(8)}</div><div id="qJump" aria-hidden="true">${W.jump}</div><div id="qThrow" aria-hidden="true"><i></i>${W.ball}</div></div>`,
   );
   $("sdCut").insertAdjacentHTML(
     "afterend",
@@ -9204,36 +8764,9 @@
   }
   // ぜんぶ終わったあとの、お店の場面
   const ENDING = [
-    [
-      "joy",
-      L(
-        "……ついた。「8」の灯り。\nこれで、もうだれも迷わない。",
-        "…The light of 8 is lit.\nNo one will get lost anymore.",
-        "……「8」的燈亮了。\n這樣就不會再有人迷路了。",
-      ),
-    ],
-    [
-      "pout",
-      L(
-        "みんな、明日も来るって。\n伯爵は、夜の見はり番。……にぎやかすぎ。",
-        "They're all coming again tomorrow.\nThe Count's our night watch. …Way too lively.",
-        "大家說明天還要來。\n伯爵當夜間警衛。……太熱鬧了。",
-      ),
-    ],
-    [
-      "joy",
-      L(
-        "宇宙からでも、ちゃんと見えたよ。\nちっちゃかったけど。",
-        "I could see it all the way from space.\nIt was tiny, though.",
-        "從宇宙也看得到喔。\n雖然小小的。",
-      ),
-    ],
-    [
-      "joy",
-      L("……いちばん、きれいだった。\n月より、上かも。", "…It was the prettiest one.\nMaybe even better than the moon.", "……是最漂亮的。\n搞不好贏過月亮。"),
-    ],
-    ["pout", L("……きみも、いたし。\n……いまの、なし。", "…And you were there, too.\n…Forget I said that.", "……你也在嘛。\n……剛剛的不算。")],
-    ["joy", L("……また、行く？", "…Want to go again?", "……還要再去嗎？")],
+    ["joy", L("「8」の灯り、ついたよ！", "The light of 8 is on!", "「8」的燈亮了！")],
+    ["joy", L("みんなと遊べて、楽しかったね！", "Playing with everyone was so fun!", "跟大家一起玩，好開心！")],
+    ["joy", L("来てくれて、ありがとう！\nまた、いっしょに行こうね！", "Thank you for coming!\nLet's go again together!", "謝謝你陪我來！\n下次再一起去吧！")],
   ];
   function ending() {
     speak(
@@ -9248,16 +8781,16 @@
   }
   /* クリアしたあとの、一枚絵（STILL にあるステージだけ。01 は、クジラに乗れた人だけ）。タップで結果へ */
   const STILL = {
-    0: L("だれも信じてくれない景色。", "A view nobody will believe.", "說了也沒人信的風景。"),
-    1: L("……ほら。早く、つかまって。", "…Here. Grab on, quick.", "……喏，快抓住。"),
-    2: L("……鏡のわたしのほうが、すなおな顔してる。", "…The me in the mirror has a more honest face.", "……鏡子裡的我，表情比較坦率。"),
-    3: L("……連れて帰るだけ。だっこは、ついで。", "…I'm just taking it home. The hug is a bonus.", "……只是帶它回家。抱抱是順便的。"),
-    4: L("……なに書いたか？　見せない。", "…What did I write? Not telling.", "……寫了什麼？不給看。"),
-    5: L("花火、まにあった。……きれい、だったでしょ。", "Made it in time. …They were pretty, right?", "煙火趕上了。……很漂亮吧。"),
-    6: L("……半分、いる？ 作りすぎただけ。", "…Want half? I just made too many.", "……要一半嗎？只是做太多了。"),
-    "6b": L("……競合店だ。", "…A rival shop.", "……競爭對手。"),
+    0: L("クジラに、のれた！", "I'm riding a whale!", "坐上鯨魚了！"),
+    1: L("つかまって！", "Grab my hand!", "抓住我！"),
+    2: L("おそろいだね！", "We match!", "我們一樣耶！"),
+    3: L("おばけ、ぎゅーっ！", "Ghost hug!", "抱緊緊！"),
+    4: L("お願い、かなうかな？", "Will my wish come true?", "願望會實現嗎？"),
+    5: L("花火、いくよー！", "Here come the fireworks!", "要放煙火囉！"),
+    6: L("はい、おもち！", "Here, have some mochi!", "來，給你麻糬！"),
+    "6b": L("タコさんのお店だ！", "It's an octopus's shop!", "是章魚先生的店！"),
     "7b": L("みんな、ついてきて！", "Everyone, follow me!", "大家，跟我來！"),
-    7: L("……ほら、帰ろ。", "…Come on. Let's go home.", "……走吧，回家。"),
+    7: L("いっしょに、帰ろ！", "Let's go home together!", "一起回家吧！"),
   };
   function still(n) {
     if (!STILL[n] || (n === 0 && !whale.rode)) return;
@@ -9481,6 +9014,7 @@
         won,
         cues,
         PERIOD,
+        leap: jumpNow(),
         hitBoss,
         plays: plays.now,
         aimed: aimed(),

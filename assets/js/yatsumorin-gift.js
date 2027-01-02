@@ -34,11 +34,11 @@
     ["storm", L("ストーブの部屋で", "By the Wood Stove", "在暖爐房")],
     ["juhyo", L("夜明けのひみつ", "A Secret at Dawn", "黎明的祕密")],
     ["onsen", L("半分、あげる", "You Can Have Half", "分你一半")],
-    ["all", L("……遅い。", "…You're Late.", "……好慢。")],
+    ["all", L("いちばん！", "Number One!", "第一名！")],
     ["dash", L("ちびやつもりん", "Little Yatsumorins", "小小 Yatsumorin")],
     ["quest4", L("雪の駅で", "At the Snowy Station", "在雪中的車站")],
     ["quest7", L("月から見た、地球", "Earth from the Moon", "從月球看見的地球")],
-    ["quest8", L("「……ほら」", "“…Here.”", "「……喏」")],
+    ["quest8", L("はい、カイロ！", "Here, a Hand Warmer!", "來，暖暖包！")],
   ].map(([id, name], i) => ({ id, name, n: i + 1 }));
   const src = (g, small) => BASE + "gift/" + g.n + (small ? "-s.webp" : ".jpg") + "?v=" + V;
   const stageOf = (id) => +(/^quest(\d)$/.exec(id)?.[1] || 0); // 冒険モードのステージの番号

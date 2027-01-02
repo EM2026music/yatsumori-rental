@@ -9,14 +9,7 @@ function makePlays(K, L, api) {
   const ease = (t) => t * t * (3 - 2 * t);
   const LEFT = () => Math.max(150, (K.cam.ax + K.cam.lead) / (K.cam.z || 1)); // 画面の左はしまで
   const SAY = {
-    fell: L("……いま、わたし、ころんだ。\nあそこ、なにかある。", "…I just fell.\nThere's something there.", "……剛才，我跌倒了。\n那裡有東西。"),
-    copy: L("あの子が跳んだ所で、跳んで。", "Jump where she jumps.", "在她跳的地方跳。"),
-    cage: L("つかまった……！\n雪玉で、氷をわって！", "She's trapped…!\nBreak the ice with snowballs!", "被抓住了……！\n用雪球打破冰！"),
-    free: L("……助けて、くれたの。\n……ありがと。", "…You saved me.\n…Thanks.", "……妳救了我。\n……謝謝。"),
-    self: L("……おそい。自分で出た。", "…Too slow. I got out myself.", "……太慢了。我自己出來了。"),
-    wall: L("大きな鏡！　雪玉で、わるよ！", "A giant mirror! Smash it!", "大鏡子！用雪球打破它！"),
-    tanz: L("短冊に、雪玉。\n次の吹き流しが、のびてくる。", "Hit the paper strip.\nThe next streamer unrolls.", "用雪球打短冊。\n下一條彩帶就會展開。"),
-    kusu: L("下がってる所は、跳ばないで。", "Don't jump under those.", "垂下來的地方別跳。"),
+    tanz: L("短冊に、雪玉を当てて！", "Hit the paper strip!", "用雪球打短冊！"),
     keg: L("火がつく前に、雪玉で消して！", "Put out the fuse with a snowball!", "在爆炸前，用雪球滅火！"),
     boom: L("うしろ！　ぜんぶ、火がついた！", "Behind you! It's all going off!", "後面！全部點燃了！"),
     ring: L(
@@ -24,13 +17,10 @@ function makePlays(K, L, api) {
       "Press to flip to the other side.\nBreak ice with snowballs.",
       "按一下翻到環的另一側。\n用雪球打碎冰塊。",
     ),
-    shop: L("……競合店だ。", "…A rival shop.", "……競爭對手。"),
-    shop2: L("いらっしゃいませ〜！　板、かしますよ〜", "Welcome! Boards for rent!", "歡迎光臨～！出租滑板喔～"),
-    wave: L("雪崩……！　いままでで、いちばん大きい！", "An avalanche…! The biggest one yet!", "雪崩……！是最大的一次！"),
+    wave: L("大きな雪崩！　お店まで、いそご！", "A huge avalanche! Race to the shop!", "好大的雪崩！快衝到店裡！"),
     last: L("みんなで、投げるよ。\n長おしで、力をためて！", "Everyone, together.\nHold to charge!", "大家一起丟。\n長按蓄力！"),
     go: L("はなして！", "Let go!", "放開！"),
-    calm: L("……止まった。\n……みんな、ありがと。", "…It stopped.\n…Thanks, everyone.", "……停下來了。\n……大家，謝謝。"),
-    star: L("短冊に、「だれか、来て」って\n書いてあった。", "The paper strip said,\n“Somebody, please come.”", "短冊上寫著\n「有誰，請來吧」。"),
+    calm: L("止まった……！\nみんな、ありがとう！", "It stopped…!\nThank you, everyone!", "停下來了……！\n謝謝大家！"),
   };
   const HUES = ["#ff6b6b", "#ffb03d", "#ffe45c", "#8df07a", "#6bd0ff", "#c79bff", "#ff9bd2"];
   let t = 0;
@@ -43,7 +33,7 @@ function makePlays(K, L, api) {
   let saved = 0; // 鏡の子を、助けた
   let litUp = 0; // 灯りが、もどった
   let linked = 0; // つないだ吹き流し
-  const tell = (k) => told[k] || ((told[k] = 1), K.say(SAY[k]));
+  const tell = (k) => told[k] || ((told[k] = 1), api.once(k) && K.say(SAY[k])); // はじめての1回だけ
   const obs = (k) => K.C.ob.filter((o) => o.t === k);
 
   function ready() {
@@ -113,20 +103,12 @@ function makePlays(K, L, api) {
         });
         ob.push({ t: "tend", x: x + s * 0.5, y: 0 });
       },
-      // 4面：迷子が先に行って、ひさしを開けてくれる
-      kids(n, high) {
-        const from = ob.length;
+      // 4面：屋根から屋根へ
+      roofs(n, high) {
         Q.hop(
           "roof",
-          Array.from({ length: n }, (_, i) => [
-            0.4 + (i % 2) * 0.05,
-            0.62 + (i % 3) * 0.08,
-            { ghost: 1, up: high ? [0, 50, 90, 60, 20][i % 5] : 0, token: i === n - 2 },
-          ]),
+          Array.from({ length: n }, (_, i) => [0.4 + (i % 2) * 0.05, 0.62 + (i % 3) * 0.08, { up: high ? [0, 50, 90, 60, 20][i % 5] : 0, token: i === n - 2 }]),
         );
-        ob.slice(from)
-          .filter((o) => o.t === "deck")
-          .forEach((o, i) => ob.push({ t: "kid", deck: o, x: o.x + v() * 0.2, y: 0, i }));
       },
       // 5面のしめくくり：虹の吹き流し
       rainbow() {
@@ -208,12 +190,10 @@ function makePlays(K, L, api) {
       } else if (o.t === "mtrap") trapStep(o, d, dt);
       else if (o.t === "mwall") wallStep(o, d);
       else if (o.t === "tanz" || (o.t === "rail" && o.stream)) streamStep(o, d, dt);
-      else if (o.t === "beam" && o.kind === "kusu" && d > 0 && d < V() * 1.5) tell("kusu");
       else if (o.t === "tend" && !o.used && d < 0) {
         o.used = 1;
         if (linked > 1) {
           K.call(api.T.stars, `${linked} / 4`, "gold");
-          setTimeout(() => K.mode === "run" && K.say(SAY.star), 1200);
           if (linked > 3) api.heal(1);
         }
       } else if (o.t === "keg") kegStep(o, d, dt);
@@ -283,8 +263,6 @@ function makePlays(K, L, api) {
           q.fall = 1.1;
           K.burst(o.x, ground(o.x) - 30, "#bfe9ff", 20);
           K.snd.play("smash");
-          tell("fell");
-          setTimeout(() => K.mode === "run" && K.say(SAY.copy), 2100);
         }
       } else if (Math.abs(d) < w) {
         q.h = 118 * (1 - (d / w) ** 2);
@@ -297,7 +275,6 @@ function makePlays(K, L, api) {
       q.cage = 1;
       q.hp = 3;
       q.ct = 0;
-      K.say(SAY.cage);
       K.snd.play("boom");
       K.puff(q.x, ground(q.x), 26, 320);
     }
@@ -306,7 +283,6 @@ function makePlays(K, L, api) {
       q.pose = 4;
       if (r.x > m.out) {
         q.cage = 2;
-        K.say(SAY.self);
         K.burst(q.x, ground(q.x) - 60, "#bfe9ff", 26);
       }
     }
@@ -325,7 +301,6 @@ function makePlays(K, L, api) {
   }
   function wallStep(o, d) {
     if (o.gone || d > V() * 2.4) return;
-    tell("wall");
     if (d < 34) {
       breakWall(o);
       if (K.r.inv <= 0 && !K.safe()) K.hurt(null);
@@ -517,7 +492,6 @@ function makePlays(K, L, api) {
         twin.cage = 2;
         twin.thanks = 2.2;
         K.burst(twin.x, ground(twin.x) - 70, "#ffffff", 34);
-        K.say(SAY.free);
         K.gain(2000, null);
         api.charge(4);
         K.snd.play("pita", 4);
@@ -617,7 +591,7 @@ function makePlays(K, L, api) {
     r.inv = 1.2;
     if (q.t > 1 && !q.told) {
       q.told = 1;
-      K.say(SAY.ring);
+      if (api.once("ring")) K.say(SAY.ring);
     }
     // 押すたびに、うらがえる
     const press = !!K.hold;
@@ -636,8 +610,6 @@ function makePlays(K, L, api) {
       if (o.k === "shop") {
         if (o.u - q.u < 1.6 && !o.say) {
           o.say = 1;
-          K.say(SAY.shop2);
-          setTimeout(() => away && K.say(SAY.shop), 2300);
         }
         if (Math.abs(x - x0) < 30 && !q.board) {
           q.board = 1;
@@ -687,7 +659,7 @@ function makePlays(K, L, api) {
       q.end = 1;
       away = null;
       api.snap("fade");
-      api.land(1); // 月のうら側へ
+      api.land(2); // 月のうら側へ
       K.snd.play("spring");
       return true;
     }
@@ -951,19 +923,6 @@ function makePlays(K, L, api) {
       if (sq > 0.2) K.glow(o.x, o.y - 70 * z, 130, "255,190,90", sq * 0.8);
       return true;
     }
-    if (o.t === "kid") {
-      // ひさしを開けて、手をふる。乗ると、よろこんで飛んでいく
-      const d = o.deck;
-      const on = d.solid;
-      if (K.r.x > o.x + 20) o.go = (o.go || 0) + 1 / 60;
-      const u = o.go || 0;
-      const y = d.y + (o.x - d.x) * (d.k || 0) - 46 - (on ? Math.abs(Math.sin(t * 6 + o.i)) * 12 : 0) - u * 60;
-      g.save();
-      g.globalAlpha *= clamp(1.6 - u, 0, 1);
-      cellDraw(IMG.qLost, 190, 190, u ? 4 : on ? 5 : o.i % 2 ? 1 : 3, o.x + u * 120 - 46, y - 50, 92, 92);
-      g.restore();
-      return true;
-    }
     if (o.t === "doll") {
       // からくり人形：火がつくと、あわてて逃げる
       const keg = K.near.find((q) => q.t === "keg" && q.x < o.x && o.x - q.x < V() * 0.5);
@@ -1201,11 +1160,9 @@ function makePlays(K, L, api) {
     bJuhyo: "b-juhyo",
     bShop: "b-shop",
     bShopd: "b-shopd",
-    qLost: "lost",
   };
   const NEED = {
     2: ["qTwin", "qMirror", "qTrap"],
-    3: ["qLost"],
     4: ["qKusu", "qTanz"],
     5: ["qKeg", "qKarakuri", "qRocket2"],
     6: ["bSaturn", "qClerk", "qSshop", "qTrap"],

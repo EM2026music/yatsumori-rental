@@ -104,15 +104,15 @@
     "うしろ！　大雪玉！": ["Behind you! Giant snowball!", "後面！大雪球！"],
     "あと @ m": ["@ m to go", "還有 @ m"],
     "ついてきて。": ["Follow me.", "跟我來。"],
-    "……今の、見た？": ["…Did you see that?", "……剛剛的，你看到了嗎？"],
-    "調子いいじゃん。": ["You're on a roll.", "狀態不錯嘛。"],
+    "今の、見た？": ["Did you see that?", "剛剛的，你看到了嗎？"],
+    "いい感じ！": ["Looking good!", "感覺不錯！"],
     "いたっ。": ["Ow.", "好痛。"],
-    "へ、平気だし。": ["I-I'm fine.", "我、我沒事。"],
-    "……ここから、慎重に。": ["…Careful from here.", "……接下來要小心。"],
-    "……むぐぐ。": ["…Mmmph.", "……唔唔。"],
+    "だいじょうぶ！": ["I'm okay!", "我沒事！"],
+    "気をつけよ！": ["Let's be careful!", "小心一點！"],
+    "うわっ！": ["Whoa!", "哇！"],
     "いくよ！": ["Here we go!", "要上囉！"],
-    "……街の灯り。もうすぐ。": ["…Town lights. Almost there.", "……看到城鎮的燈光了。快到了。"],
-    "……着いた。ココア、飲も。": ["…We made it. Let's get cocoa.", "……到了。去喝熱可可吧。"],
+    "街の灯りだ！": ["City lights!", "是城鎮的燈光！"],
+    "ついたー！": ["We made it!", "到了！"],
     距離: ["Distance", "距離"],
     タイム: ["Time", "時間"],
     星: ["Stars", "星星"],
@@ -123,11 +123,11 @@
     "自己ベスト！": ["New best!", "個人最佳！"],
     "ゴール！": ["GOAL!", "抵達終點！"],
     リタイア: ["So close", "可惜"],
-    "「……すご。ちょっと、くやしい。」": ["“…Wow. I'm a little jealous.”", "「……好厲害。有點不甘心。」"],
-    "「やるじゃん。……となり、座っていいよ。」": ["“Not bad. …You can sit next to me.”", "「不錯嘛。……可以坐我旁邊喔。」"],
-    "「いい感じ。次は、もっと回ってみて。」": ["“Looking good. Try more flips next time.”", "「感覺不錯。下次多翻幾圈看看。」"],
-    "「ゴールできたら、まずは合格。」": ["“You reached the goal. That's a pass.”", "「能滑到終點，就先算你合格。」"],
-    "「大丈夫。わたしも最初は、転んでばっかりだった。」": ["“It's okay. I fell all the time at first, too.”", "「沒關係。我一開始也一直跌倒。」"],
+    "「すごい、すごい！」": ["“Amazing!”", "「好厲害、好厲害！」"],
+    "「いいすべり！」": ["“Great run!”", "「滑得真好！」"],
+    "「いい感じ！」": ["“Nice one!”", "「感覺不錯！」"],
+    "「ゴール、おめでとう！」": ["“You made it! Congrats!”", "「恭喜抵達終點！」"],
+    "「もう一回、すべろ！」": ["“Let's ride again!”", "「再滑一次吧！」"],
     "アルバムに、新しい絵が入りました": ["A new picture was added to the album", "相簿裡多了一張新圖片"],
     もう一度滑る: ["Ride again", "再滑一次"],
     "ちょっと、ひと休み。": ["Taking a little break.", "稍微休息一下。"],
@@ -157,11 +157,11 @@
     ふぶきの尾根: ["Blizzard Ridge", "暴風雪稜線"],
     まっしろな谷: ["Whiteout Valley", "白茫山谷"],
     夕焼けの晴れ間: ["Clear Sunset", "放晴的夕陽"],
-    "……今の、きれい。": ["…That was clean.", "……剛剛的，好漂亮。"],
-    "……どうやったの、それ。": ["…How did you do that?", "……你怎麼做到的。"],
-    "夜の雪も、わるくないでしょ。": ["Night snow isn't bad, right?", "晚上的雪也不錯吧。"],
-    "……見えにくい。はなれないで。": ["…Hard to see. Stay close.", "……看不清楚。別離開我。"],
-    "……やんだ。ほら、見て。": ["…It stopped. Look.", "……停了。你看。"],
+    "きれい！": ["Beautiful!", "好漂亮！"],
+    "すごーい！": ["Wow!", "好厲害！"],
+    "夜の雪、きれい！": ["Night snow is so pretty!", "晚上的雪好漂亮！"],
+    "まっしろだ！": ["It's all white!", "一片白茫茫！"],
+    "晴れた！": ["It cleared up!", "放晴了！"],
     "ピタッと着地を@回": ["Land perfectly ×@", "完美落地@次"],
     "回転を@回": ["Do @ flips", "翻轉@圈"],
     "星を@こ取る": ["Collect @ stars", "收集@顆星星"],
@@ -178,10 +178,7 @@
     "追い風に@回乗る": ["Ride the tailwind ×@", "乘上順風@次"],
     "ピタッを@回つづける": ["@ perfects in a row", "連續完美落地@次"],
     ぶつからずにゴール: ["Finish with no damage", "零碰撞抵達終點"],
-    "「…………。わたしより、うまいじゃん。……もう一回、見せて。」": [
-      "“……You're better than me. …Show me one more time.”",
-      "「…………。你滑得比我還好嘛。……再讓我看一次。」",
-    ],
+    "「最高！　かっこいい！」": ["“The best! So cool!”", "「太棒了！好帥！」"],
     ナイターでゴール: ["Finish the Night Run", "滑完夜間賽道"],
     ふぶきでゴール: ["Finish the Blizzard Run", "滑完暴風雪賽道"],
   });
@@ -938,7 +935,7 @@
     r.comboT = 5;
     if (r.combo > st.maxCombo) {
       st.maxCombo = r.combo;
-      if (r.combo === 5) say("調子いいじゃん。");
+      if (r.combo === 5) say("いい感じ！");
     }
   }
   const safe = () => r.fever > 0 || r.boost > 0;
@@ -949,7 +946,6 @@
     hold = true;
     r.holdT = 0;
     if (quest?.riding || quest?.ramp()) return; // 移動のミニゲーム中と、大ジャンプ台の「光る板」
-    quest?.onJump();
     if (r.fly) return void (r.vy > -120 && snd.play("lift"));
     if (r.on || r.coy > 0) jump();
     else if (r.lipT > 0) bigAir();
@@ -994,7 +990,7 @@
     snd.play("pita", st.pitaRow);
     buzz(18);
     tipDone(3);
-    const t = st.pita === 1 ? "……今の、きれい。" : st.pitaRow === 4 ? "……どうやったの、それ。" : "";
+    const t = st.pita === 1 ? "きれい！" : st.pitaRow === 4 ? "すごーい！" : "";
     if (t) setTimeout(() => mode === "run" && say(t), 950); // 「ピタッ」の文字が消えてから
   }
   // 跳ぶ強さ：速いほど、高く跳べる（ふつうの速さで 525。ころんだ後などの、おそい時は低い）
@@ -1487,19 +1483,15 @@
         c: Math.random() < 0.5 ? "#d8f55e" : "#fff",
       });
 
-    // カメラ（足場の上下の動きには、ついていかない）
+    /* カメラ：ふつうのジャンプでは、上下に動かさない（酔うので）。坂のならした高さだけを追う。
+       やつもりんが「遊び」より高く・低く行った時だけ、はみ出したぶんを、ゆっくり追う */
     const gr = ground(r.x);
-    const fy =
-      quest?.high > 0.02 || quest?.zoom
-        ? r.y
-        : r.fly
-          ? lerp(gr - 60, r.y, 0.45)
-          : r.on === "r" && r.rail.deck
-            ? lerp(gr, r.y, 0.55)
-            : r.on
-              ? r.y
-              : lerp(Math.min(gr, r.y + 420), r.y, 0.42);
-    cam.y += (fy - cam.y) * Math.min(1, dt * (r.on ? 8 : 5.5));
+    const line = evenG(r.x);
+    const off = r.y - line;
+    const up = Math.min(230, (AY() - 146) * 0.66);
+    const big = quest?.high > 0.02 || quest?.zoom;
+    const fy = big ? r.y : line + (off < -up ? off + up : off > 80 ? off - 80 : 0);
+    cam.y += (fy - cam.y) * Math.min(1, dt * (big ? 6 : 4.5));
     cam.y = Math.min(cam.y, r.y - 132 + (AY() - 14) / cam.z); // 高く跳んでも、画面の上に出ない
     const zt = quest?.zoom ? quest.zoom : soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
     cam.z += (zt - cam.z) * Math.min(1, dt * 1.7);
@@ -1565,7 +1557,7 @@
         f > 1 ? "gold" : "",
       );
       r.v += 30;
-      if (st.flips === flips) say("……今の、見た？");
+      if (st.flips === flips) say("今の、見た？");
       snd.play("trick", f);
     }
     if (off > 0.75) {
@@ -1624,7 +1616,7 @@
       dead();
       return;
     }
-    say(r.hp === 1 ? "……ここから、慎重に。" : st.hits === 1 ? "いたっ。" : "へ、平気だし。");
+    say(r.hp === 1 ? "気をつけよ！" : st.hits === 1 ? "いたっ。" : "だいじょうぶ！");
   }
   function fall() {
     // 割れ目に落ちた：雪ごとはね上げられて、向こう側へ
@@ -1716,8 +1708,10 @@
             burst(o.x, o.y, "#d8f55e", 12);
             if (r.fever <= 0) {
               if (!quest) r.tok++;
-              if (quest) quest.charge(1);
-              else if (r.tok >= 8) fever();
+              if (quest) {
+                quest.medal();
+                quest.charge(1);
+              } else if (r.tok >= 8) fever();
               else snd.play("token", r.tok);
             } else {
               r.fever = Math.min(maxFever(), r.fever + 0.8);
@@ -1970,9 +1964,9 @@
     const t = dress
       ? dress.say[z]
       : [
-          ["ついてきて。", 0, "……街の灯り。もうすぐ。"],
-          ["夜の雪も、わるくないでしょ。", 0, 0],
-          ["……見えにくい。はなれないで。", 0, "……やんだ。ほら、見て。"],
+          ["ついてきて。", 0, "街の灯りだ！"],
+          ["夜の雪、きれい！", 0, 0],
+          ["まっしろだ！", 0, "晴れた！"],
         ][C.no][z];
     if (t && !quest) z ? setTimeout(() => mode === "run" && say(t), 1500) : say(t);
     snd.zone(todTo);
@@ -1988,7 +1982,7 @@
     st.score += st.bonus;
     call(T("ゴール！"), "+" + num(st.bonus), "goal");
     $("sdSay").hidden = true;
-    setTimeout(() => mode === "goal" && say("……着いた。ココア、飲も。"), 1250); // 「ゴール！」が消えてから
+    setTimeout(() => mode === "goal" && say("ついたー！"), 1250); // 「ゴール！」が消えてから
     snd.play("goal");
     flash("#ffffff", 0.6);
     hudOff();
@@ -2030,7 +2024,7 @@
       st.down = 1;
       puff(r.x, r.y, 40, 380);
       snd.play("stomp");
-      say("……むぐぐ。");
+      say("うわっ！");
     } else return;
     st.downT = st.deadT;
   }
@@ -2210,7 +2204,7 @@
   };
   function hills() {
     if (kit()?.inside || kit()?.sky) return; // 建物の中・空の上
-    const lift = clamp((ground(r.x) - cam.y) * 0.05, -6, 26); // 高く飛ぶと、遠くの丘が下がる
+    const lift = clamp((evenG(r.x) - cam.y) * 0.05, -6, 26); // 高く飛ぶと、遠くの丘が下がる
     HILL.forEach((L, d) => {
       const off = r.x * L.p;
       const top = (sx) => L.y() + (sx - VW * 0.3) * L.k + Math.sin((sx + off) * L.a[1]) * L.a[0] + Math.sin((sx + off) * L.a[3] + 2) * L.a[2] + lift * (d + 1);
@@ -2252,6 +2246,12 @@
     });
   }
 
+  // ならした坂の高さ（こぶ・段・がけの角を、なめらかにする）
+  function evenG(x) {
+    let y = 0;
+    for (let i = -3; i <= 7; i++) y += ground(x + i * 70) - i * 70 * 0.2;
+    return y / 11;
+  }
   function world() {
     const z = cam.z;
     // 小さいゆれは出さない。大きいときだけ、ゆっくり上下に
@@ -3003,7 +3003,7 @@
     const off = r.x * 1.32;
     const away = (quest?.high || 0) * 300; // 雲の上では、手前の雪が下へ消える
     const top = (sx) =>
-      VH - 128 + away + Math.sin((sx + off) * 0.0046) * 24 + Math.sin((sx + off) * 0.0113 + 1) * 11 + clamp((ground(r.x) - cam.y) * 0.3, -20, 150);
+      VH - 128 + away + Math.sin((sx + off) * 0.0046) * 24 + Math.sin((sx + off) * 0.0113 + 1) * 11 + clamp((evenG(r.x) - cam.y) * 0.3, -20, 150);
     const gap = soft() ? 1400 : 620; // 手前を速く通る木は、少なめに
     for (let n = Math.floor((off - 200) / gap); n <= Math.ceil((off + VW + 200) / gap); n++) {
       const h = hash(n * 5 + 3);
@@ -3406,12 +3406,12 @@
     const m = Math.round((r.x - START) / 10);
     const face = { SS: "night", S: "sunset", A: "dusk", B: "kv", C: "rental", D: "lodge" }[rank];
     const line = {
-      SS: "「…………。わたしより、うまいじゃん。……もう一回、見せて。」",
-      S: "「……すご。ちょっと、くやしい。」",
-      A: "「やるじゃん。……となり、座っていいよ。」",
-      B: "「いい感じ。次は、もっと回ってみて。」",
-      C: "「ゴールできたら、まずは合格。」",
-      D: "「大丈夫。わたしも最初は、転んでばっかりだった。」",
+      SS: "「最高！　かっこいい！」",
+      S: "「すごい、すごい！」",
+      A: "「いいすべり！」",
+      B: "「いい感じ！」",
+      C: "「ゴール、おめでとう！」",
+      D: "「もう一回、すべろ！」",
     }[rank];
     const rows = goal
       ? [

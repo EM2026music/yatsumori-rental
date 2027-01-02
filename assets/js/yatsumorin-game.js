@@ -124,10 +124,10 @@ const TX = {
   スノボモード: ["Snowboard", "單板模式"],
   敵とボスの旅: ["Foes and bosses", "打倒敵人和頭目"],
   技で点をねらう: ["Tricks for points", "用招式挑戰高分"],
-  "嵐で飛んでいった「8」の灯りを、集めて帰ってくるモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、丸い的に雪玉を当てて氷をわり、合図に合わせて技を1回きめると勝ち。はずしても、雪玉を当てれば勝てます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。":
+  "飛んでいった「8」の灯りを集めて、帰ってくる冒険。スマホは、画面の左でジャンプ、右で雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。敵は、雪玉を当てるか、上からふむとたおせます。ゲージがたまったら、必殺技（ボタンかCキー）。ボスは、雪玉で氷をわって、雪にうまったら頭を3回ふむと勝ち。雪玉でも、少しずつへらせます。やられても、旗からやり直せます。":
     [
-      "A storm blew the light of 8 away. Gather the pieces and bring them home. Ride and knock out enemies with snowballs. On a phone, the left side of the screen jumps and the right side throws. On a computer, click or press Space to jump, and press X or right-click to throw. You can carry six snowballs, and they come back as you ride. Hold and let go to throw a giant one (uses three). You can stomp enemies from above, too. Beat enemies or grab “8” medals to charge your special move (button or C key). Your throw and special move change with your outfit. There are eight stages, plus eight classic courses on the second page of the map. To beat a boss, hit the round target with snowballs to break the ice, then land one move on cue. If you miss, a snowball will finish it. One kokeshi doll is hidden in each stage. Choose how many hearts you have on the map. If you wipe out, you restart from the last flag.",
-      "把被暴風雪吹走的「8」之光收集回來的模式。一邊滑，一邊用雪球打倒敵人前進。手機：畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。雪球最多6顆，滑行時會慢慢恢復。長按再放開，會丟出大雪球（用3顆）。從上方踩敵人也可以。打倒敵人或拿「8」獎章，就能累積必殺技（按鈕或C鍵）。丟雪球的方式和必殺技，會隨服裝改變。共有8關，在地圖選「之前的關卡」，還能再玩8條路線。打頭目時，先用雪球丟圓靶把冰打破，再照提示使出1次招式就能獲勝。沒打中也沒關係，丟中雪球就贏。每一關都藏著1個木芥子。愛心數量可以在地圖上選。輸了也可以從旗子重新開始。",
+      "Gather the lost light of 8 and come home. On a phone, tap the left side to jump and the right side to throw a snowball. On a computer, click or press Space to jump, and press X or right-click to throw. Beat enemies with snowballs or by landing on them. When the gauge is full, use your special move (button or C key). For a boss, break the ice with snowballs, then stomp its head three times when it gets stuck in the snow. Snowballs also do a little damage. If you wipe out, you restart from the last flag.",
+      "把飛走的「8」之光收集回來的冒險。手機：點畫面左邊跳躍，右邊丟雪球。電腦：點擊或空白鍵跳躍，X鍵或右鍵丟雪球。用雪球或從上方踩，就能打倒敵人。集滿能量後可用必殺技（按鈕或C鍵）。打頭目時，先用雪球把冰打破，等牠陷進雪裡，再踩頭3次就贏。雪球也能造成一點傷害。輸了也可以從旗子重新開始。",
     ],
   アルバム: ["Album", "相簿"],
   記録: ["Records", "紀錄"],
@@ -798,9 +798,9 @@ function help() {
       ? sec(
           L("冒険のコツと雪山だより", "Adventure & postcards", "冒險與雪山明信片"),
           L(
-            "画面下の絵を選んで「出発」。左タップかスペースでジャンプ、右タップかXで雪玉。必殺技がたまったら、ボタンかCで発動！　ボス戦では画面上の合図が黄色になったら反撃のチャンス。各面の★の目標を達成してゴールすると「雪山だより」が届きます。出発の横から何度でも読めます。",
-            "Choose a picture and press Go. Jump with a left tap or Space. Throw with a right tap or X. When charged, use the special button or C. Watch for the yellow boss cue. Meet the star goal and finish the stage for a postcard. Read it again next to Go.",
-            "選擇下方圖片並出發。左側或空白鍵跳躍，右側或X丟雪球。集滿後按必殺技或C。頭目戰的黃色提示是反擊機會。達成星星目標並過關可取得明信片，從出發旁可再次閱讀。",
+            "画面下の絵を選んで「出発」。左タップかスペースでジャンプ、右タップかXで雪玉。必殺技がたまったら、ボタンかCで発動！　ボスが雪にうまったら、頭をふもう。各面の★の目標を達成してゴールすると「雪山だより」が届きます。出発の横から何度でも読めます。",
+            "Choose a picture and press Go. Jump with a left tap or Space. Throw with a right tap or X. When charged, use the special button or C. When a boss gets stuck in the snow, stomp its head. Meet the star goal and finish the stage for a postcard. Read it again next to Go.",
+            "選擇下方圖片並出發。左側或空白鍵跳躍，右側或X丟雪球。集滿後按必殺技或C。頭目陷進雪裡時，踩牠的頭。達成星星目標並過關可取得明信片，從出發旁可再次閱讀。",
           ),
         )
       : "") +
@@ -835,7 +835,7 @@ function help() {
       "</p>" +
       sec(
         "冒険モード",
-        "嵐で飛んでいった「8」の灯りを、集めて帰ってくるモード。滑りながら、雪玉で敵をたおして進みます。スマホは、画面の左がジャンプ、右が雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。雪玉は6発までで、滑っていると少しずつもどります。長おししてはなすと、大玉（3発ぶん）。敵は、上からふんづけてもOK。敵をたおすか「8」のメダルを取ると、必殺技がたまります。雪玉の投げ方と必殺技は、ウェアで変わります。ステージは8つ。地図で「前のステージ」をえらぶと、もう8コース遊べます。ボスは、丸い的に雪玉を当てて氷をわり、合図に合わせて技を1回きめると勝ち。はずしても、雪玉を当てれば勝てます。かくしこけしは、各ステージに1つ。ハートの数は、地図でえらべます。負けても、旗からやり直せます。",
+        "飛んでいった「8」の灯りを集めて、帰ってくる冒険。スマホは、画面の左でジャンプ、右で雪玉。パソコンは、クリックかスペースでジャンプ、Xキーか右クリックで雪玉。敵は、雪玉を当てるか、上からふむとたおせます。ゲージがたまったら、必殺技（ボタンかCキー）。ボスは、雪玉で氷をわって、雪にうまったら頭を3回ふむと勝ち。雪玉でも、少しずつへらせます。やられても、旗からやり直せます。",
       ) +
       sec("アルバムと記録", "見つけた絵とベスト5のスコアは、このブラウザーに自動で保存されます。") +
       '<h3>Language / 語言</h3><div class="langs">' +

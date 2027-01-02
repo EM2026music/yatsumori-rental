@@ -14,13 +14,13 @@ function makeWhale(K, L) {
   const DIVE = 2.7; // 雲の中の秒数
   const ease = (t) => t * t * (3 - 2 * t);
   const SAY = {
-    up: L("……え。上がってる。", "…Huh? We're going up.", "……咦。在往上升。"),
-    top: L("……雪山だよね、ここ。", "…This is still a ski hill, right?", "……這裡是雪山沒錯吧。"),
-    back: L("……せなか、ふかふか。", "…Its back is so fluffy.", "……背上，好蓬鬆。"),
-    fly: L("……わっ。\n……べつに、さけんでないし。", "…Wah!\n…I did NOT scream.", "……哇。\n……我才沒有叫。"),
-    land: L("……だれも信じないよね、これ。", "…Nobody's going to believe this.", "……這個，說了也沒人信吧。"),
-    miss: L("……いま、なんか通った？", "…Did something just go by?", "……剛才，是不是有什麼經過？"),
-    far: L("……クジラ？\n……まさかね。", "…A whale?\n…No way.", "……鯨魚？\n……怎麼可能。"),
+    up: L("わっ、上がってく！", "Whoa, we're going up!", "哇，往上升了！"),
+    top: L("雲の上だ……！", "We're above the clouds…!", "在雲的上面……！"),
+    back: L("せなか、ふかふか！", "Its back is so fluffy!", "背上好蓬鬆！"),
+    fly: L("わあーっ！", "Waaah!", "哇——！"),
+    land: L("すごかったね！", "That was amazing!", "好厲害喔！"),
+    miss: L("いま、なにか通った？", "Did something just go by?", "剛才有什麼經過？"),
+    far: L("見て、クジラ！", "Look, a whale!", "看，是鯨魚！"),
     name: L("雲海のクジラ", "Whale of the Cloud Sea", "雲海之鯨"),
   };
   let sky = null; // 空の旅の途中

@@ -3,7 +3,15 @@
 function makeAdventure(K, stages, bosses, save, W) {
   const { g, ui, ground, clamp } = K;
   const artPath = (name) => BASE + "quest/" + name + ".webp";
-  // Stage rules use the same fixed physics tick as the rider.
+  // 3〜6面の目標：「8」のメダルを集める
+  const MEDAL = {
+    goal: 5,
+    text: [
+      L("メダル", "Medals", "獎章"),
+      L("「8」のメダルを、5こ取ろう", "Grab 5 “8” medals", "收集5個「8」獎章"),
+      L("メダル、そろった！", "All medals!", "獎章收集完成！"),
+    ],
+  };
   const routes = [
     [
       "alpine",
@@ -11,7 +19,7 @@ function makeAdventure(K, stages, bosses, save, W) {
       "#ffe343",
       3,
       L("空の輪", "Sky rings", "空中光環"),
-      L("ジャンプで金の輪を3つくぐろう", "Jump through 3 golden rings", "跳過3個金色光環"),
+      L("ジャンプで、金の輪を3つくぐろう", "Jump through 3 golden rings", "跳過3個金色光環"),
       L("離陸成功！", "Liftoff!", "起飛！"),
     ],
     [
@@ -20,52 +28,20 @@ function makeAdventure(K, stages, bosses, save, W) {
       "#ffbf55",
       3,
       L("灯籠", "Lanterns", "燈籠"),
-      L("雪玉で灯籠を3つ灯して、闇を晴らそう", "Shoot 3 lanterns to lift the darkness", "用雪球點亮3盞燈，驅散黑暗"),
+      L("雪玉を当てて、灯籠を3つつけよう", "Light 3 lanterns with snowballs", "用雪球點亮3盞燈籠"),
       L("灯りが戻った！", "Lights on!", "燈亮了！"),
     ],
-    [
-      "castle",
-      "count",
-      "#7ef6ff",
-      2,
-      L("封印", "Seals", "封印"),
-      L("青く光る床に2回着地して、氷の封印を割ろう", "Land on 2 blue seals to break the ice", "跳到藍色地板上，擊破2道封印"),
-      L("封印解除！", "Unsealed!", "封印解除！"),
-    ],
-    [
-      "ghost",
-      "foe2",
-      "#a1ffb1",
-      3,
-      L("迷子", "Lost souls", "迷途小鬼"),
-      L("迷子を3匹連れて逃げよう。ぶつかると1匹逃げるよ", "Keep 3 spirits safe. Each hit scares one away", "帶3隻小鬼逃跑，受傷會嚇跑1隻"),
-      L("もう、こわくない。", "Safe together!", "不怕了！"),
-    ],
-    [
-      "circuit",
-      "ai",
-      "#60fff5",
-      3,
-      L("通電", "Power", "通電"),
-      L("レールを滑って3回放電！ ドローンを止めよう", "Grind rails for 3 electric pulses to zap drones", "滑上軌道放電3次，擊落無人機"),
-      L("接続完了！", "Online!", "連線完成！"),
-    ],
-    [
-      "edo",
-      "thunder",
-      "#ffae56",
-      3,
-      L("太鼓", "Drums", "太鼓"),
-      L("太鼓に重ねてジャンプ！ 3回鳴らして雷を呼ぼう", "Jump in time with 3 drums to call lightning", "配合太鼓跳3次，召喚雷電"),
-      L("雷鳴一閃！", "Thunderclap!", "雷鳴！"),
-    ],
+    ["castle", "count", "#7ef6ff", MEDAL.goal, ...MEDAL.text],
+    ["ghost", "foe2", "#a1ffb1", MEDAL.goal, ...MEDAL.text],
+    ["circuit", "ai", "#60fff5", MEDAL.goal, ...MEDAL.text],
+    ["edo", "thunder", "#ffae56", MEDAL.goal, ...MEDAL.text],
     [
       "space",
       "moon",
       "#ffee95",
       3,
       L("月の石", "Moon gems", "月石"),
-      L("空中で雪玉を撃ってもうひと浮き！ 月の石を3つ取ろう", "Fire in midair to float higher. Grab 3 moon gems", "空中發射雪球飛更高，收集3顆月石"),
+      L("ジャンプで、月の石を3つ取ろう", "Jump to grab 3 moon gems", "跳起來收集3顆月石"),
       L("月まで届いた！", "Moonshot!", "飛到月亮！"),
     ],
     [
@@ -74,7 +50,7 @@ function makeAdventure(K, stages, bosses, save, W) {
       "#ffb5df",
       2,
       L("花火", "Fireworks", "煙火"),
-      L("光るジャンプ台の先で2回跳んで、花火を上げよう", "Jump near the edge of 2 glowing ramps for fireworks", "在發光跳台前端起跳2次，放煙火"),
+      L("光るジャンプ台で、花火を2回上げよう", "Launch 2 fireworks from glowing ramps", "在發光跳台放2次煙火"),
       L("ただいま！", "We're home!", "回家了！"),
     ],
   ].map(([bg, actor, color, goal, label, rule, cheer]) => ({ bg, actor, color, goal, label, rule, cheer }));
@@ -101,48 +77,16 @@ function makeAdventure(K, stages, bosses, save, W) {
     pc()
       ? L("Space  ジャンプ　 X  雪玉　 C  必殺技", "Space  Jump   X  Throw   C  Special", "Space 跳躍　 X 雪球　 C 必殺技")
       : L("左でジャンプ　右で雪玉　長押しで強化", "Left to jump · Right to throw · Hold for power", "左跳躍　右雪球　長按蓄力");
-  // Each star unlocks a small scene in Yatsumorin's own words.
+  // 雪山だよりの、ひとこと
   const notes = [
-    L(
-      "きみ、輪っかの向こうで笑ってたでしょ。……見てたら、わたしの方が転んだ。",
-      "You were smiling on the other side of that ring. …I was watching you, so I fell.",
-      "你在圈圈那邊笑了吧。……我看著你，結果換我摔倒了。",
-    ),
-    L(
-      "最後の灯籠、消さないでおいたよ。あの子が、ひとりで帰れるように。",
-      "I left the last lantern lit. So she could find her way home alone.",
-      "最後一盞燈，我留著沒熄。這樣她一個人也找得到回家的路。",
-    ),
-    L(
-      "割れた氷、ひとつポケットに入れた。お城の形だったの。……今は、ポケットが冷たい。",
-      "I pocketed a chip of ice shaped like the castle. …Now my pocket’s cold.",
-      "我把一塊像城堡的冰放進口袋。……現在口袋好冰。",
-    ),
-    L(
-      "数えてみて。ひい、ふう、みい。……ねえ、うしろに、もう一匹いない？",
-      "Count them. One, two, three. …Wait. Is there one more behind you?",
-      "數數看。一、二、三。……等等，你背後是不是還有一隻？",
-    ),
-    L(
-      "あの子に「おやすみ」って送ったら、街の窓が、端からひとつずつ消えてった。",
-      "I texted it goodnight. One by one, the lights went out across the city.",
-      "我傳了晚安給它。整座城市的燈，就這樣一盞一盞熄了。",
-    ),
-    L(
-      "太鼓をふたつ鳴らしたら、遠くでふたつ返ってきた。今度は、くしゃみじゃなかったよ。",
-      "I played two beats. Two came back from far away. This time it wasn’t a sneeze.",
-      "敲了兩下鼓，遠處也響了兩聲。這次不是噴嚏喔。",
-    ),
-    L(
-      "月の石、おみやげにしようかと思ったけど。……足あとだけ、ふたり分、置いてきた。",
-      "I thought about taking a moon rock. …Instead, we left two sets of footprints.",
-      "本來想帶塊月石回去。……最後，只留下了我倆的腳印。",
-    ),
-    L(
-      "花火、終わったのに、きみ、まだ空見てたね。……わたしも。……来年も、同じとこで見よ。",
-      "The fireworks were over, but you were still looking up. …So was I. …Same spot next year?",
-      "煙火都結束了，你還看著天空呢。……我也是。……明年也在老地方看吧。",
-    ),
+    L("雪山、楽しかったね！", "The snowy mountain was fun!", "雪山好好玩！"),
+    L("森の灯り、きれいだったね！", "The lights in the woods were pretty!", "森林的燈光好漂亮！"),
+    L("お城に、また行きたいな！", "I want to visit the castle again!", "好想再去城堡！"),
+    L("おばけと、友だちになれたよ！", "I made friends with the ghosts!", "跟鬼怪變成朋友了！"),
+    L("街の夜景、きれいだったね！", "The city lights were beautiful!", "城市的夜景好漂亮！"),
+    L("江戸の花火、また見たいな！", "I want to see those fireworks again!", "好想再看江戶的煙火！"),
+    L("月で、ジャンプしたよ！", "I jumped on the moon!", "我在月亮上跳躍了！"),
+    L("いっしょに来てくれて、ありがとう！", "Thank you for coming with me!", "謝謝你陪我一起來！"),
   ];
   const postcard = L("雪山だより", "Postcards", "雪山明信片");
   function letter(n) {
@@ -277,18 +221,12 @@ function makeAdventure(K, stages, bosses, save, W) {
       n,
       a,
       arena,
-      hits: K.st.hits,
-      wasGround: !!r.on,
       items: [],
-      pulse: 0,
       light: 0,
-      air: false,
       score: old?.score || 0,
       earned: old?.earned || false,
-      grind: 0,
       used: old?.used || new Set(),
       sparks: [],
-      shadow: [],
       tip: 0,
     });
     const end = arena - 470,
@@ -334,12 +272,12 @@ function makeAdventure(K, stages, bosses, save, W) {
         break;
       }
     }
-    if ([0, 1, 2, 3, 5, 6].includes(n)) {
+    if ([0, 1, 6].includes(n)) {
       const first = start + 970;
-      const qty = [5, 5, 5, 6, 0, 5, 5][n];
+      const qty = 5;
       for (let i = 0; i < qty; i++) {
         const x = first + ((end - first) * i) / qty;
-        place(x, [i % 3 === 1 ? 185 : 142, 76, 0, i % 2 ? 132 : 56, 0, 0, i % 2 ? 245 : 295][n]);
+        place(x, n === 1 ? 76 : n === 6 ? (i % 2 ? 150 : 200) : i % 3 === 1 ? 185 : 142);
       }
     }
     const panel = $("trailTask");
@@ -356,7 +294,6 @@ function makeAdventure(K, stages, bosses, save, W) {
     m.used.add(key);
     m.score++;
     m.got = m.tip;
-    m.pulse = 0.55;
     const { a, n } = m;
     K.burst(x, y, a.color, 18);
     K.chain();
@@ -372,12 +309,8 @@ function makeAdventure(K, stages, bosses, save, W) {
       K.r.jumps = Math.min(1, K.r.jumps);
       K.r.twist = 0.46;
     }
-    if (n === 6) {
-      m.air = false;
-      K.r.jumps = 1;
-    }
     if (n === 7) fireworks(m, x, y - 160);
-    if (m.score >= a.goal && !m.earned && n !== 3) complete(m);
+    if (m.score >= a.goal && !m.earned) complete(m);
   }
   function complete(m) {
     m.earned = true;
@@ -390,33 +323,19 @@ function makeAdventure(K, stages, bosses, save, W) {
   function fireworks(m, x, y) {
     for (let j = 0; j < 3; j++) m.sparks.push({ x: x + j * 120, y: y - (j % 2) * 100, t: -j * 0.17, color: [m.a.color, "#ff7299", "#78ffff"][j] });
   }
-  function jump() {
-    const m = state,
-      r = K.r;
-    if (!m || m.n !== 5 || r.x >= m.arena || (!r.on && r.jumps >= 2)) return;
-    const o = m.items.find((i) => !i.used && Math.abs(i.x - r.x) < 115);
-    if (!o) return;
-    o.used = true;
-    reward(o.x, o.y - 60, o.key);
-    m.thunder = o.x;
-    K.snd.play("bolt");
-    K.r.inv = Math.max(K.r.inv, 1.6);
+  // 「8」のメダルを取った（3〜6面の目標）
+  function medal() {
+    const m = state;
+    if (!m || m.a.label !== MEDAL.text[0] || m.earned) return;
+    m.score++;
+    m.got = m.tip;
+    if (m.score >= m.a.goal) complete(m);
   }
-  function jet() {
-    const m = state,
-      r = K.r;
-    if (!m || m.n !== 6 || r.on || m.air || r.x >= m.arena || r.dive) return;
-    r.vy = Math.min(-455, r.vy - 155);
-    m.air = true;
-    K.burst(r.x, r.y, m.a.color, 14);
-    K.snd.play("wind");
-  }
-  function tick(dt, shots, foes, kill, boss, won) {
+  function tick(dt, shots, boss, won) {
     const m = state;
     if (!m) return;
-    const { r } = K,
-      { n, a } = m;
-    m.pulse = Math.max(0, m.pulse - dt);
+    const { r } = K;
+    const { n } = m;
     m.light = Math.max(0, m.light - dt);
     m.tip += dt;
     if (n === 7) {
@@ -433,71 +352,16 @@ function makeAdventure(K, stages, bosses, save, W) {
       m.lastBloom = m.tip + 1.65;
       fireworks(m, r.x + 310, r.y - 215);
     }
-    if (r.on) m.air = false;
-    if (n === 3) {
-      m.shadow.unshift({ x: r.x, y: r.y });
-      if (m.shadow.length > 102) m.shadow.pop();
-      if (!boss && K.st.hits > m.hits && m.score > 0 && !m.earned) {
-        m.score--;
-        K.pop("−1", r.x, r.y - 140);
-        K.burst(r.x, r.y - 50, a.color, 9);
-      }
-      m.hits = K.st.hits;
-      if ((boss || r.x > m.arena - 350) && m.score >= a.goal && !m.earned) complete(m);
-    }
     if (boss || won || r.x >= m.arena) return;
-    const land = r.on && !m.wasGround;
-    m.wasGround = !!r.on;
-    let zap = false;
-    if (n === 4 && r.on === "r" && !r.rail.deck) {
-      m.grind += dt;
-      if (m.grind >= 0.38) {
-        m.grind -= 0.38;
-        const key = "rail" + Math.floor(r.x / 120);
-        if (!m.used.has(key)) {
-          reward(r.x, r.y - 60, key);
-          zap = true;
-        }
-      }
-    }
-    if (n === 5 && m.thunder != null) {
-      zap = true;
-      m.thunder = null;
-    }
-    if (zap) {
-      m.zap = { x: r.x, y: r.y - 55, ends: [] };
-      for (const o of foes)
-        if (!o.dead && o.x > r.x - 80 && o.x < r.x + 790) {
-          m.zap.ends.push([o.x, ground(o.x) - (o.h0 || 0) - 60]);
-          kill(o, "pulse");
-        }
-      if (!m.zap.ends.length) m.zap.ends.push([r.x + 210, r.y - 380]);
-      K.snd.play("bolt");
-    }
     for (const o of m.items) {
       if (o.used || o.x < r.x - 155 || o.x > r.x + 1000) continue;
       const dx = Math.abs(r.x - o.x),
         dy = Math.abs(r.y - 44 - o.y);
       const ok =
-        n === 0
-          ? dx < 62 && dy < 78 && !r.on
-          : n === 1
-            ? shots.some((s) => !s.dead && Math.hypot(s.x - o.x, s.y - o.y) < s.r + 55)
-            : n === 2
-              ? land && dx < 122 && Math.abs(r.y - o.y) < 75
-              : n === 3
-                ? dx < 60 && dy < 67
-                : n === 6
-                  ? dx < 75 && dy < 94
-                  : false;
+        n === 1 ? shots.some((s) => !s.dead && Math.hypot(s.x - o.x, s.y - o.y) < s.r + 55) : n === 6 ? dx < 75 && dy < 94 : dx < 62 && dy < 78 && !r.on;
       if (ok) {
         o.used = true;
-        reward(o.x, o.y - (n === 2 ? 48 : 0), o.key);
-        if (n === 2) {
-          K.snd.play("smash");
-          K.puff(o.x, o.y, 22, 220);
-          r.inv = Math.max(r.inv, 1.2);
-        }
+        reward(o.x, o.y, o.key);
       }
     }
   }
@@ -507,7 +371,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     const { n, a } = m,
       panel = $("trailTask");
     panel.hidden = !!trip || won || (boss ? !stages[n].classic : m.tip - (m.got ?? -9) > 2.6); // いつもは出さない。1つ取ったときだけ、少しの間。 // ボスの間は、手じゅん（#qStep）を出す
-    $("trailHint").hidden = !!trip || SnowQuest.now.plays.away || won || !!boss || m.tip > 4 || K.r.x > 3200; // 説明は、ステージの始まりだけ
+    $("trailHint").hidden = true; // 説明は地図に書いてあるので、すべっている間は出さない
     if (panel.hidden) return;
     const line = boss
       ? boss.at
@@ -573,44 +437,6 @@ function makeAdventure(K, stages, bosses, save, W) {
         g.stroke();
       }
     }
-    function ghost(x, y, k, pose = 0) {
-      const im = K.IMG.qLost;
-      if (im) return g.drawImage(im, pose * 190, 0, 190, 190, x - 62 * k, y - 68 * k, 124 * k, 124 * k);
-      g.save();
-      g.translate(x, y);
-      g.scale(k, k);
-      g.beginPath();
-      g.moveTo(-24, 16);
-      g.lineTo(-24, -5);
-      g.arc(0, -5, 24, Math.PI, Math.PI * 2);
-      g.lineTo(24, 24);
-      g.quadraticCurveTo(13, 12, 6, 24);
-      g.quadraticCurveTo(-3, 14, -10, 24);
-      g.closePath();
-      g.fillStyle = "#c6ffed";
-      g.fill();
-      g.strokeStyle = "#175668";
-      g.lineWidth = 3;
-      g.stroke();
-      for (let d of [-1, 1]) {
-        oval(d * 9, -5, 3, 6, "#103058");
-        oval(d * 15, 4, 5, 2, "#ff98aa");
-      }
-      path(
-        [
-          [-12, -24],
-          [-19, -36],
-          [-5, -31],
-          [3, -40],
-          [10, -29],
-          [20, -33],
-          [13, -23],
-        ],
-        "#ffe454",
-        "#61465a",
-      );
-      g.restore();
-    }
     g.lineJoin = "round";
     for (const o of m.items) {
       if (o.x < r.x - 285 || o.x > r.x + K.size.VW * 1.35) continue;
@@ -620,10 +446,9 @@ function makeAdventure(K, stages, bosses, save, W) {
         else oval(o.x, o.y, 24, 32, "#fffcb1", "#ffaa30", 5);
       }
       if (o.used) continue;
-      const y = o.y + ([2, 5].includes(n) ? 0 : Math.sin(t * 3 + o.key) * 5);
+      const y = o.y + Math.sin(t * 3 + o.key) * 5;
       g.save();
       g.translate(o.x, y);
-      const z = n === 5 && Math.abs(o.x - r.x) < 115;
       const halo = g.createRadialGradient(0, 0, 2, 0, 0, 76);
       halo.addColorStop(0, a.color + "b8");
       halo.addColorStop(1, a.color + "00");
@@ -671,55 +496,6 @@ function makeAdventure(K, stages, bosses, save, W) {
         }
         oval(0, 0, 16, 16, "#a6252c", "#fffae5", 3);
         oval(0, 0, 6, 6, "white");
-      } else if (n === 2) {
-        g.rotate(Math.atan(K.slope(o.x)));
-        path(
-          [
-            [-118, 0],
-            [-94, -9],
-            [94, -9],
-            [118, 0],
-            [95, 11],
-            [-95, 11],
-          ],
-          "#46edff",
-          "#142778",
-          4,
-        );
-        for (const x of [-70, 0, 70])
-          path(
-            [
-              [x - 18, -38],
-              [x, -24],
-              [x + 18, -38],
-              [x, -10],
-            ],
-            "white",
-            "#0056ae",
-          );
-      } else if (n === 3) ghost(0, 0, 1.13);
-      else if (n === 5) {
-        g.rotate(Math.atan(K.slope(o.x)));
-        g.fillStyle = z ? "#fff462" : "#cc321e";
-        g.strokeStyle = "#502038";
-        g.lineWidth = 4;
-        g.beginPath();
-        g.roundRect(-58, -34, 116, 38, 8);
-        g.fill();
-        g.stroke();
-        for (let j = -4; j <= 4; j++) oval(j * 12, -17, 3, 3, "#ffeda3");
-        oval(0, -35, 59, 12, z ? "#fff568" : "#fff5cf", "#502038", 5);
-        path(
-          [
-            [-20, -54],
-            [0, -78],
-            [20, -54],
-            [0, -63],
-          ],
-          z ? "#ffff41" : "white",
-          "#dc3923",
-          4,
-        );
       } else if (n === 6) {
         g.rotate(Math.sin(t * 3) * 0.2);
         path(
@@ -752,32 +528,6 @@ function makeAdventure(K, stages, bosses, save, W) {
         );
       }
       g.restore();
-    }
-    if (n === 3 && !m.earned)
-      for (let i = 0; i < Math.min(m.score, 4); i++) {
-        const h = m.shadow[24 * (i + 1)];
-        if (h) ghost(h.x - 16, h.y - 95 + Math.sin(t * 5 + i) * 9, 0.75, K.r.inv > 0 && K.st.hits ? 2 : [1, 3, 5, 4][i]);
-      }
-    if (m.zap && m.pulse > 0.24) {
-      const { x, y, ends } = m.zap;
-      for (const [ex, ey] of ends) {
-        g.beginPath();
-        g.moveTo(x, y);
-        for (let j = 1; j <= 12; j++) g.lineTo(x + ((ex - x) * j) / 12, y + ((ey - y) * j) / 12 + (j % 2 ? -13 : 13));
-        g.lineWidth = 11;
-        g.strokeStyle = n === 4 ? "#1ceeff" : "#ff963b";
-        g.stroke();
-        g.lineWidth = 4;
-        g.strokeStyle = "#fff";
-        g.stroke();
-      }
-    }
-    if (n === 4 && r.on === "r" && !r.rail.deck) {
-      g.strokeStyle = "#35faff";
-      g.lineWidth = 7;
-      g.beginPath();
-      g.arc(r.x, r.y - 55, 66, -1.57, -1.57 + (6.28 * m.grind) / 0.38);
-      g.stroke();
     }
     for (const f of m.sparks)
       if (f.t > 0 && !calm) {
@@ -825,12 +575,11 @@ function makeAdventure(K, stages, bosses, save, W) {
     tick,
     hud,
     finish,
-    jump,
-    jet,
+    medal,
     draw,
     weather,
     ramp(o) {
-      if (state?.n === 7 && o.hit >= 2) reward(o.x, o.y - 80, "r" + o.x);
+      if (state?.n === 7 && o.hit) reward(o.x, o.y - 80, "r" + o.x);
     },
     // 雲海のクジラの、潮ふきの先の輪
     sky(x, y) {
