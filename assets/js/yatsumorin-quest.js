@@ -636,10 +636,9 @@
           say: L("ほんとに、江戸だ！", "It's really Edo!", "真的是江戶！"),
         },
         {
-          name: L("空の花火工場", "The Floating Fireworks Factory", "浮空煙火工廠"),
+          name: L("夜の江戸", "Edo at Night", "江戶之夜"),
           via: "cloud",
           tod: 2,
-          sky: 1,
           calm: 1,
           bg: "bFactory",
           ridge: 0.655,
@@ -684,7 +683,7 @@
           "happy",
         ],
       ],
-      // タイムマシーン → 江戸の町 → 太鼓橋 → 大だるまの坂 → 大だこにのって、雲の上の雷さまの所へ
+      // タイムマシーン → 江戸の町 → 太鼓橋 → 大だるまの坂 → 大だこにのって、夜の江戸へ → からくり屋敷 → 花火といっしょに、雲の上の雷さまの所へ
       layout({ P, Q, scene }) {
         P.rest(1.4);
         Q.plunge(1.2, { tilt: 0.5 }); // 江戸の町へ、下る
@@ -704,23 +703,15 @@
             [3.3, 205, 235],
           ],
           { tilt: -0.4, kokeshi: [2.45, 290] },
-        ); // 大だこで、空の花火工場へ
+        ); // 大だこで、夜の江戸へ
         scene(1);
         Q.kegs([1.3, 3.3]); // ためす：火薬だるの火を、雪玉で消す
         Q.spring({ pit: 2 }); // 打ち上げ筒を、ぽんぽんわたる
         P.item("?");
         P.rest(1.2);
-        Q.kegs([1, 2.6, 4.2]); // ひねる：つづけて3つ。花火工場は、にぎやかに
-        P.rest(1.2);
-        // 山場：うしろから、工場ぜんぶが爆発
-        Q.start();
-        Q.plunge(1.2, { tilt: 0.55 });
-        Q.beat("-r--r---");
-        Q.cliff(180);
-        Q.beat("-r--l---");
-        Q.stop();
-        P.rest(1.2);
-        Q.launch(1420); // いちばん大きい筒で、雲の上へ
+        Q.kegs([1, 2.6]);
+        // 山場：からくり屋敷。屋根から飛びこんで、上の階から下の階へ。さいごは大筒で、雲の上へ
+        Q.yashiki();
         scene(2);
         Q.beat("---r---r--");
         Q.plunge(1.4, { tilt: 0.5 }); // 雲の坂を、一気に
@@ -2175,6 +2166,7 @@
   const whale = makeWhale(K, L);
   whale.onRing = tripBook.sky;
   const koke = makeKokeshi(K, L);
+  const yashiki = makeKarakuri(K, L);
   // ボスの「とっておき」（adventure-bosses.js）
   const acts = makeBossActs(K, L, {
     bad: () => bad,
@@ -2190,6 +2182,7 @@
     pal: pal && !pal.wait && pal.t > 1.5,
     trip: trip?.kind,
     tripT: trip?.t,
+    tripUp: trip?.h?.up || 0,
   }));
   let S = null; // いまのステージ
   let foes = [];
@@ -3463,6 +3456,13 @@
         run(s * 1.5, 0.2);
       },
       kokeStand: () => put("kokebig", X() + v() * 0.9),
+      // からくり屋敷：屋根から、中へ飛びこむ（中は adventure-karakuri.js）
+      yashiki() {
+        const s = v();
+        run(s * 2.2, 0.2);
+        put("yashiki", X() - s * 0.3);
+        run(s * 2.4, 0.2);
+      },
       // ロケット：乗ると、空へ打ち上がる。そのあいだに、次の景色へ
       rocket() {
         const s = v();
@@ -4127,6 +4127,7 @@
     }
     if (o.t === "koke") return (koke.back(o), true);
     if (o.t === "kokebig") return (koke.stand(o), true);
+    if (o.t === "yashiki") return (yashiki.back(o), true);
     if (o.t === "portal") {
       const time = o.kind === "time";
       const y = ground(o.x) - 118;
@@ -5316,8 +5317,8 @@
      ただ通りすぎないで、画面いっぱいで「移動している間」を見せる。
      rocket＝ロケットで空へ → 月、leap＝月から大ジャンプ → 地球の雲、worm・time＝すいこまれて、うずの中を回りながら進む
      W＝コースの上で見せる秒、T＝全部の秒。終わると、次の景色の始まりに、上からおりてくる */
-  const RIDE = ["rocket", "leap", "portal", "koke"];
-  const TRIP = { rocket: [1.75, 10.2], leap: [0.55, 9.6], worm: [0.6, 7.4], time: [0.6, 7.4], koke: koke.TIME };
+  const RIDE = ["rocket", "leap", "portal", "koke", "yashiki"];
+  const TRIP = { rocket: [1.75, 10.2], leap: [0.55, 9.6], worm: [0.6, 7.4], time: [0.6, 7.4], koke: koke.TIME, yashiki: yashiki.TIME };
   let trip = null;
   const nextZone = (x) => {
     const i = K.C.zones.findIndex((z) => z.x > x);
@@ -5384,7 +5385,7 @@
         K.snd.play("boom");
         K.puff(o.x, o.y, 26, 420);
         K.fxs().push({ k: "ring", x: o.x, y: o.y - 40, t: 0, life: 0.5, big: 1 });
-      } else if (kind === "koke") {
+      } else if (kind === "koke" || kind === "yashiki") {
         document.getElementById("sdSay").hidden = true;
       } else if (kind !== "rocket") {
         if (S.classic) K.call(W.warp, "", "gold");
@@ -5421,6 +5422,9 @@
         r.ang = lerp(r.ang, 0, Math.min(1, dt * 9));
       } else if (kind === "koke") {
         koke.rise(trip, dt);
+        return true;
+      } else if (kind === "yashiki") {
+        yashiki.enter(trip, dt);
         return true;
       } else {
         // 門の中へ、くるくる回りながら、すいこまれる
@@ -5472,6 +5476,7 @@
      at＝自分の所に来る時刻、p＝場所（-1〜1。うずの中では角度） */
   function course8(kind, W1, T1) {
     if (kind === "koke") return koke.course(W1);
+    if (kind === "yashiki") return yashiki.course();
     const list = [];
     const spin = kind === "worm" || kind === "time";
     const [a, b] = [W1 + 2.1, T1 - (kind === "leap" ? 1.7 : 1.3)];
@@ -5490,6 +5495,7 @@
     const spin = kind === "worm" || kind === "time";
     const on = K.hold || !!gun.hold;
     if (kind === "koke") return koke.step(trip, dt, on);
+    if (kind === "yashiki") return yashiki.step(trip, dt, on);
     if (t > trip.T - 1)
       trip.v *= 1 - Math.min(1, dt * 6); // 終わりは、まっすぐに
     else trip.v = clamp(trip.v + (on ? 1 : -1) * (spin ? 9 : 7) * dt, spin ? -2.5 : -1.75, spin ? 2.5 : 1.75);
@@ -5544,7 +5550,7 @@
       const text =
         !S.classic && (trip.kind === "time" || trip.kind === "worm")
           ? ""
-          : trip.kind === "koke"
+          : trip.kind === "koke" || trip.kind === "yashiki"
             ? koke.T.how
             : trip.kind === "rocket"
               ? W.gRocket
@@ -5562,7 +5568,7 @@
       g.lineWidth = q * 0.26;
       g.strokeStyle = "#0b2450";
       g.fillStyle = "#ffffff";
-      const low = trip.kind === "koke" && !K.size.tall ? VH * 0.84 : y + h + q * 1.5; // 横長の画面では、やつもりんと重ならない下のほう
+      const low = (trip.kind === "koke" || trip.kind === "yashiki") && !K.size.tall ? VH * 0.84 : y + h + q * 1.5; // 横長の画面では、やつもりんと重ならない下のほう
       g.strokeText(text, VW / 2, low);
       g.fillText(text, VW / 2, low);
     }
@@ -5578,6 +5584,11 @@
     if (kind === "koke") {
       koke.paint(trip);
       if (u < 0.78) paintMini(U);
+      return;
+    }
+    if (kind === "yashiki") {
+      yashiki.paint(trip);
+      if (!trip.h?.fly) paintMini(U);
       return;
     }
     const s = (a, b) => {
