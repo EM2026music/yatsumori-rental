@@ -618,6 +618,7 @@
     {
       name: L("雪の江戸", "Snowy Edo", "雪之江戶"),
       intro: "time", // タイムマシーンの中から、始まる
+      out: 3, // ボスのあと、時計の門をくぐって帰ってくる、今の街
       kite: 1,
       fast: 1.08,
       boss: "thunder",
@@ -652,6 +653,14 @@
           bg: "qSky",
           ridge: 0.665,
           bare: 1,
+        },
+        {
+          name: L("今のAIの街", "Back to Today", "現在的AI之城"),
+          tod: 2,
+          bg: "bLit",
+          ridge: 0.6,
+          bare: 1,
+          say: L("もどってきた！", "We're back!", "回來了！"),
         },
       ],
       talkBg: "city",
@@ -726,7 +735,7 @@
       boss: "moon",
       art: ["qFoe1", "qFoe4"],
       scenes: [
-        { name: L("夜の江戸", "Edo by Night", "夜晚的江戶"), tod: 2, bg: "qEdo", ridge: 0.6145, near: 1, bare: 1, tint: "rgba(14,16,74,.6)" },
+        { name: L("AIの街の発射台", "The City Launch Pad", "AI之城的發射台"), tod: 2, bg: "bLit", ridge: 0.6, bare: 1 },
         {
           name: L("月", "The Moon", "月球"),
           via: "trip",
@@ -752,9 +761,9 @@
         [
           Y,
           L(
-            "7つめは、お月さま。\n雷さまのロケットに、乗せてもらお！",
-            "The seventh is on the moon.\nLet's ride the thunder god's rocket!",
-            "第七片在月亮上。\n搭雷神的火箭去吧！",
+            "7つめは、お月さま。\nこの街のロケットで、行こ！",
+            "The seventh is on the moon.\nLet's take this city's rocket!",
+            "第七片在月亮上。\n搭這座城市的火箭去吧！",
           ),
           "joy",
         ],
@@ -5625,15 +5634,14 @@
     if (kind === "rocket") {
       sky(rgb([26, 30, 92], [3, 4, 18], s(0.1, 0.5)), rgb([112, 74, 140], [8, 12, 46], s(0.12, 0.55)));
       stars(s(0.05, 0.45), 0.5 + s(0, 0.4) * 0.7);
-      // 江戸の町が、下へ小さくなっていく
-      if (u < 0.36 && IMG.qEdo) {
+      // 飛び立った町が、下へ小さくなっていく
+      const town = IMG[S.scenes[0].bg];
+      if (u < 0.36 && town) {
         const q = s(0, 0.36);
         const w = Math.max(VW, VH * 1.5) * lerp(1.25, 1.02, q);
-        const h = (w * IMG.qEdo.height) / IMG.qEdo.width;
+        const h = (w * town.height) / town.width;
         const y = lerp(VH - h * 0.96, VH * 1.08, q);
-        g.drawImage(IMG.qEdo, (VW - w) / 2, y, w, h * 1.02);
-        g.fillStyle = "rgba(14,16,74,.6)";
-        g.fillRect(0, y, VW, VH);
+        g.drawImage(town, (VW - w) / 2, y, w, h * 1.02);
       }
       // 地球のまるみが見えて、だんだん小さくなる
       const e = s(0.3, 0.95);
@@ -7154,7 +7162,19 @@
     },
     { say: L("屋根の上を、わたろう！", "Over the rooftops!", "從屋頂上過去吧！"), go: ({ Q }) => Q.roofs(5) },
     { say: L("虹の吹き流しで、街を出るよ。", "Ride the rainbow out of town.", "沿著彩虹彩帶離開城市。"), go: ({ Q }) => Q.rainbow() },
-    { say: L("最後の花火、いくよ！", "One last firework!", "最後的煙火！"), go: ({ Q }) => Q.launch(1380) },
+    {
+      say: L("最後の花火、いくよ！", "One last firework!", "最後的煙火！"),
+      // 花火で飛んで、おりた先の時計の門から、今へ帰る
+      go({ Q, k }) {
+        const s = k.V();
+        Q.launch(1380);
+        k.run(s * 1.6, 0.2);
+        k.ob.push({ t: "portal", kind: "time", to: S.out, x: k.X(), y: k.at(k.X()) });
+        k.run(s * 1.2, 0.2);
+        k.zone(S.out);
+        k.run(s * 2.4, 0.2);
+      },
+    },
   ];
   let fin = 0; // しめくくりの始まる場所
   const ARENA = {
