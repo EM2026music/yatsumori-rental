@@ -3481,7 +3481,7 @@
   let acc = 0;
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    let dt = Math.min(0.05, (now - last) / 1000 || 0);
+    let dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0));
     last = now;
     if (mode === "run") {
       lag += (dt - lag) * 0.03;

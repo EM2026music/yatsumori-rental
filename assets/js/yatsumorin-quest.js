@@ -2174,6 +2174,14 @@
   const whale = makeWhale(K, L);
   whale.onRing = tripBook.sky;
   const koke = makeKokeshi(K, L);
+  // ボスの「とっておき」（adventure-bosses.js）
+  const acts = makeBossActs(K, L, {
+    bad: () => bad,
+    add: (...a) => add(...a),
+    zap: (...a) => zap(...a),
+    snowball: (...a) => snowball(...a),
+    face: (b, r) => IMG[b.d.art] && (g.translate(0, r * 1.5), sprite(IMG[b.d.art], b.d.art, null, r * 3.1, 0, 0)),
+  });
   const album = makeAlbum(K, L, () => ({
     cur,
     boss,
@@ -2329,6 +2337,7 @@
     b.flash = 1;
     b.spot = null;
     b.down = null;
+    if (b.show) acts.clear(b);
     guardBar();
     if (!S.classic) {
       b.n = 0;
@@ -6409,14 +6418,16 @@
         return;
       }
       paintSnap();
-      if (dark < 0.01) return;
+      acts.over(boss);
+      const dim = Math.max(dark, acts.night(boss));
+      if (dim < 0.01) return;
       const { VW, VH, AY } = K.size;
       const { cam, r } = K;
       night.width = Math.ceil(VW / 3);
       night.height = Math.ceil(VH / 3);
       const n = night.getContext("2d");
       n.setTransform(1 / 3, 0, 0, 1 / 3, 0, 0);
-      n.fillStyle = `rgba(5,7,30,${0.93 * dark})`;
+      n.fillStyle = `rgba(5,7,30,${0.93 * dim})`;
       n.fillRect(0, 0, VW, VH);
       n.globalCompositeOperation = "destination-out";
       const at = (x, y) => [cam.ax + cam.lead + (x - r.x) * cam.z, AY + (y - cam.y) * cam.z];
@@ -6429,6 +6440,7 @@
         n.fillRect(sx - rad, sy - rad, rad * 2, rad * 2);
       };
       hole(r.x + 90, r.y - 50, 300);
+      if (acts.night(boss)) hole(boss.x, boss.y - boss.d.h * 0.6, 150, 0.6);
       for (const o of foes) if (o.kind === "lamp" || o.kind === "pumpkin") hole(o.x, foot(o) - 40, 170);
       for (const o of tripBook.targets) if (!o.used) hole(o.x, o.y, 115, 0.85);
       for (const o of shots) hole(o.x, o.y, o.hot ? 170 : 80, 0.8);
@@ -6438,7 +6450,7 @@
       for (const o of foes) {
         if (o.kind === "lamp" || o.up < 0.5) continue;
         const [sx, sy] = at(o.x, foot(o) - o.d.h * 0.68);
-        g.globalAlpha = dark * (Math.sin(o.t * 3 + o.seed) > -0.94 ? 1 : 0);
+        g.globalAlpha = dim * (Math.sin(o.t * 3 + o.seed) > -0.94 ? 1 : 0);
         g.fillStyle = "#ffe14a";
         for (const s of [-8, 6]) {
           g.beginPath();
@@ -7536,6 +7548,15 @@
     if (b.down) return downStep(b, dt);
     b.inT = Math.min(1, b.inT + dt / 1.2);
     const { VW } = K.size;
+    if (b.show) {
+      // とっておき。終わると、つかれて、ぐったりする
+      if (K.mode === "run" && acts.step(b, dt, K.size.tall ? VW * 0.6 : Math.min(540, VW * 0.52))) {
+        acts.clear(b);
+        b.acts = 0;
+        b.cd = 0;
+      }
+      return;
+    }
     let ahead = lerp(VW * 1.1, K.size.tall ? VW * 0.6 : Math.min(540, VW * 0.52), 1 - (1 - b.inT) ** 3);
     let h = b.d.high + (b.d.high ? Math.sin(b.t * 2.1) * 22 : 0);
     if (b.hop) {
@@ -7609,6 +7630,9 @@
       for (const o of bad) if (!o.back) ((o.dead = 1), K.puff(o.x, o.y || ground(o.x), 6, 160));
       foes.forEach((o) => (o.dead = 1));
       b.cd = 0.5;
+    } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !guarded() && !b.swoop && b.hp < 1.05 && !b.best) {
+      b.best = 1;
+      acts.start(b, S.boss);
     } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon) {
       const set = S.classic ? (b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set) : b.d.set;
       b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1][b.hp] : guarded() ? 1.45 : 1.1) * (S.pace || 1); // 弱ってくると、少し早くなる
@@ -8181,22 +8205,25 @@
     );
     g.translate(b.flash > 0.3 ? 6 : 0, b.d.h / 2);
     if (b.at && b.q.back) g.scale(-1, 1); // 追いかけてくる向き
-    IMG[k]
-      ? sprite(
-          IMG[k],
-          k,
-          cell,
-          b.d.h * (b.d.size || 1.2),
-          b.flash,
-          show.bossLook(
-            b,
-            Object.keys(BOSS).find((k) => BOSS[k] === b.d),
-            bad.length,
-          ),
-        )
-      : blob(b.d.w, b.d.h, b.d.c, b.flash);
+    if (acts.body(b));
+    else
+      IMG[k]
+        ? sprite(
+            IMG[k],
+            k,
+            cell,
+            b.d.h * (b.d.size || 1.2),
+            b.flash,
+            show.bossLook(
+              b,
+              Object.keys(BOSS).find((k) => BOSS[k] === b.d),
+              bad.length,
+            ),
+          )
+        : blob(b.d.w, b.d.h, b.d.c, b.flash);
     g.restore();
     if (b.hp <= 0) return;
+    acts.front(b);
     const cy = b.y - b.d.h * 0.55;
     if (b.glow > 0) K.glow(b.x, cy - 30, 190, "255,214,60", 0.55 + Math.sin(K.clock * 14) * 0.25);
     if (b.stun > 0)
@@ -8441,6 +8468,7 @@
         snowball(o.x + a, o.y + b, 8);
   }
   function paintBad(b) {
+    if (b.k === "big") return; // とっておきの玉は、adventure-bosses.js で描く
     if (b.k === "ball") return snowball(b.x, b.y, b.r, b.t * -9);
     if (b.k === "mochi") {
       const sq = b.rest ? 0.26 : 0;
