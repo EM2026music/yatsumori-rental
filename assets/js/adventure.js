@@ -382,13 +382,7 @@ function makeAdventure(K, stages, bosses, save, W, hasPhotos) {
     panel.hidden = !!trip || won || (boss ? !stages[n].classic : m.tip - (m.got ?? -9) > 2.6); // いつもは出さない。1つ取ったときだけ、少しの間。 // ボスの間は、手じゅん（#qStep）を出す
     $("trailHint").hidden = true; // 説明は地図に書いてあるので、すべっている間は出さない
     if (panel.hidden) return;
-    const line = boss
-      ? boss.at
-        ? boss.d.cue
-        : boss.guard > 0 && !K.r.fly
-          ? L("光る「ひび」に、雪玉！　高い所は、跳んで投げる", "Snowball the glowing crack! Jump for the high ones", "用雪球打發光的裂縫！高的要跳起來丟")
-          : boss.d.tip.replace(/\n/g, " ")
-      : a.label;
+    const line = boss ? (boss.at ? boss.d.cue : boss.d.tip.replace(/\n/g, " ")) : a.label;
     const key = line + m.score + m.earned;
     panel.classList.toggle("window-open", !!boss?.at);
     if (m.last !== key) {

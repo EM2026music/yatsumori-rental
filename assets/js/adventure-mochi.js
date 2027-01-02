@@ -9,7 +9,6 @@ function makeMochi(K, L, api) {
   const T = {
     how: L("着地で、ジャンプ！", "Jump as you land!", "著地時，跳！"),
     guard: L("守った！", "Protected!", "守住了！"),
-    earth: L("地球、みえた！", "I can see Earth!", "看到地球了！"),
   };
   const GAP = [430, 470, 510, 550, 590];
   const N = GAP.length + 1;
@@ -124,10 +123,6 @@ function makeMochi(K, L, api) {
       h.turn = turn;
       r.w = 0;
       if (h.kind === "out") {
-        if (h.t > h.T * 0.56 && !h.said && h.good) {
-          h.said = 1;
-          K.say(T.earth);
-        }
         // おりはじめたら、いつもの動きにもどす
         if (h.t > h.T * 0.86) {
           r.ang = 0.1;
