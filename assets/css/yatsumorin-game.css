@@ -1866,3 +1866,45 @@ ul.note li.yet svg {
     display: none;
   }
 }
+
+/* スノボモードの「テスト版」の札 */
+.beta,
+.sd-logo .beta {
+  position: absolute;
+  z-index: 2;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #ffd23f;
+  color: #16304f;
+  font-size: 11px;
+  font-family: "Hiragino Maru Gothic ProN", "PingFang TC", "Yu Gothic", Meiryo, system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-shadow: none;
+  filter: none;
+  -webkit-text-stroke: 0;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.menu .pair {
+  position: relative;
+}
+.menu .pair .beta {
+  top: -10px;
+  right: 8px;
+}
+.sd-title .sd-logo {
+  position: relative;
+}
+.sd-logo .beta {
+  right: 0;
+  bottom: -16px;
+}
+@media (max-height: 550px) and (orientation: landscape) {
+  .sd-logo .beta {
+    right: -58px;
+    bottom: 6px;
+  }
+}

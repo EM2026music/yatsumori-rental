@@ -3332,7 +3332,7 @@
     ui.className = "sd-title";
     ui.innerHTML =
       modes("dash") +
-      `<div class="sd-logo"><b>SNOW</b><b>DASH</b><span>${T("山頂から、温泉街まで。")}</span></div>` +
+      `<div class="sd-logo"><b>SNOW</b><b>DASH</b><span>${T("山頂から、温泉街まで。")}</span><em class="beta">${T("テスト版")}</em></div>` +
       courseList() +
       (memory.runs?.length
         ? goalList(goalNow())
