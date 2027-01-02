@@ -288,7 +288,7 @@
           "worry",
         ],
       ],
-      // まっくらの森 → 木の上の道 → 足もとがくずれて落ちる → 地下の洞くつを、トロッコで走る → 奥の広間
+      // 灯りの森 → まっくらの森を、ジャンプの光でともす → 木の上の道 → 足もとがくずれて落ちる → 地下の洞くつを、トロッコで走る → 奥の広間
       layout({ P, Q, scene }) {
         Q.beat("----r---m---r--", { m: "hop" });
         Q.bridge(6); // ためす：乗ると、うしろからくずれる橋
@@ -297,10 +297,26 @@
         Q.cliff(130);
         Q.beat("---r-----m----", { m: "hop" });
         scene(1);
-        Q.door(70); // 雪玉でレバーをたおすと、門が開く
-        Q.beat("---m----r---m----", { m: "hop" }); // くらやみで光る目
+        // 山場：まっくら。ジャンプすると光の輪が広がって、花がともる
+        P.rest(1.2);
+        Q.glow();
+        Q.beat("-----r-----r---");
+        Q.hop("shroom", [
+          [0.4, 0.75],
+          [0.44, 0.7],
+          [0.44, 0.8],
+        ]); // ためす：光る、きのこの足場
+        Q.beat("---m----r----", { m: "hop" }); // くらやみで光る目
+        Q.hop("shroom", [
+          [0.42, 0.7],
+          [0.44, 0.65, { up: 44 }],
+          [0.46, 0.65, { amp: 30 }],
+          [0.46, 0.75],
+        ]);
         Q.cliff(150);
-        Q.beat("---m-----i---", { m: "hop" });
+        Q.beat("---r---i--r---");
+        Q.glow();
+        P.rest(1.2);
         Q.bridge(8, { ahead: [5, 6, 7] }); // ここで、足もとがくずれる
         P.rest(0.1);
         scene(2, 560); // 深い穴の底へ
@@ -2155,6 +2171,7 @@
   const koke = makeKokeshi(K, L);
   const yashiki = makeKarakuri(K, L);
   const parade = makeParade(K, L, { sprite: (k, c, h) => IMG[k] && sprite(IMG[k], k, c, h, 0, Math.floor(K.clock * 4) % 2) });
+  const forest = makeForest(K, L);
   const INSIDE = { koke: 1, yashiki: 1, parade: 1 }; // 画面いっぱいの、ジャンプの場面
   // ボスの「とっておき」（adventure-bosses.js）
   const acts = makeBossActs(K, L, {
@@ -2172,6 +2189,7 @@
     trip: trip?.kind,
     tripT: trip?.t,
     tripUp: trip?.h?.up || 0,
+    glow: forest.now.lit,
     tripAir: !!trip?.h && !trip.h.on && trip.h.y > 0.72,
   }));
   let S = null; // いまのステージ
@@ -3001,19 +3019,25 @@
     const kind = SC().trick;
     const u = (r.x - from(cur)) / (until(cur) - from(cur));
     const on = playing && !boss && !won;
-    const want = !tripBook.lit && kind === "dark" && on && (S.classic ? (u > 0.18 && u < 0.52) || (u > 0.66 && u < 0.9) : u > 0.3 && u < 0.78) ? 1 : 0; // 冒険では、1回だけ暗くなる
+    forest.step(dt, on);
+    const want = forest.on
+      ? on && forest.want()
+      : !tripBook.lit && kind === "dark" && on && (S.classic ? (u > 0.18 && u < 0.52) || (u > 0.66 && u < 0.9) : u > 0.3 && u < 0.78)
+        ? 1
+        : 0; // 冒険では、1回だけ暗くなる
     dark = clamp(dark + (want ? dt : -dt) * 1.1, 0, 1);
     const go = on && u > 0.12 && u < 0.93 && (kind === "drip" || kind === "bolt");
     if ((want || go) && !told) {
       told = true;
-      K.say(W[kind]);
+      if (!forest.on) K.say(W[kind]);
     }
     if (!go || (trickT -= dt) > 0) return;
     // どちらも、少し先の決まった場所に落ちて、しばらく残る。跳びこえるか、雪玉でこわす
     const ice = kind === "drip";
     const x = r.x + V() * (ice ? 1.9 : 1.4);
     const busy =
-      K.near.some((o) => Math.abs(o.x - x) < 190 && !["star", "token", "foe", "item", "wind"].includes(o.t)) || foes.some((o) => o.x > x - 60 && o.x < x + 330);
+      K.near.some((o) => Math.abs(o.x - x) < 190 && !["star", "token", "foe", "item", "wind", "bloom"].includes(o.t)) ||
+      foes.some((o) => o.x > x - 60 && o.x < x + 330);
     if (
       busy ||
       K.near.some((o) => o.t === "track") ||
@@ -3035,6 +3059,7 @@
     const { P, run, cliff, chasm, X, V: v, at, ob, star, add: put, deco } = k;
     const foeAt = (kind, x, h = 0) => ob.push({ t: "foe", kind, h, x, y: 0 });
     const coin = (t, x, y) => ob.push({ t, x, y });
+    let glowX = null;
     const deck = (kind, x, w, y, o = {}) => ob.push({ t: "deck", deck: 1, kind, k: 0, x, x2: x + w, y, ...o });
     return {
       // 谷をわたる足場。list = [[手前のすき間, 長さ, { up 高さ・amp 上下に動く・crumble 乗ると落ちる・ghost 近づくと出る・foe・token }]]（長さは秒）
@@ -3446,6 +3471,12 @@
         run(s * 1.5, 0.2);
       },
       kokeStand: () => put("kokebig", X() + v() * 0.9),
+      // 光る森：glow() から、つぎの glow() まで、まっくら（中身は adventure-forest.js）
+      glow() {
+        if (glowX === null) return void (glowX = X());
+        forest.plant(ob, glowX, X());
+        glowX = null;
+      },
       // オバケのパレード：山車に、とびのる（中は adventure-parade.js）
       parade() {
         const s = v();
@@ -3562,6 +3593,7 @@
   }
   const DECK = {
     skycar: (o, w) => whale.car(o, w),
+    shroom: (o, w) => forest.deck(o, w),
     whale() {}, // クジラは、whale.back で描く
     gondola(o, w) {
       const im = IMG[S.no === 0 && !S.classic ? ["gLime", "gTeal"][o.n % 2] : ["gLime", "gTeal", "gCabin"][o.n % 3]]; // 01では、赤はクジラへ行く1台だけ
@@ -5994,7 +6026,7 @@
   // むずかしいステージ：何もない所に、岩と敵を足す。敵は、その景色に出ているものだけ
   function thicken(k, gap) {
     const v = k.V();
-    const soft = ["star", "token", "item", "kokeshi", "pal", "ring", "cheer"];
+    const soft = ["star", "token", "item", "kokeshi", "pal", "ring", "cheer", "bloom"];
     const busy = k.ob.filter((o) => !soft.includes(o.t)).map((o) => [o.x, o.x2 ?? o.x]);
     for (const o of k.ob) if (RIDE.includes(o.t)) busy.push([o.x - v, (k.zones.find((z) => z.x > o.x + 40)?.x ?? o.x) + v * 1.2]); // 乗り物の前と、着地する所
     for (const z of k.zones) busy.push([z.x, z.x + v * 0.9]);
@@ -6319,7 +6351,7 @@
     get sky() {
       return !!SC().sky;
     },
-    special: (o) => plays.thing(o),
+    special: (o) => forest.thing(o) || plays.thing(o),
     star: starGot,
     // ふきだしの高さ（土星の輪では、道をかくさないように上へ）
     get sayAt() {
@@ -6439,7 +6471,7 @@
       }
       paintSnap();
       acts.over(boss);
-      const dim = Math.max(dark, acts.night(boss));
+      const dim = Math.max(dark * forest.deep(), acts.night(boss));
       if (dim < 0.01) return;
       const { VW, VH, AY } = K.size;
       const { cam, r } = K;
@@ -6465,7 +6497,9 @@
       for (const o of tripBook.targets) if (!o.used) hole(o.x, o.y, 115, 0.85);
       for (const o of shots) hole(o.x, o.y, o.hot ? 170 : 80, 0.8);
       for (const o of K.near) if (o.t === "token" && !o.gone) hole(o.x, o.y, 70, 0.7);
+      forest.holes(hole, K.near);
       g.drawImage(night, 0, 0, VW, VH);
+      forest.rings(at, cam.z, dim);
       // やみの中で光る目
       for (const o of foes) {
         if (o.kind === "lamp" || o.up < 0.5) continue;
@@ -6507,6 +6541,7 @@
       const foe = (kind, h = 0, late = 0) => k.ob.push({ t: "foe", kind, h, x: k.X() + k.V() * (0.9 + late), y: 0 });
       CONF.gravity = G(0);
       const Q = parts(k);
+      forest.clear();
       Object.assign(Q, plays.course(k, Q));
       const scene = scener(k);
       S.layout({ ...k, foe, scene, Q });
@@ -6599,7 +6634,9 @@
       // 友だちが待っている所には、旗を立てない（手前へ）
       for (const o of C.ob) if (o.t === "pal") flags = flags.map((x) => (x > o.x - 300 && x < o.x + 1200 ? clearSpot(o.x - 500, -1) : x));
       if (S.boss) flags.push(arena - 500);
-      C.ob = [...C.ob, ...flags.map((x, n) => ({ t: "cp", x, y: C.at(x), n, on: n <= flag }))].sort((a, b) => a.x - b.x);
+      C.ob = [...C.ob, ...flags.map((x, n) => ({ t: "cp", x, y: C.at(x), n, on: n <= flag })).filter((o, n) => !n || o.x - flags[n - 1] > 260)].sort(
+        (a, b) => a.x - b.x,
+      );
       let x = 0;
       if (fromBoss === true) flag = flags.length - 1;
       if (fromBoss) x = flags[flag] ?? 900;
@@ -9022,7 +9059,9 @@
       K.C.ob.some((o) => RIDE.includes(o.t) && q > o.x - 700 && q < zoneX(o.to ?? nextZone(o.x)) + V() * 0.7) || // 乗り物で飛びこす所には、旗を立てない
       [-120, -60, 0, 60, 120, 200, 280, 360].some((d) => K.isHole(q + d)) ||
       Math.abs(slope(q)) > 0.45 ||
-      K.C.ob.some((o) => !["star", "token", "item", "foe", "kokeshi", "egg", "cp", "portal", "lip"].includes(o.t) && o.x < q + 400 && (o.x2 ?? o.x) > q - 110);
+      K.C.ob.some(
+        (o) => !["star", "token", "item", "foe", "kokeshi", "egg", "cp", "portal", "lip", "bloom"].includes(o.t) && o.x < q + 400 && (o.x2 ?? o.x) > q - 110,
+      );
     for (let i = 0; i < 90 && bad0(x) && x > min; i++) x += dir * 50;
     return Math.max(min, x);
   }
@@ -9163,6 +9202,7 @@
         leap: jumpNow(),
         hitBoss,
         plays: plays.now,
+        forest: forest.now, // 自動プレイ用
         aimed: aimed(),
       };
     },
