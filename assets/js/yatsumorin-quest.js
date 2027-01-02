@@ -201,6 +201,7 @@
           ],
           { kind: "wood", spring: 1, dip: 0.24, rocks: [2.2], sunk: [1.2, 1.5, 1.8, 2.7, 3.1, 3.5, 3.9], prize: 1 },
         ); // 上は木の橋、下は谷の道
+        P.rest(1.4);
         // 山場：うしろから、雪崩
         Q.start();
         Q.plunge(1, { tilt: 0.55 });
@@ -214,7 +215,7 @@
           [0.42, 0.66],
           [0.42, 0.66, { token: 1 }],
         ]); // ためす：とまったゴンドラ
-        P.rest(0.8);
+        P.rest(1.4);
         Q.hop(
           "gondola",
           [
@@ -231,6 +232,8 @@
         scene(2);
         Q.skyEnd(); // 空から、夜の山頂へおりてくる
         Q.pipe(1);
+        Q.beat("---r-----m-----i--", { m: "mole" }); // 星空の下を、ゆっくりすべる
+        Q.cliff(150);
         Q.plunge(1.3, { tilt: 0.6 }); // てっぺんから、一気に
         Q.egg();
       },
@@ -291,12 +294,17 @@
         Q.bridge(6); // ためす：乗ると、うしろからくずれる橋
         Q.beat("--r---m--i--", { m: "hop" });
         Q.bridge(10, { skip: [4, 5] }); // ひねる：とちゅうの板がない
+        Q.cliff(130);
+        Q.beat("---r-----m----", { m: "hop" });
         scene(1);
         Q.door(70); // 雪玉でレバーをたおすと、門が開く
         Q.beat("---m----r---m----", { m: "hop" }); // くらやみで光る目
+        Q.cliff(150);
+        Q.beat("---m-----i---", { m: "hop" });
         Q.bridge(8, { ahead: [5, 6, 7] }); // ここで、足もとがくずれる
         P.rest(0.1);
         scene(2, 560); // 深い穴の底へ
+        Q.beat("--------"); // しずかな洞くつを、見わたす
         Q.cart(
           [
             [0.9, 0.2],
@@ -321,10 +329,10 @@
             [0.6, 0.35],
             [1.3, 0.2],
           ],
-          { rocks: [2.8, 5, 7.8], beams: [4.15, 6.5] },
+          { rocks: [2.8, 5, 7.8], beams: [4.15, 6.5], kokeshi: 3.5 },
         ); // 山場：岩は跳ぶ、つららは跳ばない
-        P.rest(0.6);
-        Q.bridge(13, { skip: [6, 7] });
+        P.rest(1.2);
+        Q.beat("-----r-------"); // 奥の広間。雪女の前で、しずかに
         Q.egg();
       },
     },
@@ -399,7 +407,7 @@
         Q.cliff(180);
         scene(1);
         Q.stairs(2.6, { rocks: [1.2, 2.1] }); // 大階段の手すり
-        P.rest(0.6);
+        P.rest(1.2);
         Q.icePal(); // 友だち（氷の王冠の子）が来て、橋をかけながら、いっしょにすべる
         Q.beat("---m-----r---", { m: "knight" });
         Q.hop("ice", [
@@ -411,9 +419,12 @@
         P.rest(1);
         scene(2);
         Q.mirror(); // 鏡の子が先をすべって、見えないわなを教えてくれる
+        P.rest(1.6);
         Q.cannon(); // 大砲で、塔の上へ
         scene(3);
-        Q.stairs(1.7);
+        Q.beat("---r----m-----i--", { m: "knight" }); // 塔の上の、渡りろうか
+        Q.cliff(160);
+        Q.beat("----r-----");
         Q.egg();
       },
     },
@@ -472,9 +483,12 @@
           ],
           { kind: "roof", spring: 1, sunk: [1.3, 1.6, 2.7, 3.1, 3.5, 5.2, 5.5], kokeshi: 1 },
         ); // 上は屋根、下は大通り
-        P.rest(0.6);
+        P.rest(1.2);
+        Q.beat("---m-----r----");
         scene(1);
         Q.beat("---m---m----r---m---m----i--", { amp: 0.14 }); // 墓場の丘：つぎつぎ起きるゾンビを、雪玉で
+        Q.cliff(160);
+        Q.beat("---r----m----m---", { amp: 0.1 });
         scene(2);
         // 山場：うしろから、ゾンビの大群
         Q.start();
@@ -490,13 +504,15 @@
           { tilt: 0.36 },
         ); // 屋根から屋根へ、下へ下へ
         Q.beat("-l---r---");
+        Q.plunge(1, { tilt: 0.5 });
+        Q.beat("-r----r---");
         scene(3, 320); // 街はずれの、大きながけ
-        P.rest(0.6);
+        P.rest(1.2);
         Q.stop();
         Q.roofs(5);
         Q.beat("---m---i--", { m: "bone" });
         Q.cliff(200);
-        Q.roofs(6, 1);
+        Q.beat("----r-----m----");
         P.rest(1);
         Q.egg();
       },
@@ -564,16 +580,16 @@
           [0.42, 0.8, { up: 80 }],
         ]); // ビルの屋上
         Q.cliff(300); // ビルから、飛びおりる
-        Q.beat("--i--");
+        Q.beat("---i----");
         Q.train({ signals: [1.5, 4.3], kokeshi: 2.55 }); // 電車の屋根。信号の下は、跳ばない
-        P.rest(0.8);
+        P.rest(1.4);
         scene(1);
         Q.rails([
           [0.12, 1.2],
           [0.35, 1.4, 0, { up: 1 }],
           [0.4, 1],
         ]); // ひねる：光のレールを、乗りつぐ
-        P.rest(0.6);
+        P.rest(1.2);
         Q.songPal(); // 友だち（マイクの子）が歌っている。通ると、歌いながらいっしょにすべる
         Q.beat("--m----r---", { m: "robo" });
         Q.hop(
@@ -587,16 +603,15 @@
           { tilt: -0.2 },
         ); // 近づくと出る、光の階段
         scene(2); // 街の上の、だれもいない七夕まつり
-        P.rest(0.8);
+        P.rest(1.4);
         Q.streamers(); // 山場：吹き流しをすべって、短冊をつなぐ
         P.rest(1);
         Q.cliff(260);
         scene(3);
         Q.beat("--i---r---");
-        Q.rails([
-          [0.12, 1.1],
-          [0.36, 1.2, 30],
-        ]);
+        Q.cliff(180);
+        Q.beat("---m------r---", { m: "robo" });
+        Q.beat("--------");
         Q.egg();
       },
     },
@@ -620,7 +635,7 @@
           say: L("ほんとに、江戸だ！", "It's really Edo!", "真的是江戶！"),
         },
         {
-          name: L("空にうかぶ花火工場", "The Floating Fireworks Factory", "浮空煙火工廠"),
+          name: L("空の花火工場", "The Floating Fireworks Factory", "浮空煙火工廠"),
           via: "cloud",
           tod: 2,
           sky: 1,
@@ -660,9 +675,9 @@
           "joy",
         ],
       ],
-      // タイムマシーン → 江戸の町 → 川の水車 → 大だるまの坂 → 大だこにのって、雲の上の雷さまの所へ
+      // タイムマシーン → 江戸の町 → 太鼓橋 → 大だるまの坂 → 大だこにのって、雲の上の雷さまの所へ
       layout({ P, Q, scene }) {
-        P.rest(0.8);
+        P.rest(1.4);
         Q.plunge(1.2, { tilt: 0.5 }); // 江戸の町へ、下る
         Q.beat("---m---r---", { m: "kappa" });
         Q.hop("arch", [
@@ -670,24 +685,24 @@
           [0.44, 0.7, { amp: 26 }],
           [0.44, 0.75],
         ]); // 太鼓橋
-        Q.beat("---r--i--");
-        Q.wheel(1); // 水車
-        P.rest(0.8);
+        Q.beat("---r---i----");
         Q.roll(3); // 坂の上から、大だるま
-        P.rest(0.6);
+        P.rest(1.2);
         Q.fly(
           5,
           [
             [1.5, 140, 235],
             [3.3, 205, 235],
           ],
-          { tilt: -0.4 },
+          { tilt: -0.4, kokeshi: [2.45, 290] },
         ); // 大だこで、空の花火工場へ
         scene(1);
         Q.kegs([1.3, 3.3]); // ためす：火薬だるの火を、雪玉で消す
         Q.spring({ pit: 2 }); // 打ち上げ筒を、ぽんぽんわたる
         P.item("?");
-        Q.kegs([1, 2.4, 3.8]); // ひねる：つづけて3つ
+        P.rest(1.2);
+        Q.kegs([1, 2.6, 4.2]); // ひねる：つづけて3つ。花火工場は、にぎやかに
+        P.rest(1.2);
         // 山場：うしろから、工場ぜんぶが爆発
         Q.start();
         Q.plunge(1.2, { tilt: 0.55 });
@@ -695,10 +710,13 @@
         Q.cliff(180);
         Q.beat("-r--l---");
         Q.stop();
-        P.rest(0.6);
+        P.rest(1.2);
         Q.launch(1420); // いちばん大きい筒で、雲の上へ
         scene(2);
         Q.beat("---r---r--");
+        Q.plunge(1.4, { tilt: 0.5 }); // 雲の坂を、一気に
+        Q.beat("---m----r----i---");
+        Q.cliff(160);
         Q.egg();
       },
     },
@@ -755,23 +773,28 @@
       // 発射台 → 打ち上げ → 月のクレーター → 流れ星の坂 → 月のがけを、ふわりと落ちる → もちつき場
       layout({ P, Q, scene }) {
         Q.beat("----r----r---");
+        Q.beat("--i-----");
         Q.rocket(); // 発射台のロケットに、飛び乗る → 空へ → 月に着陸
         scene(1);
-        P.rest(0.6);
+        P.rest(1.2);
         Q.pipe(1.2); // クレーターを、ハーフパイプみたいに
+        P.rest(1.4);
         Q.hop("moon", [
           [0.62, 0.64],
           [0.66, 0.62, { up: 60 }],
           [0.66, 0.62, { up: 120, kokeshi: 1 }],
         ]); // うかぶ岩
+        P.rest(1.4);
         P.item("?");
         Q.plunge(2, { tilt: 0.5, foes: [["meteor", 1.6, 380]] }); // 流れ星の坂
+        P.rest(1.4);
         // 山場：月の大ジャンプ台。だんだん高く
         Q.mega(860);
         Q.mega(1080);
-        Q.ring(); // はずみすぎて、土星の輪まで
-        scene(2); // 土星の輪ではじかれて、月のうら側へもどる
+        scene(2); // そのまま、月のうら側へ
         Q.beat("---m----i--", { m: "pen" });
+        Q.plunge(1.5, { tilt: 0.5 });
+        Q.beat("---r----m----", { m: "pen" });
         Q.hop("moon", [
           [0.62, 0.55, { crumble: 0.85 }],
           [0.64, 0.55, { crumble: 0.85 }],
@@ -797,8 +820,8 @@
           say: L("ただいま、地球！", "Hello again, Earth!", "我回來了，地球！"),
         },
         {
-          name: L("灯りのない遠刈田", "Togatta, Gone Dark", "失去燈光的遠刈田"),
-          portal: "time",
+          name: L("暗い遠刈田", "Togatta, Gone Dark", "昏暗的遠刈田"),
+          via: "cloud",
           tod: 2,
           bg: "bDusk",
           ridge: 0.655,
@@ -827,15 +850,17 @@
           "joy",
         ],
       ],
-      // 月の大ジャンプ台 → 地球の雲の上 → 時計の門 → 灯りのない遠刈田 → 最後の坂 → 今の遠刈田 → 店
+      // 月の大ジャンプ台 → 地球の雲の上 → 雲をぬけて、暗い遠刈田 → 最後の坂 → 今の遠刈田 → 店
       layout({ P, Q, scene }) {
-        P.rest(0.6);
+        P.rest(1.2);
         Q.mega(900);
         Q.mega(1100);
         P.item("?");
         Q.leap(); // 月から飛び出して、地球へ
         scene(1);
         Q.beat("---r--i--");
+        Q.plunge(1.2, { tilt: 0.5 }); // 雲の坂
+        Q.beat("---r-----m----");
         Q.fly(
           4,
           [
@@ -844,8 +869,9 @@
           ],
           { tilt: 0.3, kokeshi: [2, 290] },
         ); // 雲の間を、風にのって
-        P.rest(0.8);
-        scene(2); // 時計の門をくぐって、今の遠刈田へ
+        P.rest(1.4);
+        Q.cliff(240);
+        scene(2); // 雲をぬけて、遠刈田へおりる（ワープは、月からの大ジャンプだけ）
         P.rest(1.4);
         Q.wave(); // 山場：大雪崩に追われる。助けたボスが、順番に道を作ってくれる
         Q.plunge(1.2, { tilt: 0.55 });
@@ -859,13 +885,9 @@
           [0.36, 0.78, { ghost: 1, token: 1 }],
           [0.36, 0.78, { ghost: 1 }],
         ]); // 雪女が、こおらせた道
-        P.rest(0.6);
-        Q.ally("patch", 0.5);
-        Q.cannon(); // 大男が、なげる
-        P.rest(0.6);
-        Q.ally("thunder", 0.3);
-        Q.rocks(6); // 雷が、岩をくだく
-        scene(3);
+        P.rest(1.2);
+        Q.beat("---r----l----");
+        scene(3, 0, false);
         Q.cliff(220);
         Q.ally("ai", 0.4);
         Q.hop("data", [
@@ -875,19 +897,15 @@
           [0.38, 0.74, { ghost: 1, up: 30, token: 1 }],
         ]); // AIの、光の道
         Q.beat("--l---");
-        Q.ally("count", 0.5);
-        Q.fly(4, [
-          [1.3, 140, 230],
-          [2.7, 200, 230],
-        ]); // 伯爵のコウモリが、はこぶ
-        P.rest(0.8);
+        Q.cliff(200);
+        Q.beat("----r----");
         Q.ally("moon", 0.7);
         Q.spring({ pit: 2 }); // 月のおもちで、はねる
         Q.plunge(1.1, { tilt: 0.55 });
         P.item("?");
-        P.rest(0.8);
+        P.rest(1.4);
         Q.last(); // みんなの雪玉で、雪崩を止める
-        scene(4); // 灯りが、もどる
+        scene(4, 0, false); // 灯りが、もどる
         P.kick(0.6);
         Q.cheer(["king", "yuki", "crown", "count", "patch", "mic", "ai", "thunder", "moon"]); // みんなが、手をふって待っている
         P.kick(1.2);
@@ -2971,7 +2989,7 @@
     const kind = SC().trick;
     const u = (r.x - from(cur)) / (until(cur) - from(cur));
     const on = playing && !boss && !won;
-    const want = !tripBook.lit && kind === "dark" && on && ((u > 0.18 && u < 0.52) || (u > 0.66 && u < 0.9)) ? 1 : 0;
+    const want = !tripBook.lit && kind === "dark" && on && (S.classic ? (u > 0.18 && u < 0.52) || (u > 0.66 && u < 0.9) : u > 0.3 && u < 0.78) ? 1 : 0; // 冒険では、1回だけ暗くなる
     dark = clamp(dark + (want ? dt : -dt) * 1.1, 0, 1);
     const go = on && u > 0.12 && u < 0.93 && (kind === "drip" || kind === "bolt");
     if ((want || go) && !told) {
@@ -5837,7 +5855,15 @@
 
   // 次の景色へ。deep＝その深さだけ落ちながら変わる
   function scener(k) {
-    return (i, deep) => {
+    /* 景色が変わる前とあとは、星を取りながら、ゆったりすべる（つめこみすぎない）。
+       のり物で飛んでくる時は、あとだけ。逃げている時（calm＝false）は、なし */
+    const ease = (t) => {
+      const s = k.V();
+      const x = k.X();
+      k.run(s * t, 0.2, 0.05, 1);
+      for (let u = 0.5; u < t - 0.3; u += 0.19) if (u % 1.4 < 0.8) k.star(x + s * u, 44);
+    };
+    return (i, deep, calm = !S.classic) => {
       CONF.gravity = G(i);
       if (deep) {
         // 穴に落ちて、下の世界へ
@@ -5852,10 +5878,12 @@
         k.run(s * 0.9, 0.2);
         return;
       }
+      if (calm && S.scenes[i].via !== "trip") ease(2.6);
       k.P.rest(0.45);
       k.next(i);
       const x = k.X() - k.V() * 0.9 - 20; // 景色の境目（10ごとに丸められる）より、必ず手前
       if (S.scenes[i].portal) k.ob.push({ t: "portal", kind: S.scenes[i].portal, to: i, x, y: k.at(x) });
+      if (calm) ease(2.8);
     };
   }
   // 下がった物と、加速の輪。冒険と普通のスノーボードの両方で使う

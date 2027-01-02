@@ -274,7 +274,7 @@ function makeAdventure(K, stages, bosses, save, W) {
     }
     if ([0, 1, 6].includes(n)) {
       const first = start + 970;
-      const qty = 5;
+      const qty = 7; // 3つでいいので、取りのがしても大丈夫な数を置く
       for (let i = 0; i < qty; i++) {
         const x = first + ((end - first) * i) / qty;
         place(x, n === 1 ? 76 : n === 6 ? (i % 2 ? 150 : 200) : i % 3 === 1 ? 185 : 142);
