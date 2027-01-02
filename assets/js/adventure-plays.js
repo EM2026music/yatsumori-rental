@@ -20,7 +20,7 @@ function makePlays(K, L, api) {
     wave: L("大きな雪崩！　お店まで、いそご！", "A huge avalanche! Race to the shop!", "好大的雪崩！快衝到店裡！"),
     last: L("みんなで、投げるよ。\n長おしで、力をためて！", "Everyone, together.\nHold to charge!", "大家一起丟。\n長按蓄力！"),
     go: L("はなして！", "Let go!", "放開！"),
-    calm: L("止まった……！\nみんな、ありがとう！", "It stopped…!\nThank you, everyone!", "停下來了……！\n謝謝大家！"),
+    calm: L("ありがとう、こけしさん！", "Thank you, Kokeshi!", "謝謝你，木芥子！"),
   };
   const HUES = ["#ff6b6b", "#ffb03d", "#ffe45c", "#8df07a", "#6bd0ff", "#c79bff", "#ff9bd2"];
   let t = 0;
@@ -1184,6 +1184,12 @@ function makePlays(K, L, api) {
     fire8,
     get saved() {
       return saved;
+    },
+    // 巨大こけしが、雪崩を止めた
+    calm() {
+      wave = last = null;
+      litUp = 1;
+      setTimeout(() => K.mode === "run" && K.say(SAY.calm), 700);
     },
     get lit() {
       return last?.hit ? clamp(last.go - 1, 0, 1) : litUp;

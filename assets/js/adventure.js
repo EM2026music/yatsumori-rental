@@ -1,6 +1,6 @@
 /* Eight Forest – main campaign. Classic courses run without the extra mechanics. */
 "use strict";
-function makeAdventure(K, stages, bosses, save, W) {
+function makeAdventure(K, stages, bosses, save, W, hasPhotos) {
   const { g, ui, ground, clamp } = K;
   const artPath = (name) => BASE + "quest/" + name + ".webp";
   // 3〜6面の目標：「8」のメダルを集める
@@ -202,7 +202,7 @@ function makeAdventure(K, stages, bosses, save, W) {
         <div class="atlas-top"><b>${W.title}</b><span>${icon("check")} ${total(d)}/8</span><span>${icon("star")} ${count(d)}/8</span><span>${icon("kokeshi")} ${stages.filter((s) => d.star[s.no] & 2).length}/8</span></div>
         <div class="atlas-track">${stages.map((s, n) => `<button data-q="select" data-n="${n}" aria-label="${s.name}" style="background-image:url('${picture(n)}')"><b>${num(n)}</b><span>${names[n]}</span><i>${[1, 8, 2, 4].map((bit, j) => (d.star[n] & bit ? icon(["check", "star", "kokeshi", "heart"][j]) : "")).join("")}</i></button>`).join("")}</div>
         <div class="atlas-base"><div class="q-life" role="group" aria-label="${W.life}">${[0, 5, 3].map((x) => `<button data-q="life" data-n="${x}" aria-pressed="${(memory.dash.life ?? 5) === x}">${x ? W["life" + x] : L("無制限", "Unlimited", "無限")}</button>`).join("")}</div>
-        <button data-wear="open">${icon("gift")}${T("着がえ")}</button><button data-q="page" data-n="1">${W.classic} ›</button></div>
+        ${hasPhotos() ? `<button data-q="photos">${icon("album")}${L("写真", "Photos", "照片")}</button>` : ""}<button data-wear="open">${icon("gift")}${T("着がえ")}</button><button data-q="page" data-n="1">${W.classic} ›</button></div>
       </div>`;
     const next = stages.findIndex((s) => !done(d, s.no));
     select(selected ?? (next < 0 ? 7 : next));

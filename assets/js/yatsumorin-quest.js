@@ -156,7 +156,7 @@
         { name: L("夜のてっぺん", "Summit at Night", "夜晚的山頂"), tod: 2, say: L("星が、近い！", "The stars are so close!", "星星好近！") },
       ],
       talk: [
-        [Y, L("きみ、ちょうどよかった。\nいっしょに来てくれる？", "Oh, perfect timing.\nWill you come with me?", "你來得正好。\n可以跟我一起來嗎？"), "joy"],
+        [Y, L("きみ、ちょうどよかった。\nいっしょに来てくれる？", "Oh, perfect timing.\nWill you come with me?", "你來得正好。\n可以跟我一起來嗎？"), "smile"],
         [
           Y,
           L(
@@ -164,7 +164,7 @@
             "Last night's storm broke our shop's “8” light\ninto eight pieces and blew them away.",
             "昨晚的暴風雪，把店裡「8」的燈\n打成8片吹走了。",
           ),
-          "joy",
+          "worry",
         ],
         [
           Y,
@@ -173,7 +173,7 @@
             "It guides lost people home from the snow.\nLet's find them together!",
             "那是讓雪山迷路的人回來的燈。\n我們一起去找吧！",
           ),
-          "joy",
+          "happy",
         ],
       ],
       meet: [
@@ -181,7 +181,7 @@
         [
           Y,
           L("それ、お店の灯りなの。\n返してもらえないかな。", "That's our shop's light.\nCould we please have it back?", "那是我們店的燈。\n可以還給我們嗎？"),
-          "joy",
+          "smile",
         ],
       ],
       after: L("やった！　いい気分！", "Yay! That felt great!", "太棒了！好開心！"), // クジラの絵が出ない時だけ
@@ -270,7 +270,7 @@
             "The second is in a cave in these woods.\nLet's take it slow.",
             "第二片在這座森林的洞窟裡。\n我們慢慢走吧。",
           ),
-          "joy",
+          "smile",
         ],
       ],
       meet: [
@@ -285,7 +285,7 @@
         [
           Y,
           L("さみしかったんだね。\nわたし、また遊びに来るよ。", "You were lonely, weren't you.\nI'll come visit again.", "妳很寂寞吧。\n我會再來玩的。"),
-          "joy",
+          "worry",
         ],
       ],
       // まっくらの森 → 木の上の道 → 足もとがくずれて落ちる → 地下の洞くつを、トロッコで走る → 奥の広間
@@ -367,7 +367,7 @@
             "The third is up in the castle tower.\nMy friend is waiting for us inside!",
             "第三片在城堡的塔頂。\n我朋友在裡面等我們！",
           ),
-          "joy",
+          "happy",
         ],
       ],
       meet: [
@@ -379,7 +379,7 @@
             "這道光不能給妳！\n夜晚的城堡又暗又可怕。",
           ),
         ],
-        [Y, L("えっ、ドラキュラさんなのに？", "Huh? But you're Dracula!", "咦，你不是吸血鬼嗎？"), "joy"],
+        [Y, L("えっ、ドラキュラさんなのに？", "Huh? But you're Dracula!", "咦，你不是吸血鬼嗎？"), "wow"],
       ],
       // お城の前 → 風にのって、谷を上へ → お城の中 → 大階段の手すり → シャンデリア → 塔の上の大広間
       layout({ P, Q, scene }) {
@@ -464,12 +464,12 @@
             "The fourth is in Ghost Town!\nCan we be friends with them?",
             "第四片在鬼怪之街！\n能跟他們做朋友嗎？",
           ),
-          "joy",
+          "happy",
         ],
       ],
       meet: [
         [B, L("光るおもちゃ、見つけた！\nいっしょに、あそぼ！", "I found a shiny toy!\nLet's play!", "我找到發光的玩具了！\n一起玩吧！")],
-        [Y, L("いいよ！\nわたしが勝ったら、返してね。", "Okay!\nIf I win, you give it back.", "好啊！\n我贏了就還給我喔。"), "joy"],
+        [Y, L("いいよ！\nわたしが勝ったら、返してね。", "Okay!\nIf I win, you give it back.", "好啊！\n我贏了就還給我喔。"), "happy"],
       ],
       // 墓場の丘 → 街の門 → 屋根の上と、大通りの二段 → ゾンビの大群から、屋根を下へ下へ逃げる → 街はずれのがけ
       layout({ P, Q, scene }) {
@@ -555,7 +555,7 @@
             "The fifth is past the city.\nMy friend's singing there. Let's go listen!",
             "第五片在都會的另一頭。\n我朋友在那裡唱歌，去聽吧！",
           ),
-          "joy",
+          "happy",
         ],
       ],
       meet: [
@@ -567,7 +567,7 @@
             "還了光，妳也會離開。\n一個人，很寂寞。",
           ),
         ],
-        [Y, L("だいじょうぶ。\nもう、友だちだよ。", "It's okay.\nWe're friends now.", "沒關係。\n我們已經是朋友了。"), "joy"],
+        [Y, L("だいじょうぶ。\nもう、友だちだよ。", "It's okay.\nWe're friends now.", "沒關係。\n我們已經是朋友了。"), "smile"],
       ],
       // 夕方のビルの屋上 → ビルから大ジャンプ → 走る電車の屋根 → だれもいない街 → 光の階段で、いちばん上のサーバーへ
       layout({ P, Q, scene }) {
@@ -666,7 +666,7 @@
       talkBg: "city",
       talk: [
         [AI, L("わたしには、番号しか\nありません。", "I only have\na number.", "我只有\n編號。")],
-        [Y, L("じゃあ、きみが\n名前をつけてあげて！", "Then you should\ngive it a name!", "那麼，你幫它\n取個名字吧！"), "joy", NAMES],
+        [Y, L("じゃあ、きみが\n名前をつけてあげて！", "Then you should\ngive it a name!", "那麼，你幫它\n取個名字吧！"), "happy", NAMES],
         [AI2, L("……登録、しました。\nありがとう、ございます。", "…Registered.\nThank you very much.", "……登錄完成。\n非常感謝。")],
       ],
       meet: [
@@ -681,7 +681,7 @@
             "I'll help with the fireworks!\nSo please give back the light.",
             "煙火我也幫忙！\n所以，請把光還給我。",
           ),
-          "joy",
+          "happy",
         ],
       ],
       // タイムマシーン → 江戸の町 → 太鼓橋 → 大だるまの坂 → 大だこにのって、雲の上の雷さまの所へ
@@ -765,7 +765,7 @@
             "The seventh is on the moon.\nLet's take this city's rocket!",
             "第七片在月亮上。\n搭這座城市的火箭去吧！",
           ),
-          "joy",
+          "happy",
         ],
       ],
       meet: [
@@ -777,7 +777,7 @@
             "這是搗麻糬大會的燈。\n想要的話，就來比賽！",
           ),
         ],
-        [Y, L("うん、負けないよ！", "Okay! I won't lose!", "嗯，我不會輸的！"), "joy"],
+        [Y, L("うん、負けないよ！", "Okay! I won't lose!", "嗯，我不會輸的！"), "happy"],
       ],
       // 発射台 → 打ち上げ → 月のクレーター → 流れ星の坂 → 月のがけを、ふわりと落ちる → もちつき場
       layout({ P, Q, scene }) {
@@ -856,7 +856,7 @@
             "The last piece is shining in Togatta!\nLet's go home with one giant leap!",
             "最後一片在遠刈田發光！\n回家吧。從月球來個大跳躍！",
           ),
-          "joy",
+          "happy",
         ],
       ],
       // 月の大ジャンプ台 → 地球の雲の上 → 雲をぬけて、暗い遠刈田 → 最後の坂 → 今の遠刈田 → 店
@@ -913,11 +913,12 @@
         Q.plunge(1.1, { tilt: 0.55 });
         P.item("?");
         P.rest(1.4);
-        Q.last(); // みんなの雪玉で、雪崩を止める
+        Q.koke(); // 山場：雪の中から、巨大こけし。頭に乗ってすべり、雪崩を受け止める
         scene(4, 0, false); // 灯りが、もどる
         P.kick(0.6);
         Q.cheer(["king", "yuki", "crown", "count", "patch", "mic", "ai", "thunder", "moon"]); // みんなが、手をふって待っている
         P.kick(1.2);
+        Q.kokeStand(); // こけしも、町で見ている
       },
     },
   ];
@@ -2111,7 +2112,7 @@
   /* ============================================================
      遊んでいるときの中身
      ============================================================ */
-  const tripBook = makeAdventure(K, STAGES, BOSS, q8, W);
+  const tripBook = makeAdventure(K, STAGES, BOSS, q8, W, () => album.any);
   const show = makeShow(K); // 絵の動き（adventure-art.js）
   const bgAt = (x) =>
     S?.scenes[
@@ -2172,6 +2173,15 @@
   });
   const whale = makeWhale(K, L);
   whale.onRing = tripBook.sky;
+  const koke = makeKokeshi(K, L);
+  const album = makeAlbum(K, L, () => ({
+    cur,
+    boss,
+    whale: whale.on && whale.rode,
+    pal: pal && !pal.wait && pal.t > 1.5,
+    trip: trip?.kind,
+    tripT: trip?.t,
+  }));
   let S = null; // いまのステージ
   let foes = [];
   let shots = []; // やつもりんの雪玉
@@ -3435,6 +3445,14 @@
           coin(i === 5 ? "token" : "star", x + 40 + s * 1.5 * t, at(x) - 100 - 780 * t + 0.5 * CONF.gravity * t * t);
         }
       },
+      // 巨大こけし：ここで、雪の中から出てくる（動きは adventure-kokeshi.js）
+      koke() {
+        const s = v();
+        run(s * 1.4, 0.2);
+        put("koke", X());
+        run(s * 1.5, 0.2);
+      },
+      kokeStand: () => put("kokebig", X() + v() * 0.9),
       // ロケット：乗ると、空へ打ち上がる。そのあいだに、次の景色へ
       rocket() {
         const s = v();
@@ -4097,6 +4115,8 @@
       }
       return true;
     }
+    if (o.t === "koke") return (koke.back(o), true);
+    if (o.t === "kokebig") return (koke.stand(o), true);
     if (o.t === "portal") {
       const time = o.kind === "time";
       const y = ground(o.x) - 118;
@@ -5286,8 +5306,8 @@
      ただ通りすぎないで、画面いっぱいで「移動している間」を見せる。
      rocket＝ロケットで空へ → 月、leap＝月から大ジャンプ → 地球の雲、worm・time＝すいこまれて、うずの中を回りながら進む
      W＝コースの上で見せる秒、T＝全部の秒。終わると、次の景色の始まりに、上からおりてくる */
-  const RIDE = ["rocket", "leap", "portal"];
-  const TRIP = { rocket: [1.75, 10.2], leap: [0.55, 9.6], worm: [0.6, 7.4], time: [0.6, 7.4] };
+  const RIDE = ["rocket", "leap", "portal", "koke"];
+  const TRIP = { rocket: [1.75, 10.2], leap: [0.55, 9.6], worm: [0.6, 7.4], time: [0.6, 7.4], koke: koke.TIME };
   let trip = null;
   const nextZone = (x) => {
     const i = K.C.zones.findIndex((z) => z.x > x);
@@ -5354,6 +5374,8 @@
         K.snd.play("boom");
         K.puff(o.x, o.y, 26, 420);
         K.fxs().push({ k: "ring", x: o.x, y: o.y - 40, t: 0, life: 0.5, big: 1 });
+      } else if (kind === "koke") {
+        document.getElementById("sdSay").hidden = true;
       } else if (kind !== "rocket") {
         if (S.classic) K.call(W.warp, "", "gold");
         K.snd.play("wind");
@@ -5387,6 +5409,9 @@
         r.x = lerp(trip.x, o.x + 26, u);
         r.y = lerp(trip.y, o.y - 158, u) - Math.sin(u * Math.PI) * 120 - h;
         r.ang = lerp(r.ang, 0, Math.min(1, dt * 9));
+      } else if (kind === "koke") {
+        koke.rise(trip, dt);
+        return true;
       } else {
         // 門の中へ、くるくる回りながら、すいこまれる
         const u = e(s(0, trip.W));
@@ -5422,6 +5447,7 @@
     cam.z = 1;
     K.gather();
     const got = trip.n;
+    if (trip.kind === "koke") plays.calm();
     trip = null;
     K.snd.play("spring");
     if (got > 7) {
@@ -5435,6 +5461,7 @@
   /* ミニゲーム：おす・はなすだけで動いて、「8」を8こ集める。隕石に当たると、1こ落とす（ハートは減らない）
      at＝自分の所に来る時刻、p＝場所（-1〜1。うずの中では角度） */
   function course8(kind, W1, T1) {
+    if (kind === "koke") return koke.course(W1);
     const list = [];
     const spin = kind === "worm" || kind === "time";
     const [a, b] = [W1 + 2.1, T1 - (kind === "leap" ? 1.7 : 1.3)];
@@ -5452,6 +5479,7 @@
     const { kind, t } = trip;
     const spin = kind === "worm" || kind === "time";
     const on = K.hold || !!gun.hold;
+    if (kind === "koke") return koke.step(trip, dt, on);
     if (t > trip.T - 1)
       trip.v *= 1 - Math.min(1, dt * 6); // 終わりは、まっすぐに
     else trip.v = clamp(trip.v + (on ? 1 : -1) * (spin ? 9 : 7) * dt, spin ? -2.5 : -1.75, spin ? 2.5 : 1.75);
@@ -5504,7 +5532,15 @@
     g.globalAlpha = clamp(3.4 - t, 0, 1) * clamp(t * 4, 0, 1);
     if (g.globalAlpha > 0) {
       const text =
-        !S.classic && (trip.kind === "time" || trip.kind === "worm") ? "" : trip.kind === "rocket" ? W.gRocket : trip.kind === "leap" ? W.gLeap : W.gWorm;
+        !S.classic && (trip.kind === "time" || trip.kind === "worm")
+          ? ""
+          : trip.kind === "koke"
+            ? koke.T.how
+            : trip.kind === "rocket"
+              ? W.gRocket
+              : trip.kind === "leap"
+                ? W.gLeap
+                : W.gWorm;
       let q = 34 * U;
       const font = () => (g.font = `900 ${q}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", Meiryo, sans-serif`);
       font();
@@ -5516,8 +5552,9 @@
       g.lineWidth = q * 0.26;
       g.strokeStyle = "#0b2450";
       g.fillStyle = "#ffffff";
-      g.strokeText(text, VW / 2, y + h + q * 1.5);
-      g.fillText(text, VW / 2, y + h + q * 1.5);
+      const low = trip.kind === "koke" && !K.size.tall ? VH * 0.84 : y + h + q * 1.5; // 横長の画面では、やつもりんと重ならない下のほう
+      g.strokeText(text, VW / 2, low);
+      g.fillText(text, VW / 2, low);
     }
     g.globalAlpha = 1;
   }
@@ -5528,6 +5565,11 @@
     const t = trip.t - trip.W;
     const u = clamp(t / (trip.T - trip.W), 0, 1);
     const U = Math.min(VH, VW * 1.5) / 720;
+    if (kind === "koke") {
+      koke.paint(trip);
+      if (u < 0.78) paintMini(U);
+      return;
+    }
     const s = (a, b) => {
       const q = clamp((u - a) / (b - a), 0, 1);
       return q * q * (3 - 2 * q);
@@ -5655,6 +5697,7 @@
       const lane = (p) => VH * 0.59 - p * VH * 0.21;
       const y = lane(trip.p) + Math.sin(t * 2.9) * 6 * U;
       const H = (K.size.tall ? 230 : 250) * U;
+      trip.at = [x, y - 20 * U];
       g.save();
       g.translate(x, y);
       g.rotate(h);
@@ -6298,6 +6341,7 @@
       }
     },
     trip(dt) {
+      album.step(dt);
       whale.step(dt);
       return plays.trip(dt) || travel(dt);
     },
@@ -6361,6 +6405,7 @@
       if (trip && (trip.intro || trip.t > trip.W)) {
         paintTrip();
         paintSnap();
+        album.mark(g, trip?.at || [K.size.VW / 2, K.size.VH * 0.55]);
         return;
       }
       paintSnap();
@@ -6540,11 +6585,13 @@
       if (x) K.st.zone = cur;
       CONF.gravity = G(cur);
       tripBook.setup(S, arena, fromBoss === "flag");
+      album.ready(S.classic ? -1 : S.no, fromBoss);
       hudOn(true);
     },
     surface(line) {
       if (pal?.stage && pal.stage > K.r.x - K.size.VW) stageDraw(); // やつもりんは、ステージの前を通る
       tripBook.surface(line);
+      if (!trip) album.mark(g);
       whale.back();
       plays.back();
     },
@@ -7084,6 +7131,7 @@
         persist();
       }
       const resultBanner = tripBook.finish(goal);
+      const photo = goal && !S.classic ? album.keep() : "";
       const prize = goal && !S.classic ? window.newGift?.("quest" + (no + 1)) : null;
       window.giftDot?.();
       const last = !S.classic && no + 1 >= STAGES.length;
@@ -7093,7 +7141,7 @@
       ui.hidden = false;
       ui.className = "q-end" + (goal ? "" : " lose");
       ui.innerHTML =
-        `<div class="q-card ${goal ? "win" : ""}">${resultBanner}<div class="q-head"><img src="${BASE}quest/pic-${goal ? "clear" : "rest"}.webp" alt=""><h2>${goal ? W.clear : W.lose}</h2></div>` +
+        `<div class="q-card ${goal ? "win" : ""}">${resultBanner}<div class="q-head"><img${photo ? ` class="trip-photo" src="${photo}"` : ` src="${BASE}quest/pic-${goal ? "clear" : "rest"}.webp"`} alt=""><h2>${goal ? W.clear : W.lose}</h2></div>` +
         (goal
           ? `${S.after && !(no === 0 && whale.rode) ? `<p class="q-say">${S.after}</p>` : ""}<ul class="q-star">${[
               [1, W.clear],
@@ -8675,6 +8723,7 @@
         ];
   let page; // 地図のページ（0 旅の8ステージ・1 前のステージ）
   function map() {
+    for (const k of ["smile", "happy", "wow", "worry"]) new Image().src = art("in_" + k); // 顔が変わる時に、ちらつかないように
     job = null;
     dlg = null;
     tripBook.clear();
@@ -8737,7 +8786,7 @@
   const face = (key) => `${BASE}quest/in-${key}.webp`;
   // 左にやつもりん、右に相手。話している方を明るく。とちゅうの会話は、うしろに今のコースが見える（どこの話か、わかるように）
   const mine = (mood) =>
-    S.boss === "moon" && dlg.cls === " mid" ? BASE + "story/stand_space.webp" : mood && !/^\w+$/.test(mood) ? mood : art("in_" + (mood || "joy"));
+    S?.boss === "moon" && dlg.cls === " mid" ? BASE + "story/stand_space.webp" : mood && !/^\w+$/.test(mood) ? mood : art("in_" + (mood || "smile"));
   const pic = (who) => (who === B ? face(S.boss) : who && who !== Y && who.src ? BASE + "quest/" + who.src + ".webp" : "");
   function line() {
     const { list, i } = dlg;
@@ -8812,9 +8861,9 @@
   }
   // ぜんぶ終わったあとの、お店の場面
   const ENDING = [
-    ["joy", L("「8」の灯り、ついたよ！", "The light of 8 is on!", "「8」的燈亮了！")],
-    ["joy", L("みんなと遊べて、楽しかったね！", "Playing with everyone was so fun!", "跟大家一起玩，好開心！")],
-    ["joy", L("来てくれて、ありがとう！\nまた、いっしょに行こうね！", "Thank you for coming!\nLet's go again together!", "謝謝你陪我來！\n下次再一起去吧！")],
+    ["happy", L("「8」の灯り、ついたよ！", "The light of 8 is on!", "「8」的燈亮了！")],
+    ["happy", L("みんなと遊べて、楽しかったね！", "Playing with everyone was so fun!", "跟大家一起玩，好開心！")],
+    ["smile", L("来てくれて、ありがとう！\nまた、いっしょに行こうね！", "Thank you for coming!\nLet's go again together!", "謝謝你陪我來！\n下次再一起去吧！")],
   ];
   function ending() {
     speak(
@@ -9004,7 +9053,8 @@
     }
     if (q === "skip") return endTalk();
     ui.style.backgroundImage = "";
-    if (q === "ending") return ending();
+    if (q === "ending") return album.show(ui, STAGES, ending);
+    if (q === "photos") return album.show(ui, STAGES, map, album.T.close);
     if (q === "map") {
       page = S?.classic ? 1 : 0;
       map();

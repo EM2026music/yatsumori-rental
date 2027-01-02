@@ -3852,6 +3852,7 @@
       trick: (n) => [0, 7, 12, 19].slice(0, n + 1).forEach((k, i) => tone(N(74 + k), N(74 + k), 0.22, 0.08, "triangle", i * 0.07)),
       stomp: () => (tone(300, 760, 0.13, 0.15, "square"), hiss(900, 0.16, 0.16)),
       bolt: () => (hiss(3200, 0.5, 0.3, "highpass"), hiss(300, 0.9, 0.4), tone(90, 40, 0.6, 0.25, "sawtooth")),
+      shutter: () => (hiss(5200, 0.05, 0.16, "highpass"), hiss(3200, 0.08, 0.13, "highpass", 0.09)),
       throw: () => (tone(520, 260, 0.09, 0.06, "sine"), hiss(2600, 0.08, 0.07, "highpass")),
       rail: () => hiss(4200, 0.3, 0.1, "bandpass", 0, out, 5),
       guard: () => [0, 5].forEach((k, i) => tone(N(81 + k), N(81 + k), 0.3, 0.1, "sine", i * 0.06)),
