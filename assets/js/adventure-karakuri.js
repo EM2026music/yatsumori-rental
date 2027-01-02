@@ -223,13 +223,13 @@ function makeKarakuri(K, L) {
       }
       // 屋根をぬけて（0.5）、花火の中（〜1.9）、雲をつきぬけて（〜3.6）、雲の上へ
       const u = t - 1.5;
-      const { VW, VH } = K.size;
+      const { VH } = K.size;
       const roofY = B.top - B.FH * 0.5;
-      h.y = u < 0.5 ? lerp(y - B.FH * 0.26, roofY, (u / 0.5) ** 1.5) : lerp(roofY, VH * 0.43, ease(0.5, 1.15, u)) + Math.sin(h.t * 3) * 5;
-      h.x = lerp(x, VW / 2, ease(0.42, 1.1, u));
-      h.big = ease(0.45, 1.1, u);
+      h.y = u < 0.5 ? lerp(y - B.FH * 0.26, roofY, (u / 0.5) ** 1.5) : lerp(roofY, roofY + VH * 0.1, ease(0.5, 1.4, u)) + Math.sin(h.t * 3) * 5;
+      h.x = x; // 筒から、まっすぐ真上へ
+      h.big = ease(0.55, 1.5, u);
       h.up = u;
-      h.lift = VH * (ease(0.45, 1.5, u) * 0.3 + Math.max(0, u - 1.75) ** 2 * 1.1); // 家が、下へ遠ざかる
+      h.lift = VH * (ease(0.45, 1.5, u) * 0.36 + Math.max(0, u - 1.75) ** 2 * 1.1); // 家が、下へ遠ざかる
       if (u > 1.8 && !h.wind) {
         h.wind = 1;
         K.snd.play("wind");
@@ -953,10 +953,10 @@ function makeKarakuri(K, L) {
     }
     const R = Math.min(VW * 0.34, VH * 0.27);
     [
-      [0.5, 0.5, 0.36, 1.3, "#ffe27a"],
+      [0.5, h.x / VW, 0.26, 1.3, "#ffe27a"],
       [0.75, 0.2, 0.24, 0.9, "#ff8fb0"],
       [0.95, 0.8, 0.22, 0.95, "#8fe3ff"],
-      [1.2, 0.5, 0.3, 1.5, "#b6ff4a"],
+      [1.2, h.x / VW, 0.28, 1.5, "#b6ff4a"],
       [1.45, 0.24, 0.46, 0.8, "#ffb35c"],
       [1.6, 0.78, 0.44, 0.8, "#ff9bd2"],
     ].forEach(([t0, x, y, k, hue]) => burst(x * VW, y * VH + lift * 0.4, R * k, (u - t0) / 1.25, hue));
