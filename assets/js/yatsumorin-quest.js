@@ -787,9 +787,8 @@
         P.item("?");
         Q.plunge(2, { tilt: 0.5, foes: [["meteor", 1.6, 380]] }); // 流れ星の坂
         P.rest(1.4);
-        // 山場：月の大ジャンプ台。だんだん高く
-        Q.mega(860);
-        Q.mega(1080);
+        // 山場：クレーターの大もち。はねるたびに、高くなる（中は adventure-mochi.js）
+        Q.mochi();
         scene(2); // そのまま、月のうら側へ
         Q.beat("--m--i-", { m: "pen" });
         Q.plunge(1.5, { tilt: 0.5 });
@@ -2165,19 +2164,26 @@
   const whale = makeWhale(K, L);
   whale.onRing = tripBook.sky;
   const koke = makeKokeshi(K, L);
+  // ハートが1つへる（最後の1つは、へらない。「無制限」でも、へらない）
+  function hitOne() {
+    if ((memory.dash.life ?? 5) && K.r.hp > 1) K.r.hp--;
+    K.st.hits++;
+    K.hearts();
+    K.flash("#ff5a6e", 0.3);
+    K.snd.play("hit");
+  }
   const yashiki = makeKarakuri(K, L, {
     sprite: (k, c, h) => IMG[k] && sprite(IMG[k], k, c, h, 0, 0),
-    // ハートが1つへる（最後の1つは、へらない。「無制限」でも、へらない）
-    lose() {
-      if ((memory.dash.life ?? 5) && K.r.hp > 1) K.r.hp--;
-      K.st.hits++;
-      K.hearts();
-      K.flash("#ff5a6e", 0.3);
-      K.snd.play("hit");
-    },
+    lose: hitOne,
   });
   const parade = makeParade(K, L, { sprite: (k, c, h) => IMG[k] && sprite(IMG[k], k, c, h, 0, Math.floor(K.clock * 4) % 2) });
   const forest = makeForest(K, L);
+  const mochi = makeMochi(K, L, {
+    sprite: (k, c, h) => IMG[k] && sprite(IMG[k], k, c, h, 0, 0),
+    lose: hitOne,
+    good: W.good,
+    great: W.great,
+  });
   const INSIDE = { koke: 1, yashiki: 1, parade: 1 }; // 画面いっぱいの、ジャンプの場面
   // ボスの「とっておき」（adventure-bosses.js）
   const acts = makeBossActs(K, L, {
@@ -2196,6 +2202,7 @@
     tripT: trip?.t,
     tripUp: trip?.h?.up || 0,
     glow: forest.now.lit,
+    earth: mochi.earth,
     tripAir: !!trip?.h && !trip.h.on && trip.h.y > 0.72,
   }));
   let S = null; // いまのステージ
@@ -3483,6 +3490,7 @@
         forest.plant(ob, glowX, X());
         glowX = null;
       },
+      mochi: () => mochi.course(k),
       // オバケのパレード：山車に、とびのる（中は adventure-parade.js）
       parade() {
         const s = v();
@@ -3590,6 +3598,23 @@
     g.roundRect ? g.roundRect(x, y, w, h, rad) : g.rect(x, y, w, h);
   }
   // 部品の絵を、上のはしを y に合わせて描く。読めていなければ false
+  // 地球：背景の絵から、丸く切りぬいて使う
+  function globe(x, y, R, a = 1) {
+    if (a <= 0) return;
+    g.save();
+    g.globalAlpha = a;
+    K.glow(x, y, R * 1.22, "110,190,255", 0.7 * a);
+    g.beginPath();
+    g.arc(x, y, R, 0, 7);
+    if (IMG.qSpace) {
+      g.clip();
+      g.drawImage(IMG.qSpace, 273 - 203, 223 - 203, 406, 406, x - R, y - R, R * 2, R * 2);
+    } else {
+      g.fillStyle = "#2f7fe0";
+      g.fill();
+    }
+    g.restore();
+  }
   function part(sheet, n, x, y, w, h) {
     const im = IMG[sheet];
     if (!im) return false;
@@ -5663,23 +5688,7 @@
       }
       g.globalAlpha = 1;
     };
-    // 地球：背景の絵から、丸く切りぬいて使う
-    const earth = (x, y, R, a = 1) => {
-      if (a <= 0) return;
-      g.save();
-      g.globalAlpha = a;
-      K.glow(x, y, R * 1.22, "110,190,255", 0.7 * a);
-      g.beginPath();
-      g.arc(x, y, R, 0, 7);
-      if (IMG.qSpace) {
-        g.clip();
-        g.drawImage(IMG.qSpace, 273 - 203, 223 - 203, 406, 406, x - R, y - R, R * 2, R * 2);
-      } else {
-        g.fillStyle = "#2f7fe0";
-        g.fill();
-      }
-      g.restore();
-    };
+    const earth = globe;
     const moon = (x, y, R, a = 1) => {
       if (a <= 0) return;
       g.save();
@@ -6356,7 +6365,12 @@
     get sky() {
       return !!SC().sky;
     },
-    special: (o) => forest.thing(o) || plays.thing(o),
+    special: (o) => forest.thing(o) || mochi.thing(o) || plays.thing(o),
+    // 大もちのクレーターの中では、カメラを、ふちの高さに止めて、少しひく
+    even: (x, y) => mochi.even(x, y),
+    get wide() {
+      return mochi.wide;
+    },
     star: starGot,
     // ふきだしの高さ（土星の輪では、道をかくさないように上へ）
     get sayAt() {
@@ -6441,6 +6455,7 @@
     // 大ジャンプ台：光る板の上で押すと、もっと高く。先に近いほど、いい
     ramp() {
       const { r } = K;
+      if (mochi.press()) return true;
       if (r.on !== "g") return false;
       const o = K.near.find((q) => ((q.t === "spring" && q.ramp) || q.t === "leap") && !q.used && q.x > r.x && q.x - r.x < V() * 0.62);
       if (!o) return false;
@@ -6547,6 +6562,7 @@
       CONF.gravity = G(0);
       const Q = parts(k);
       forest.clear();
+      mochi.clear();
       Object.assign(Q, plays.course(k, Q));
       const scene = scener(k);
       S.layout({ ...k, foe, scene, Q });
@@ -6590,6 +6606,7 @@
       $("bossCut").hidden = true;
       show.clear();
       plays.ready();
+      mochi.ready();
       foes = [];
       shots = [];
       bad = [];
@@ -7013,6 +7030,7 @@
       else if (S.boss && playing && !won && r.x > arena + 200) meet();
       show.step(dt);
       plays.step(dt);
+      mochi.step(dt, playing);
       foes = foes.filter((o) => !o.dead);
       shots = shots.filter((o) => !o.dead);
       bad = bad.filter((o) => !o.dead);
@@ -7044,6 +7062,7 @@
       for (const s of shots) s.hot ? fireball(s) : ball(s);
       for (const b of bad) paintBad(b);
       plays.draw();
+      mochi.front();
       show.drawFx();
       whale.front();
     },
@@ -7060,6 +7079,12 @@
       if (S.scenes[a].lit && plays.lit > 0) quest.scenery(a, plays.lit, 1); // 灯りが、もどる
       if (B && t > 0 && b !== a) quest.scenery(b, t);
       g.globalAlpha = 1;
+      // いちばん高くはねた時：地面の向こうに、地球（よこ長の画面では、もとの絵に地球がある）
+      if (mochi.earth && K.size.tall) {
+        const { VW, VH } = K.size;
+        const R = VW * 0.27;
+        globe(VW * 0.66, lerp(VH * 0.78 + R, VH * 0.34, mochi.earth), R, 1);
+      }
       tripBook.weather();
     },
     // 昼・夕方・夜の色と、木の多さ。くぐる物の中では、すこしずつ変える
@@ -7083,13 +7108,16 @@
       const pan = clamp((K.r.x - from(i)) / (until(i) - from(i) || 1), 0, 1);
       g.fillStyle = "#0b1836";
       g.fillRect(0, 0, VW, VH);
+      // 月：よこ長の画面では、絵の地球が右に来るように、左右を入れかえる（左は、ハートの板でかくれる）
+      const flip = !S.classic && c.bg === "qSpace" && !K.size.tall ? !c.flip : c.flip;
       g.save();
-      if (c.flip) {
+      if (flip) {
         // 同じ絵を、左右反対で使う
         g.translate(VW, 0);
         g.scale(-1, 1);
       }
-      const top = HY - im.height * k * c.ridge;
+      const crop = HY - im.height * k * c.ridge;
+      const top = crop - (K.size.tall ? 0 : Math.min(0, crop) * mochi.earth); // 大もちで、いちばん高くはねた時は、上まで見せる
       const w = im.width * k;
       if (c.tile) {
         const off = pan * VW * 0.6;
@@ -7101,9 +7129,9 @@
           g.drawImage(im, 0, top, w + 0.6, im.height * k);
           g.restore();
         }
-      } else g.drawImage(im, -(w - VW) * (c.flip ? 1 - pan : pan), top, w, im.height * k);
+      } else g.drawImage(im, -(w - VW) * (flip ? 1 - pan : pan), top, w, im.height * k);
       g.restore();
-      const low = HY + im.height * k * (1 - c.ridge); // 絵の下が足りない所は、いちばん下の色をのばす
+      const low = top + im.height * k; // 絵の下が足りない所は、いちばん下の色をのばす
       if (low < VH) g.drawImage(footOf(im), 0, 0, 12, 1, 0, low - 1, VW, VH - low + 1);
       if (c.tint) {
         g.fillStyle = c.tint;
@@ -9207,6 +9235,7 @@
         hitBoss,
         plays: plays.now,
         forest: forest.now, // 自動プレイ用
+        mochi: mochi.now,
         placed: tripBook.placed,
         aimed: aimed(),
       };

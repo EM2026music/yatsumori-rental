@@ -1486,17 +1486,17 @@
     /* カメラ：ふつうのジャンプでは、上下に動かさない（酔うので）。坂のならした高さだけを追う。
        やつもりんが「遊び」より高く・低く行った時だけ、はみ出したぶんを、ゆっくり追う */
     const gr = ground(r.x);
-    const line = evenG(r.x);
-    const off = r.y - line;
+    const line = quest?.even ? quest.even(r.x, evenG(r.x)) : evenG(r.x);
+    const off = r.y + (quest?.wide ? Math.max(0, r.vy) * 0.32 : 0) - line; // 大もちでは、落ちる先を、早めに見せる
     const up = Math.min(230, (AY() - 146) * 0.66);
     const big = quest?.high > 0.02 || quest?.zoom;
     const fy = big ? r.y : line + (off < -up ? off + up : off > 80 ? off - 80 : 0);
     cam.y += (fy - cam.y) * Math.min(1, dt * (big ? 6 : 4.5));
     cam.y = Math.min(cam.y, r.y - 132 + (AY() - 14) / cam.z); // 高く跳んでも、画面の上に出ない
-    const zt = quest?.zoom ? quest.zoom : soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
+    const zt = quest?.zoom || quest?.wide ? quest.zoom || quest.wide : soft() ? 1 : 1 - clamp((gr - r.y - 170) / 1300, 0, 0.13);
     cam.z += (zt - cam.z) * Math.min(1, dt * 1.7);
     cam.lead += (clamp((r.v - 460) * 0.05, -10, 24) - cam.lead) * Math.min(1, dt * 2);
-    cam.ax += ((quest?.back ? (tall ? 0.45 : 0.42) : ball ? 0.36 : tall ? 0.21 : 0.25) * VW - cam.ax) * Math.min(1, dt * 1.8);
+    cam.ax += ((quest?.back || (quest?.wide && !tall) ? (tall ? 0.45 : 0.4) : ball ? 0.36 : tall ? 0.21 : 0.25) * VW - cam.ax) * Math.min(1, dt * 1.8);
     cam.shake = Math.max(0, cam.shake - dt * 34);
     gust = Math.max(0, gust - dt * 0.9);
   }

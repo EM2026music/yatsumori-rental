@@ -245,6 +245,7 @@ function makeAdventure(K, stages, bosses, save, W, hasPhotos) {
         "rock1",
         "log",
         "spring",
+        "mochi",
         "talk",
         "pal",
         "keg",
@@ -280,6 +281,8 @@ function makeAdventure(K, stages, bosses, save, W, hasPhotos) {
         place(x, n === 1 ? 76 : n === 6 ? (i % 2 ? 150 : 200) : i % 3 === 1 ? 185 : 142);
       }
     }
+    // 大もちの上の月の石（高くはねると、とどく）
+    for (const o of K.C.ob) o.gems?.forEach(([x, y], i) => m.items.push({ x, y, high: 1, key: 20 + i, used: m.used.has(20 + i) || x < r.x - 80 }));
     const panel = $("trailTask");
     panel.hidden = false;
     panel.style.setProperty("--tone", a.color);
@@ -358,7 +361,13 @@ function makeAdventure(K, stages, bosses, save, W, hasPhotos) {
       const dx = Math.abs(r.x - o.x),
         dy = Math.abs(r.y - 44 - o.y);
       const ok =
-        n === 1 ? shots.some((s) => !s.dead && Math.hypot(s.x - o.x, s.y - o.y) < s.r + 55) : n === 6 ? dx < 75 && dy < 94 : dx < 62 && dy < 78 && !r.on;
+        n === 1
+          ? shots.some((s) => !s.dead && Math.hypot(s.x - o.x, s.y - o.y) < s.r + 55)
+          : o.high
+            ? dx < 80 && r.y - 62 < o.y + 74
+            : n === 6
+              ? dx < 75 && dy < 94
+              : dx < 62 && dy < 78 && !r.on;
       if (ok) {
         o.used = true;
         reward(o.x, o.y, o.key);
