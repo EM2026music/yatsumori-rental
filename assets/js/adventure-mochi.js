@@ -21,7 +21,7 @@ function makeMochi(K, L, api) {
   let box = null;
   let h = null; // はねている間
   let king = null; // お手本のうさぎ
-  let see = 0; // 地球の見えぐあい
+  let see = 0; // 最後の大ジャンプ（写真をとる合図）
   let told = 0;
   let G = 1110;
 
@@ -400,13 +400,13 @@ function makeMochi(K, L, api) {
     front,
     even(x, y) {
       const u = near(x);
-      return u ? lerp(y, rim(x) + (K.size.tall ? 70 : 140), smooth(u)) : y;
+      return u ? lerp(y, rim(x) + (K.size.tall ? 70 : 140) * clamp((box.x1 - x) / 260, 0, 1), smooth(u)) : y;
     },
     get wide() {
       if (near(K.r.x) < 0.3) return 0;
       return K.size.tall ? 0.86 : 0.78 - clamp((rim(K.r.x) - K.r.y - 250) / 3000, 0, 0.14);
     },
-    get earth() {
+    get top() {
       return smooth(see);
     },
     // 始めるとき・もどった時

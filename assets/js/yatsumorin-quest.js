@@ -58,6 +58,8 @@
     noHit: L("ノーミス", "No damage", "零失誤"),
     weak: L("きまった！", "Direct hit!", "命中！"),
     daze: L("ひるんだ！", "Staggered!", "畏縮了！"),
+    toIce: L("氷をわる", "Break the ice", "打破冰"),
+    low: L("的に、雪玉！", "Snowball the target!", "用雪球打靶！"),
     toHit: L("雪玉で打ち返す", "Hit it back", "用雪球打回去"),
     hitBack: L("雪玉で、打ち返せ！", "Snowball it back!", "用雪球打回去！"),
     again: L("また来た！", "It's coming back!", "又來了！"),
@@ -2201,7 +2203,7 @@
     tripT: trip?.t,
     tripUp: trip?.h?.up || 0,
     glow: forest.now.lit,
-    earth: mochi.earth,
+    high: mochi.top,
     tripAir: !!trip?.h && !trip.h.on && trip.h.y > 0.72,
   }));
   let S = null; // いまのステージ
@@ -2347,6 +2349,8 @@
   function hitBoss(x, y) {
     const b = boss;
     if (!b || b.hp <= 0 || b.safe > 0) return false;
+    b.guard = 0;
+    b.spot = null;
     b.hp = S.classic ? b.hp - 1 : b.hp > 1.05 ? b.hp - 1 : 0; // ふむと、大ダメージ
     b.flash = 1;
     b.down = null;
@@ -2401,6 +2405,49 @@
   /* ── ボスのたおし方（冒険）──
      ボスが、大きな玉を投げる → 雪玉で打ち返す（上からふんでもいい）→ 当たって、雪にうまる → 頭をふむ。これを3回。
      1回目＝まっすぐ、2回目＝はねてくる、3回目＝「とっておき」のあと、ボスも1回打ち返してくる */
+  /* 氷のボス（樹氷の王さま・雪女）は、1回目だけ、氷のよろいを着ている。的に雪玉を3回当てると、われた勢いで、ひっくり返ってうまる */
+  const ICE = { king: 3, yuki: 3 };
+  const guarded = () => !!boss?.guard;
+  const SPOT_R = 33; // 的の大きさ
+  function spotStep(b, dt) {
+    if (b.spot) {
+      const q = b.spot;
+      q.t += dt;
+      q.x = b.x - b.d.w * 0.95;
+      q.y = ground(q.x) - q.h - Math.sin(q.t * 3) * q.move;
+      if (q.t > q.life) {
+        b.spot = null;
+        b.spotCd = 0.55;
+      }
+      return;
+    }
+    if ((b.spotCd = (b.spotCd ?? 0.5) - dt) > 0 || b.daze > 0 || b.swoop) return;
+    // 的は、いつも同じ高さ。当てるまで、ほとんど消えない
+    b.spot = { t: 0, h: 60, life: 6, move: 0, x: b.x, y: b.y };
+    K.snd.play("star", 2);
+    if (!hint.spot) {
+      hint.spot = 1;
+      b.spot.life += 1.2;
+    }
+  }
+  function crack(x, y) {
+    const b = boss;
+    if (!guarded() || b.fly || b.down) return;
+    b.guard--;
+    b.flash = 1;
+    b.spot = null;
+    b.spotCd = 0.7;
+    K.burst(x, y, "#bff1ff", 22);
+    K.puff(x, y, 10, 260);
+    K.stop = 0.05;
+    K.gain(300, null);
+    K.snd.play("smash");
+    guardBar();
+    if (b.guard) return;
+    for (let i = 0; i < 7; i++) K.burst(b.x + rnd(-80, 80), b.y - rnd(10, b.d.h), i % 2 ? "#bff1ff" : "#ffffff", 8);
+    K.flash("#dff6ff", 0.5);
+    topple();
+  }
   const HURL = 38; // 玉の大きさ
   const hurled = () => bad.find((o) => o.big && !o.dead);
   const hopH = (o, t) => 60 + (o.hop ? Math.abs(Math.sin(t * 2.5)) * 125 : 0);
@@ -2456,7 +2503,7 @@
     }
   }
   // 打ち返した玉が、ボスに当たった
-  function topple(o) {
+  function topple(o = {}) {
     const b = boss;
     if (!b || b.hp <= 0 || b.fly || b.down) return;
     if (o.rally) {
@@ -2472,7 +2519,7 @@
     if (b.show) acts.clear(b);
     b.down = { t: 0, ax: b.x - K.r.x };
     b.miss = 0;
-    b.learned = 1;
+    if (o.big) b.learned = 1;
     b.flash = 1;
     b.todo = [];
     b.swoop = b.hop = 0;
@@ -2512,10 +2559,129 @@
     if (!on) return;
     const [one, two] = e.querySelectorAll("span");
     e.classList.toggle("two", !!b.down);
-    one.querySelector("em").textContent = W.toHit;
+    one.querySelector("em").textContent = b.guard ? W.toIce : W.toHit;
+    one.querySelector("i").innerHTML = b.guard ? [0, 1, 2].map((i) => `<s class="${i < b.guard ? "on" : ""}"></s>`).join("") : "";
     two.querySelector("em").textContent = W.stomp;
     two.querySelector("i").innerHTML = [0, 1, 2].map((i) => `<s class="${i < Math.ceil(b.hp - 0.01) ? "on" : ""}"></s>`).join("");
   };
+  /* 氷のよろい：守りがある間、ボスをつつむ。当てるたびに、ひびがふえる */
+  function paintIce(b) {
+    if (!guarded() || b.fly || b.hp <= 0 || b.inT < 0.6 || b.swoop > 0.5) return;
+    const max = ICE[S.boss];
+    const w = b.d.w * 1.25 + 14;
+    const h = b.d.h * 1.22;
+    const P = [
+      [-0.72, 0.02],
+      [-1, -0.28],
+      [-0.94, -0.66],
+      [-0.5, -0.97],
+      [0.04, -1.06],
+      [0.58, -0.94],
+      [0.97, -0.62],
+      [1, -0.24],
+      [0.7, 0.02],
+    ];
+    g.save();
+    g.translate(b.x + (b.flash > 0.3 ? rnd(-5, 5) : 0), b.y + 6);
+    g.lineJoin = g.lineCap = "round";
+    const shape = () => {
+      g.beginPath();
+      for (const [x, y] of P) g.lineTo(x * w, y * h);
+      g.closePath();
+    };
+    shape();
+    g.fillStyle = b.flash > 0.3 ? "rgba(255,255,255,.75)" : "rgba(150,222,255,.36)";
+    g.fill();
+    g.lineWidth = 9;
+    g.strokeStyle = INK;
+    g.stroke();
+    g.lineWidth = 4.5;
+    g.strokeStyle = "#d9f7ff";
+    g.stroke();
+    // 光
+    g.lineWidth = 7;
+    g.strokeStyle = "rgba(255,255,255,.85)";
+    g.beginPath();
+    g.moveTo(w * 0.5, -h * 0.84);
+    g.lineTo(w * 0.8, -h * 0.58);
+    g.moveTo(w * 0.84, -h * 0.5);
+    g.lineTo(w * 0.86, -h * 0.4);
+    g.stroke();
+    // ひび
+    const n = Math.round((1 - b.guard / max) * 6);
+    for (const [lw, c] of [
+      [7, INK],
+      [3, "#ffffff"],
+    ]) {
+      g.lineWidth = lw;
+      g.strokeStyle = c;
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + 0.5;
+        let [x, y] = [Math.cos(a) * w * 0.12, -h * 0.52 + Math.sin(a) * h * 0.08];
+        g.moveTo(x, y);
+        for (let q = 1; q < 4; q++) {
+          const t = a + (q % 2 ? 0.42 : -0.34);
+          g.lineTo((x += Math.cos(t) * w * 0.25), (y += Math.sin(t) * h * 0.14));
+        }
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+  // 雪玉の的。丸が小さくなって消えるまでが、当てられる時間
+  function paintSpot(b) {
+    const q = b.spot;
+    if (!q) return;
+    const now = aimed(); // いま投げると、当たる
+    const k = Math.min(1, q.t * 6) * (now ? 1.18 + Math.sin(K.clock * 22) * 0.06 : 1);
+    const left = clamp(1 - q.t / q.life, 0, 1);
+    K.glow(q.x, q.y, 104, now ? "255,226,90" : "255,255,255", now ? 0.95 : 0.6);
+    g.save();
+    g.translate(q.x, q.y);
+    // ことば
+    g.font = "900 25px 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    const text = W.low;
+    const tw = g.measureText(text).width + 30;
+    const tx = -Math.max(0, tw / 2 - 60);
+    g.fillStyle = now ? "#ffe14a" : "#ffffff";
+    g.strokeStyle = INK;
+    g.lineWidth = 4;
+    g.beginPath();
+    g.roundRect(tx - tw / 2, -SPOT_R - 62, tw, 40, 12);
+    g.fill();
+    g.stroke();
+    g.fillStyle = INK;
+    g.fillText(text, tx, -SPOT_R - 41);
+    g.scale(k, k);
+    for (const [R, c] of [
+      [SPOT_R + 5, INK],
+      [SPOT_R + 1, "#ffffff"],
+      [SPOT_R - 6, "#ef3b4c"],
+      [SPOT_R - 15, "#ffffff"],
+      [SPOT_R - 23, "#ef3b4c"],
+    ]) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(0, 0, R, 0, 7);
+      g.fill();
+    }
+    // のこり時間の輪
+    g.lineCap = "round";
+    for (const [w, c] of [
+      [12, INK],
+      [7, now ? "#ffd23f" : "#8fe3ff"],
+    ]) {
+      g.lineWidth = w;
+      g.strokeStyle = c;
+      g.beginPath();
+      g.arc(0, 0, SPOT_R + 13, -Math.PI / 2, -Math.PI / 2 + left * Math.PI * 2);
+      g.stroke();
+    }
+    g.restore();
+  }
   // 打ち返す玉：手前に来ると、輪が黄色になる（いま投げれば、当たる）
   function paintHurl(o) {
     const now = !o.back && aimed();
@@ -2597,15 +2763,17 @@
   }
   // 雪玉を1つ出す。色（hot・tint）は、ウェアで決まる
   const TINT = { gold: "#ffd23f", bear: "#f3e6d2" };
-  /* ボスの大きな玉と、いま投げる高さのずれ（px）。小さければ、ちょうど当たる高さへ寄せる */
+  /* ボスの的・大きな玉と、いま投げる高さのずれ（px）。小さければ、ちょうど当たる高さへ寄せる */
   const AIM = 62;
   function aimOff(s) {
-    const q = hurled();
+    const ice = guarded() && boss.spot;
+    const q = ice || hurled();
     if (!q || q.back || q.hold > 0) return Infinity;
     const { r } = K;
     const v = r.on ? r.v : r.vx;
-    const T = (q.x - s.x) / (s.vx - v + q.rel);
-    if (T < 0.02 || T > 0.2) return Infinity;
+    const T = (q.x - s.x) / (s.vx - v + (q.rel || 0));
+    if (T < 0.02 || T > (ice ? 1.2 : 0.2)) return Infinity;
+    if (ice) return { T, ice, d: q.y + v * slope(q.x) * T - (s.y + s.vy * T + 0.5 * s.g * T * T) };
     const x = q.x + (v - q.rel) * T;
     return { T, d: ground(x) - hopH(q, q.t + T) - (s.y + s.vy * T + 0.5 * s.g * T * T) };
   }
@@ -2616,7 +2784,7 @@
     vy: -20 + (K.r.on ? K.r.v * slope(K.r.x) * 0.95 : K.r.vy * 0.25),
     g: 90,
   });
-  const canHit = (q) => Math.abs(q.d) < AIM;
+  const canHit = (q) => q.d > -AIM && q.d < AIM * (q.ice ? 2.2 : 1); // 氷の的は、低くても、地面からとどく
   const aimed = () => canHit(aimOff(shotNow()));
   function toss(vy, o = {}) {
     const { r } = K;
@@ -6778,7 +6946,11 @@
             K.snd.play("item");
           }
         if (!s.dead && plays.hit(s)) s.dead = 1;
-        else if (boss && boss.hp > 0 && !s.hit.has(boss) && Math.abs(boss.x - s.x) < boss.d.w + s.r && s.y > boss.y - boss.d.h && s.y < boss.y + 10) {
+        else if (boss?.spot && guarded() && !s.hit.has(boss) && Math.hypot(boss.spot.x - s.x, boss.spot.y - s.y) < SPOT_R + s.r + (s.big ? 10 : 2)) {
+          s.hit.add(boss);
+          s.dead = 1;
+          crack(s.x, s.y);
+        } else if (boss && boss.hp > 0 && !s.hit.has(boss) && Math.abs(boss.x - s.x) < boss.d.w + s.r && s.y > boss.y - boss.d.h && s.y < boss.y + 10) {
           s.hit.add(boss);
           s.dead = s.pow < 3;
           K.puff(s.x, s.y, 9, 200);
@@ -7038,7 +7210,9 @@
       const { VW, VH, HY } = K.size;
       // tile＝左右をうらがえしながら並べて、絵を上のほうまで見せる
       const k = c.tile ? (HY * 1.32) / (im.height * c.ridge) : Math.max((HY * 1.03) / (im.height * c.ridge), (VW * (c.near ? 1.04 : 1.14)) / im.width);
-      const pan = clamp((K.r.x - from(i)) / (until(i) - from(i) || 1), 0, 1);
+      let pan = clamp((K.r.x - from(i)) / (until(i) - from(i) || 1), 0, 1);
+      // 7面の月：たて長の画面では、絵の中の地球が横に流れて見えるので、地球のない側だけを使う
+      if (c.bg === "qSpace" && S.no === 6 && !S.classic && K.size.tall) pan = c.flip ? pan * 0.35 : 0.65 + pan * 0.35;
       g.fillStyle = "#0b1836";
       g.fillRect(0, 0, VW, VH);
       const { flip } = c;
@@ -7048,8 +7222,7 @@
         g.translate(VW, 0);
         g.scale(-1, 1);
       }
-      const crop = HY - im.height * k * c.ridge;
-      const top = crop - (K.size.tall ? 0 : Math.min(0, crop) * mochi.earth); // 大もちで、いちばん高くはねた時は、上まで見せる
+      const top = HY - im.height * k * c.ridge;
       const w = im.width * k;
       if (c.tile) {
         const off = pan * VW * 0.6;
@@ -7458,7 +7631,7 @@
   /* ── ボス ── */
   function meet() {
     const d = BOSS[S.boss];
-    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: d.hp, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, acts: 0 };
+    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: d.hp, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, acts: 0, guard: S.classic ? 0 : ICE[S.boss] || 0 };
     guardBar();
     foes = [];
     bad = [];
@@ -7483,7 +7656,7 @@
     fresh(e, `${BASE}quest/in-${S.boss}.webp`);
     e.querySelector("small").textContent = d.why || "BOSS";
     e.querySelector("b").textContent = d.name;
-    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${W.toHit}</i>▶<i>${W.stomp}</i>`;
+    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${ICE[S.boss] ? W.toIce : W.toHit}</i>▶<i>${W.stomp}</i>`;
     e.style.setProperty("--c", d.c);
     e.classList.remove("go");
     e.hidden = false;
@@ -7644,6 +7817,7 @@
     b.h0 += (h - b.h0) * Math.min(1, dt * 14);
     b.y = ground(b.x) - b.h0;
     if (K.mode !== "run") return;
+    if (guarded() && b.met && b.inT >= 1) spotStep(b, dt);
     if (!S.classic && hurled()) b.cd = Math.max(b.cd, 0.7); // 大きな玉が飛んでいる間は、ほかの攻撃をしない
     for (const o of b.todo) o[0] -= dt;
     const now = b.todo.filter((o) => o[0] <= 0);
@@ -7651,7 +7825,7 @@
     now.forEach((o) => o[1]());
     // 技をきめる場面の少し前からは、攻撃しない
     const soon = cues.some((q) => q.x > r.x && q.x - r.x < V() * 1.5);
-    if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !b.swoop && (b.best || b.hp > 1.05) && b.acts++ % 2 === 0) {
+    if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !guarded() && !b.swoop && (b.best || b.hp > 1.05) && b.acts++ % 2 === 0) {
       hurl(b); // 攻撃と、打ち返せる大きな玉を、こうたいに
       b.cd = 1;
     } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !b.swoop && b.hp < 1.05 && !b.best) {
@@ -7659,7 +7833,7 @@
       acts.start(b, S.boss);
     } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon) {
       const set = S.classic ? (b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set) : b.d.set;
-      b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1][b.hp] : 1.1) * (S.pace || 1); // 弱ってくると、少し早くなる
+      b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1][b.hp] : guarded() ? 1.45 : 1.1) * (S.pace || 1); // 弱ってくると、少し早くなる
     }
     const tall = b.swoop > 0.6 ? 104 : b.d.h; // つっこんでくる間は、横になって飛ぶ
     if (Math.abs(b.x - r.x) < b.d.w + 24 && r.y > b.y - tall - 6 && r.y - 80 < b.y) {
@@ -8288,11 +8462,13 @@
       }
       K.glow(x0, y0, 60, "120,240,255", 0.6 + Math.sin(K.clock * 12) * 0.3);
     }
+    paintIce(b);
     if (b.mark) arrow(b.mark[0], b.mark[1]);
     if (nowT > 0) nowSign(W.now);
     // 月：ふむおもちを、さす
     const rice = S.boss === "moon" && S.classic && bad.find((o) => o.k === "mochi" && o.rest && !o.back && o.x > K.r.x - 20);
     if (rice) arrow(rice.x, rice.y - 56);
+    if (guarded()) paintSpot(b);
   }
   // 大だこ：上昇風の間、やつもりんを引っぱる
   function kite() {

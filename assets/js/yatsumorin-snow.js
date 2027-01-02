@@ -1487,7 +1487,7 @@
        やつもりんが「遊び」より高く・低く行った時だけ、はみ出したぶんを、ゆっくり追う */
     const gr = ground(r.x);
     const line = quest?.even ? quest.even(r.x, evenG(r.x)) : evenG(r.x);
-    const off = r.y + (quest?.wide ? Math.max(0, r.vy) * 0.32 : 0) - line; // 大もちでは、落ちる先を、早めに見せる
+    const off = (quest?.wide && r.vy > 0 ? Math.max(r.y, Math.min(r.y + r.vy * 0.32, gr)) : r.y) - line; // 大もちでは、落ちる先を、早めに見せる
     const up = Math.min(230, (AY() - 146) * 0.66);
     const big = quest?.high > 0.02 || quest?.zoom;
     const fy = big ? r.y : line + (off < -up ? off + up : off > 80 ? off - 80 : 0);
