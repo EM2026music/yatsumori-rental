@@ -588,6 +588,10 @@ function makeAdventure(K, stages, bosses, save, W, hasPhotos) {
     get lit() {
       return state?.n === 1 && (state.earned || state.light > 0);
     },
+    // 置いた数（自動プレイ用）
+    get placed() {
+      return state ? state.items.length : 0;
+    },
     get targets() {
       return state?.n === 1 ? state.items : [];
     },
