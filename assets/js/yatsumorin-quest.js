@@ -1474,8 +1474,9 @@
       pt: 200,
       c: "#6a5a9e",
       move(o, dt) {
-        o.x -= 120 * dt;
-        o.h0 = o.base + Math.sin(o.t * 4.2 + o.seed) * 42;
+        // easy＝ドラキュラが出すコウモリ。ゆっくり、ほぼ同じ高さで来るので、1ぴきずつ、とびこえられる
+        o.x += (o.easy ? V() - 320 : -120) * dt;
+        o.h0 = o.base + Math.sin(o.t * 4.2 + o.seed) * (o.easy ? 10 : 42);
         o.sq = Math.sin(o.t * 22) * 0.16;
       },
     },
@@ -2266,8 +2267,8 @@
       return 3.2;
     },
     bats: (b) => {
-      [60, 140, 90].forEach((h, i) => wait(() => add("bat", b.x - 30, h), i * 0.4));
-      return 3;
+      for (let i = 0; i < 2; i++) wait(() => add("bat", b.x - 30, 46, 1), i * 1.3);
+      return 3.2;
     },
     swoop: (b) => ((b.swoop = 0.001), 2.8),
     orb: (b) => {
@@ -2324,9 +2325,9 @@
     }, 0.45);
   }
 
-  const add = (kind, x, h = 0) => {
+  const add = (kind, x, h = 0, easy = 0) => {
     const d = FOE[kind];
-    foes.push({ kind, d, x, h0: h, base: h, hp: d.hp, t: 0, seed: rnd(0, 6), rot: 0 });
+    foes.push({ kind, d, x, h0: h, base: h, hp: d.hp, t: 0, seed: rnd(0, 6), rot: 0, easy });
   };
 
   // スノボの技が、きまった

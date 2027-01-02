@@ -68,7 +68,7 @@ function makeBossActs(K, L, api) {
           K.call(CALL.count, "", "warn");
           K.snd.play("warn");
         }
-        if (at(1.1) || at(2.3)) api.add("bat", b.x - 30, 62);
+        if (at(1) || at(2.4)) api.add("bat", K.r.x + A - 30, 46, 1);
         const u = clamp((a - 0.7) / 2.9, 0, 1);
         const run = Math.sin(u * Math.PI); // だんだんはげしく、だんだんおさまる
         return [A + Math.sin(a * 7) * 62 * run, b.d.high + Math.abs(Math.sin(a * 5.2)) * 120 * run];
