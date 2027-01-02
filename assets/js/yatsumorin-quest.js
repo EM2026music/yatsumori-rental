@@ -62,6 +62,8 @@
     low: L("的に、雪玉！", "Snowball the target!", "用雪球打靶！"),
     toHit: L("雪玉で打ち返す", "Hit it back", "用雪球打回去"),
     hitBack: L("雪玉で、打ち返せ！", "Snowball it back!", "用雪球打回去！"),
+    soon: L("早い！", "Too soon!", "太早了！"),
+    fake: L("にせもの！", "A fake!", "假的！"),
     again: L("また来た！", "It's coming back!", "又來了！"),
     stomp: L("頭をふむ", "Stomp the head", "踩頭"),
     now: L("いま、ジャンプ！", "Jump now!", "現在跳！"),
@@ -2402,11 +2404,17 @@
     K.pop(W.daze, b.x, b.y - b.d.h - 24, 1);
     K.snd.play("stomp");
   }
-  /* ── ボスのたおし方（冒険）──
-     ボスが、大きな玉を投げる → 雪玉で打ち返す（上からふんでもいい）→ 当たって、雪にうまる → 頭をふむ。これを3回。
-     1回目＝まっすぐ、2回目＝はねてくる、3回目＝「とっておき」のあと、ボスも1回打ち返してくる */
-  /* 氷のボス（樹氷の王さま・雪女）は、1回目だけ、氷のよろいを着ている。的に雪玉を3回当てると、われた勢いで、ひっくり返ってうまる */
-  const ICE = { king: 3, yuki: 3 };
+  /* 氷のよろい：どのボスも、はじめは着ている。的に雪玉を当てて氷をわると、ふらふらして、ひっくり返って、うまる → 頭をふむ。
+     1〜4面は、ふむたびに、また着る（3回 → 2回 → 2回で、われる）。5面からは、2回目・3回目が、大きな玉の打ち返し（下の hurl） */
+  const hitting = (b) => !S.classic && S.no > 3 && b.hp < 2.05;
+  function wearIce(b, n) {
+    if (S.classic || hitting(b)) return;
+    b.guard = b.ice = n ?? (b.hp > 2.05 ? 3 : 2);
+    b.spot = null;
+    b.spotCd = 0.4;
+    if (b.inT) K.snd.play("star", 1);
+    guardBar();
+  }
   const guarded = () => !!boss?.guard;
   const SPOT_R = 33; // 的の大きさ
   function spotStep(b, dt) {
@@ -2448,24 +2456,54 @@
     K.flash("#dff6ff", 0.5);
     topple();
   }
+  /* ── 打ち返し（5〜7面）── ボスが、大きな玉を投げる。近くまで来て、輪が黄色になった時だけ、雪玉で打ち返せる（上からふんでもいい）。
+     早すぎると、はじかれて、玉が速くなる。ボスごとに、玉の動きがちがう：
+     AI＝にせものがまざる、雷さま＝太鼓に合わせて、止まっては進む、月の王さま＝おもちなので、高くはねる。
+     3回目は「とっておき」のあと、ボスも2回打ち返してくる */
   const HURL = 38; // 玉の大きさ
-  const hurled = () => bad.find((o) => o.big && !o.dead);
-  const hopH = (o, t) => 60 + (o.hop ? Math.abs(Math.sin(t * 2.5)) * 125 : 0);
+  const REACH = 185; // ここまで引きつける（px）
+  const hurled = (real) => bad.find((o) => o.big && !o.dead && (!real || !(o.fake || o.back || o.hold > 0)));
+  const hopH = (o, t) => 60 + (o.hop ? Math.abs(Math.sin(t * 2.3 + 0.5)) * o.hop : 0);
   function hurl(b) {
-    bad.push({
-      k: "orb",
-      big: 1,
-      hold: 0.75,
-      x: b.x,
-      y: b.y - b.d.h * 1.2,
-      h: 0,
-      rel: b.miss > 1 ? 190 : 235,
-      hop: b.hp > 1.05 && b.hp < 2.05,
-      rally: b.hp < 1.05,
-      r: HURL,
-      t: 0,
-    });
-    if (gun.ammo < 1) reload(1);
+    const last = b.hp < 1.05;
+    const one = (o) =>
+      bad.push({
+        k: "orb",
+        big: 1,
+        hold: 0.75,
+        x: b.x,
+        y: b.y - b.d.h * 1.2,
+        h: 0,
+        rel: (last ? 265 : 240) * (b.miss > 1 ? 0.75 : 1),
+        hop: S.boss === "moon" ? 210 : 0,
+        drum: S.boss === "thunder",
+        rally: last ? (b.miss > 1 ? 1 : 2) : 0, // 2回しっぱいしたら、ゆるくする
+        r: HURL,
+        t: 0,
+        ...o,
+      });
+    if (S.boss === "ai") {
+      // 本物は、2つめか、3つめ。にせものは、チカチカしていて、体を通りぬける
+      const n = b.miss > 1 ? 1 : 1 + Math.round(rnd(0, 1));
+      for (let i = 0; i <= n; i++)
+        i < n ? (i ? wait(() => one({ fake: 1, hold: 0.45 }), i * 0.85) : one({ fake: 1 })) : wait(() => one({ hold: 0.45 }), i * 0.85);
+    } else one();
+    if (gun.ammo < 2) reload(2);
+  }
+  // 雪玉が当たった。まだ遠い時は、はじかれる
+  function hitHurl(o, s) {
+    s.dead = 1;
+    if (o.fake) {
+      o.dead = 1;
+      K.pop(W.fake, o.x, o.y - 60);
+      K.burst(o.x, o.y, "#8ff3ff", 20);
+      K.snd.play("guard");
+    } else if (o.x - K.r.x > REACH + 20) {
+      o.rel += 45;
+      K.pop(W.soon, o.x, o.y - 60);
+      K.puff(s.x, s.y, 10, 220);
+      K.snd.play("guard");
+    } else throwBack(o);
   }
   function hurlStep(o, dt, playing) {
     const { r } = K;
@@ -2484,31 +2522,38 @@
       }
       return;
     }
-    o.x += (V() - o.rel) * dt;
+    // 雷さま：ドン、で進んで、止まる
+    const beat = o.drum ? (o.t * 1.7) % 1 : 0;
+    if (o.drum && beat < (o.beat ?? 1)) K.snd.play("stomp");
+    o.beat = beat;
+    o.x += (V() - o.rel * (!o.drum ? 1 : beat < 0.5 ? 1.9 : 0.05)) * dt;
     o.h += (hopH(o, o.t) - o.h) * Math.min(1, dt * 6);
     o.y = ground(o.x) - o.h;
     const d = Math.abs(o.x - r.x);
     if (playing && !r.on && r.vy > 40 && d < o.r + 26 && r.y > o.y - o.r - 24 && r.y < o.y + 6) {
       bounce();
-      return throwBack(o);
+      if (!o.fake) return throwBack(o);
+      o.dead = 1;
+      K.burst(o.x, o.y, "#8ff3ff", 20);
+      return;
     }
-    if (playing && d < o.r + 8 && r.y > o.y - o.r * 0.5 && r.y - 78 < o.y + o.r) {
+    if (playing && !o.fake && d < o.r + 8 && r.y > o.y - o.r * 0.5 && r.y - 78 < o.y + o.r) {
       harm();
       if (boss) boss.miss = (boss.miss || 0) + 1;
       K.puff(o.x, o.y, 22, 330);
       o.dead = 1;
     } else if (o.x < r.x - K.size.VW * 0.45) {
       o.dead = 1;
-      if (boss) boss.miss = (boss.miss || 0) + 1;
+      if (boss && !o.fake) boss.miss = (boss.miss || 0) + 1;
     }
   }
   // 打ち返した玉が、ボスに当たった
   function topple(o = {}) {
     const b = boss;
     if (!b || b.hp <= 0 || b.fly || b.down) return;
-    if (o.rally) {
-      // さいごは、ボスも打ち返してくる。もう1回、打ち返す
-      Object.assign(o, { rally: 0, back: 0, dead: 0, t: 0, x: b.x - b.d.w - 20, h: ground(b.x) - o.y, rel: 300 });
+    if (o.rally > 0) {
+      // さいごは、ボスも打ち返してくる（だんだん速くなる）
+      Object.assign(o, { rally: o.rally - 1, back: 0, dead: 0, t: 0, x: b.x - b.d.w - 20, h: ground(b.x) - o.y, rel: o.rally > 1 ? 315 : 365 });
       b.act = 1;
       b.hop = 0.001;
       K.pop(W.again, b.x, b.y - b.d.h - 24, 1);
@@ -2517,7 +2562,7 @@
       return;
     }
     if (b.show) acts.clear(b);
-    b.down = { t: 0, ax: b.x - K.r.x };
+    b.down = { t: o.big ? -0.6 : -1.15, ax: b.x - K.r.x }; // マイナスの間は、ふらふらしている
     b.miss = 0;
     if (o.big) b.learned = 1;
     b.flash = 1;
@@ -2559,15 +2604,15 @@
     if (!on) return;
     const [one, two] = e.querySelectorAll("span");
     e.classList.toggle("two", !!b.down);
-    one.querySelector("em").textContent = b.guard ? W.toIce : W.toHit;
-    one.querySelector("i").innerHTML = b.guard ? [0, 1, 2].map((i) => `<s class="${i < b.guard ? "on" : ""}"></s>`).join("") : "";
+    one.querySelector("em").textContent = hitting(b) ? W.toHit : W.toIce;
+    one.querySelector("i").innerHTML = !hitting(b) ? Array.from({ length: b.ice }, (_, i) => `<s class="${i < b.guard ? "on" : ""}"></s>`).join("") : "";
     two.querySelector("em").textContent = W.stomp;
     two.querySelector("i").innerHTML = [0, 1, 2].map((i) => `<s class="${i < Math.ceil(b.hp - 0.01) ? "on" : ""}"></s>`).join("");
   };
   /* 氷のよろい：守りがある間、ボスをつつむ。当てるたびに、ひびがふえる */
   function paintIce(b) {
     if (!guarded() || b.fly || b.hp <= 0 || b.inT < 0.6 || b.swoop > 0.5) return;
-    const max = ICE[S.boss];
+    const max = Math.max(2, b.ice);
     const w = b.d.w * 1.25 + 14;
     const h = b.d.h * 1.22;
     const P = [
@@ -2684,7 +2729,7 @@
   }
   // 打ち返す玉：手前に来ると、輪が黄色になる（いま投げれば、当たる）
   function paintHurl(o) {
-    const now = !o.back && aimed();
+    const now = !o.back && !o.fake && aimed();
     const R = o.r + 15 + Math.sin(K.clock * (now ? 20 : 6)) * (now ? 4 : 2);
     K.glow(o.x, o.y, o.r * 2.9, o.back || now ? "255,226,90" : "140,215,255", 0.75);
     if (S.boss === "moon" || S.boss === "yuki") {
@@ -2694,8 +2739,20 @@
       const ok = part("qPart3", S.boss === "yuki" ? 2 : 4, -o.r * 1.15, -o.r * 1.1, o.r * 2.3, o.r * 2.2);
       g.restore();
       if (!ok) snowball(o.x, o.y, o.r, o.t * -6);
+    } else if (o.fake) {
+      // にせもの：すけて、横線が走る
+      g.save();
+      g.globalAlpha = 0.45 + 0.25 * Math.sin(K.clock * 31);
+      g.translate(Math.sin(K.clock * 47) * 4, 0);
+      snowball(o.x, o.y, o.r, 0);
+      g.beginPath();
+      g.arc(o.x, o.y, o.r, 0, 7);
+      g.clip();
+      g.fillStyle = "#35d6ff";
+      for (let y = -o.r; y < o.r; y += 11) g.fillRect(o.x - o.r, o.y + y + ((K.clock * 40) % 11), o.r * 2, 4);
+      g.restore();
     } else snowball(o.x, o.y, o.r, o.t * (o.back ? 9 : -6));
-    if (o.back || o.hold > 0) return;
+    if (o.back || o.hold > 0 || o.fake) return;
     for (const [w, c] of [
       [10, INK],
       [5.5, now ? "#ffe14a" : "#ffffff"],
@@ -2767,12 +2824,12 @@
   const AIM = 62;
   function aimOff(s) {
     const ice = guarded() && boss.spot;
-    const q = ice || hurled();
-    if (!q || q.back || q.hold > 0) return Infinity;
+    const q = ice || hurled(true);
+    if (!q) return Infinity;
     const { r } = K;
     const v = r.on ? r.v : r.vx;
     const T = (q.x - s.x) / (s.vx - v + (q.rel || 0));
-    if (T < 0.02 || T > (ice ? 1.2 : 0.2)) return Infinity;
+    if (T < 0.01 || T > (ice ? 1.2 : 0.2) || (!ice && q.x - r.x - q.rel * T > REACH)) return Infinity;
     if (ice) return { T, ice, d: q.y + v * slope(q.x) * T - (s.y + s.vy * T + 0.5 * s.g * T * T) };
     const x = q.x + (v - q.rel) * T;
     return { T, d: ground(x) - hopH(q, q.t + T) - (s.y + s.vy * T + 0.5 * s.g * T * T) };
@@ -2784,7 +2841,7 @@
     vy: -20 + (K.r.on ? K.r.v * slope(K.r.x) * 0.95 : K.r.vy * 0.25),
     g: 90,
   });
-  const canHit = (q) => q.d > -AIM && q.d < AIM * (q.ice ? 2.2 : 1); // 氷の的は、低くても、地面からとどく
+  const canHit = (q) => q.d > -AIM && q.d < AIM * (q.ice ? 2.2 : 0.8); // 氷の的は、低くても、地面からとどく
   const aimed = () => canHit(aimOff(shotNow()));
   function toss(vy, o = {}) {
     const { r } = K;
@@ -6909,6 +6966,10 @@
         for (const b of bad)
           if (b.k === "orb" && !b.back && !b.dead && !(b.hold > 0) && Math.hypot(b.x - s.x, b.y - s.y) < b.r + s.r + 14) {
             // 打ち返す
+            if (b.big) {
+              hitHurl(b, s);
+              break;
+            }
             if (s.pow < 3) s.dead = 1;
             throwBack(b);
           } else if (
@@ -7378,6 +7439,7 @@
         (goal && !S.classic ? `<button class="choice" data-q="again">${W.again}</button>` : "") +
         `</div></div>`;
       fromBoss = false;
+      calmDown(1500);
       if (goal && !S.classic) no === 6 ? (still(6), still("6b")) : still(no);
     },
     leave() {
@@ -7631,7 +7693,8 @@
   /* ── ボス ── */
   function meet() {
     const d = BOSS[S.boss];
-    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: d.hp, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, acts: 0, guard: S.classic ? 0 : ICE[S.boss] || 0 };
+    boss = { d, x: K.r.x + 900, y: 0, h0: d.high, hp: d.hp, t: 0, cd: 1.6, n: 0, todo: [], flash: 0, inT: 0, acts: 0, guard: 0, ice: 0 };
+    wearIce(boss);
     guardBar();
     foes = [];
     bad = [];
@@ -7656,7 +7719,7 @@
     fresh(e, `${BASE}quest/in-${S.boss}.webp`);
     e.querySelector("small").textContent = d.why || "BOSS";
     e.querySelector("b").textContent = d.name;
-    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${ICE[S.boss] ? W.toIce : W.toHit}</i>▶<i>${W.stomp}</i>`;
+    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${W.toIce}</i>▶<i>${W.stomp}</i>`;
     e.style.setProperty("--c", d.c);
     e.classList.remove("go");
     e.hidden = false;
@@ -7674,7 +7737,12 @@
     const q = b.down;
     q.t += dt;
     b.h0 += (0 - b.h0) * Math.min(1, dt * 14);
-    if (q.t < 0.5) {
+    if (q.t < 0) {
+      // ふらふら：だんだん大きくゆれる
+      b.x = r.x + q.ax;
+      b.rot = Math.sin(q.t * 11) * (0.2 + Math.max(0, 0.6 + q.t) * 0.25);
+      b.stun = 0.2;
+    } else if (q.t < 0.5) {
       b.x = r.x + q.ax; // とび上がって、落ちてくる
       b.h0 = Math.sin((q.t / 0.5) * Math.PI) * 120;
       b.rot = (q.t / 0.5) * Math.PI * 2; // 当たって、くるっと回る
@@ -7688,7 +7756,7 @@
         K.snd.play("boom");
       }
       b.x += (q.x - b.x) * Math.min(1, dt * 4);
-      b.sink = Math.min(b.d.h - HEAD, (b.sink || 0) + dt * 620);
+      b.sink = Math.min(b.d.h - HEAD, (b.sink || 0) + dt * 330);
       b.stun = 0.2;
       b.mark = [b.x, ground(b.x) - HEAD - 40];
       if (!r.on && r.vy > 0 && Math.abs(b.x - r.x) < b.d.w + 40 && r.y > ground(b.x) - HEAD - 24) {
@@ -7698,6 +7766,7 @@
       }
       if (r.x > b.x + 130) {
         Object.assign(b, { down: null, sink: 0, stun: 0, mark: null, inT: 0, cd: 0.7, acts: 0 });
+        wearIce(b, 1); // ふめなかった：あと1回わると、またうまる
         guardBar();
       }
     }
@@ -7744,6 +7813,7 @@
       b.y = ground(b.x) - 60 - Math.sin(Math.min(1, b.fly / 1.1) * Math.PI) * 240;
       b.rot = b.fly * 9;
       if (b.fly > 1.1) Object.assign(b, { fly: 0, rot: 0, swoop: 0, hop: 0, inT: 0, at: null, h0: b.d.high, cd: 0.8, n: b.n, back: 0 });
+      if (!b.fly && b.hp > 1.05) wearIce(b);
       return;
     }
     if (b.down) return downStep(b, dt);
@@ -7754,7 +7824,8 @@
       if (K.mode === "run" && acts.step(b, dt, K.size.tall ? VW * 0.6 : Math.min(540, VW * 0.52))) {
         acts.clear(b);
         b.acts = 0;
-        b.cd = 0;
+        b.cd = hitting(b) ? 0 : 1.2;
+        wearIce(b);
       }
       return;
     }
@@ -9130,12 +9201,34 @@
       removeEventListener("keydown", end, true);
       e.remove();
       for (const q of ui.querySelectorAll(".q-still")) q.born = performance.now();
+      calmDown(900);
     };
     e.born = performance.now();
-    e.addEventListener("click", (q) => (performance.now() - e.born > 500 ? end(q) : q.stopPropagation())); // ゴールの連打で、消えないように
+    e.addEventListener("click", (q) => (performance.now() - e.born > 1200 ? end(q) : q.stopPropagation())); // ゴールの連打で、消えないように
     addEventListener("keydown", end, true);
     ui.append(e);
   }
+  // 結果の画面が出てすぐ・一枚絵を閉じてすぐは、ボタンがきかない（ゴールの連打で、地図にもどってしまうので）
+  let calmTo = 0;
+  let calmAt = 0;
+  function calmDown(t) {
+    calmAt = performance.now();
+    calmTo = calmAt + t;
+    ui.classList.add("calm");
+    const wake = () => (performance.now() < calmTo ? setTimeout(wake, 120) : ui.classList.remove("calm"));
+    wake();
+  }
+  for (const n of ["pointerdown", "click"])
+    ui.addEventListener(
+      n,
+      (e) => {
+        if (performance.now() > calmTo || !ui.classList.contains("q-end") || e.target.closest(".q-still")) return;
+        calmTo = Math.max(calmTo, Math.min(performance.now() + 700, calmAt + 5000)); // 連打している間は、待つ
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      },
+      true,
+    );
   let quick = false; // 確認用：会話を出さない
   // やられた所から、つづける。景色は切らずに、旗の所まで画面がもどる
   function retry() {

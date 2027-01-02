@@ -1700,3 +1700,13 @@
     gap: 3px;
   }
 }
+
+/* 結果の画面が出てすぐは、ボタンがきかない */
+.q-end .q-btn,
+.q-end .q-gift {
+  transition: opacity 0.3s;
+}
+.q-end.calm .q-btn,
+.q-end.calm .q-gift {
+  opacity: 0.35;
+}
