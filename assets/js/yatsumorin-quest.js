@@ -60,12 +60,11 @@
     daze: L("ひるんだ！", "Staggered!", "畏縮了！"),
     toIce: L("氷をわる", "Break the ice", "打破冰"),
     low: L("的に、雪玉！", "Snowball the target!", "用雪球打靶！"),
-    toHit: L("雪玉で打ち返す", "Hit it back", "用雪球打回去"),
     hitBack: L("雪玉で、打ち返せ！", "Snowball it back!", "用雪球打回去！"),
     soon: L("早い！", "Too soon!", "太早了！"),
     fake: L("にせもの！", "A fake!", "假的！"),
     again: L("また来た！", "It's coming back!", "又來了！"),
-    stomp: L("頭をふむ", "Stomp the head", "踩頭"),
+    nowSnow: L("雪玉で、とどめ！", "Finish with a snowball!", "用雪球收尾！"),
     now: L("いま、ジャンプ！", "Jump now!", "現在跳！"),
     ring: L("加速！", "Boost!", "加速！"),
     beam: L("ぶら下がってる所は、跳ばないで。", "Don't jump under hanging things.", "有東西垂下來的地方，不要跳。"),
@@ -1998,7 +1997,7 @@
       set: ["lob", "wave", "lob", "wave2"],
       more: "lob3", // 1回当てると、ふえる攻撃
       tip: L("うまってる間に、頭をふんで。", "He is stuck! Stomp on his head.", "他卡在雪裡了，踩他的頭。"),
-      how: L("うまったら、頭をふむ", "Stomp his head when stuck", "卡住時踩他的頭"),
+      how: L("頭をふむ", "Stomp his head", "踩頭"),
       cue: L("頭をふめ！", "Stomp his head!", "踩他的頭！"),
       high: 0,
     },
@@ -2018,7 +2017,7 @@
         "Don't stop. Clear every jump\nand he will trip.",
         "別停下來。全部跳過去，\n他就會自己跌倒。",
       ),
-      how: L("逃げて、ぜんぶ跳ぶ", "Run and clear every jump", "邊逃邊全部跳過"),
+      how: L("逃げきる", "Outrun him", "甩開他"),
       cue: L("逃げきれ！", "Outrun him!", "甩開他！"),
       high: 0,
     },
@@ -2033,8 +2032,8 @@
       set: ["spears", "orb", "breath", "orb"],
       more: "rain", // 1回当てると、ふえる攻撃
       tip: L("台から飛んで、\nそのまま、ぶつかって。", "Fly off the ramp\nand bump right into her.", "從跳台飛起來，\n直接撞上去。"),
-      how: L("台で飛んで、ぶつかる", "Fly off the ramp into her", "從跳台飛起來撞上去"),
-      cue: L("飛んで、ぶつかれ！", "Fly into her!", "飛起來撞她！"),
+      how: L("回ってぶつかる", "Spin into her", "旋轉撞上去"),
+      cue: L("台の先で、ジャンプ！", "Jump at the tip of the ramp!", "在跳台前端跳！"),
       high: 46,
     },
     count: {
@@ -2048,7 +2047,7 @@
       set: ["bats", "swoop", "spears", "swoop"],
       more: "rain", // 1回当てると、ふえる攻撃
       tip: L("床の光るしるしに、上から着地して。", "Jump and land on the glowing mark.", "跳起來，落在地上發光的記號上。"),
-      how: L("光る床に、上から着地", "Land on the glowing floor", "落在發光的地板上"),
+      how: L("光る床をふむ", "Land on the light", "踩發光的地板"),
       cue: L("光るしるしに、着地！", "Land on the mark!", "落在記號上！"),
       high: 30,
     },
@@ -2064,7 +2063,7 @@
       set: ["bolts", "sneeze", "bolts3", "lob"],
       more: "wave2", // 1回当てると、ふえる攻撃
       tip: L("雲をのぼって、太鼓にさわって。", "Climb the clouds and hit the drums.", "爬上雲朵，去碰太鼓。"),
-      how: L("雲をのぼって、太鼓へ", "Climb the clouds, touch the drums", "爬上雲朵碰太鼓"),
+      how: L("太鼓をたたく", "Hit the drums", "敲太鼓"),
       cue: L("雲をのぼれ！", "Climb the clouds!", "爬上雲朵！"),
       high: 26,
     },
@@ -2080,7 +2079,7 @@
       set: ["beams", "cams", "roll2", "beams"],
       more: "rain", // 1回当てると、ふえる攻撃
       tip: L("上のレールを、最後まですべって。\n線が切れるから。", "Grind the high rail to the end\nto cut the cable.", "滑完上面的軌道，\n就能切斷電線。"),
-      how: L("光るレールを、最後まで", "Ride the glowing rail to the end", "滑完發光的軌道"),
+      how: L("玉を打ち返す", "Hit it back", "把球打回去"),
       cue: L("レールで、線を切れ！", "Grind to cut the cable!", "滑軌道切斷電線！"),
       high: 0,
     },
@@ -2096,7 +2095,7 @@
       set: ["mochi", "wave", "meteors", "mochi"],
       more: "roll2", // 1回当てると、ふえる攻撃
       tip: L("落ちたおもち、上からふんで。", "Stomp the mochi on the ground.", "從上面踩掉在地上的麻糬。"),
-      how: L("落ちたおもちを、ふむ", "Stomp the fallen mochi", "踩掉落的麻糬"),
+      how: L("おもちをふむ", "Stomp the mochi", "踩麻糬"),
       cue: L("おもちを、ふめ！", "Stomp the mochi!", "踩麻糬！"),
       high: 0,
     },
@@ -2351,8 +2350,7 @@
   function hitBoss(x, y) {
     const b = boss;
     if (!b || b.hp <= 0 || b.safe > 0) return false;
-    b.guard = 0;
-    b.spot = null;
+    Object.assign(b, { guard: 0, spot: null, easy: 0, miss: 0, next: 0, dizzy: 0 });
     b.hp = S.classic ? b.hp - 1 : b.hp > 1.05 ? b.hp - 1 : 0; // ふむと、大ダメージ
     b.flash = 1;
     b.down = null;
@@ -2384,7 +2382,11 @@
     K.snd.play("pita", 3);
     K.pop(W.weak, b.x, b.y - b.d.h - 24, 1);
     K.r.inv = Math.max(K.r.inv, 1.2);
-    if (b.hp <= 0) return (down(), true);
+    if (b.hp <= 0) {
+      toHome();
+      down();
+      return true;
+    }
     if (K.r.hp === 1) gifts.push({ k: "heart", x: K.r.x + 480, y: ground(K.r.x) - 160, t: 0 }); // あと1つのときは、ハートを出す
     b.fly = 0.001; // ふきとんで、また前にもどってくる
     return true;
@@ -2404,12 +2406,14 @@
     K.pop(W.daze, b.x, b.y - b.d.h - 24, 1);
     K.snd.play("stomp");
   }
-  /* 氷のよろい：どのボスも、はじめは着ている。的に雪玉を当てて氷をわると、ふらふらして、ひっくり返って、うまる → 頭をふむ。
-     1〜4面は、ふむたびに、また着る（3回 → 2回 → 2回で、われる）。5面からは、2回目・3回目が、大きな玉の打ち返し（下の hurl） */
-  const hitting = (b) => !S.classic && S.no > 3 && b.hp < 2.05;
+  /* 冒険のボスは、3回で勝ち。どのボスも、氷をわる → ふらふら → そのボスだけの、とどめ。きまると、また氷を着る（3・2・1回で、われる）
+     王さま＝うまった頭をふむ（topple・downStep）、雪女＝台から回ってぶつかる、伯爵＝床の光るしるしをふむ、大男＝逃げきる、雷さま＝雲をのぼって太鼓へ
+     （この4人は、コースの「とどめの場所」ARENA へうつって、CUE で動かす）、AI＝玉を打ち返す（hurl）、月の王さま＝落ちたおもちをふむ
+     2回しっぱいしたら、雪玉1発でもきまる（easy） */
+  const MOVE = { yuki: 1, count: 1, patch: 1, thunder: 1 };
   function wearIce(b, n) {
-    if (S.classic || hitting(b)) return;
-    b.guard = b.ice = n ?? (b.hp > 2.05 ? 3 : 2);
+    if (S.classic) return;
+    b.guard = b.ice = n ?? Math.max(1, Math.round(b.hp));
     b.spot = null;
     b.spotCd = 0.4;
     if (b.inT) K.snd.play("star", 1);
@@ -2454,16 +2458,69 @@
     if (b.guard) return;
     for (let i = 0; i < 7; i++) K.burst(b.x + rnd(-80, 80), b.y - rnd(10, b.d.h), i % 2 ? "#bff1ff" : "#ffffff", 8);
     K.flash("#dff6ff", 0.5);
-    topple();
+    S.boss === "king" ? topple() : reel(b);
   }
-  /* ── 打ち返し（5〜7面）── ボスが、大きな玉を投げる。近くまで来て、輪が黄色になった時だけ、雪玉で打ち返せる（上からふんでもいい）。
-     早すぎると、はじかれて、玉が速くなる。ボスごとに、玉の動きがちがう：
-     AI＝にせものがまざる、雷さま＝太鼓に合わせて、止まっては進む、月の王さま＝おもちなので、高くはねる。
-     3回目は「とっておき」のあと、ボスも2回打ち返してくる */
+  // 氷がわれた：少しのあいだ、ふらふら
+  function reel(b) {
+    b.dizzy = 1.15;
+    b.ax = b.x - K.r.x;
+    b.todo = [];
+    b.swoop = b.hop = 0;
+    for (const q of bad) if (!q.back) q.dead = 1;
+    foes.forEach((q) => (q.dead = 1));
+    K.puff(b.x, b.y - b.d.h * 0.5, 40, 520);
+    K.stop = 0.08;
+  }
+  // とどめの場所へ、うつる
+  function toMove() {
+    const c = cues[0];
+    boss.away = 1;
+    boss.inT = 1;
+    for (const o of K.C.ob)
+      if (o.x > c.x - 400 && o.x < c.x2 + 400) for (const q of ["gone", "used", "passed", "solid", "done", "wait", "vy", "sq", "lit"]) delete o[q];
+    hopTo(c.x - V() * 1.3);
+  }
+  // 元の、ひろい坂へ
+  function toHome() {
+    if (!boss?.away) return;
+    boss.away = 0;
+    hopTo(arena + 1500);
+  }
+  function hopTo(x) {
+    const { r } = K;
+    snap("fade", 0, 420);
+    if (r.on === "r") {
+      r.on = r.rail = null;
+      r.vx = r.v;
+      r.vy = 0;
+    }
+    shift(x - r.x);
+    K.gather();
+  }
+  // はね返した物が、ボスに当たった
+  function returned(o) {
+    const b = boss;
+    if (!b || b.hp <= 0 || b.fly || b.down) return;
+    if (guarded()) return crack(o.x, o.y);
+    if (o.rally > 0) {
+      // さいごは、ボスも打ち返してくる（だんだん速くなる）
+      Object.assign(o, { rally: o.rally - 1, back: 0, dead: 0, t: 0, x: b.x - b.d.w - 20, h: ground(b.x) - o.y, rel: o.rally > 1 ? 315 : 365 });
+      b.act = 1;
+      b.hop = 0.001;
+      K.pop(W.again, b.x, b.y - b.d.h - 24, 1);
+      K.burst(o.x, o.y, "#ffe27a", 16);
+      K.snd.play("pita", 2);
+      return;
+    }
+    if (o.big) b.learned = 1;
+    if (S.boss === "ai" || S.boss === "moon") hitBoss(o.x, o.y);
+  }
+  /* ── 打ち返し（5面のAIだけ）── 大きな玉を投げる。近くまで来て、輪が黄色になった時だけ、雪玉で打ち返せる（上からふんでもいい）。
+     早すぎると、はじかれて、玉が速くなる。にせものがまざる。3回目は「とっておき」のあと、AIも2回打ち返してくる */
   const HURL = 38; // 玉の大きさ
   const REACH = 185; // ここまで引きつける（px）
   const hurled = (real) => bad.find((o) => o.big && !o.dead && (!real || !(o.fake || o.back || o.hold > 0)));
-  const hopH = (o, t) => 60 + (o.hop ? Math.abs(Math.sin(t * 2.3 + 0.5)) * o.hop : 0);
+  const LOW = 60; // 玉の高さ
   function hurl(b) {
     const last = b.hp < 1.05;
     const one = (o) =>
@@ -2475,19 +2532,15 @@
         y: b.y - b.d.h * 1.2,
         h: 0,
         rel: (last ? 265 : 240) * (b.miss > 1 ? 0.75 : 1),
-        hop: S.boss === "moon" ? 210 : 0,
-        drum: S.boss === "thunder",
         rally: last ? (b.miss > 1 ? 1 : 2) : 0, // 2回しっぱいしたら、ゆるくする
         r: HURL,
         t: 0,
         ...o,
       });
-    if (S.boss === "ai") {
-      // 本物は、2つめか、3つめ。にせものは、チカチカしていて、体を通りぬける
-      const n = b.miss > 1 ? 1 : 1 + Math.round(rnd(0, 1));
-      for (let i = 0; i <= n; i++)
-        i < n ? (i ? wait(() => one({ fake: 1, hold: 0.45 }), i * 0.85) : one({ fake: 1 })) : wait(() => one({ hold: 0.45 }), i * 0.85);
-    } else one();
+    // 本物は、2つめか、3つめ。にせものは、チカチカしていて、体を通りぬける
+    const n = b.hp > 2.05 || b.miss > 1 ? 1 : 1 + Math.round(rnd(0, 1));
+    for (let i = 0; i <= n; i++)
+      i < n ? (i ? wait(() => one({ fake: 1, hold: 0.45 }), i * 0.85) : one({ fake: 1 })) : wait(() => one({ hold: 0.45 }), i * 0.85);
     if (gun.ammo < 2) reload(2);
   }
   // 雪玉が当たった。まだ遠い時は、はじかれる
@@ -2504,6 +2557,12 @@
       K.puff(s.x, s.y, 10, 220);
       K.snd.play("guard");
     } else throwBack(o);
+  }
+  // 3回しっぱいしたら、雪玉1発でもきまる
+  function missed() {
+    if (!boss) return;
+    boss.miss = (boss.miss || 0) + 1;
+    if (boss.miss > 2) boss.easy = 1;
   }
   function hurlStep(o, dt, playing) {
     const { r } = K;
@@ -2522,12 +2581,8 @@
       }
       return;
     }
-    // 雷さま：ドン、で進んで、止まる
-    const beat = o.drum ? (o.t * 1.7) % 1 : 0;
-    if (o.drum && beat < (o.beat ?? 1)) K.snd.play("stomp");
-    o.beat = beat;
-    o.x += (V() - o.rel * (!o.drum ? 1 : beat < 0.5 ? 1.9 : 0.05)) * dt;
-    o.h += (hopH(o, o.t) - o.h) * Math.min(1, dt * 6);
+    o.x += (V() - o.rel) * dt;
+    o.h += (LOW - o.h) * Math.min(1, dt * 6);
     o.y = ground(o.x) - o.h;
     const d = Math.abs(o.x - r.x);
     if (playing && !r.on && r.vy > 40 && d < o.r + 26 && r.y > o.y - o.r - 24 && r.y < o.y + 6) {
@@ -2539,32 +2594,20 @@
     }
     if (playing && !o.fake && d < o.r + 8 && r.y > o.y - o.r * 0.5 && r.y - 78 < o.y + o.r) {
       harm();
-      if (boss) boss.miss = (boss.miss || 0) + 1;
+      missed();
       K.puff(o.x, o.y, 22, 330);
       o.dead = 1;
     } else if (o.x < r.x - K.size.VW * 0.45) {
       o.dead = 1;
-      if (boss && !o.fake) boss.miss = (boss.miss || 0) + 1;
+      if (!o.fake) missed();
     }
   }
-  // 打ち返した玉が、ボスに当たった
-  function topple(o = {}) {
+  // 王さま：氷がわれた勢いで、ひっくり返って、うまる
+  function topple() {
     const b = boss;
     if (!b || b.hp <= 0 || b.fly || b.down) return;
-    if (o.rally > 0) {
-      // さいごは、ボスも打ち返してくる（だんだん速くなる）
-      Object.assign(o, { rally: o.rally - 1, back: 0, dead: 0, t: 0, x: b.x - b.d.w - 20, h: ground(b.x) - o.y, rel: o.rally > 1 ? 315 : 365 });
-      b.act = 1;
-      b.hop = 0.001;
-      K.pop(W.again, b.x, b.y - b.d.h - 24, 1);
-      K.burst(o.x, o.y, "#ffe27a", 16);
-      K.snd.play("pita", 2);
-      return;
-    }
     if (b.show) acts.clear(b);
-    b.down = { t: o.big ? -0.6 : -1.15, ax: b.x - K.r.x }; // マイナスの間は、ふらふらしている
-    b.miss = 0;
-    if (o.big) b.learned = 1;
+    b.down = { t: -1.15, ax: b.x - K.r.x }; // マイナスの間は、ふらふらしている
     b.flash = 1;
     b.todo = [];
     b.swoop = b.hop = 0;
@@ -2600,13 +2643,13 @@
     const e = $("qStep");
     const on = !!b && !S.classic && b.hp > 0 && !won;
     e.hidden = !on;
-    $("qBoss").classList.toggle("open", on && !!b.down);
+    $("qBoss").classList.toggle("open", on && !b.guard);
     if (!on) return;
     const [one, two] = e.querySelectorAll("span");
-    e.classList.toggle("two", !!b.down);
-    one.querySelector("em").textContent = hitting(b) ? W.toHit : W.toIce;
-    one.querySelector("i").innerHTML = !hitting(b) ? Array.from({ length: b.ice }, (_, i) => `<s class="${i < b.guard ? "on" : ""}"></s>`).join("") : "";
-    two.querySelector("em").textContent = W.stomp;
+    e.classList.toggle("two", !b.guard);
+    one.querySelector("em").textContent = W.toIce;
+    one.querySelector("i").innerHTML = Array.from({ length: b.ice }, (_, i) => `<s class="${i < b.guard ? "on" : ""}"></s>`).join("");
+    two.querySelector("em").textContent = b.d.how;
     two.querySelector("i").innerHTML = [0, 1, 2].map((i) => `<s class="${i < Math.ceil(b.hp - 0.01) ? "on" : ""}"></s>`).join("");
   };
   /* 氷のよろい：守りがある間、ボスをつつむ。当てるたびに、ひびがふえる */
@@ -2732,14 +2775,7 @@
     const now = !o.back && !o.fake && aimed();
     const R = o.r + 15 + Math.sin(K.clock * (now ? 20 : 6)) * (now ? 4 : 2);
     K.glow(o.x, o.y, o.r * 2.9, o.back || now ? "255,226,90" : "140,215,255", 0.75);
-    if (S.boss === "moon" || S.boss === "yuki") {
-      g.save();
-      g.translate(o.x, o.y);
-      g.rotate(o.t * (S.boss === "yuki" ? 5 : 2));
-      const ok = part("qPart3", S.boss === "yuki" ? 2 : 4, -o.r * 1.15, -o.r * 1.1, o.r * 2.3, o.r * 2.2);
-      g.restore();
-      if (!ok) snowball(o.x, o.y, o.r, o.t * -6);
-    } else if (o.fake) {
+    if (o.fake) {
       // にせもの：すけて、横線が走る
       g.save();
       g.globalAlpha = 0.45 + 0.25 * Math.sin(K.clock * 31);
@@ -2832,7 +2868,7 @@
     if (T < 0.01 || T > (ice ? 1.2 : 0.2) || (!ice && q.x - r.x - q.rel * T > REACH)) return Infinity;
     if (ice) return { T, ice, d: q.y + v * slope(q.x) * T - (s.y + s.vy * T + 0.5 * s.g * T * T) };
     const x = q.x + (v - q.rel) * T;
-    return { T, d: ground(x) - hopH(q, q.t + T) - (s.y + s.vy * T + 0.5 * s.g * T * T) };
+    return { T, d: ground(x) - LOW - (s.y + s.vy * T + 0.5 * s.g * T * T) };
   }
   const shotNow = () => ({
     x: K.r.x + 26,
@@ -6745,8 +6781,13 @@
         const s = k.V();
         for (let i = 0; i < 3; i++) {
           const x = k.X();
-          S.classic ? ARENA[S.boss](k, s, (o) => cues.push(o)) : k.run(s * 11, 0.2, 0.07, 5); // 冒険のボスは、ひろい坂。することは「ふむ」だけ
+          S.classic ? ARENA[S.boss](k, s, (o) => cues.push(o)) : k.run(s * 11, 0.2, 0.07, 5); // 冒険のボスは、ひろい坂
           if (!i) PERIOD = k.X() - x;
+        }
+        if (!S.classic && MOVE[S.boss]) {
+          // とどめの場所（1つだけ）。氷がわれたら、ここへうつる
+          ARENA[S.boss](k, s, (o) => cues.push(o));
+          k.run(s * 3.5, 0.2);
         }
         fin = 0;
         if (!S.classic && FIN[S.no]) {
@@ -7016,7 +7057,8 @@
           s.dead = s.pow < 3;
           K.puff(s.x, s.y, 9, 200);
           K.snd.play("guard");
-          if (S.classic) daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
+          if (boss.easy) hitBoss(s.x, s.y);
+          else if (S.classic) daze(s.big ? 4 : s.pow >= 3 ? 3 : Math.min(1, s.pow));
         }
         if (s.t > s.life || s.y > ground(s.x) + (K.isHole(s.x) && (s.roll || s.bounce) ? 300 : 0)) {
           if (!s.dead && s.y > ground(s.x)) K.puff(s.x, ground(s.x), 5, 130);
@@ -7091,7 +7133,7 @@
           b.y += b.vy * dt;
           if (boss && boss.hp > 0 && b.x > boss.x - boss.d.w) {
             b.dead = 1;
-            !S.classic ? topple(b) : b.k === "mochi" ? hitBoss(b.x, b.y) : daze(4);
+            !S.classic ? returned(b) : b.k === "mochi" ? hitBoss(b.x, b.y) : daze(4);
           }
           if (b.t > 4) b.dead = 1;
           continue;
@@ -7208,7 +7250,7 @@
       bad = bad.filter((o) => !o.dead);
       gifts = gifts.filter((o) => !o.dead);
       // ボスとたたかっているあいだは、同じ場所をくり返す
-      if (boss && !boss.at && !boss.fly && r.on === "g" && r.x > arena + 1200 + PERIOD) {
+      if (boss && !boss.at && !boss.fly && !boss.away && r.on === "g" && r.x > arena + 1200 + PERIOD) {
         shift(-PERIOD);
         for (const o of C.ob) if (o.x > arena && !won) for (const q of ["gone", "used", "passed", "solid", "done", "wait", "vy", "sq"]) delete o[q];
       }
@@ -7619,7 +7661,13 @@
       const y = c.y - vy * T0 + 0.5 * CONF.gravity * T0 * T0 + 58;
       const at = Math.min(r.x + q.ax, x);
       b.mark = [b.x, b.y - b.d.h - 34];
-      if (!r.on && Math.abs(b.x - r.x) < b.d.w + 44 && r.y > b.y - b.d.h - 30 && r.y - 90 < b.y) {
+      // 冒険では、台でジャンプした時だけ、回りながらぶつかれる
+      const leapt = !r.on && (r.jumps > 0 || r.pull > 1);
+      if (!S.classic && leapt && !r.spin && r.x > c.lip - 90) {
+        r.spin = 1;
+        K.snd.play("spin");
+      }
+      if (!r.on && (S.classic || leapt) && Math.abs(b.x - r.x) < b.d.w + 44 && r.y > b.y - b.d.h - 30 && r.y - 90 < b.y) {
         r.vy = Math.min(r.vy, -260);
         hitBoss(r.x + 30, r.y - 50);
       }
@@ -7646,7 +7694,7 @@
       const gap = near + Math.sin(q.t * 2.2) * 16 + (K.st.hits > q.hits ? 34 : 0);
       if (b.x > c.trip - 40 && !q.end) {
         q.end = 1;
-        if (K.st.hits === q.hits) {
+        if (K.st.hits === q.hits || b.miss > 0) {
           K.smash({ t: "rock1", x: b.x, y: ground(b.x) }, "");
           hitBoss(b.x, b.y - 60);
         }
@@ -7719,7 +7767,7 @@
     fresh(e, `${BASE}quest/in-${S.boss}.webp`);
     e.querySelector("small").textContent = d.why || "BOSS";
     e.querySelector("b").textContent = d.name;
-    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${W.toIce}</i>▶<i>${W.stomp}</i>`;
+    e.querySelector("em").innerHTML = S.classic ? "" : `<i>${W.toIce}</i>▶<i>${d.how}</i>`;
     e.style.setProperty("--c", d.c);
     e.classList.remove("go");
     e.hidden = false;
@@ -7772,14 +7820,22 @@
     }
     b.y = ground(b.x) - b.h0 + (b.sink || 0);
   }
-  // 「いま、ジャンプ！」：跳ぶと、ちょうど頭にのる時だけ true
+  // 「いま、ジャンプ！」：跳ぶと、ちょうどいい時だけ true
   function jumpNow() {
     const b = boss;
     const { r } = K;
-    if (!b?.down?.land || K.mode !== "run" || !r.on) return false;
-    const d = b.x - r.x;
+    if (!b || S.classic || b.hp <= 0 || b.fly || b.win || K.mode !== "run" || !r.on) return false;
     const k = 1500 / CONF.gravity; // 月では、ゆっくり落ちるので、早めに跳ぶ
-    return d > r.v * 0.16 * k && d < r.v * 0.56 * k;
+    const ahead = (x, a, z) => x - r.x > r.v * a && x - r.x < r.v * z;
+    if (b.down) return !!b.down.land && ahead(b.x, 0.16 * k, 0.56 * k);
+    if (S.boss === "moon") return !guarded() && bad.some((o) => o.k === "mochi" && o.rest && !o.back && ahead(o.x, 0.68 * k, 1.04 * k));
+    const c = b.at;
+    if (!c) return false;
+    if (S.boss === "yuki") return ahead(c.lip, 0, 0.2);
+    if (S.boss === "count") return c.seals.some((x) => ahead(x, 0.55, 0.9));
+    if (S.boss === "patch") return K.near.some((o) => /^(rock1|log)$/.test(o.t) && !o.gone && ahead(o.x, 0.16, 0.48));
+    if (r.on === "r") return ahead(r.rail.x2, -0.02, 0.22);
+    return K.near.some((o) => o.t === "deck" && ahead(o.x, 0.02, 0.34));
   }
   let nowT = 0;
   function bossStep(dt) {
@@ -7813,18 +7869,39 @@
       b.y = ground(b.x) - 60 - Math.sin(Math.min(1, b.fly / 1.1) * Math.PI) * 240;
       b.rot = b.fly * 9;
       if (b.fly > 1.1) Object.assign(b, { fly: 0, rot: 0, swoop: 0, hop: 0, inT: 0, at: null, h0: b.d.high, cd: 0.8, n: b.n, back: 0 });
-      if (!b.fly && b.hp > 1.05) wearIce(b);
+      if (!b.fly) {
+        toHome();
+        if (b.hp > 1.05) wearIce(b);
+      }
       return;
     }
     if (b.down) return downStep(b, dt);
+    if (b.dizzy > 0) {
+      b.dizzy -= dt;
+      b.x = r.x + b.ax;
+      b.h0 += (b.d.high - b.h0) * Math.min(1, dt * 14);
+      b.y = ground(b.x) - b.h0;
+      b.rot = Math.sin(b.dizzy * 11) * 0.24;
+      b.stun = 0.2;
+      if (b.dizzy <= 0) {
+        b.rot = b.acts = 0;
+        b.cd = 0.2;
+        b.wait0 = 0;
+        if (MOVE[S.boss]) toMove();
+      }
+      return;
+    }
+    if (b.next > 0 && K.mode === "run" && (b.next -= dt) <= 0) toMove();
+    // おもち：長くきめられない時は、雪玉でも
+    if (S.boss === "moon" && !S.classic && b.met && !b.guard && (b.best || b.hp > 1.05) && (b.wait0 = (b.wait0 || 0) + dt) > 11) b.easy = 1;
     b.inT = Math.min(1, b.inT + dt / 1.2);
     const { VW } = K.size;
     if (b.show) {
-      // とっておき。終わると、さいごの大きな玉
+      // とっておき。終わると、さいごの氷を着る
       if (K.mode === "run" && acts.step(b, dt, K.size.tall ? VW * 0.6 : Math.min(540, VW * 0.52))) {
         acts.clear(b);
         b.acts = 0;
-        b.cd = hitting(b) ? 0 : 1.2;
+        b.cd = 1.2;
         wearIce(b);
       }
       return;
@@ -7870,7 +7947,14 @@
         Object.assign(b, { at: null, mark: null, cable: null, sink: 0, stun: 0, glow: 0, inT: back ? 0 : 0.55, cd: 1 });
         if (!b.win) {
           b.lost = 1;
-          K.say(b.d.tip);
+          if (S.classic) K.say(b.d.tip);
+          else {
+            // もう一度。2回しっぱいしたら、雪玉でも、とどめがきまる
+            b.miss = (b.miss || 0) + 1;
+            toHome();
+            b.miss > 1 ? (b.easy = 1) : (b.next = 1.3);
+            reload(4);
+          }
         }
       }
       b.win = 0;
@@ -7896,14 +7980,25 @@
     now.forEach((o) => o[1]());
     // 技をきめる場面の少し前からは、攻撃しない
     const soon = cues.some((q) => q.x > r.x && q.x - r.x < V() * 1.5);
-    if ((b.cd -= dt) <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !guarded() && !b.swoop && (b.best || b.hp > 1.05) && b.acts++ % 2 === 0) {
+    if (
+      (b.cd -= dt) <= 0 &&
+      b.inT >= 1 &&
+      b.met &&
+      !soon &&
+      S.boss === "ai" &&
+      !S.classic &&
+      !guarded() &&
+      !b.swoop &&
+      (b.best || b.hp > 1.05) &&
+      b.acts++ % 2 === 0
+    ) {
       hurl(b); // 攻撃と、打ち返せる大きな玉を、こうたいに
       b.cd = 1;
-    } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !b.swoop && b.hp < 1.05 && !b.best) {
+    } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon && !S.classic && !guarded() && !b.swoop && b.hp < 1.05 && !b.best) {
       b.best = 1;
       acts.start(b, S.boss);
-    } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon) {
-      const set = S.classic ? (b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set) : b.d.set;
+    } else if (b.cd <= 0 && b.inT >= 1 && b.met && !soon && !b.next && !b.away) {
+      const set = S.classic ? (b.hp < b.d.hp ? [...b.d.set, b.d.more] : b.d.set) : S.boss === "moon" && !guarded() ? ["mochi"] : b.d.set;
       b.cd = ATTACK[set[b.n++ % set.length]](b) * (S.classic ? [1, 0.8, 0.9, 1][b.hp] : guarded() ? 1.45 : 1.1) * (S.pace || 1); // 弱ってくると、少し早くなる
     }
     const tall = b.swoop > 0.6 ? 104 : b.d.h; // つっこんでくる間は、横になって飛ぶ
@@ -8536,8 +8631,9 @@
     paintIce(b);
     if (b.mark) arrow(b.mark[0], b.mark[1]);
     if (nowT > 0) nowSign(W.now);
+    else if (b.easy && b.hp > 0 && !b.fly) nowSign(W.nowSnow);
     // 月：ふむおもちを、さす
-    const rice = S.boss === "moon" && S.classic && bad.find((o) => o.k === "mochi" && o.rest && !o.back && o.x > K.r.x - 20);
+    const rice = S.boss === "moon" && (S.classic || !guarded()) && bad.find((o) => o.k === "mochi" && o.rest && !o.back && o.x > K.r.x - 20);
     if (rice) arrow(rice.x, rice.y - 56);
     if (guarded()) paintSpot(b);
   }
@@ -9233,11 +9329,16 @@
   // やられた所から、つづける。景色は切らずに、旗の所まで画面がもどる
   function retry() {
     const { r } = K;
-    const from = r.x;
+    let from = r.x;
     gun.hold = 0;
     if (boss && boss.hp > 0) {
       // ボス：その場から。ボスの体力も、そのまま
-      const old = { hp: boss.hp, gift: boss.gift };
+      if (boss.away) {
+        boss.away = 0;
+        shift(arena + 1500 - r.x);
+        from = r.x;
+      }
+      const old = { hp: boss.hp, gift: boss.gift, next: MOVE[S.boss] && !S.classic && !boss.guard && !boss.easy ? 1.6 : 0 };
       const x = clearSpot(from - 120, -1, arena + 220);
       r.hp = K.maxHp();
       K.hearts();
@@ -9251,6 +9352,8 @@
         at: null,
         q: null,
         todo: [],
+        down: null,
+        dizzy: 0,
         hop: 0,
         swoop: 0,
         fly: 0,
