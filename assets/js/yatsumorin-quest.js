@@ -471,7 +471,7 @@
         [B, L("光るおもちゃ、見つけた！\nいっしょに、あそぼ！", "I found a shiny toy!\nLet's play!", "我找到發光的玩具了！\n一起玩吧！")],
         [Y, L("いいよ！\nわたしが勝ったら、返してね。", "Okay!\nIf I win, you give it back.", "好啊！\n我贏了就還給我喔。"), "happy"],
       ],
-      // 墓場の丘 → 街の門 → 屋根の上と、大通りの二段 → ゾンビの大群から、屋根を下へ下へ逃げる → 街はずれのがけ
+      // 墓場の丘 → 街の門 → 屋根の上と、大通りの二段 → オバケのパレードに、とびのる → 街はずれのがけ
       layout({ P, Q, scene }) {
         Q.beat("-----m----r---");
         Q.branch(
@@ -490,25 +490,12 @@
         Q.cliff(160);
         Q.beat("---r----m----m---", { amp: 0.1 });
         scene(2);
-        // 山場：うしろから、ゾンビの大群
-        Q.start();
-        Q.beat("---r--r---");
-        Q.hop(
-          "roof",
-          [
-            [0.36, 0.8],
-            [0.44, 0.7],
-            [0.46, 0.7],
-            [0.46, 0.8],
-          ],
-          { tilt: 0.36 },
-        ); // 屋根から屋根へ、下へ下へ
-        Q.beat("-l---r---");
+        Q.beat("---r----m---r---");
+        // 山場：オバケのパレード。山車の屋根を、乗りついでいく
+        Q.parade();
+        scene(3); // 街はずれ
         Q.plunge(1, { tilt: 0.5 });
-        Q.beat("-r----r---");
-        scene(3, 320); // 街はずれの、大きながけ
         P.rest(1.2);
-        Q.stop();
         Q.roofs(5);
         Q.beat("---m---i--", { m: "bone" });
         Q.cliff(200);
@@ -2167,6 +2154,8 @@
   whale.onRing = tripBook.sky;
   const koke = makeKokeshi(K, L);
   const yashiki = makeKarakuri(K, L);
+  const parade = makeParade(K, L, { sprite: (k, c, h) => IMG[k] && sprite(IMG[k], k, c, h, 0, Math.floor(K.clock * 4) % 2) });
+  const INSIDE = { koke: 1, yashiki: 1, parade: 1 }; // 画面いっぱいの、ジャンプの場面
   // ボスの「とっておき」（adventure-bosses.js）
   const acts = makeBossActs(K, L, {
     bad: () => bad,
@@ -2183,6 +2172,7 @@
     trip: trip?.kind,
     tripT: trip?.t,
     tripUp: trip?.h?.up || 0,
+    tripAir: !!trip?.h && !trip.h.on && trip.h.y > 0.72,
   }));
   let S = null; // いまのステージ
   let foes = [];
@@ -3456,6 +3446,13 @@
         run(s * 1.5, 0.2);
       },
       kokeStand: () => put("kokebig", X() + v() * 0.9),
+      // オバケのパレード：山車に、とびのる（中は adventure-parade.js）
+      parade() {
+        const s = v();
+        run(s * 2, 0.2);
+        put("parade", X() - s * 0.3);
+        run(s * 2.4, 0.2);
+      },
       // からくり屋敷：屋根から、中へ飛びこむ（中は adventure-karakuri.js）
       yashiki() {
         const s = v();
@@ -4128,6 +4125,7 @@
     if (o.t === "koke") return (koke.back(o), true);
     if (o.t === "kokebig") return (koke.stand(o), true);
     if (o.t === "yashiki") return (yashiki.back(o), true);
+    if (o.t === "parade") return (parade.back(o), true);
     if (o.t === "portal") {
       const time = o.kind === "time";
       const y = ground(o.x) - 118;
@@ -5317,8 +5315,8 @@
      ただ通りすぎないで、画面いっぱいで「移動している間」を見せる。
      rocket＝ロケットで空へ → 月、leap＝月から大ジャンプ → 地球の雲、worm・time＝すいこまれて、うずの中を回りながら進む
      W＝コースの上で見せる秒、T＝全部の秒。終わると、次の景色の始まりに、上からおりてくる */
-  const RIDE = ["rocket", "leap", "portal", "koke", "yashiki"];
-  const TRIP = { rocket: [1.75, 10.2], leap: [0.55, 9.6], worm: [0.6, 7.4], time: [0.6, 7.4], koke: koke.TIME, yashiki: yashiki.TIME };
+  const RIDE = ["rocket", "leap", "portal", "koke", "yashiki", "parade"];
+  const TRIP = { rocket: [1.75, 10.2], leap: [0.55, 9.6], worm: [0.6, 7.4], time: [0.6, 7.4], koke: koke.TIME, yashiki: yashiki.TIME, parade: parade.TIME };
   let trip = null;
   const nextZone = (x) => {
     const i = K.C.zones.findIndex((z) => z.x > x);
@@ -5385,7 +5383,7 @@
         K.snd.play("boom");
         K.puff(o.x, o.y, 26, 420);
         K.fxs().push({ k: "ring", x: o.x, y: o.y - 40, t: 0, life: 0.5, big: 1 });
-      } else if (kind === "koke" || kind === "yashiki") {
+      } else if (kind === "koke" || kind === "yashiki" || kind === "parade") {
         document.getElementById("sdSay").hidden = true;
       } else if (kind !== "rocket") {
         if (S.classic) K.call(W.warp, "", "gold");
@@ -5425,6 +5423,9 @@
         return true;
       } else if (kind === "yashiki") {
         yashiki.enter(trip, dt);
+        return true;
+      } else if (kind === "parade") {
+        parade.enter(trip, dt);
         return true;
       } else {
         // 門の中へ、くるくる回りながら、すいこまれる
@@ -5477,6 +5478,7 @@
   function course8(kind, W1, T1) {
     if (kind === "koke") return koke.course(W1);
     if (kind === "yashiki") return yashiki.course();
+    if (kind === "parade") return parade.course();
     const list = [];
     const spin = kind === "worm" || kind === "time";
     const [a, b] = [W1 + 2.1, T1 - (kind === "leap" ? 1.7 : 1.3)];
@@ -5496,6 +5498,7 @@
     const on = K.hold || !!gun.hold;
     if (kind === "koke") return koke.step(trip, dt, on);
     if (kind === "yashiki") return yashiki.step(trip, dt, on);
+    if (kind === "parade") return parade.step(trip, dt, on);
     if (t > trip.T - 1)
       trip.v *= 1 - Math.min(1, dt * 6); // 終わりは、まっすぐに
     else trip.v = clamp(trip.v + (on ? 1 : -1) * (spin ? 9 : 7) * dt, spin ? -2.5 : -1.75, spin ? 2.5 : 1.75);
@@ -5550,8 +5553,8 @@
       const text =
         !S.classic && (trip.kind === "time" || trip.kind === "worm")
           ? ""
-          : trip.kind === "koke" || trip.kind === "yashiki"
-            ? koke.T.how
+          : INSIDE[trip.kind]
+            ? koke.T.how // どれも「おすと、ジャンプ！」
             : trip.kind === "rocket"
               ? W.gRocket
               : trip.kind === "leap"
@@ -5568,7 +5571,7 @@
       g.lineWidth = q * 0.26;
       g.strokeStyle = "#0b2450";
       g.fillStyle = "#ffffff";
-      const low = (trip.kind === "koke" || trip.kind === "yashiki") && !K.size.tall ? VH * 0.84 : y + h + q * 1.5; // 横長の画面では、やつもりんと重ならない下のほう
+      const low = INSIDE[trip.kind] && !K.size.tall ? VH * 0.84 : y + h + q * 1.5; // 横長の画面では、やつもりんと重ならない下のほう
       g.strokeText(text, VW / 2, low);
       g.fillText(text, VW / 2, low);
     }
@@ -5584,6 +5587,11 @@
     if (kind === "koke") {
       koke.paint(trip);
       if (u < 0.78) paintMini(U);
+      return;
+    }
+    if (kind === "parade") {
+      parade.paint(trip);
+      if (trip.t < parade.STOP) paintMini(U);
       return;
     }
     if (kind === "yashiki") {
